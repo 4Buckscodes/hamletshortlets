@@ -41,6 +41,24 @@ On live `jopnnevqnwrpldrojmdu`, the first 14 repository migrations (`20261022120
 
 ---
 
+### Status update (2026-11-28): migration history repaired
+
+The mapping table above describes the state on 2026-10-26 and is kept for history. On 2026-11-28 the history table on `jopnnevqnwrpldrojmdu` was repaired to match the repository:
+
+- `supabase_migrations.schema_migrations` now holds one row per file in `supabase/migrations/`, under the **repository's version number**, except the three files that are intentionally still pending: `20261024180000` (Wayfinder), `20261026100000` and `20261026120000` (booking overlap).
+- 32 rows that production had recorded under its own timestamps were re-labelled in place (statements kept), 2 production-only hotfix rows (`20261118160927`, `20261118161928`) were removed, and 13 rows were added for migrations whose objects or end state already exist (the six `20261022*` bootstrap files and the seven superseded `20261028`–`20261031` referral files).
+- A full copy of the table from before the repair is kept in `supabase_migrations.history_repair_backup_20261128`.
+- Nothing in the schema, data or functions changed.
+
+**Rules that keep it aligned**
+
+1. **Rename the file to the applied version.** Applying through the Supabase MCP or dashboard stamps the apply-time timestamp. Straight after applying, rename the repository file to that version (keep the name) and merge it, so the repository and `schema_migrations` agree.
+2. **Do not run `supabase db push` while pending files exist.** Until the Wayfinder and booking-overlap decisions are made, a push would deploy those three files. Run `npx supabase db push --dry-run` first and confirm it lists only what you intend.
+3. **Do not run `supabase migration repair` for the old timestamps** (`20261023134953` etc.). Those versions no longer exist in the history table.
+4. **Check drift after any manual apply:** every file in `supabase/migrations/` except the pending ones should have a row with the same version in `supabase_migrations.schema_migrations`, and there should be no extra rows.
+
+---
+
 ## 3. Safe Procedure When Applying the Optional Pending Migrations
 
 When the owner approves enabling **Wayfinder Arrival Guides** (`20261024180000`) and the standalone `has_booking_overlap` helper (`20261026120000`):
@@ -50,20 +68,7 @@ When the owner approves enabling **Wayfinder Arrival Guides** (`20261024180000`)
    ```bash
    npm test
    ```
-3. **Align `schema_migrations` tracking table** (marks already-live local versions as `applied` and retires the server-timestamped duplicate IDs without re-executing SQL):
-   ```bash
-   npx supabase link --project-ref jopnnevqnwrpldrojmdu
-
-   npx supabase migration repair --status reverted \
-     20261023134953 20261023135103 20261023135113 20261023135157 \
-     20261023135222 20261023145604 20261024065745 20261024073312
-
-   npx supabase migration repair --status applied \
-     20261022120000 20261022130000 20261022140000 20261022141000 \
-     20261022142000 20261022143000 20261023100000 20261023120000 \
-     20261023150000 20261023180000 20261023200000 20261023220000 \
-     20261024100000 20261024140000
-   ```
+3. **History alignment is already done** (see the 2026-11-28 status update above). Do **not** repeat the old `migration repair` commands. Instead confirm there is no drift: every repository file except the pending ones has a `schema_migrations` row with the same version.
 4. **Dry-run first (`--dry-run`)** and confirm **only** `20261024180000`, `20261026100000`, and `20261026120000` are queued:
    ```bash
    npx supabase db push --dry-run
