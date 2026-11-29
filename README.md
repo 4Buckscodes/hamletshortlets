@@ -32,5 +32,6 @@ npm run test:e2e
 - [Route Parity](docs/ROUTE_PARITY.md) — legacy to Next.js parity.
 - [Database Release Checklist](docs/DATABASE_RELEASE_CHECKLIST.md) — migration review and verification.
 - [Deployment & Rollback](docs/DEPLOYMENT_AND_ROLLBACK.md) — deployment and rollback procedure.
+- [Agent Desk](docs/AGENT_DESK.md) — operations agents, the admin review queue and the guest concierge.
 
 A successful build alone does not establish production readiness. Real approved inventory, production provider configuration, payment tests, legal/operations sign-off and reconciled financial records remain necessary.

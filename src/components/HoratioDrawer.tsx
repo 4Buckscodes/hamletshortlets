@@ -316,16 +316,41 @@ function HoratioDrawer({
     (promptText: string) => {
       const trimmed = promptText.trim();
       if (!trimmed) return;
-      const reply = buildAnswer(trimmed);
       const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      setMessages(prev => [
-        ...prev,
-        { id: `u-${stamp}`, role: 'user', text: trimmed },
-        { id: `h-${stamp}`, role: 'horatio', ...reply },
-      ]);
+      const replyId = `h-${stamp}`;
+      const userMessage: HoratioReply = { id: `u-${stamp}`, role: 'user', text: trimmed };
       setInput('');
+
+      // Partners and admins keep the built-in, role-aware answers.
+      if (role === 'admin' || isPartner) {
+        setMessages(prev => [...prev, userMessage, { id: replyId, role: 'horatio', ...buildAnswer(trimmed) }]);
+        return;
+      }
+
+      // Guests: ask the grounded concierge first; fall back to the built-in answer if it is
+      // not configured, rate limited or offline, so Horatio always replies.
+      setMessages(prev => [...prev, userMessage, { id: replyId, role: 'horatio', text: 'Looking that up…' }]);
+      const settle = (reply: Omit<HoratioReply, 'id' | 'role'>) =>
+        setMessages(prev => prev.map(m => (m.id === replyId ? { id: replyId, role: 'horatio', ...reply } : m)));
+      fetch('/api/horatio/concierge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: trimmed }),
+      })
+        .then(response => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+        .then((data: { answer?: string; links?: HoratioReply['links']; handoff?: boolean }) => {
+          if (!data.answer) throw new Error('empty');
+          settle({
+            text: data.answer,
+            links: data.links,
+            note: data.handoff
+              ? 'A person from the HAMLET team can help with this.'
+              : 'From live HAMLET listings. The host confirms availability after you send a request.',
+          });
+        })
+        .catch(() => settle(buildAnswer(trimmed)));
     },
-    [buildAnswer],
+    [buildAnswer, role, isPartner],
   );
 
   useEffect(() => {
