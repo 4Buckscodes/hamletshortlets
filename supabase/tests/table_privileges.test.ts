@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createMigratedTestDb } from './helpers/testDb.ts';
 
 /**
- * 20261130090000 removes the broad privileges Supabase grants the API roles by default.
+ * 20261130203939 removes the broad privileges Supabase grants the API roles by default.
  * These tests assert the resulting allow-list from the catalog, so a later migration that
  * widens a grant (or adds a table the API roles can write) fails here.
  */
@@ -87,7 +87,7 @@ describe('API role table privileges', () => {
   it('is idempotent', async () => {
     const before = JSON.stringify(await privileges('authenticated'));
     const { readFile } = await import('node:fs/promises');
-    const path = new URL('../migrations/20261130090000_tighten_table_privileges.sql', import.meta.url);
+    const path = new URL('../migrations/20261130203939_tighten_table_privileges.sql', import.meta.url);
     await db.exec(await readFile(path, 'utf8'));
     expect(JSON.stringify(await privileges('authenticated'))).toBe(before);
   });
