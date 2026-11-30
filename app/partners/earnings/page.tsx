@@ -229,10 +229,11 @@ export default function PartnerEarningsPage() {
           <p className="mt-8 text-sm text-ink-600">Loading ledger…</p>
         ) : (
           <div className="mt-8 space-y-6">
-            <div className="grid gap-3.5 sm:grid-cols-4">
+            <div className={`grid gap-3.5 ${role === 'admin' ? 'sm:grid-cols-2' : 'sm:grid-cols-4'}`}>
+              {role === 'partner' && <>
               <div className="rounded-2xl border border-ink-100 bg-white p-4">
                 <p className="m-0 text-xs font-semibold text-ink-500">
-                  Completed stay owner base (B + cleaning)
+                  Completed managed-property settlement (accommodation + charges)
                 </p>
                 <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-emerald-800">
                   ₦{completedOwnerGross.toLocaleString('en-NG')}
@@ -240,12 +241,13 @@ export default function PartnerEarningsPage() {
               </div>
               <div className="rounded-2xl border border-ink-100 bg-white p-4">
                 <p className="m-0 text-xs font-semibold text-ink-500">
-                  Projected (confirmed stays in progress)
+                  Projected managed-property settlement
                 </p>
                 <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-ink-900">
                   ₦{projectedConfirmedOwnerGross.toLocaleString('en-NG')}
                 </p>
               </div>
+              </>}
               <div className="rounded-2xl border border-ink-100 bg-white p-4">
                 <p className="m-0 text-xs font-semibold text-ink-500">
                   Pending payout (completed stays)
