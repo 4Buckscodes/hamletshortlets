@@ -22,10 +22,12 @@ create table if not exists public.owner_agent_deal_offers (
   updated_at timestamptz not null default now(),
   constraint owner_agent_deal_offer_terms_valid check (
     (commission_type = 'percentage'
+      and commission_rate_bps is not null
       and commission_rate_bps between 1 and 10000
       and fixed_amount_ngn is null)
     or
     (commission_type = 'fixed'
+      and fixed_amount_ngn is not null
       and fixed_amount_ngn > 0
       and commission_rate_bps is null)
   ),
