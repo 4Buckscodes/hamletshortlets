@@ -128,7 +128,7 @@ export default function PartnerDealsPage() {
     setSaving(true); setError(''); setNotice('');
     const { error: rpcError } = await db.rpc('accept_owner_agent_deal_offer', { target_offer_id: offerId });
     if (rpcError) setError(rpcError.message);
-    else { setNotice('Deal accepted. The accepted terms are recorded for the next booking integration stage.'); await load(); }
+    else { setNotice('Deal accepted. The terms are now eligible to be snapshotted on a matching booking request.'); await load(); }
     setSaving(false);
   }
 
@@ -154,7 +154,7 @@ export default function PartnerDealsPage() {
         <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">Owner-agent deals</h1>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-ink-600">
           Owners and authorised managers can publish transparent earning offers. Partners can review the terms and accept them before bringing a guest.
-          An accepted offer is not applied to a booking or payout until HAMLET completes the booking and settlement integration.
+          An accepted offer is snapshotted when the partner submits an eligible booking. The owner-funded commission is then tracked separately from the guest-fee referral allocation and is payable through HAMLET's approval process after the stay.
         </p>
         <div className="mt-6"><PartnerNav current="deals" hideNewListingAction /></div>
         {error && <p role="alert" className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
