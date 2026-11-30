@@ -329,7 +329,7 @@ begin
     'closing_agent_commission', 'referral_reward', 'hamlet_allocation',
     'payment_reserve', 'international_buffer', 'deposit_hold',
     'caution_refund', 'caution_deduction', 'commission_reversal',
-    'referral_reversal', 'refund', 'owner_agent_deal_commission'
+    'referral_reversal', 'refund'
   ) then
     raise exception 'Unsupported ledger entry type %.', entry_type;
   end if;
