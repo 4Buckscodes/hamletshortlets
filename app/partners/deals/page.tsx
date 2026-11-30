@@ -220,7 +220,7 @@ export default function PartnerDealsPage() {
                       {!isOwner && isTargeted && <button type="button" disabled={saving} onClick={() => void acceptOffer(offer.id)} className="hm-btn hm-btn-lime">Accept deal</button>}
                       {isOwner && <button type="button" disabled={saving} onClick={() => void withdrawOffer(offer.id)} className="secondary-button">Withdraw offer</button>}
                     </div>}
-                    {offer.status === 'accepted' && <p className="mt-3 text-xs font-semibold text-emerald-800">Accepted by a HAMLET partner. Booking activation is pending the commercial cutover.</p>}
+                    {offer.status === 'accepted' && <p className="mt-3 text-xs font-semibold text-emerald-800">Accepted by a HAMLET partner. This offer can be applied to eligible future booking requests under its saved terms.</p>}
                   </article>;
                 }) : <div className="rounded-2xl border border-dashed border-ink-200 p-8 text-center text-sm text-ink-500">No open deal offers yet. Publish the first owner-agent deal.</div>}
               </div>
