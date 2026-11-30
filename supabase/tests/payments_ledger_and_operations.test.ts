@@ -8,6 +8,7 @@ import {
 } from '../functions/paystack-webhook/handler';
 import {
   asAnon,
+  asFixtureOwner,
   asServiceRole,
   asUser,
   createMigratedTestDb,
@@ -586,7 +587,8 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         },
       });
 
-      const issue = await asUser(db, guestId, async tx => {
+      // Seeded as the table owner: guests report issues through report_booking_issue, not table inserts.
+      const issue = await asFixtureOwner(db, guestId, async tx => {
         const { rows } = await tx.query<{
           id: string;
           reference: string;

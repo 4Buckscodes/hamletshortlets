@@ -3,7 +3,7 @@ import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   asAnon,
-  asUser,
+  asFixtureOwner,
   createMigratedTestDb,
   createTestUser,
   resetTestData,
@@ -26,7 +26,8 @@ describe('Readable property slugs', () => {
   });
 
   async function insertProperty(id: string, title: string, area: string, status = 'submitted', address = '14 Adeola Odeku Street, Victoria Island') {
-    await asUser(db, adminId, async tx => {
+    // Fixture insert as the table owner's API role: the app creates listings through RPCs, not direct writes.
+    await asFixtureOwner(db, adminId, async tx => {
       await tx.query(
         `insert into public.properties (
            id, title, property_type, area, public_address, nightly_rate, cleaning_fee, mandatory_charges,
