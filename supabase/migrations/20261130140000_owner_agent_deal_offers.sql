@@ -79,6 +79,23 @@ create policy owner_agent_deal_offers_insert
     and status = 'open'
     and accepted_by is null
     and accepted_at is null
+    and (expires_at is null or expires_at > now())
+    and length(terms_note) <= 1000
+    and (
+      target_agent_id is null
+      or exists (
+        select 1 from public.profiles p
+        where p.id = target_agent_id
+          and p.account_status = 'active'
+          and (
+            p.role in ('partner', 'admin')
+            or exists (
+              select 1 from public.partner_network_memberships m
+              where m.user_id = p.id and m.status = 'active'
+            )
+          )
+      )
+    )
   );
 
 drop policy if exists owner_agent_deal_offers_update on public.owner_agent_deal_offers;
