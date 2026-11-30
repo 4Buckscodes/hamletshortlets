@@ -36,7 +36,7 @@ type CommissionRow = {
   booking_id: string;
   booking_reference: string;
   reward_amount_ngn: number;
-  status: string;
+  payout_status: string;
   created_at: string;
 };
 
@@ -100,7 +100,7 @@ export default function PartnerEarningsPage() {
         .order('created_at', { ascending: false }),
       db
         .from('partner_referral_rewards')
-        .select('id,booking_id,booking_reference,reward_amount_ngn,status,created_at')
+        .select('id,booking_id,booking_reference,reward_amount_ngn,payout_status,created_at')
         .eq('referrer_partner_id', user.id)
         .order('created_at', { ascending: false }),
       db
@@ -151,7 +151,7 @@ export default function PartnerEarningsPage() {
     );
 
   const settledCommissions = commissions
-    .filter(c => c.status === 'paid' || c.status === 'settled')
+    .filter(c => c.payout_status === 'paid' || c.payout_status === 'settled')
     .reduce((sum, c) => sum + Number(c.reward_amount_ngn || 0), 0)
     + dealPayouts.filter(p => p.payout_status === 'paid' || p.status === 'settled')
       .reduce((sum, p) => sum + Number(p.amount || 0), 0);
@@ -164,7 +164,7 @@ export default function PartnerEarningsPage() {
     .filter(p => p.bookings?.status === 'completed' && ['pending', 'approved'].includes(String(p.payout_status || 'pending').toLowerCase()))
     .reduce((sum, p) => sum + Number(p.amount || 0), 0);
   const pendingCommissions = commissions
-    .filter(c => !['paid', 'settled', 'reversed', 'void'].includes(c.status))
+    .filter(c => !['paid', 'settled', 'reversed', 'void', 'activated_no_payout', 'withheld'].includes(c.payout_status))
     .reduce((sum, c) => sum + Number(c.reward_amount_ngn || 0), 0)
     + pendingDealPayouts;
 
@@ -353,7 +353,7 @@ export default function PartnerEarningsPage() {
                           ₦{Number(item.reward_amount_ngn || 0).toLocaleString('en-NG')}
                         </strong>
                         <span className="ml-2 rounded-full bg-paper px-2.5 py-0.5 text-[11px] font-bold text-ink-700">
-                          {item.status}
+                          {item.payout_status}
                         </span>
                       </div>
                     </div>
