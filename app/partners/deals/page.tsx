@@ -71,7 +71,7 @@ export default function PartnerDealsPage() {
     } else {
       const rows = (propertyResult.data || []) as PropertyOption[];
       setProperties(rows);
-      if (!propertyId && rows.length) setPropertyId(rows[0].id);
+      if (rows.length) setPropertyId(current => current || rows[0].id);
     }
     if (offerResult.error) {
       setError(isMissingSchemaObjectError(offerResult.error)
@@ -81,9 +81,13 @@ export default function PartnerDealsPage() {
       setOffers((offerResult.data || []) as DealOffer[]);
     }
     setLoading(false);
-  }, [db, propertyId]);
+  }, [db]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => active ? load() : undefined);
+    return () => { active = false; };
+  }, [load]);
 
   async function createOffer(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
