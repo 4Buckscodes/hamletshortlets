@@ -19,8 +19,8 @@ describe('API role table privileges', () => {
   });
 
   const ANON_READABLE = ['currency_exchange_rates', 'public_properties'];
-  const AUTH_INSERTABLE = ['bookings', 'partner_applications'];
-  const AUTH_UPDATABLE = ['admin_notifications'];
+  const AUTH_INSERTABLE = ['bookings', 'owner_agent_deal_offers', 'partner_applications'];
+  const AUTH_UPDATABLE = ['admin_notifications', 'owner_agent_deal_offers'];
 
   async function privileges(role: 'anon' | 'authenticated' | 'service_role') {
     const { rows } = await db.query<{ relname: string; kind: string; priv: string; granted: boolean }>(
