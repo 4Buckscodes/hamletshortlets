@@ -206,7 +206,7 @@ export default function AdminLedger() {
             onChange={e => setFilter(e.target.value as 'all' | LedgerType)}
           >
             <option value="all">All ledger concepts</option>
-            {(Object.keys(TYPE_META) as LedgerType[]).map(t => (
+            {(Object.keys(TYPE_META) as LedgerType[]).filter(t => t !== 'owner_agent_deal_commission').map(t => (
               <option key={t} value={t}>{TYPE_META[t].label}</option>
             ))}
           </select>
