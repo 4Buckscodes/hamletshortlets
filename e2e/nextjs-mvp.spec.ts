@@ -354,6 +354,7 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
     const dealsRes = await page.goto('/partners/deals');
     expect(dealsRes?.status()).toBe(200);
     await expect(page.getByRole('heading', { name: /Owner-agent deals/i })).toBeVisible();
-    await expect(page.getByText(/An active HAMLET partner account is required/i)).toBeVisible();
+    await page.waitForURL('**/signin?next=/partners/deals');
+    await expect(page.getByRole('heading', { name: /Sign in/i })).toBeVisible();
   });
 });
