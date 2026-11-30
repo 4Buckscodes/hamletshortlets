@@ -15,8 +15,8 @@ import { AdminNav } from '../admin-nav';
 type LedgerEntry = {
   id: string;
   booking_id: string;
-  booking_reference: string;
-  entry_type: string;
+  record_type: string;
+  bookings?: { reference?: string } | null;
   amount: number;
   status: string;
   payout_status: string | null;
@@ -28,12 +28,12 @@ type LedgerEntry = {
 type CautionRow = {
   id: string;
   booking_id: string;
-  booking_reference: string;
-  deposit_amount_ngn: number;
+  amount_ngn: number;
+  bookings?: { reference?: string } | null;
   deducted_amount_ngn: number;
   refunded_amount_ngn: number;
   status: string;
-  inspection_note: string | null;
+  inspection_notes: string | null;
 };
 
 export default function AdminSettlementsPage() {
@@ -46,7 +46,8 @@ export default function AdminSettlementsPage() {
   const [payoutNote, setPayoutNote] = useState('');
 
   const [selectedCaution, setSelectedCaution] = useState<CautionRow | null>(null);
-  const [cautionStatus, setCautionStatus] = useState('released');
+  const [cautionStatus, setCautionStatus] = useState('inspection_pending');
+  const [refundReference, setRefundReference] = useState('');
   const [deductedNgn, setDeductedNgn] = useState(0);
   const [inspectionNote, setInspectionNote] = useState('');
 
@@ -83,14 +84,14 @@ export default function AdminSettlementsPage() {
       db
         .from('booking_payment_records')
         .select(
-          'id,booking_id,booking_reference,entry_type,amount,status,payout_status,provider_reference,description,created_at',
+          'id,booking_id,record_type,amount,status,payout_status,provider_reference,description,created_at,bookings(reference)',
         )
         .order('created_at', { ascending: false })
         .limit(100),
       db
         .from('booking_caution_deposits')
         .select(
-          'id,booking_id,booking_reference,deposit_amount_ngn,deducted_amount_ngn,refunded_amount_ngn,status,inspection_note',
+          'id,booking_id,amount_ngn,deducted_amount_ngn,refunded_amount_ngn,status,inspection_notes,bookings(reference)',
         )
         .order('created_at', { ascending: false })
         .limit(50),
@@ -147,9 +148,15 @@ export default function AdminSettlementsPage() {
     setError('');
     setNotice('');
     try {
-      const total = Number(selectedCaution.deposit_amount_ngn || 0);
-      const cleanDeduct = Math.max(0, Math.min(total, Math.round(deductedNgn)));
-      const refunded = Math.max(0, total - cleanDeduct);
+      const total = Number(selectedCaution.amount_ngn || 0);
+      const isFinalRefund = ['partially_refunded', 'refund_completed'].includes(cautionStatus);
+      const cleanDeduct = isFinalRefund
+        ? Math.max(0, Math.min(total, Math.round(deductedNgn)))
+        : Number(selectedCaution.deducted_amount_ngn || 0);
+      const refunded = isFinalRefund ? Math.max(0, total - cleanDeduct) : Number(selectedCaution.refunded_amount_ngn || 0);
+      if (isFinalRefund && !refundReference.trim()) {
+        throw new Error('Enter the bank or payment reference before recording a completed caution refund.');
+      }
 
       const { error: rpcError } = await db.rpc('transition_caution_deposit', {
         target_booking_id: selectedCaution.booking_id,
@@ -159,11 +166,11 @@ export default function AdminSettlementsPage() {
         inspection_note: inspectionNote.trim() || 'Inspection recorded by operations.',
         deduction_note:
           cleanDeduct > 0 ? inspectionNote.trim() : null,
-        refund_ref: null,
+        refund_ref: refundReference.trim() || null,
         evidence_items: null,
       });
       if (rpcError) throw new Error(rpcError.message);
-      setNotice(`Caution deposit for ${selectedCaution.booking_reference} updated to ${cautionStatus}.`);
+      setNotice(`Caution deposit for ${selectedCaution.bookings?.reference || selectedCaution.booking_id} updated to ${cautionStatus}.`);
       setSelectedCaution(null);
       await load();
     } catch (caught) {
@@ -225,9 +232,9 @@ export default function AdminSettlementsPage() {
                     >
                       <div>
                         <strong className="font-mono text-ink-900">
-                          {item.booking_reference}
+                          {item.bookings?.reference || item.booking_id}
                         </strong>{' '}
-                        · <span className="capitalize">{(item.entry_type || 'ledger entry').replace(/_/g, ' ')}</span>
+                        · <span className="capitalize">{(item.record_type || 'ledger entry').replace(/_/g, ' ')}</span>
                         <p className="m-0 mt-0.5 text-ink-500">
                           {item.description || 'Ledger entry'}
                           {item.provider_reference
@@ -275,9 +282,9 @@ export default function AdminSettlementsPage() {
                     >
                       <div>
                         <strong className="font-mono text-ink-900">
-                          {c.booking_reference}
+                          {c.bookings?.reference || c.booking_id}
                         </strong>{' '}
-                        · Deposit: ₦{Number(c.deposit_amount_ngn || 0).toLocaleString('en-NG')}
+                        · Deposit: ₦{Number(c.amount_ngn || 0).toLocaleString('en-NG')}
                         <p className="m-0 mt-0.5 text-ink-500">
                           Status: <strong>{statusEntry(c.status).label}</strong> · Deducted: ₦
                           {Number(c.deducted_amount_ngn || 0).toLocaleString('en-NG')}
@@ -287,9 +294,10 @@ export default function AdminSettlementsPage() {
                         type="button"
                         onClick={() => {
                           setSelectedCaution(c);
-                          setCautionStatus('released');
+                          setCautionStatus('inspection_pending');
+                          setRefundReference('');
                           setDeductedNgn(Number(c.deducted_amount_ngn || 0));
-                          setInspectionNote(c.inspection_note || '');
+                          setInspectionNote(c.inspection_notes || '');
                         }}
                         className="secondary-button min-h-[36px] px-3 text-xs"
                       >
@@ -311,7 +319,7 @@ export default function AdminSettlementsPage() {
           error={error}
           open={Boolean(selectedEntry)}
           title="Update payout reconciliation status"
-          subtitle={selectedEntry?.booking_reference}
+          subtitle={selectedEntry?.bookings?.reference || selectedEntry?.booking_id}
           onClose={() => setSelectedEntry(null)}
         >
           {selectedEntry && (
@@ -361,7 +369,7 @@ export default function AdminSettlementsPage() {
           error={error}
           open={Boolean(selectedCaution)}
           title="Caution deposit inspection"
-          subtitle={selectedCaution?.booking_reference}
+          subtitle={selectedCaution?.bookings?.reference || selectedCaution?.booking_id}
           onClose={() => setSelectedCaution(null)}
         >
           {selectedCaution && (
@@ -374,10 +382,11 @@ export default function AdminSettlementsPage() {
                     onChange={e => setCautionStatus(e.target.value)}
                     className={FIELD_INPUT_CLASS}
                   >
-                    <option value="inspecting">inspecting</option>
-                    <option value="released">released (full return)</option>
-                    <option value="partially_deducted">partially_deducted</option>
-                    <option value="forfeited">forfeited</option>
+                    <option value="inspection_pending">inspection pending</option>
+                    <option value="refund_approved">refund approved (transfer not yet recorded)</option>
+                    <option value="partially_refunded">partially refunded (record completed transfer)</option>
+                    <option value="refund_completed">refund completed (record full transfer)</option>
+                    <option value="disputed">disputed</option>
                   </select>
                 )}
               </FormField>
@@ -388,9 +397,21 @@ export default function AdminSettlementsPage() {
                     {...fieldProps}
                     type="number"
                     min={0}
-                    max={selectedCaution.deposit_amount_ngn}
+                    max={selectedCaution.amount_ngn}
                     value={deductedNgn}
                     onChange={e => setDeductedNgn(Number(e.target.value))}
+                    className={FIELD_INPUT_CLASS}
+                  />
+                )}
+              </FormField>
+
+              <FormField label="Bank / payment refund reference" optional>
+                {fieldProps => (
+                  <input
+                    {...fieldProps}
+                    value={refundReference}
+                    onChange={e => setRefundReference(e.target.value)}
+                    placeholder="Required for completed refund records"
                     className={FIELD_INPUT_CLASS}
                   />
                 )}
