@@ -87,7 +87,8 @@ The existing `booking_caution_deposits` table and `transition_caution_deposit` R
 
 - Existing `bookings` stores legacy allocation fields including `closing_agent_commission_ngn`, `direct_referrer_reward_ngn`, `hamlet_allocation_ngn`, `payment_reserve_ngn` and `actual_payment_fee_ngn`.
 - Existing `booking_payment_records` is the payout ledger and supports beneficiary and payout status.
-- A new `owner_agent_deal_offers` migration adds owner-authorised open offers, optional agent targeting, percentage/fixed terms, expiry, withdrawal and an authenticated acceptance RPC. RLS limits creation/management to property managers and reads to managers or eligible partner accounts. This offer table is not yet attached to booking pricing or payout records.
+- The `owner_agent_deal_offers` migration adds owner-authorised open offers, optional agent targeting, percentage/fixed terms, expiry, withdrawal and an authenticated acceptance RPC. A subsequent migration snapshots accepted terms onto eligible new bookings, nets the owner accommodation ledger entry, creates a separate owner-agent commission payable and reverses pending/approved payables on cancellation, no-show or refund. Completed stays remain subject to admin payout approval.
+- Partner earnings now distinguishes owner-agent commissions awaiting stay completion from payout-pending amounts on completed stays. The ledger remains the source of truth; UI totals must not treat contingent commissions as payable.
 - Existing `property_access` includes `commission_rate` and `commission_note`, but this alone is not an offer/acceptance workflow or immutable deal snapshot.
 - Existing `booking_caution_deposits` stores deposit amount, status, deductions, refunds, evidence and decision metadata.
 - Existing share engine implements partner attribution and performance tracking.
