@@ -87,8 +87,10 @@ describe('API role table privileges', () => {
   it('is idempotent', async () => {
     const before = JSON.stringify(await privileges('authenticated'));
     const { readFile } = await import('node:fs/promises');
-    const path = new URL('../migrations/20261130203939_tighten_table_privileges.sql', import.meta.url);
-    await db.exec(await readFile(path, 'utf8'));
+    const hardeningPath = new URL('../migrations/20261130203939_tighten_table_privileges.sql', import.meta.url);
+    const restorePath = new URL('../migrations/20261130210000_restore_owner_agent_deal_offer_api_grants.sql', import.meta.url);
+    await db.exec(await readFile(hardeningPath, 'utf8'));
+    await db.exec(await readFile(restorePath, 'utf8'));
     expect(JSON.stringify(await privileges('authenticated'))).toBe(before);
   });
 });
