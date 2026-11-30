@@ -146,20 +146,20 @@ export default function PartnerEarningsPage() {
   const projectedConfirmedOwnerGross = bookings
     .filter(b => b.status === 'confirmed')
     .reduce(
-      (sum, b) => sum + Number(b.accommodation_subtotal || 0) + sumCharges(b),
+      (sum, b) => sum + Math.max(0, Number(b.accommodation_subtotal || 0) - Number(b.owner_agent_deal_commission_ngn || 0)) + sumCharges(b),
       0,
     );
 
   const settledCommissions = commissions
     .filter(c => c.status === 'paid' || c.status === 'settled')
     .reduce((sum, c) => sum + Number(c.reward_amount_ngn || 0), 0)
-    + dealPayouts.filter(p => p.payout_status === 'paid' || p.payout_status === 'approved')
+    + dealPayouts.filter(p => p.payout_status === 'paid' || p.status === 'settled')
       .reduce((sum, p) => sum + Number(p.amount || 0), 0);
 
   const pendingCommissions = commissions
     .filter(c => !['paid', 'settled', 'reversed', 'void'].includes(c.status))
     .reduce((sum, c) => sum + Number(c.reward_amount_ngn || 0), 0)
-    + dealPayouts.filter(p => !['paid', 'approved', 'reversed', 'withheld'].includes(String(p.payout_status || 'pending')))
+    + dealPayouts.filter(p => ['pending', 'approved'].includes(String(p.payout_status || 'pending')))
       .reduce((sum, p) => sum + Number(p.amount || 0), 0);
 
   function copyReferralLink() {
