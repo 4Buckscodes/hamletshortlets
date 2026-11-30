@@ -120,6 +120,10 @@ export function calculateHybridCommercial(input: HybridCommercialInput): HybridC
     DEFAULT_HYBRID_COMMERCIAL_POLICY.paymentReserveBps,
   );
 
+  if (standardClosingAgentBps + directReferrerBps + paymentReserveBps > guestServiceFeeBps) {
+    throw new RangeError('Partner allocations and payment reserve cannot exceed the guest service-fee pool.');
+  }
+
   const deal = input.ownerAgentDeal;
   const validDeal = Boolean(
     deal &&
