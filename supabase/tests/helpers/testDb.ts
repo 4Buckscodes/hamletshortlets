@@ -61,6 +61,12 @@ $$;
 grant usage on schema public, auth to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 grant execute on function auth.role() to anon, authenticated, service_role;
+
+-- Supabase gives anon, authenticated and service_role full privileges on every new table in public
+-- by default. Mirror that so the migrated test database has the same starting point as production
+-- and the privilege-tightening migration is exercised for real.
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 `;
 
 export type AccountRole = 'guest' | 'partner' | 'admin';
@@ -211,6 +217,30 @@ export async function asUser<T>(
       [claims, userId],
     );
     await tx.exec('set local role authenticated');
+    return fn(tx);
+  });
+}
+
+/**
+ * Seeds rows as the database owner (grants and RLS do not apply) while `auth.uid()` still resolves
+ * to `userId`, so triggers such as the property-submitter access grant behave as they do for a real
+ * session. Use it for fixtures the app creates through SECURITY DEFINER RPCs, never to test what an
+ * API role can do.
+ */
+export async function asFixtureOwner<T>(
+  db: PGlite,
+  userId: string,
+  fn: (tx: Transaction) => Promise<T>,
+): Promise<T> {
+  return db.transaction(async tx => {
+    const claims = JSON.stringify({ sub: userId, role: 'authenticated' });
+    await tx.query(
+      `select
+         set_config('request.jwt.claims', $1, true),
+         set_config('request.jwt.claim.sub', $2, true),
+         set_config('request.jwt.claim.role', 'authenticated', true)`,
+      [claims, userId],
+    );
     return fn(tx);
   });
 }

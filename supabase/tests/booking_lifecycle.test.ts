@@ -495,13 +495,12 @@ describe('HAMLET booking lifecycle (PostgreSQL migrations, RLS & RPCs)', () => {
     it('revokes booking read and transition permissions immediately when property_access is revoked', async () => {
       const booking = await insertBookingAsGuest(guestAId);
 
+      // Revoke through the admin RPC, as the app does (API roles cannot write property_access directly).
       await asUser(db, adminId, tx =>
-        tx.query(
-          `update public.property_access
-           set status = 'revoked', revoked_at = now()
-           where property_id = $1 and user_id = $2::uuid`,
-          [approvedPropertyId, partnerId],
-        ),
+        tx.query(`select public.revoke_property_assignment($1, $2::uuid, 'Access revoked for the test')`, [
+          approvedPropertyId,
+          partnerId,
+        ]),
       );
 
       const visibleAfterRevoke = await asUser(db, partnerId, async tx => {

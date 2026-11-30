@@ -2,6 +2,7 @@ import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   asAnon,
+  asFixtureOwner,
   asUser,
   createMigratedTestDb,
   createTestUser,
@@ -27,7 +28,8 @@ describe('Public properties view — anonymous commercial confidentiality', () =
     });
 
     async function insertSubmittedProperty(id: string, title: string, nightlyRate: number) {
-      await asUser(db, adminId, async tx => {
+      // Fixture insert: the app creates listings through RPCs, never by writing the table directly.
+      await asFixtureOwner(db, adminId, async tx => {
         await tx.query(
           `insert into public.properties (
              id, title, property_type, area, public_address, nightly_rate,
