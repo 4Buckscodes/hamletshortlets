@@ -3,8 +3,8 @@
 -- This migration is additive and must be applied through the normal migration pipeline.
 
 alter table public.bookings
-  add column if not exists owner_agent_deal_id uuid references public.owner_agent_deal_offers(id) on delete set null,
-  add column if not exists owner_agent_deal_agent_id uuid references public.profiles(id) on delete set null,
+  add column if not exists owner_agent_deal_id uuid references public.owner_agent_deal_offers(id),
+  add column if not exists owner_agent_deal_agent_id uuid references public.profiles(id),
   add column if not exists owner_agent_deal_commission_type text,
   add column if not exists owner_agent_deal_commission_rate_bps integer,
   add column if not exists owner_agent_deal_fixed_amount_ngn integer,
