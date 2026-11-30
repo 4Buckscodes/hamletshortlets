@@ -154,6 +154,12 @@ export default function AdminSettlementsPage() {
         ? Math.max(0, Math.min(total, Math.round(deductedNgn)))
         : Number(selectedCaution.deducted_amount_ngn || 0);
       const refunded = isFinalRefund ? Math.max(0, total - cleanDeduct) : Number(selectedCaution.refunded_amount_ngn || 0);
+      if (cautionStatus === 'refund_completed' && cleanDeduct > 0) {
+        throw new Error('A full refund cannot include a deduction. Choose partially refunded instead.');
+      }
+      if (cautionStatus === 'partially_refunded' && cleanDeduct <= 0) {
+        throw new Error('Enter a documented deduction amount or choose full refund completed.');
+      }
       if (isFinalRefund && !refundReference.trim()) {
         throw new Error('Enter the bank or payment reference before recording a completed caution refund.');
       }
