@@ -25,15 +25,18 @@ alter table public.bookings
     or
     (owner_agent_deal_id is not null
       and owner_agent_deal_agent_id is not null
+      and owner_agent_deal_commission_type is not null
       and owner_agent_deal_commission_type in ('percentage', 'fixed')
       and owner_agent_deal_commission_ngn >= 0
       and owner_agent_deal_accepted_at is not null
       and (
         (owner_agent_deal_commission_type = 'percentage'
+          and owner_agent_deal_commission_rate_bps is not null
           and owner_agent_deal_commission_rate_bps between 1 and 10000
           and owner_agent_deal_fixed_amount_ngn is null)
         or
         (owner_agent_deal_commission_type = 'fixed'
+          and owner_agent_deal_fixed_amount_ngn is not null
           and owner_agent_deal_fixed_amount_ngn > 0
           and owner_agent_deal_commission_rate_bps is null)
       ))
@@ -106,6 +109,46 @@ drop trigger if exists z9_apply_owner_agent_deal_to_booking on public.bookings;
 create trigger z9_apply_owner_agent_deal_to_booking
   before insert on public.bookings
   for each row execute function public.apply_owner_agent_deal_to_booking();
+
+
+-- Booking-time deal terms are immutable. Changes require a new booking/offer,
+-- never a silent rewrite of an existing commercial agreement.
+create or replace function public.prevent_owner_agent_deal_snapshot_mutation()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if row(
+    new.owner_agent_deal_id,
+    new.owner_agent_deal_agent_id,
+    new.owner_agent_deal_commission_type,
+    new.owner_agent_deal_commission_rate_bps,
+    new.owner_agent_deal_fixed_amount_ngn,
+    new.owner_agent_deal_commission_ngn,
+    new.owner_agent_deal_accepted_at
+  ) is distinct from row(
+    old.owner_agent_deal_id,
+    old.owner_agent_deal_agent_id,
+    old.owner_agent_deal_commission_type,
+    old.owner_agent_deal_commission_rate_bps,
+    old.owner_agent_deal_fixed_amount_ngn,
+    old.owner_agent_deal_commission_ngn,
+    old.owner_agent_deal_accepted_at
+  ) then
+    raise exception 'Accepted owner-agent deal terms are immutable after booking creation.';
+  end if;
+  return new;
+end;
+$function$;
+
+drop trigger if exists booking_owner_agent_deal_snapshot_immutable on public.bookings;
+create trigger booking_owner_agent_deal_snapshot_immutable
+  before update on public.bookings
+  for each row execute function public.prevent_owner_agent_deal_snapshot_mutation();
+
+revoke all on function public.prevent_owner_agent_deal_snapshot_mutation() from public, anon;
 
 -- Extend the existing ledger's allowed entry types.
 alter table public.booking_payment_records
