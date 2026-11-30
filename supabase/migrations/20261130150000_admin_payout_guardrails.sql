@@ -46,6 +46,12 @@ begin
   end if;
 
   if next_payout_status in ('approved', 'paid')
+    and entry_row.beneficiary_user_id is not null
+    and not public.is_partner_payout_verified(entry_row.beneficiary_user_id) then
+    raise exception 'Complete HAMLET identity verification for this partner before approving or paying this payout.';
+  end if;
+
+  if next_payout_status in ('approved', 'paid')
     and not exists (
       select 1 from public.bookings b
       where b.id = entry_row.booking_id
