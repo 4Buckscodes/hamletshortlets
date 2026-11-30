@@ -331,7 +331,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
            )`,
         ),
       ),
-    ).rejects.toThrow(/row-level security/i);
+    ).rejects.toThrow(/permission denied for table properties|row-level security/i);
 
     // 2) Admin cannot directly UPDATE partner_applications bypassing review_partner_application RPC
     const appId = await asUser(db, guestBId, async tx => {
