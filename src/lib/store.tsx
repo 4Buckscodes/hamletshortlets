@@ -1921,7 +1921,7 @@ function reducer(state: DBState, action: Action): DBState {
         nextLedger = state.ledger.map(le => {
           if (
             le.bookingRef === b.ref &&
-            (le.type === 'closing_agent_commission' || le.type === 'referral_reward' || le.type === 'partner_commission') &&
+            (le.type === 'closing_agent_commission' || le.type === 'referral_reward' || le.type === 'partner_commission' || le.type === 'owner_agent_deal_commission') &&
             (le.payoutStatus === 'pending' || le.payoutStatus === 'approved')
           ) {
             reversals.push({
