@@ -1,7 +1,7 @@
 -- HAMLET hybrid commercial model: owner-defined agent deal offers.
--- This migration introduces the offer/acceptance workflow only. Booking pricing
--- and payment allocation remain on the existing v2 rules until the complete
--- booking snapshot + webhook + ledger cutover is implemented.
+-- This migration introduces the offer/acceptance workflow. The following
+-- 20261130143000 migration attaches accepted offers to new booking snapshots
+-- and the existing payment ledger. Existing bookings retain their stored terms.
 
 create table if not exists public.owner_agent_deal_offers (
   id uuid primary key default gen_random_uuid(),
@@ -190,4 +190,4 @@ revoke all on function public.accept_owner_agent_deal_offer(uuid) from public, a
 grant execute on function public.accept_owner_agent_deal_offer(uuid) to authenticated;
 
 comment on table public.owner_agent_deal_offers is
-  'Owner-defined agent commission offers. Acceptance is recorded separately; this table does not alter booking pricing until the hybrid cutover.';
+  'Owner-defined agent commission offers. Acceptance is recorded here and eligible new bookings snapshot the accepted terms through the follow-on hybrid booking migration.';
