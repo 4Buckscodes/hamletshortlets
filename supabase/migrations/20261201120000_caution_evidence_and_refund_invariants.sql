@@ -405,7 +405,7 @@ begin
     raise exception 'Refunds can only be recorded for cancelled, disputed, or no-show bookings.';
   end if;
 
-  max_refundable := greatest(booking_row.guest_total, booking_row.settlement_total_ngn) + booking_row.refundable_deposit;
+  max_refundable := booking_row.guest_total + booking_row.refundable_deposit;
   if refund_amount_naira is null or refund_amount_naira <= 0 or refund_amount_naira > max_refundable then
     raise exception 'Refund amount must be positive and cannot exceed booking total plus deposit (% NGN).', max_refundable;
   end if;
