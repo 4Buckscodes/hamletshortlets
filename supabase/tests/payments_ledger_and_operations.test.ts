@@ -1135,4 +1135,65 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
     });
   });
 
+
+  it('reconciles a guest payment record independently of beneficiary payout status and preserves its amount', async () => {
+    const booking = await createAcceptedBooking('HML-LEDGER-RECON-01', 2);
+    const payment = await sendWebhookRequest({
+      event: 'charge.success',
+      data: {
+        status: 'success',
+        reference: 'PSK_LEDGER_RECON_001',
+        amount: booking.guestTotal * 100,
+        fees: 2_000 * 100,
+        currency: 'NGN',
+        metadata: { booking_id: booking.id, booking_reference: booking.reference },
+      },
+    });
+    expect(payment.status).toBe(200);
+
+    const { rows } = await db.query<{ id: string; amount: number; payout_status: string; status: string }>(
+      `select id, amount, payout_status, status
+       from public.booking_payment_records
+       where booking_id = $1 and record_type = 'guest_charge'`,
+      [booking.id],
+    );
+    const guestCharge = rows[0];
+    expect(guestCharge.amount).toBe(booking.guestTotal);
+    expect(guestCharge.payout_status).toBe('not_applicable');
+
+    await expect(
+      asUser(db, ownerPartnerId, tx =>
+        tx.query(
+          `select public.reconcile_booking_payment_record($1::uuid, 'flagged', 'Provider statement mismatch')`,
+          [guestCharge.id],
+        ),
+      ),
+    ).rejects.toThrow(/Only active administrators can reconcile/i);
+
+    await asUser(db, adminId, tx =>
+      tx.query(
+        `select public.reconcile_booking_payment_record($1::uuid, 'flagged', 'Provider statement mismatch under review')`,
+        [guestCharge.id],
+      ),
+    );
+    await asUser(db, adminId, tx =>
+      tx.query(
+        `select public.reconcile_booking_payment_record($1::uuid, 'reconciled', 'Matched Paystack settlement statement PSK-001')`,
+        [guestCharge.id],
+      ),
+    );
+
+    const after = await db.query<{ amount: number; payout_status: string; status: string; note: string }>(
+      `select amount, payout_status, status, note
+       from public.booking_payment_records where id = $1`,
+      [guestCharge.id],
+    );
+    expect(after.rows[0]).toEqual({
+      amount: booking.guestTotal,
+      payout_status: 'not_applicable',
+      status: 'reconciled',
+      note: 'Matched Paystack settlement statement PSK-001',
+    });
+  });
+
 });
