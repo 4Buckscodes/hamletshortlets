@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { calculateHybridCommercial } from './hybrid-commercial';
 import { renderLlmFull, renderLlmMain } from './llm-discovery';
 import {
   APPROVED_OWNER_SERVICES_POLICY_COPY,
@@ -419,5 +420,78 @@ describe('Paystack local processing fee estimate', () => {
     expect(estimatePaystackLocalFee(0).estimatedFeeNgn).toBe(0);
     expect(estimatePaystackLocalFee(-100).estimatedFeeNgn).toBe(0);
     expect(estimatePaystackLocalFee(Number.NaN).estimatedFeeNgn).toBe(0);
+  });
+});
+
+
+describe('HAMLET hybrid commercial preview parity', () => {
+  it('matches SQL quote allocation for a standard closer and a distinct active direct referrer', () => {
+    const quote = calculateHybridCommercial({
+      ownerAccommodationNgn: 200_000,
+      mandatoryChargesNgn: 20_000,
+      refundableCautionDepositNgn: 80_000,
+      closingAgentId: 'closing-agent',
+      directReferrerId: 'direct-referrer',
+      eligibleDirectReferrer: true,
+    });
+
+    expect(quote.guestServiceFeeNgn).toBe(40_000);
+    expect(quote.guestStayTotalNgn).toBe(260_000);
+    expect(quote.guestPayableTotalNgn).toBe(340_000);
+    expect(quote.standardClosingAgentCommissionNgn).toBe(20_000);
+    expect(quote.directReferrerRewardNgn).toBe(5_000);
+    expect(quote.paymentReserveBudgetNgn).toBe(5_000);
+    expect(quote.hamletAllocationBeforeActualProcessingNgn).toBe(10_000);
+    expect(quote.ownerAccommodationProceedsNgn).toBe(200_000);
+  });
+
+  it('does not create a direct-referrer reward without a validated closing agent, matching the SQL booking trigger', () => {
+    const quote = calculateHybridCommercial({
+      ownerAccommodationNgn: 200_000,
+      directReferrerId: 'direct-referrer',
+      eligibleDirectReferrer: true,
+    });
+
+    expect(quote.standardClosingAgentCommissionNgn).toBe(0);
+    expect(quote.directReferrerRewardNgn).toBe(0);
+    expect(quote.paymentReserveBudgetNgn).toBe(5_000);
+    expect(quote.hamletAllocationBeforeActualProcessingNgn).toBe(35_000);
+  });
+
+  it('replaces the same agent standard closing allocation with an accepted owner-funded deal without stacking', () => {
+    const quote = calculateHybridCommercial({
+      ownerAccommodationNgn: 200_000,
+      closingAgentId: 'closing-agent',
+      eligibleDirectReferrer: true,
+      directReferrerId: 'direct-referrer',
+      ownerAgentDeal: {
+        id: 'accepted-deal',
+        agentId: 'closing-agent',
+        status: 'accepted',
+        commissionType: 'percentage',
+        commissionBps: 3_000,
+      },
+    });
+
+    expect(quote.ownerAgentCommissionNgn).toBe(60_000);
+    expect(quote.standardClosingAgentCommissionNgn).toBe(0);
+    expect(quote.directReferrerRewardNgn).toBe(5_000);
+    expect(quote.ownerAccommodationProceedsNgn).toBe(140_000);
+    expect(quote.guestServiceFeeNgn).toBe(40_000);
+  });
+
+  it('keeps the refundable caution deposit outside all commercial allocations', () => {
+    const withoutDeposit = calculateHybridCommercial({ ownerAccommodationNgn: 200_000 });
+    const withDeposit = calculateHybridCommercial({
+      ownerAccommodationNgn: 200_000,
+      refundableCautionDepositNgn: 80_000,
+    });
+
+    expect(withDeposit.guestPayableTotalNgn - withoutDeposit.guestPayableTotalNgn).toBe(80_000);
+    expect(withDeposit.guestServiceFeeNgn).toBe(withoutDeposit.guestServiceFeeNgn);
+    expect(withDeposit.hamletAllocationBeforeActualProcessingNgn).toBe(
+      withoutDeposit.hamletAllocationBeforeActualProcessingNgn,
+    );
+    expect(withDeposit.ownerTotalProceedsNgn).toBe(withoutDeposit.ownerTotalProceedsNgn);
   });
 });

@@ -6,6 +6,7 @@ on:
       - main
       - feat/nextjs-mobile-first-rebuild
       - feat/hamlet-v0-design-production-integration
+      - feat/hybrid-commercial-model
   pull_request:
     branches:
       - main
