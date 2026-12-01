@@ -36,8 +36,7 @@ On live `jopnnevqnwrpldrojmdu`, the first 14 repository migrations (`20261022120
 | `20261024100000_availability_referrals_pricing_fx_settlement.sql` | **Applied** | `20261024065745` |
 | `20261024140000_endpoint_bugfixes_and_ux_parity.sql` | **Applied** | `20261024073312` |
 | `20261024180000_hamlet_wayfinder_arrival_guidance.sql` | **Pending (Optional Feature)** | — |
-| `20261026100000_booking_overlap_rpc.sql` | **Pending (Superseded by `20261026120000`)** | — |
-| `20261026120000_nextjs_mvp_rpc_and_overlap_hardening.sql` | **Pending (Optional Helper RPC)** | — |
+| `20261026100000_booking_overlap_rpc.sql`, `20261026120000_nextjs_mvp_rpc_and_overlap_hardening.sql` | **Deleted 2026-12-01** (the `has_booking_overlap` helper was never deployed or used) | — |
 
 ---
 
@@ -45,7 +44,7 @@ On live `jopnnevqnwrpldrojmdu`, the first 14 repository migrations (`20261022120
 
 The mapping table above describes the state on 2026-10-26 and is kept for history. On 2026-11-28 the history table on `jopnnevqnwrpldrojmdu` was repaired to match the repository:
 
-- `supabase_migrations.schema_migrations` now holds one row per file in `supabase/migrations/`, under the **repository's version number**, except the three files that are intentionally still pending: `20261024180000` (Wayfinder), `20261026100000` and `20261026120000` (booking overlap).
+- `supabase_migrations.schema_migrations` now holds one row per file in `supabase/migrations/`, under the **repository's version number**, except the one file that is intentionally still pending: `20261024180000` (Wayfinder). The two booking-overlap files that were also pending at the time (`20261026100000`, `20261026120000`) were deleted on 2026-12-01: nothing called `has_booking_overlap` and the live trigger plus `get_unavailable_property_ids` already prevent double bookings.
 - 32 rows that production had recorded under its own timestamps were re-labelled in place (statements kept), 2 production-only hotfix rows (`20261118160927`, `20261118161928`) were removed, and 13 rows were added for migrations whose objects or end state already exist (the six `20261022*` bootstrap files and the seven superseded `20261028`–`20261031` referral files).
 - A full copy of the table from before the repair is kept in `supabase_migrations.history_repair_backup_20261128`.
 - Nothing in the schema, data or functions changed.
@@ -53,7 +52,7 @@ The mapping table above describes the state on 2026-10-26 and is kept for histor
 **Rules that keep it aligned**
 
 1. **Rename the file to the applied version.** Applying through the Supabase MCP or dashboard stamps the apply-time timestamp. Straight after applying, rename the repository file to that version (keep the name) and merge it, so the repository and `schema_migrations` agree.
-2. **Do not run `supabase db push` while pending files exist.** Until the Wayfinder and booking-overlap decisions are made, a push would deploy those three files. Run `npx supabase db push --dry-run` first and confirm it lists only what you intend.
+2. **Do not run `supabase db push` while pending files exist.** Until the Wayfinder decision is made, a push would deploy that file. Run `npx supabase db push --dry-run` first and confirm it lists only what you intend.
 3. **Do not run `supabase migration repair` for the old timestamps** (`20261023134953` etc.). Those versions no longer exist in the history table.
 4. **Check drift after any manual apply:** every file in `supabase/migrations/` except the pending ones should have a row with the same version in `supabase_migrations.schema_migrations`, and there should be no extra rows.
 
@@ -61,7 +60,7 @@ The mapping table above describes the state on 2026-10-26 and is kept for histor
 
 ## 3. Safe Procedure When Applying the Optional Pending Migrations
 
-When the owner approves enabling **Wayfinder Arrival Guides** (`20261024180000`) and the standalone `has_booking_overlap` helper (`20261026120000`):
+When the owner approves enabling **Wayfinder Arrival Guides** (`20261024180000`):
 
 1. **Take a manual Supabase Database Backup** in Supabase Dashboard (`Database → Backups`).
 2. **Verify local PGlite test suite passes**:
@@ -69,7 +68,7 @@ When the owner approves enabling **Wayfinder Arrival Guides** (`20261024180000`)
    npm test
    ```
 3. **History alignment is already done** (see the 2026-11-28 status update above). Do **not** repeat the old `migration repair` commands. Instead confirm there is no drift: every repository file except the pending ones has a `schema_migrations` row with the same version.
-4. **Dry-run first (`--dry-run`)** and confirm **only** `20261024180000`, `20261026100000`, and `20261026120000` are queued:
+4. **Dry-run first (`--dry-run`)** and confirm **only** `20261024180000` is queued:
    ```bash
    npx supabase db push --dry-run
    npx supabase db push
@@ -86,12 +85,12 @@ from pg_tables
 where schemaname = 'public'
 order by tablename;
 
--- 2. Confirm overlap RPC parity
+-- 2. Confirm the public availability RPC exists
 select proname, prosecdef
 from pg_proc p
 join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public'
-  and proname in ('has_booking_overlap', 'get_unavailable_property_ids');
+  and proname = 'get_unavailable_property_ids';
 
 -- 3. Confirm active FX reference rates
 select currency, ngn_per_unit, buffer_rate, is_active
@@ -102,5 +101,5 @@ from public.currency_exchange_rates;
 
 ## 5. Database Rollback Compatibility
 
-- Both `20261024180000` (Wayfinder tables + nullable `properties` columns) and `20261026120000` (`has_booking_overlap` function) are **strictly additive** — neither alters existing column types, drops constraints, nor changes `bookings` / `properties` RLS policies.
+- `20261024180000` (Wayfinder tables + nullable `properties` columns) is **strictly additive** — it does not alter existing column types, drop constraints, or change `bookings` / `properties` RLS policies.
 - Rolling back the frontend between Next.js (`hamletshortlets-jonn`) and Vite (`hamletshortlets`) requires **zero database rollback**.

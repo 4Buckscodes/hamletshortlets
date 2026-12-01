@@ -65,7 +65,7 @@ Keep `hamlet.rest` / `www.hamlet.rest` and production Supabase unchanged until a
 
 ### Gate 3 — Database Compatibility & Optional Migrations (`jopnnevqnwrpldrojmdu`)
 - [x] **Core Schema & RPC Compatibility Verified Live:** **Zero migrations are required before domain cutover.** All `17` tables have `RLS = true`, `currency_exchange_rates` has active `USD` (`1600`, `10%` buffer) and `GBP` (`2000`, `10%` buffer) rows, `admin_bootstrap_emails` includes `jfolawaley@gmail.com`, `submit_partner_property` & `update_and_resubmit_partner_property` already support `'draft'` listings, and `get_unavailable_property_ids` + `enforce_booking_request_integrity` already enforce transactional advisory locks and 2-hour hold overlap protection.
-- [ ] *(Optional Post-Backup Enhancement)*: If enabling **Wayfinder Arrival Guides** (`20261024180000`) and `has_booking_overlap` (`20261026120000`), follow the exact `supabase migration repair` procedure in `docs/DATABASE_RELEASE_CHECKLIST.md` first — **do not run raw `supabase db push` without repairing the 8 server-timestamped migration versions**.
+- [ ] *(Optional Post-Backup Enhancement)*: If enabling **Wayfinder Arrival Guides** (`20261024180000`), follow `docs/DATABASE_RELEASE_CHECKLIST.md` first — the migration history was repaired on 2026-11-28, so **do not run raw `supabase db push` without a `--dry-run` that lists only the migration you intend**.
 
 ### Gate 4 — Real Verified Lagos Inventory (`public.properties`)
 - Current live counts on `jopnnevqnwrpldrojmdu`:
