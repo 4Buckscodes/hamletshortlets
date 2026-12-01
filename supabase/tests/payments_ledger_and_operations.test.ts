@@ -759,4 +759,99 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
       expect(visibleAfterRevoke).toHaveLength(0);
     });
   });
+  describe('Owner-funded agent deal settlement and cancellation reconciliation', () => {
+    it('snapshots an accepted deal, nets owner accommodation proceeds, records mandatory charges and reverses the unpaid agent payable on cancellation', async () => {
+      const offer = await asUser(db, ownerPartnerId, async tx => {
+        const { rows } = await tx.query<{ id: string }>(
+          `insert into public.owner_agent_deal_offers (
+             property_id, created_by, target_agent_id, commission_type,
+             commission_rate_bps, terms_note, status
+           ) values ($1, $2::uuid, $3::uuid, 'percentage', 3000,
+             '30% owner-funded closing agreement for this test', 'open')
+           returning id`,
+          [approvedPropertyId, ownerPartnerId, cohostPartnerId],
+        );
+        return rows[0].id;
+      });
+
+      await asUser(db, cohostPartnerId, tx =>
+        tx.query(`select public.accept_owner_agent_deal_offer($1::uuid)`, [offer]),
+      );
+
+      const checkIn = addDays(baseDateIso, 12);
+      const checkOut = addDays(baseDateIso, 14);
+      const booking = await asUser(db, guestId, async tx => {
+        const { rows } = await tx.query<{
+          id: string;
+          reference: string;
+          guest_total: number;
+          accommodation_subtotal: number;
+          mandatory_total: number;
+          refundable_deposit: number;
+          owner_agent_deal_commission_ngn: number;
+          closing_agent_commission_ngn: number;
+        }>(
+          `insert into public.bookings (
+             reference, property_id, guest_id, check_in, check_out, guest_count,
+             closing_agent_id
+           ) values ('HML-HYBRID-LEDGER-01', $1, $2::uuid, $3::date, $4::date, 2, $5::uuid)
+           returning id, reference, guest_total, accommodation_subtotal, mandatory_total,
+             refundable_deposit, owner_agent_deal_commission_ngn, closing_agent_commission_ngn`,
+          [approvedPropertyId, guestId, checkIn, checkOut, cohostPartnerId],
+        );
+        return rows[0];
+      });
+
+      expect(booking.accommodation_subtotal).toBe(200_000);
+      expect(booking.mandatory_total).toBe(20_000);
+      expect(booking.guest_total).toBe(260_000);
+      expect(booking.refundable_deposit).toBe(80_000);
+      expect(booking.owner_agent_deal_commission_ngn).toBe(60_000);
+      expect(booking.closing_agent_commission_ngn).toBe(0);
+
+      await asUser(db, ownerPartnerId, tx =>
+        tx.query(`select public.transition_booking($1, 'awaiting_payment', 'Approved for payment')`, [booking.id]),
+      );
+
+      const paymentResponse = await sendWebhookRequest({
+        event: 'charge.success',
+        data: {
+          status: 'success',
+          reference: 'PSK_HYBRID_LEDGER_001',
+          amount: booking.guest_total * 100,
+          fees: 2_000 * 100,
+          currency: 'NGN',
+          metadata: { booking_id: booking.id, booking_reference: booking.reference },
+        },
+      });
+      expect(paymentResponse.status).toBe(200);
+
+      const ledger = await db.query<{ record_type: string; amount: number; payout_status: string }>(
+        `select record_type, amount, payout_status
+         from public.booking_payment_records
+         where booking_id = $1
+         order by record_type`,
+        [booking.id],
+      );
+      const byType = new Map(ledger.rows.map(row => [row.record_type, row]));
+      expect(byType.get('guest_charge')?.amount).toBe(260_000);
+      expect(byType.get('accommodation_revenue')?.amount).toBe(140_000);
+      expect(byType.get('mandatory_charges')?.amount).toBe(20_000);
+      expect(byType.get('owner_agent_deal_commission')?.amount).toBe(60_000);
+      expect(byType.get('owner_agent_deal_commission')?.payout_status).toBe('pending');
+      expect(byType.get('deposit_hold')?.amount).toBe(80_000);
+
+      await asUser(db, ownerPartnerId, tx =>
+        tx.query(`select public.transition_booking($1, 'cancelled', 'Test cancellation before stay')`, [booking.id]),
+      );
+
+      const reversed = await db.query<{ payout_status: string; status: string }>(
+        `select payout_status, status from public.booking_payment_records
+         where booking_id = $1 and record_type = 'owner_agent_deal_commission'`,
+        [booking.id],
+      );
+      expect(reversed.rows[0]).toEqual({ payout_status: 'reversed', status: 'reconciled' });
+    });
+  });
+
 });
