@@ -1123,6 +1123,29 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
       expect(stored.rows[0].status).toBe('inspection_pending');
       expect(stored.rows[0].evidence).toEqual([evidence]);
 
+      const orphanPath = `${booking.id}/orphan-upload.jpg`;
+      await asUser(db, ownerPartnerId, tx =>
+        tx.query(
+          `insert into storage.objects (bucket_id, name) values ('caution-evidence', $1)`,
+          [orphanPath],
+        ),
+      );
+      await asUser(db, ownerPartnerId, tx =>
+        tx.query(
+          `delete from storage.objects where bucket_id = 'caution-evidence' and name = $1`,
+          [orphanPath],
+        ),
+      );
+
+      await expect(
+        asUser(db, ownerPartnerId, tx =>
+          tx.query(
+            `delete from storage.objects where bucket_id = 'caution-evidence' and name = $1`,
+            [evidence.path],
+          ),
+        ),
+      ).rejects.toThrow(/row-level security|policy/i);
+
       await expect(
         asUser(db, ownerPartnerId, tx =>
           tx.query(
