@@ -541,6 +541,16 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         ),
       ).rejects.toThrow(/cannot exceed booking total plus deposit/i);
 
+      // A booking cannot be marked refunded until the external transfer reference exists.
+      await expect(
+        asUser(db, adminId, tx =>
+          tx.query(
+            `select public.record_booking_refund($1, $2, null, 'Refund reference intentionally omitted')`,
+            [booking.id, booking.guestTotal],
+          ),
+        ),
+      ).rejects.toThrow(/completed bank or payment-provider refund reference is required/i);
+
       // Valid refund updates booking to refunded, sets refund_status = processed, and logs refund ledger entry
       await asUser(db, adminId, tx =>
         tx.query(
@@ -577,6 +587,19 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         provider_reference: 'PSK_RFD_001',
         operator_name: 'Funmi Admin',
       });
+
+      // A webhook/operator replay with the same provider reference is idempotent.
+      await asUser(db, adminId, tx =>
+        tx.query(
+          `select public.record_booking_refund($1, $2, 'PSK_RFD_001', 'Full guest total refunded via Paystack reversal')`,
+          [booking.id, booking.guestTotal],
+        ),
+      );
+      const replayCount = await db.query<{ count: string }>(
+        `select count(*)::text as count from public.booking_payment_records where booking_id = $1 and record_type = 'refund'`,
+        [booking.id],
+      );
+      expect(Number(replayCount.rows[0].count)).toBe(1);
     });
   });
 
@@ -1012,6 +1035,249 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
       );
       expect(referralAfterRefund.rows[0].payout_status).toBe('reversed');
       expect(referralAfterRefund.rows[0].reversal_reason).toContain('refunded');
+    });
+  });
+
+
+  describe('Caution evidence custody and refund settlement invariants', () => {
+    it('stores private booking-scoped evidence, prevents evidence removal, and reconciles the exact refund/deduction split', async () => {
+      const booking = await createAcceptedBooking('HML-CAUTION-EVIDENCE-01', 2);
+      const payment = await sendWebhookRequest({
+        event: 'charge.success',
+        data: {
+          status: 'success',
+          reference: 'PSK_CAUTION_EVIDENCE_001',
+          amount: booking.guestTotal * 100,
+          fees: 2_000 * 100,
+          currency: 'NGN',
+          metadata: { booking_id: booking.id, booking_reference: booking.reference },
+        },
+      });
+      expect(payment.status).toBe(200);
+
+      const bucket = await db.query<{ public: boolean; file_size_limit: number }>(
+        `select public, file_size_limit from storage.buckets where id = 'caution-evidence'`,
+      );
+      expect(bucket.rows).toEqual([{ public: false, file_size_limit: 8_388_608 }]);
+
+      const evidence = {
+        path: `${booking.id}/inspection-photo-1.jpg`,
+        file_name: 'inspection-photo-1.jpg',
+        content_type: 'image/jpeg',
+        size_bytes: 256_000,
+        uploaded_by: ownerPartnerId,
+      };
+
+      await asUser(db, ownerPartnerId, tx =>
+        tx.query(
+          `insert into storage.objects (bucket_id, name)
+           values ('caution-evidence', $1)`,
+          [evidence.path],
+        ),
+      );
+
+      await expect(
+        asUser(db, ownerPartnerId, tx =>
+          tx.query(
+            `select public.transition_caution_deposit($1, 'inspection_pending', 0, 0, 'Inspection note with missing object.', null, null, $2::jsonb)`,
+            [booking.id, JSON.stringify([{ ...evidence, path: `${booking.id}/missing-photo.jpg` }])],
+          ),
+        ),
+      ).rejects.toThrow(/Uploaded caution evidence file was not found/i);
+
+      await asUser(db, ownerPartnerId, tx =>
+        tx.query(
+          `select public.transition_caution_deposit(
+             $1, 'inspection_pending', 0, 0, $2, null, null, $3::jsonb
+           )`,
+          [booking.id, 'Post-checkout inspection documented with timestamped photos.', JSON.stringify([evidence])],
+        ),
+      );
+
+      const guestEvidence = await asUser(db, guestId, tx =>
+        tx.query<{ name: string }>(
+          `select name from storage.objects where bucket_id = 'caution-evidence' and name = $1`,
+          [evidence.path],
+        ),
+      );
+      expect(guestEvidence.rows).toHaveLength(1);
+
+      const unrelatedGuestId = await createTestUser(db, {
+        email: 'unrelated-guest@hamlet.test',
+        fullName: 'Unrelated Guest',
+        role: 'guest',
+      });
+      const hiddenEvidence = await asUser(db, unrelatedGuestId, tx =>
+        tx.query<{ name: string }>(
+          `select name from storage.objects where bucket_id = 'caution-evidence' and name = $1`,
+          [evidence.path],
+        ),
+      );
+      expect(hiddenEvidence.rows).toHaveLength(0);
+
+      await expect(
+        asUser(db, guestId, tx =>
+          tx.query(
+            `insert into storage.objects (bucket_id, name)
+             values ('caution-evidence', $1)`,
+            [`${booking.id}/guest-forged.jpg`],
+          ),
+        ),
+      ).rejects.toThrow(/row-level security|policy/i);
+
+      const stored = await db.query<{ evidence: unknown; status: string }>(
+        `select evidence, status from public.booking_caution_deposits where booking_id = $1`,
+        [booking.id],
+      );
+      expect(stored.rows[0].status).toBe('inspection_pending');
+      expect(stored.rows[0].evidence).toEqual([evidence]);
+
+      const orphanPath = `${booking.id}/orphan-upload.jpg`;
+      await asUser(db, ownerPartnerId, tx =>
+        tx.query(
+          `insert into storage.objects (bucket_id, name) values ('caution-evidence', $1)`,
+          [orphanPath],
+        ),
+      );
+      await asUser(db, ownerPartnerId, tx =>
+        tx.query(
+          `delete from storage.objects where bucket_id = 'caution-evidence' and name = $1`,
+          [orphanPath],
+        ),
+      );
+
+      const linkedDelete = await asUser(db, ownerPartnerId, tx =>
+        tx.query<{ name: string }>(
+          `delete from storage.objects where bucket_id = 'caution-evidence' and name = $1 returning name`,
+          [evidence.path],
+        ),
+      );
+      expect(linkedDelete.rows).toHaveLength(0);
+
+      await expect(
+        asUser(db, ownerPartnerId, tx =>
+          tx.query(
+            `select public.transition_caution_deposit($1, 'inspection_pending', 0, 0, 'Inspection follow-up recorded.', null, null, '[]'::jsonb)`,
+            [booking.id],
+          ),
+        ),
+      ).rejects.toThrow(/Existing caution evidence cannot be removed/i);
+
+      await expect(
+        asUser(db, ownerPartnerId, tx =>
+          tx.query(
+            `select public.transition_caution_deposit($1, 'partially_refunded', 10_000, 70_000, 'Inspection complete.', 'Damaged linen replacement', 'BANK-REF-CAUTION-01', $2::jsonb)`,
+            [booking.id, JSON.stringify([evidence])],
+          ),
+        ),
+      ).rejects.toThrow(/final refund execution requires HAMLET admin/i);
+
+      await expect(
+        asUser(db, adminId, tx =>
+          tx.query(
+            `select public.transition_caution_deposit($1, 'refund_completed', 0, 70_000, 'Inspection complete.', null, 'BANK-REF-CAUTION-01', $2::jsonb)`,
+            [booking.id, JSON.stringify([evidence])],
+          ),
+        ),
+      ).rejects.toThrow(/completed full refund must return the entire deposit/i);
+
+      await asUser(db, adminId, tx =>
+        tx.query(
+          `select public.transition_caution_deposit($1, 'partially_refunded', 10_000, 70_000, 'Inspection complete; guest informed of deduction.', 'Damaged linen replacement supported by attached photos', 'BANK-REF-CAUTION-01', $2::jsonb)`,
+          [booking.id, JSON.stringify([evidence])],
+        ),
+      );
+
+      const finalDeposit = await db.query<{
+        status: string;
+        deducted_amount_ngn: number;
+        refunded_amount_ngn: number;
+        refund_reference: string;
+        evidence: unknown;
+      }>(
+        `select status, deducted_amount_ngn, refunded_amount_ngn, refund_reference, evidence
+         from public.booking_caution_deposits where booking_id = $1`,
+        [booking.id],
+      );
+      expect(finalDeposit.rows[0]).toEqual({
+        status: 'partially_refunded',
+        deducted_amount_ngn: 10_000,
+        refunded_amount_ngn: 70_000,
+        refund_reference: 'BANK-REF-CAUTION-01',
+        evidence: [evidence],
+      });
+
+      const cautionLedger = await db.query<{ record_type: string; amount: number }>(
+        `select record_type, amount from public.booking_payment_records
+         where booking_id = $1 and record_type in ('caution_deduction', 'caution_refund')
+         order by record_type`,
+        [booking.id],
+      );
+      expect(cautionLedger.rows).toEqual([
+        { record_type: 'caution_deduction', amount: 10_000 },
+        { record_type: 'caution_refund', amount: 70_000 },
+      ]);
+    });
+  });
+
+
+  it('reconciles a guest payment record independently of beneficiary payout status and preserves its amount', async () => {
+    const booking = await createAcceptedBooking('HML-LEDGER-RECON-01', 2);
+    const payment = await sendWebhookRequest({
+      event: 'charge.success',
+      data: {
+        status: 'success',
+        reference: 'PSK_LEDGER_RECON_001',
+        amount: booking.guestTotal * 100,
+        fees: 2_000 * 100,
+        currency: 'NGN',
+        metadata: { booking_id: booking.id, booking_reference: booking.reference },
+      },
+    });
+    expect(payment.status).toBe(200);
+
+    const { rows } = await db.query<{ id: string; amount: number; payout_status: string; status: string }>(
+      `select id, amount, payout_status, status
+       from public.booking_payment_records
+       where booking_id = $1 and record_type = 'guest_charge'`,
+      [booking.id],
+    );
+    const guestCharge = rows[0];
+    expect(guestCharge.amount).toBe(booking.guestTotal);
+    expect(guestCharge.payout_status).toBe('not_applicable');
+
+    await expect(
+      asUser(db, ownerPartnerId, tx =>
+        tx.query(
+          `select public.reconcile_booking_payment_record($1::uuid, 'flagged', 'Provider statement mismatch')`,
+          [guestCharge.id],
+        ),
+      ),
+    ).rejects.toThrow(/Only active administrators can reconcile/i);
+
+    await asUser(db, adminId, tx =>
+      tx.query(
+        `select public.reconcile_booking_payment_record($1::uuid, 'flagged', 'Provider statement mismatch under review')`,
+        [guestCharge.id],
+      ),
+    );
+    await asUser(db, adminId, tx =>
+      tx.query(
+        `select public.reconcile_booking_payment_record($1::uuid, 'reconciled', 'Matched Paystack settlement statement PSK-001')`,
+        [guestCharge.id],
+      ),
+    );
+
+    const after = await db.query<{ amount: number; payout_status: string; status: string; note: string }>(
+      `select amount, payout_status, status, note
+       from public.booking_payment_records where id = $1`,
+      [guestCharge.id],
+    );
+    expect(after.rows[0]).toEqual({
+      amount: booking.guestTotal,
+      payout_status: 'not_applicable',
+      status: 'reconciled',
+      note: 'Matched Paystack settlement statement PSK-001',
     });
   });
 

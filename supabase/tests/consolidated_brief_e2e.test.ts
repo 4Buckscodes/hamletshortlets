@@ -914,10 +914,33 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
         metadata: { booking_id: stayBId },
       },
     });
+    const cautionEvidence = [
+      {
+        path: `${stayBId}/lamp-damage.jpg`,
+        file_name: 'lamp-damage.jpg',
+        content_type: 'image/jpeg',
+        size_bytes: 180_000,
+        uploaded_by: adminId,
+      },
+      {
+        path: `${stayBId}/replacement-invoice.pdf`,
+        file_name: 'replacement-invoice.pdf',
+        content_type: 'application/pdf',
+        size_bytes: 95_000,
+        uploaded_by: adminId,
+      },
+    ];
+    await asUser(db, adminId, tx =>
+      tx.query(
+        `insert into storage.objects (bucket_id, name)
+         values ('caution-evidence', $1), ('caution-evidence', $2)`,
+        [cautionEvidence[0].path, cautionEvidence[1].path],
+      ),
+    );
     await asUser(db, adminId, tx =>
       tx.query(
         `select public.transition_caution_deposit($1, 'partially_refunded', 35000, 65000, 'Broken bedside lamp', 'Replacement invoice #INV-882 attached', 'TRF_CD_PART_02', $2::jsonb)`,
-        [stayBId, JSON.stringify(['photo://lamp-damage.jpg', 'invoice://INV-882.pdf'])],
+        [stayBId, JSON.stringify(cautionEvidence)],
       ),
     );
 

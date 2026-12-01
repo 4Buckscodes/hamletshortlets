@@ -7,6 +7,7 @@ on:
       - feat/nextjs-mobile-first-rebuild
       - feat/hamlet-v0-design-production-integration
       - feat/hybrid-commercial-model
+      - feat/ops-reconciliation-evidence
   pull_request:
     branches:
       - main
