@@ -189,6 +189,7 @@ export default function AdminSettlementsPage() {
     setBusy(true);
     setError('');
     setNotice('');
+    const uploadedPaths: string[] = [];
     try {
       const total = Number(selectedCaution.amount_ngn || 0);
       const isFinalRefund = ['partially_refunded', 'refund_completed'].includes(cautionStatus);
@@ -227,6 +228,7 @@ export default function AdminSettlementsPage() {
           upsert: false,
         });
         if (uploadError) throw new Error(`Could not upload ${file.name}: ${uploadError.message}`);
+        uploadedPaths.push(path);
         uploadedEvidence.push({
           path,
           file_name: file.name,
@@ -254,6 +256,10 @@ export default function AdminSettlementsPage() {
       setEvidenceFiles([]);
       await load();
     } catch (caught) {
+      if (uploadedPaths.length > 0) {
+        // Only unlinked uploads may be deleted; once the metadata RPC commits, evidence is immutable.
+        await db.storage.from('caution-evidence').remove(uploadedPaths).catch(() => undefined);
+      }
       setError(
         caught instanceof Error
           ? caught.message
