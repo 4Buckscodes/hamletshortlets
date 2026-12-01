@@ -141,7 +141,10 @@ export default function GuestBookingsPage() {
     deployed: boolean;
     ready: boolean;
     summary?: string;
-    steps?: Array<{ title?: string; instruction?: string }>;
+    details?: Array<{ label: string; text: string }>;
+    steps?: Array<{ heading?: string; instruction?: string }>;
+    codes?: Array<{ label: string; value: string }>;
+    codesUnlockAt?: string | null;
   } | null>(null);
 
   // Post-stay feedback drawer state
@@ -339,17 +342,63 @@ export default function GuestBookingsPage() {
       });
       return;
     }
+    // Shape returned by get_guest_booking_wayfinder (see migration 20261024180000).
     const payload = (data || {}) as {
-      available?: boolean;
-      guide?: { arrival_summary?: string };
-      steps?: Array<{ title?: string; instruction?: string }>;
+      guide_available?: boolean;
+      guide?: {
+        guest_introduction?: string | null;
+        entrance_instructions?: string | null;
+        security_desk_instructions?: string | null;
+        building_instructions?: string | null;
+        route_to_door?: string | null;
+        parking_or_dropoff_instructions?: string | null;
+        checkin_instructions?: string | null;
+        steps?: Array<{ heading?: string; instruction?: string }>;
+      } | null;
+      has_sensitive_codes?: boolean;
+      codes_unlocked?: boolean;
+      codes_unlock_at?: string | null;
+      secrets?: {
+        gate_access_code?: string | null;
+        building_access_code?: string | null;
+        lockbox_or_smartlock_code?: string | null;
+        wifi_network_name?: string | null;
+        wifi_password?: string | null;
+      } | null;
     };
+    const guide = payload.guide ?? null;
+    const detailFields: Array<[string, string | null | undefined]> = [
+      ['Getting in', guide?.entrance_instructions],
+      ['Security desk', guide?.security_desk_instructions],
+      ['The building', guide?.building_instructions],
+      ['To your door', guide?.route_to_door],
+      ['Parking and drop-off', guide?.parking_or_dropoff_instructions],
+      ['Check-in', guide?.checkin_instructions],
+    ];
+    // Access codes are shown only when the server says they are unlocked for this booking window.
+    const codesVisible = Boolean(payload.has_sensitive_codes && payload.codes_unlocked && payload.secrets);
+    const secrets = codesVisible ? payload.secrets : null;
+    const codeFields: Array<[string, string | null | undefined]> = [
+      ['Gate code', secrets?.gate_access_code],
+      ['Building code', secrets?.building_access_code],
+      ['Lockbox or smart-lock code', secrets?.lockbox_or_smartlock_code],
+      ['Wi-Fi network', secrets?.wifi_network_name],
+      ['Wi-Fi password', secrets?.wifi_password],
+    ];
     setWayfinderState({
       loading: false,
       deployed: true,
-      ready: Boolean(payload.available),
-      summary: payload.guide?.arrival_summary,
-      steps: payload.steps || [],
+      ready: Boolean(payload.guide_available),
+      summary: guide?.guest_introduction ?? undefined,
+      details: detailFields
+        .filter((f): f is [string, string] => Boolean(f[1]?.trim()))
+        .map(([label, text]) => ({ label, text })),
+      steps: guide?.steps ?? [],
+      codes: codeFields
+        .filter((f): f is [string, string] => Boolean(f[1]?.trim()))
+        .map(([label, value]) => ({ label, value })),
+      codesUnlockAt:
+        payload.has_sensitive_codes && !payload.codes_unlocked ? payload.codes_unlock_at ?? null : null,
     });
   }
 
@@ -658,15 +707,41 @@ export default function GuestBookingsPage() {
                   {wayfinderState.summary}
                 </p>
               )}
+              {wayfinderState.details && wayfinderState.details.length > 0 && (
+                <dl className="space-y-2 text-sm text-ink-700">
+                  {wayfinderState.details.map(item => (
+                    <div key={item.label}>
+                      <dt className="font-bold text-ink-900">{item.label}</dt>
+                      <dd className="m-0">{item.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
               {wayfinderState.steps && wayfinderState.steps.length > 0 && (
                 <ol className="space-y-2.5 pl-5 text-sm text-ink-700">
                   {wayfinderState.steps.map((st, idx) => (
                     <li key={idx}>
-                      <strong>{st.title || `Step ${idx + 1}`}:</strong>{' '}
+                      <strong>{st.heading || `Step ${idx + 1}`}:</strong>{' '}
                       {st.instruction || ''}
                     </li>
                   ))}
                 </ol>
+              )}
+              {wayfinderState.codes && wayfinderState.codes.length > 0 && (
+                <dl className="space-y-1.5 rounded-2xl border border-ink-200 bg-paper p-4 text-sm text-ink-700">
+                  {wayfinderState.codes.map(item => (
+                    <div key={item.label} className="flex justify-between gap-4">
+                      <dt className="font-bold text-ink-900">{item.label}</dt>
+                      <dd className="m-0 font-mono">{item.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {wayfinderState.codesUnlockAt && (
+                <p className="m-0 text-xs text-ink-600">
+                  Access codes unlock shortly before check-in
+                  {' '}({new Date(wayfinderState.codesUnlockAt).toLocaleString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' })}).
+                </p>
               )}
             </div>
           )}
