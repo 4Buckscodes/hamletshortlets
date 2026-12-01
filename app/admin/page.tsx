@@ -17,6 +17,8 @@ export default function AdminOverviewPage() {
     activeBookings: 0,
     openIssues: 0,
     pendingLedger: 0,
+    flaggedLedger: 0,
+    cautionReviews: 0,
   });
   const [sweeping, setSweeping] = useState(false);
   const [notice, setNotice] = useState('');
@@ -47,7 +49,7 @@ export default function AdminOverviewPage() {
     }
     setAllowed(true);
 
-    const [propPending, propLive, partnerPending, bookingsActive, issuesOpen, ledgerPending] =
+    const [propPending, propLive, partnerPending, bookingsActive, issuesOpen, ledgerPending, ledgerFlagged, cautionReviews] =
       await Promise.all([
         db
           .from('properties')
@@ -73,6 +75,14 @@ export default function AdminOverviewPage() {
           .from('booking_payment_records')
           .select('id', { count: 'exact', head: true })
           .eq('payout_status', 'pending'),
+        db
+          .from('booking_payment_records')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'flagged'),
+        db
+          .from('booking_caution_deposits')
+          .select('id', { count: 'exact', head: true })
+          .in('status', ['due', 'received', 'inspection_pending', 'disputed']),
       ]);
 
     setCounts({
@@ -82,6 +92,8 @@ export default function AdminOverviewPage() {
       activeBookings: bookingsActive.count || 0,
       openIssues: issuesOpen.count || 0,
       pendingLedger: ledgerPending.count || 0,
+      flaggedLedger: ledgerFlagged.count || 0,
+      cautionReviews: cautionReviews.count || 0,
     });
     setLoading(false);
   }, [db]);
@@ -222,6 +234,15 @@ export default function AdminOverviewPage() {
                 <p className="m-0 mt-1 text-xs text-ink-500">
                   Pending reconciliation
                 </p>
+              </Link>
+
+              <Link
+                href="/admin/settlements"
+                className={`hm-admin-tile ${counts.flaggedLedger > 0 || counts.cautionReviews > 0 ? 'hm-admin-tile-attention' : ''}`}
+              >
+                <span className="hm-label">Payment exceptions & caution reviews</span>
+                <p className="hm-money m-0 mt-2 text-3xl font-extrabold text-ink-900">{counts.flaggedLedger + counts.cautionReviews}</p>
+                <p className="m-0 mt-1 text-xs text-ink-500">{counts.flaggedLedger} flagged payments · {counts.cautionReviews} deposits to review</p>
               </Link>
 
               <Link
