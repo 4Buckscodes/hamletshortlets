@@ -67,6 +67,16 @@ create table if not exists storage.buckets (
   file_size_limit bigint,
   allowed_mime_types text[]
 );
+create or replace function storage.foldername(object_name text)
+returns text[]
+language sql
+immutable
+as $
+  select case
+    when position('/' in object_name) = 0 then array[]::text[]
+    else (string_to_array(object_name, '/'))[1:array_length(string_to_array(object_name, '/'), 1) - 1]
+  end;
+$;
 create table if not exists storage.objects (
   id uuid primary key default gen_random_uuid(),
   bucket_id text not null references storage.buckets(id),
