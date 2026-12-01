@@ -26,6 +26,7 @@ type AdminBooking = {
   guest_total: number;
   refundable_deposit: number;
   status: string;
+  refund_status: string;
   payment_reference: string | null;
   properties?: { title?: string; area?: string } | null;
   profiles?: { full_name?: string; phone?: string } | null;
@@ -46,7 +47,8 @@ export default function AdminBookingsPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [query, setQuery] = useState('');
-  const visibleItems = items.filter(b => !query.trim() || JSON.stringify(b).toLowerCase().includes(query.trim().toLowerCase()));
+  const [refundOnly, setRefundOnly] = useState(false);
+  const visibleItems = items.filter(b => (!refundOnly || b.refund_status === 'pending_review') && (!query.trim() || JSON.stringify(b).toLowerCase().includes(query.trim().toLowerCase())));
 
   const load = useCallback(async () => {
     if (!db) {
@@ -75,7 +77,7 @@ export default function AdminBookingsPage() {
     const { data, error: queryError } = await db
       .from('bookings')
       .select(
-        'id,reference,property_id,check_in,check_out,guest_count,accommodation_subtotal,guest_total,refundable_deposit,status,payment_reference,properties(title,area),profiles!bookings_guest_id_fkey(full_name,phone)',
+        'id,reference,property_id,check_in,check_out,guest_count,accommodation_subtotal,guest_total,refundable_deposit,status,refund_status,payment_reference,properties(title,area),profiles!bookings_guest_id_fkey(full_name,phone)',
       )
       .order('created_at', { ascending: false });
 
@@ -102,6 +104,9 @@ export default function AdminBookingsPage() {
     setNotice('');
     try {
       if (mode === 'refund') {
+        if (selected.refund_status !== 'pending_review') {
+          throw new Error('This booking is not in the refund-review queue. Review the cancellation/dispute status before recording a completed refund.');
+        }
         if (refundAmount <= 0 || note.trim().length < 8 || refundRef.trim().length < 4) {
           throw new Error(
             'Enter a positive NGN refund amount, an 8-character explanation, and the completed bank / Paystack refund reference.',
@@ -173,6 +178,10 @@ export default function AdminBookingsPage() {
               <span className="hm-field-label">Search bookings</span>
               <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Name, email, reference…" className="hm-input" />
             </label>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => setRefundOnly(false)} className={`secondary-button min-h-[38px] ${!refundOnly ? 'border-ink-900' : ''}`}>All bookings ({items.length})</button>
+              <button type="button" onClick={() => setRefundOnly(true)} className={`secondary-button min-h-[38px] ${refundOnly ? 'border-ink-900' : ''}`}>Refunds awaiting action ({items.filter(b => b.refund_status === 'pending_review').length})</button>
+            </div>
             {visibleItems.length === 0 && <p className="hm-meta">No bookings match that search.</p>}
             {visibleItems.map(b => (
               <article
@@ -192,6 +201,8 @@ export default function AdminBookingsPage() {
 
                 <div className="flex items-center gap-2.5">
                   <StatusPill tone={statusEntry(b.status).tone}>{statusEntry(b.status).label}</StatusPill>
+                  {b.refund_status === 'pending_review' && <StatusPill tone="warning">Refund review</StatusPill>}
+                  {b.refund_status === 'processed' && <StatusPill tone="success">Refund processed</StatusPill>}
                   <button
                     type="button"
                     onClick={() => {
@@ -199,6 +210,7 @@ export default function AdminBookingsPage() {
                       setMode('transition');
                       setNextStatus('checking');
                       setRefundAmount(Number(b.guest_total || 0));
+                      setRefundRef('');
                       setNote('');
                     }}
                     className="secondary-button min-h-[40px]"
@@ -240,8 +252,10 @@ export default function AdminBookingsPage() {
                 </button>
                 <button
                   type="button"
+                  disabled={selected.refund_status !== 'pending_review'}
+                  title={selected.refund_status !== 'pending_review' ? 'This booking is not awaiting a refund decision' : undefined}
                   onClick={() => setMode('refund')}
-                  className={`min-h-[40px] flex-1 cursor-pointer rounded-full text-xs font-bold ${
+                  className={`min-h-[40px] flex-1 cursor-pointer rounded-full text-xs font-bold disabled:cursor-not-allowed disabled:opacity-40 ${
                     mode === 'refund' ? 'bg-white text-ink-900 shadow-xs' : 'text-ink-600'
                   }`}
                 >
@@ -274,7 +288,7 @@ export default function AdminBookingsPage() {
               ) : (
                 <>
                   <p className="m-0 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
-                    <strong>Reconciliation notice:</strong> Updates ledger and reverses unpaid commissions. Process external Paystack/bank transfer separately.
+                    <strong>Refund review:</strong> This booking is awaiting a refund decision. Process the external Paystack/bank transfer first; only then record its reference here. The database reverses eligible unpaid commissions.
                   </p>
                   <FormField label="Refund amount (NGN)">
                     {fieldProps => (
