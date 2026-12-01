@@ -87,7 +87,7 @@ export default function AdminOverviewPage() {
         db
           .from('bookings')
           .select('id', { count: 'exact', head: true })
-          .eq('refund_status', 'pending_review'),
+          .or('refund_status.eq.pending_review,status.eq.no_show'),
       ]);
 
     setCounts({
@@ -255,9 +255,9 @@ export default function AdminOverviewPage() {
                 href="/admin/bookings"
                 className={`hm-admin-tile ${counts.refundsPending > 0 ? 'hm-admin-tile-attention' : ''}`}
               >
-                <span className="hm-label">Booking refunds awaiting action</span>
+                <span className="hm-label">Refund / no-show reviews</span>
                 <p className="hm-money m-0 mt-2 text-3xl font-extrabold text-ink-900">{counts.refundsPending}</p>
-                <p className="m-0 mt-1 text-xs text-ink-500">Review cancellation and dispute refunds</p>
+                <p className="m-0 mt-1 text-xs text-ink-500">Review cancellations, disputes and no-shows</p>
               </Link>
 
               <Link
