@@ -250,3 +250,71 @@ revoke all on function public.transition_caution_deposit(text, text, integer, in
   from public, anon;
 grant execute on function public.transition_caution_deposit(text, text, integer, integer, text, text, text, jsonb)
   to authenticated;
+
+
+-- Ledger reconciliation is separate from payout approval/payment.
+-- This RPC never changes a financial amount or a beneficiary payout status.
+create or replace function public.reconcile_booking_payment_record(
+  target_entry_id uuid,
+  next_status text,
+  reconciliation_note text
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  actor_id uuid := (select auth.uid());
+  entry_row public.booking_payment_records%rowtype;
+  clean_note text := nullif(btrim(coalesce(reconciliation_note, '')), '');
+begin
+  if actor_id is null or not public.has_role('admin') or not public.is_account_active() then
+    raise exception 'Only active administrators can reconcile payment ledger records.';
+  end if;
+
+  if next_status not in ('recorded', 'pending', 'flagged', 'reconciled') then
+    raise exception 'Unsupported ledger reconciliation status %.', next_status;
+  end if;
+
+  if length(coalesce(clean_note, '')) < 8 then
+    raise exception 'A reconciliation note of at least 8 characters is required.';
+  end if;
+
+  select * into entry_row
+  from public.booking_payment_records
+  where id = target_entry_id
+  for update;
+
+  if not found then
+    raise exception 'Payment ledger record not found.';
+  end if;
+
+  if entry_row.status = 'settled' then
+    raise exception 'Settled ledger records are immutable; record a separately audited adjustment.';
+  end if;
+
+  if next_status = 'reconciled' and entry_row.variance <> 0
+    and clean_note is null then
+    raise exception 'A documented explanation is required to reconcile a record with a payment variance.';
+  end if;
+
+  update public.booking_payment_records
+  set status = next_status,
+      note = clean_note,
+      updated_at = now()
+  where id = target_entry_id;
+
+  insert into public.admin_audit_log (actor_id, actor_role, action, target, detail)
+  values (
+    actor_id, 'admin', 'ledger_' || next_status, entry_row.booking_id,
+    entry_row.record_type || ' (' || entry_row.amount || ' NGN) reconciliation → ' || next_status
+      || '; variance: ' || entry_row.variance || ' NGN; note: ' || clean_note
+  );
+end;
+$$;
+
+revoke all on function public.reconcile_booking_payment_record(uuid, text, text)
+  from public, anon;
+grant execute on function public.reconcile_booking_payment_record(uuid, text, text)
+  to authenticated;
