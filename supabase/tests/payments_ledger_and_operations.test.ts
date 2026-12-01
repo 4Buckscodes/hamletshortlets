@@ -541,6 +541,16 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         ),
       ).rejects.toThrow(/cannot exceed booking total plus deposit/i);
 
+      // A booking cannot be marked refunded until the external transfer reference exists.
+      await expect(
+        asUser(db, adminId, tx =>
+          tx.query(
+            `select public.record_booking_refund($1, $2, null, 'Refund reference intentionally omitted')`,
+            [booking.id, booking.guestTotal],
+          ),
+        ),
+      ).rejects.toThrow(/completed bank or payment-provider refund reference is required/i);
+
       // Valid refund updates booking to refunded, sets refund_status = processed, and logs refund ledger entry
       await asUser(db, adminId, tx =>
         tx.query(
@@ -577,6 +587,19 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         provider_reference: 'PSK_RFD_001',
         operator_name: 'Funmi Admin',
       });
+
+      // A webhook/operator replay with the same provider reference is idempotent.
+      await asUser(db, adminId, tx =>
+        tx.query(
+          `select public.record_booking_refund($1, $2, 'PSK_RFD_001', 'Full guest total refunded via Paystack reversal')`,
+          [booking.id, booking.guestTotal],
+        ),
+      );
+      const replayCount = await db.query<{ count: string }>(
+        `select count(*)::text as count from public.booking_payment_records where booking_id = $1 and record_type = 'refund'`,
+        [booking.id],
+      );
+      expect(Number(replayCount.rows[0].count)).toBe(1);
     });
   });
 
