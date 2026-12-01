@@ -22,6 +22,7 @@ on:
       - feat/locked-referrals-and-static-hero
       - fix/pr39-referral-regressions
       - feat/hamlet-v0-design-production-integration
+      - feat/hybrid-commercial-model
   workflow_dispatch:
 
 permissions:
