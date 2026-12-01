@@ -6,6 +6,8 @@ import { LondonLekki } from "./videos/LondonLekki";
 import { AgentEarn } from "./videos/AgentEarn";
 import { AgentNetwork } from "./videos/AgentNetwork";
 import { FPS } from "./anim";
+import { Still } from "remotion";
+import { Post } from "./social/Posts";
 import { Lab } from "./pro/Lab";
 import { OwnerExplainer } from "./explain/OwnerExplainer";
 import { ManagerExplainer } from "./explain/ManagerExplainer";
@@ -39,6 +41,9 @@ export const RemotionRoot: React.FC = () => (
       <Composition id="GuestExplainer" component={GuestExplainer} {...V} durationInFrames={totalFrames("explainGuest")} />
       <Composition id="AgentExplainer" component={AgentExplainer} {...V} durationInFrames={totalFrames("explainAgent")} />
       <Composition id="HoratioExplainer" component={HoratioExplainer} {...V} durationInFrames={totalFrames("explainHoratio")} />
+    </Folder>
+    <Folder name="Instagram-grid">
+      {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <Still key={n} id={`IGPost${n}`} component={Post} width={1080} height={1350} defaultProps={{ n }} />)}
     </Folder>
     <Composition id="Lab" component={Lab} {...V} durationInFrames={60} />
     <Folder name="Earlier">
