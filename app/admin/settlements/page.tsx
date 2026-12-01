@@ -47,6 +47,9 @@ type CautionRow = {
   refunded_amount_ngn: number;
   status: string;
   inspection_notes: string | null;
+  collection_reference: string | null;
+  refund_reference: string | null;
+  decision_at: string | null;
   evidence: CautionEvidence[];
 };
 
@@ -70,6 +73,8 @@ export default function AdminSettlementsPage() {
   const [evidenceFiles, setEvidenceFiles] = useState<File[]>([]);
   const [ledgerFilter, setLedgerFilter] = useState('all');
   const [ledgerSearch, setLedgerSearch] = useState('');
+  const [cautionFilter, setCautionFilter] = useState('all');
+  const [cautionSearch, setCautionSearch] = useState('');
 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -111,7 +116,7 @@ export default function AdminSettlementsPage() {
       db
         .from('booking_caution_deposits')
         .select(
-          'id,booking_id,amount_ngn,deducted_amount_ngn,refunded_amount_ngn,status,inspection_notes,evidence,bookings(reference)',
+          'id,booking_id,amount_ngn,deducted_amount_ngn,refunded_amount_ngn,status,inspection_notes,collection_reference,refund_reference,decision_at,evidence,bookings(reference)',
         )
         .order('created_at', { ascending: false })
         .limit(50),
@@ -364,9 +369,15 @@ export default function AdminSettlementsPage() {
               <h2 className="serif m-0 text-2xl font-medium text-ink-900">
                 Refundable caution deposits ({cautions.length})
               </h2>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <input aria-label="Search caution deposits" value={cautionSearch} onChange={e => setCautionSearch(e.target.value)} placeholder="Search booking or payment reference" className={FIELD_INPUT_CLASS + ' min-w-[220px] flex-1'} />
+                <select aria-label="Filter caution deposits" value={cautionFilter} onChange={e => setCautionFilter(e.target.value)} className={FIELD_INPUT_CLASS + ' sm:w-56'}>
+                  <option value="all">All deposit statuses</option><option value="due">Due</option><option value="received">Received</option><option value="inspection_pending">Inspection pending</option><option value="refund_approved">Refund approved</option><option value="disputed">Disputed</option><option value="partially_refunded">Partially refunded</option><option value="refund_completed">Refund completed</option>
+                </select>
+              </div>
               {cautions.length > 0 ? (
                 <div className="mt-4 divide-y divide-ink-100 text-xs">
-                  {cautions.map(c => (
+                  {cautions.filter(c => (cautionFilter === 'all' || c.status === cautionFilter) && (!cautionSearch.trim() || [c.bookings?.reference, c.booking_id, c.collection_reference, c.refund_reference].some(value => String(value || '').toLowerCase().includes(cautionSearch.trim().toLowerCase())))).map(c => (
                     <div
                       key={c.id}
                       className="flex flex-wrap items-center justify-between gap-3 py-3.5"
@@ -377,8 +388,8 @@ export default function AdminSettlementsPage() {
                         </strong>{' '}
                         · Deposit: ₦{Number(c.amount_ngn || 0).toLocaleString('en-NG')}
                         <p className="m-0 mt-0.5 text-ink-500">
-                          Status: <strong>{statusEntry(c.status).label}</strong> · Deducted: ₦
-                          {Number(c.deducted_amount_ngn || 0).toLocaleString('en-NG')}
+                          Status: <strong>{statusEntry(c.status).label}</strong> · Deducted: ₦{Number(c.deducted_amount_ngn || 0).toLocaleString('en-NG')} · Refunded: ₦{Number(c.refunded_amount_ngn || 0).toLocaleString('en-NG')}
+                          <br />Evidence: {c.evidence?.length || 0} file(s){c.refund_reference ? ` · Refund ref: ${c.refund_reference}` : ''}
                         </p>
                       </div>
                       <button
