@@ -48,7 +48,27 @@ with check (
   )
 );
 
--- No UPDATE or DELETE policy is intentionally provided: evidence is append-only.
+-- Linked evidence cannot be deleted. Unlinked uploads may be removed by an authorised operator
+-- if the metadata RPC fails, preventing abandoned private files from accumulating.
+drop policy if exists "Caution evidence cleanup for unlinked uploads" on storage.objects;
+create policy "Caution evidence cleanup for unlinked uploads"
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'caution-evidence'
+  and (select public.is_account_active())
+  and exists (
+    select 1
+    from public.booking_caution_deposits d
+    where d.booking_id = split_part(name, '/', 1)
+      and (
+        public.can_manage_property(d.property_id)
+        or public.has_role('admin')
+      )
+      and not (coalesce(d.evidence, '[]'::jsonb) @> jsonb_build_array(jsonb_build_object('path', name)))
+  )
+);
+
+-- Linked evidence remains append-only: no UPDATE policy is provided.
 create or replace function public.transition_caution_deposit(
   target_booking_id text,
   next_status text,
