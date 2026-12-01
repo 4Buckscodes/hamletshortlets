@@ -203,8 +203,8 @@ export default function AdminBookingsPage() {
 
                 <div className="flex items-center gap-2.5">
                   <StatusPill tone={statusEntry(b.status).tone}>{statusEntry(b.status).label}</StatusPill>
-                  {isRefundReview(b) && <StatusPill tone="warning">{b.status === 'no_show' ? 'No-show review' : 'Refund review'}</StatusPill>}
-                  {b.refund_status === 'processed' && <StatusPill tone="success">Refund processed</StatusPill>}
+                  {isRefundReview(b) && <StatusPill tone="warn">{b.status === 'no_show' ? 'No-show review' : 'Refund review'}</StatusPill>}
+                  {b.refund_status === 'processed' && <StatusPill tone="ok">Refund processed</StatusPill>}
                   <button
                     type="button"
                     onClick={() => {
