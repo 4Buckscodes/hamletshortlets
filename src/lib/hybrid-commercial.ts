@@ -152,8 +152,13 @@ export function calculateHybridCommercial(input: HybridCommercialInput): HybridC
     Boolean(input.closingAgentId) &&
     Boolean(input.directReferrerId) &&
     input.closingAgentId === input.directReferrerId;
+  // SQL quote integrity only attributes a direct referrer to a validated closing agent.
+  // Keep the preview engine identical: a referrer ID alone must never create a reward.
   const directReferrerRewardNgn =
-    input.eligibleDirectReferrer && input.directReferrerId && !sameReferrerAndCloser
+    hasClosingAgent &&
+    input.eligibleDirectReferrer &&
+    input.directReferrerId &&
+    !sameReferrerAndCloser
       ? applyBps(base, directReferrerBps)
       : 0;
 
