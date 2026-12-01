@@ -942,7 +942,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
       expect(beforeTypes.get('guest_charge')?.amount).toBe(260_000);
       expect(beforeTypes.get('accommodation_revenue')?.amount).toBe(200_000);
       expect(beforeTypes.get('mandatory_charges')?.amount).toBe(20_000);
-      expect(beforeTypes.get('partner_commission')?.amount).toBe(20_000);
+      expect(beforeTypes.get('closing_agent_commission')?.amount).toBe(20_000);
       expect(beforeTypes.get('deposit_hold')?.amount).toBe(80_000);
       expect(beforeTypes.has('referral_reward')).toBe(false);
 
@@ -985,7 +985,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         `select record_type, amount, payout_status
          from public.booking_payment_records
          where booking_id = $1
-           and record_type in ('partner_commission', 'referral_reward', 'commission_reversal', 'referral_reversal', 'deposit_hold')
+           and record_type in ('closing_agent_commission', 'referral_reward', 'commission_reversal', 'referral_reversal', 'deposit_hold')
          order by record_type`,
         [booking.id],
       );
