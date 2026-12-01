@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { PartnerNav } from '../../partner-nav';
 import PropertySubmissionForm from './property-submission-form';
@@ -27,6 +28,13 @@ export default function NewPropertySubmissionPage() {
         </div>
 
         <div className="mt-8 max-w-3xl">
+          <p className="mb-4 text-sm text-ink-700">
+            Managing many properties?{' '}
+            <Link href="/partners/properties/import" className="hm-link">
+              Import them from a spreadsheet
+            </Link>
+            .
+          </p>
           <PropertySubmissionForm />
         </div>
       </main>
