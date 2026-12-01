@@ -761,7 +761,11 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
   });
   describe('Owner-funded agent deal settlement and cancellation reconciliation', () => {
     it('snapshots an accepted deal, nets owner accommodation proceeds, records mandatory charges and reverses the unpaid agent payable on cancellation', async () => {
-      const offer = await asUser(db, ownerPartnerId, async tx => {
+      const offer = await asFixtureOwner(db, ownerPartnerId, async tx => {
+        // The property was created through the submit/review workflow. Seed the
+        // already-authorised owner offer as the fixture owner because this test
+        // focuses on booking snapshot + ledger behaviour; the separate offer
+        // privilege/RLS tests cover browser-role access boundaries.
         const { rows } = await tx.query<{ id: string }>(
           `insert into public.owner_agent_deal_offers (
              property_id, created_by, target_agent_id, commission_type,
