@@ -1015,4 +1015,124 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
     });
   });
 
+
+  describe('Caution evidence custody and refund settlement invariants', () => {
+    it('stores private booking-scoped evidence, prevents evidence removal, and reconciles the exact refund/deduction split', async () => {
+      const booking = await createAcceptedBooking('HML-CAUTION-EVIDENCE-01', 2);
+      const payment = await sendWebhookRequest({
+        event: 'charge.success',
+        data: {
+          status: 'success',
+          reference: 'PSK_CAUTION_EVIDENCE_001',
+          amount: booking.guestTotal * 100,
+          fees: 2_000 * 100,
+          currency: 'NGN',
+          metadata: { booking_id: booking.id, booking_reference: booking.reference },
+        },
+      });
+      expect(payment.status).toBe(200);
+
+      const bucket = await db.query<{ public: boolean; file_size_limit: number }>(
+        `select public, file_size_limit from storage.buckets where id = 'caution-evidence'`,
+      );
+      expect(bucket.rows).toEqual([{ public: false, file_size_limit: 8_388_608 }]);
+
+      const evidence = {
+        path: `${booking.id}/inspection-photo-1.jpg`,
+        file_name: 'inspection-photo-1.jpg',
+        content_type: 'image/jpeg',
+        size_bytes: 256_000,
+        uploaded_by: ownerPartnerId,
+      };
+
+      await asUser(db, ownerPartnerId, tx =>
+        tx.query(
+          `insert into storage.objects (bucket_id, name)
+           values ('caution-evidence', $1)`,
+          [evidence.path],
+        ),
+      );
+
+      await asUser(db, ownerPartnerId, tx =>
+        tx.query(
+          `select public.transition_caution_deposit(
+             $1, 'inspection_pending', 0, 0, $2, null, null, $3::jsonb
+           )`,
+          [booking.id, 'Post-checkout inspection documented with timestamped photos.', JSON.stringify([evidence])],
+        ),
+      );
+
+      const stored = await db.query<{ evidence: unknown; status: string }>(
+        `select evidence, status from public.booking_caution_deposits where booking_id = $1`,
+        [booking.id],
+      );
+      expect(stored.rows[0].status).toBe('inspection_pending');
+      expect(stored.rows[0].evidence).toEqual([evidence]);
+
+      await expect(
+        asUser(db, ownerPartnerId, tx =>
+          tx.query(
+            `select public.transition_caution_deposit($1, 'inspection_pending', 0, 0, 'Inspection follow-up recorded.', null, null, '[]'::jsonb)`,
+            [booking.id],
+          ),
+        ),
+      ).rejects.toThrow(/Existing caution evidence cannot be removed/i);
+
+      await expect(
+        asUser(db, ownerPartnerId, tx =>
+          tx.query(
+            `select public.transition_caution_deposit($1, 'partially_refunded', 10_000, 70_000, 'Inspection complete.', 'Damaged linen replacement', 'BANK-REF-CAUTION-01', $2::jsonb)`,
+            [booking.id, JSON.stringify([evidence])],
+          ),
+        ),
+      ).rejects.toThrow(/final refund execution requires HAMLET admin/i);
+
+      await expect(
+        asUser(db, adminId, tx =>
+          tx.query(
+            `select public.transition_caution_deposit($1, 'refund_completed', 0, 70_000, 'Inspection complete.', null, 'BANK-REF-CAUTION-01', $2::jsonb)`,
+            [booking.id, JSON.stringify([evidence])],
+          ),
+        ),
+      ).rejects.toThrow(/completed full refund must return the entire deposit/i);
+
+      await asUser(db, adminId, tx =>
+        tx.query(
+          `select public.transition_caution_deposit($1, 'partially_refunded', 10_000, 70_000, 'Inspection complete; guest informed of deduction.', 'Damaged linen replacement supported by attached photos', 'BANK-REF-CAUTION-01', $2::jsonb)`,
+          [booking.id, JSON.stringify([evidence])],
+        ),
+      );
+
+      const finalDeposit = await db.query<{
+        status: string;
+        deducted_amount_ngn: number;
+        refunded_amount_ngn: number;
+        refund_reference: string;
+        evidence: unknown;
+      }>(
+        `select status, deducted_amount_ngn, refunded_amount_ngn, refund_reference, evidence
+         from public.booking_caution_deposits where booking_id = $1`,
+        [booking.id],
+      );
+      expect(finalDeposit.rows[0]).toEqual({
+        status: 'partially_refunded',
+        deducted_amount_ngn: 10_000,
+        refunded_amount_ngn: 70_000,
+        refund_reference: 'BANK-REF-CAUTION-01',
+        evidence: [evidence],
+      });
+
+      const cautionLedger = await db.query<{ record_type: string; amount: number }>(
+        `select record_type, amount from public.booking_payment_records
+         where booking_id = $1 and record_type in ('caution_deduction', 'caution_refund')
+         order by record_type`,
+        [booking.id],
+      );
+      expect(cautionLedger.rows).toEqual([
+        { record_type: 'caution_deduction', amount: 10_000 },
+        { record_type: 'caution_refund', amount: 70_000 },
+      ]);
+    });
+  });
+
 });
