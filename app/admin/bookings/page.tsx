@@ -102,9 +102,9 @@ export default function AdminBookingsPage() {
     setNotice('');
     try {
       if (mode === 'refund') {
-        if (refundAmount <= 0 || note.trim().length < 6) {
+        if (refundAmount <= 0 || note.trim().length < 8 || refundRef.trim().length < 4) {
           throw new Error(
-            'Enter a positive NGN refund amount and reconciliation note.',
+            'Enter a positive NGN refund amount, an 8-character explanation, and the completed bank / Paystack refund reference.',
           );
         }
         const { error: rpcError } = await db.rpc('record_booking_refund', {
@@ -115,7 +115,7 @@ export default function AdminBookingsPage() {
         });
         if (rpcError) throw new Error(rpcError.message);
         setNotice(
-          `Recorded ledger refund entry for ${selected.reference}. Remember: execute the external bank/Paystack reversal separately if not already processed.`,
+          `Recorded the completed refund transfer for ${selected.reference} against reference ${refundRef.trim()}.`,
         );
       } else {
         const { error: rpcError } = await db.rpc('transition_booking', {
