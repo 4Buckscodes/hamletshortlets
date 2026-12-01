@@ -340,6 +340,11 @@ grant execute on function public.reconcile_booking_payment_record(uuid, text, te
   to authenticated;
 
 
+-- Refund provider references are globally unique so concurrent retries cannot book the same transfer twice.
+create unique index if not exists booking_refund_provider_reference_unique
+  on public.booking_payment_records (provider_reference)
+  where record_type = 'refund' and provider_reference is not null;
+
 -- A booking refund is only marked processed after the external transfer has a real provider/bank reference.
 -- Replays of the same provider reference are idempotent; a reference cannot be reused for another booking.
 create or replace function public.record_booking_refund(
