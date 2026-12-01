@@ -19,6 +19,7 @@ export default function AdminOverviewPage() {
     pendingLedger: 0,
     flaggedLedger: 0,
     cautionReviews: 0,
+    refundsPending: 0,
   });
   const [sweeping, setSweeping] = useState(false);
   const [notice, setNotice] = useState('');
@@ -49,7 +50,7 @@ export default function AdminOverviewPage() {
     }
     setAllowed(true);
 
-    const [propPending, propLive, partnerPending, bookingsActive, issuesOpen, ledgerPending, ledgerFlagged, cautionReviews] =
+    const [propPending, propLive, partnerPending, bookingsActive, issuesOpen, ledgerPending, ledgerFlagged, cautionReviews, refundsPending] =
       await Promise.all([
         db
           .from('properties')
@@ -83,6 +84,10 @@ export default function AdminOverviewPage() {
           .from('booking_caution_deposits')
           .select('id', { count: 'exact', head: true })
           .in('status', ['due', 'received', 'inspection_pending', 'disputed']),
+        db
+          .from('bookings')
+          .select('id', { count: 'exact', head: true })
+          .eq('refund_status', 'pending_review'),
       ]);
 
     setCounts({
@@ -94,6 +99,7 @@ export default function AdminOverviewPage() {
       pendingLedger: ledgerPending.count || 0,
       flaggedLedger: ledgerFlagged.count || 0,
       cautionReviews: cautionReviews.count || 0,
+      refundsPending: refundsPending.count || 0,
     });
     setLoading(false);
   }, [db]);
@@ -243,6 +249,15 @@ export default function AdminOverviewPage() {
                 <span className="hm-label">Payment exceptions & caution reviews</span>
                 <p className="hm-money m-0 mt-2 text-3xl font-extrabold text-ink-900">{counts.flaggedLedger + counts.cautionReviews}</p>
                 <p className="m-0 mt-1 text-xs text-ink-500">{counts.flaggedLedger} flagged payments · {counts.cautionReviews} deposits to review</p>
+              </Link>
+
+              <Link
+                href="/admin/bookings"
+                className={`hm-admin-tile ${counts.refundsPending > 0 ? 'hm-admin-tile-attention' : ''}`}
+              >
+                <span className="hm-label">Booking refunds awaiting action</span>
+                <p className="hm-money m-0 mt-2 text-3xl font-extrabold text-ink-900">{counts.refundsPending}</p>
+                <p className="m-0 mt-1 text-xs text-ink-500">Review cancellation and dispute refunds</p>
               </Link>
 
               <Link
