@@ -990,7 +990,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         [booking.id],
       );
       const reversedByType = new Map(reversed.rows.map(row => [row.record_type, row]));
-      expect(reversedByType.get('partner_commission')?.payout_status).toBe('reversed');
+      expect(reversedByType.get('closing_agent_commission')?.payout_status).toBe('reversed');
       expect(reversedByType.get('referral_reward')?.payout_status).toBe('reversed');
       expect(reversedByType.get('commission_reversal')?.amount).toBe(20_000);
       expect(reversedByType.get('referral_reversal')?.amount).toBe(5_000);
