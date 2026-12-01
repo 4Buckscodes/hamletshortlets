@@ -48,7 +48,9 @@ export default function AdminBookingsPage() {
   const [notice, setNotice] = useState('');
   const [query, setQuery] = useState('');
   const [refundOnly, setRefundOnly] = useState(false);
-  const visibleItems = items.filter(b => (!refundOnly || b.refund_status === 'pending_review') && (!query.trim() || JSON.stringify(b).toLowerCase().includes(query.trim().toLowerCase())));
+  const isRefundReview = (b: AdminBooking) => b.refund_status === 'pending_review' || b.status === 'no_show';
+  const canRecordRefund = (b: AdminBooking) => b.refund_status === 'pending_review' || b.status === 'no_show';
+  const visibleItems = items.filter(b => (!refundOnly || isRefundReview(b)) && (!query.trim() || JSON.stringify(b).toLowerCase().includes(query.trim().toLowerCase())));
 
   const load = useCallback(async () => {
     if (!db) {
@@ -104,8 +106,8 @@ export default function AdminBookingsPage() {
     setNotice('');
     try {
       if (mode === 'refund') {
-        if (selected.refund_status !== 'pending_review') {
-          throw new Error('This booking is not in the refund-review queue. Review the cancellation/dispute status before recording a completed refund.');
+        if (!canRecordRefund(selected)) {
+          throw new Error('This booking is not eligible for refund review. Only cancelled, disputed or no-show bookings may be considered.');
         }
         if (refundAmount <= 0 || note.trim().length < 8 || refundRef.trim().length < 4) {
           throw new Error(
@@ -180,7 +182,7 @@ export default function AdminBookingsPage() {
             </label>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => setRefundOnly(false)} className={`secondary-button min-h-[38px] ${!refundOnly ? 'border-ink-900' : ''}`}>All bookings ({items.length})</button>
-              <button type="button" onClick={() => setRefundOnly(true)} className={`secondary-button min-h-[38px] ${refundOnly ? 'border-ink-900' : ''}`}>Refunds awaiting action ({items.filter(b => b.refund_status === 'pending_review').length})</button>
+              <button type="button" onClick={() => setRefundOnly(true)} className={`secondary-button min-h-[38px] ${refundOnly ? 'border-ink-900' : ''}`}>Refunds awaiting action ({items.filter(isRefundReview).length})</button>
             </div>
             {visibleItems.length === 0 && <p className="hm-meta">No bookings match that search.</p>}
             {visibleItems.map(b => (
@@ -201,7 +203,7 @@ export default function AdminBookingsPage() {
 
                 <div className="flex items-center gap-2.5">
                   <StatusPill tone={statusEntry(b.status).tone}>{statusEntry(b.status).label}</StatusPill>
-                  {b.refund_status === 'pending_review' && <StatusPill tone="warning">Refund review</StatusPill>}
+                  {isRefundReview(b) && <StatusPill tone="warning">{b.status === 'no_show' ? 'No-show review' : 'Refund review'}</StatusPill>}
                   {b.refund_status === 'processed' && <StatusPill tone="success">Refund processed</StatusPill>}
                   <button
                     type="button"
@@ -252,8 +254,8 @@ export default function AdminBookingsPage() {
                 </button>
                 <button
                   type="button"
-                  disabled={selected.refund_status !== 'pending_review'}
-                  title={selected.refund_status !== 'pending_review' ? 'This booking is not awaiting a refund decision' : undefined}
+                  disabled={!canRecordRefund(selected)}
+                  title={!canRecordRefund(selected) ? 'This booking is not eligible for refund review' : undefined}
                   onClick={() => setMode('refund')}
                   className={`min-h-[40px] flex-1 cursor-pointer rounded-full text-xs font-bold disabled:cursor-not-allowed disabled:opacity-40 ${
                     mode === 'refund' ? 'bg-white text-ink-900 shadow-xs' : 'text-ink-600'
