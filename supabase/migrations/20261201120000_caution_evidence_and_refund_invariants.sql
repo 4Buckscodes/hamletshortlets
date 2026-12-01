@@ -1,0 +1,251 @@
+-- Private, immutable evidence storage and strict caution-deposit settlement transitions.
+-- Evidence files are uploaded to this bucket; only booking-linked metadata is stored on the deposit row.
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'caution-evidence',
+  'caution-evidence',
+  false,
+  8388608,
+  array['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+)
+on conflict (id) do update
+set public = false,
+    file_size_limit = 8388608,
+    allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "Caution evidence readable by booking parties" on storage.objects;
+create policy "Caution evidence readable by booking parties"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'caution-evidence'
+  and exists (
+    select 1
+    from public.booking_caution_deposits d
+    where d.booking_id = split_part(name, '/', 1)
+      and (
+        d.guest_id = (select auth.uid())
+        or public.can_manage_property(d.property_id)
+        or (public.has_role('admin') and public.is_account_active())
+      )
+  )
+);
+
+drop policy if exists "Caution evidence upload by authorised operators" on storage.objects;
+create policy "Caution evidence upload by authorised operators"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'caution-evidence'
+  and (select public.is_account_active())
+  and exists (
+    select 1
+    from public.booking_caution_deposits d
+    where d.booking_id = split_part(name, '/', 1)
+      and (
+        public.can_manage_property(d.property_id)
+        or public.has_role('admin')
+      )
+  )
+);
+
+-- No UPDATE or DELETE policy is intentionally provided: evidence is append-only.
+create or replace function public.transition_caution_deposit(
+  target_booking_id text,
+  next_status text,
+  deducted_ngn integer default 0,
+  refunded_ngn integer default 0,
+  inspection_note text default null,
+  deduction_note text default null,
+  refund_ref text default null,
+  evidence_items jsonb default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  actor_id uuid := (select auth.uid());
+  actor_role text;
+  actor_name text;
+  dep_row public.booking_caution_deposits%rowtype;
+  booking_ref text;
+  clean_inspection text := nullif(btrim(coalesce(inspection_note, '')), '');
+  clean_deduction text := nullif(btrim(coalesce(deduction_note, '')), '');
+  clean_ref text := nullif(btrim(coalesce(refund_ref, '')), '');
+  operator_label text;
+  evidence_item jsonb;
+  evidence_path text;
+  evidence_mime text;
+  evidence_size bigint;
+begin
+  if actor_id is null or not public.is_account_active() then
+    raise exception 'Sign in with an active account to manage caution deposits.';
+  end if;
+
+  select * into dep_row
+  from public.booking_caution_deposits
+  where booking_id = target_booking_id
+  for update;
+
+  if not found then
+    raise exception 'Caution deposit record not found for this booking.';
+  end if;
+
+  select role, full_name into actor_role, actor_name
+  from public.profiles where id = actor_id;
+
+  if actor_role = 'partner' then
+    if not public.can_manage_property(dep_row.property_id) then
+      raise exception 'You are not authorised to submit inspection reports for this property.';
+    end if;
+    if next_status not in ('inspection_pending', 'disputed') then
+      raise exception 'Partners may submit inspection notes or flag caution deposit disputes; final refund execution requires HAMLET admin.';
+    end if;
+  elsif actor_role <> 'admin' then
+    raise exception 'Only property managers and administrators can update caution deposits.';
+  end if;
+
+  if next_status not in (
+    'due', 'received', 'inspection_pending', 'refund_approved',
+    'partially_refunded', 'disputed', 'refund_completed'
+  ) then
+    raise exception 'Unsupported caution deposit status %.', next_status;
+  end if;
+
+  if coalesce(deducted_ngn, 0) < 0 or coalesce(refunded_ngn, 0) < 0
+    or coalesce(deducted_ngn, 0) + coalesce(refunded_ngn, 0) > dep_row.amount_ngn then
+    raise exception 'Caution deduction and refund must be non-negative and cannot exceed the deposit.';
+  end if;
+
+  if coalesce(deducted_ngn, 0) > 0 and length(coalesce(clean_deduction, '')) < 8 then
+    raise exception 'A documented deduction reason (min 8 characters) is required when deducting from a caution deposit.';
+  end if;
+
+  if next_status = 'refund_completed' and (
+    coalesce(deducted_ngn, 0) <> 0
+    or coalesce(refunded_ngn, 0) <> dep_row.amount_ngn
+    or clean_ref is null
+  ) then
+    raise exception 'A completed full refund must return the entire deposit, have no deduction, and include a payment reference.';
+  end if;
+
+  if next_status = 'partially_refunded' and (
+    coalesce(deducted_ngn, 0) <= 0
+    or coalesce(refunded_ngn, 0) <= 0
+    or coalesce(deducted_ngn, 0) + coalesce(refunded_ngn, 0) <> dep_row.amount_ngn
+    or clean_ref is null
+  ) then
+    raise exception 'A partial refund must account for the full deposit as a documented deduction plus a referenced refund.';
+  end if;
+
+  if next_status in ('inspection_pending', 'refund_approved', 'disputed')
+    and coalesce(refunded_ngn, 0) > 0 then
+    raise exception 'Do not record transferred refund amounts before selecting a completed refund status.';
+  end if;
+
+  if next_status = 'refund_approved' and actor_role <> 'admin' then
+    raise exception 'Only HAMLET administrators can approve a caution refund.';
+  end if;
+
+  if evidence_items is not null then
+    if jsonb_typeof(evidence_items) <> 'array' or jsonb_array_length(evidence_items) > 10 then
+      raise exception 'Caution evidence must be an array containing no more than 10 files.';
+    end if;
+
+    if not (coalesce(dep_row.evidence, '[]'::jsonb) <@ evidence_items) then
+      raise exception 'Existing caution evidence cannot be removed or replaced.';
+    end if;
+
+    for evidence_item in select value from jsonb_array_elements(evidence_items)
+    loop
+      if dep_row.evidence @> jsonb_build_array(evidence_item) then
+        continue;
+      end if;
+
+      evidence_path := evidence_item ->> 'path';
+      evidence_mime := evidence_item ->> 'content_type';
+      evidence_size := nullif(evidence_item ->> 'size_bytes', '')::bigint;
+
+      if coalesce(evidence_item ->> 'file_name', '') = ''
+        or coalesce(evidence_item ->> 'uploaded_by', '') <> actor_id::text
+        or evidence_path is null
+        or evidence_path !~ ('^' || target_booking_id || '/[A-Za-z0-9._-]+$')
+        or evidence_mime not in ('image/jpeg', 'image/png', 'image/webp', 'application/pdf')
+        or evidence_size is null or evidence_size < 1 or evidence_size > 8388608 then
+        raise exception 'Caution evidence metadata is invalid or exceeds the permitted file limits.';
+      end if;
+
+      if not exists (
+        select 1 from storage.objects o
+        where o.bucket_id = 'caution-evidence' and o.name = evidence_path
+      ) then
+        raise exception 'Uploaded caution evidence file was not found in private storage.';
+      end if;
+    end loop;
+  end if;
+
+  select reference into booking_ref from public.bookings where id = dep_row.booking_id;
+  operator_label := coalesce(nullif(actor_name, ''), 'HAMLET operator');
+
+  update public.booking_caution_deposits
+  set status = next_status,
+      deducted_amount_ngn = coalesce(deducted_ngn, deducted_amount_ngn),
+      refunded_amount_ngn = coalesce(refunded_ngn, refunded_amount_ngn),
+      inspection_notes = coalesce(clean_inspection, inspection_notes),
+      deduction_reason = coalesce(clean_deduction, deduction_reason),
+      refund_reference = coalesce(clean_ref, refund_reference),
+      evidence = coalesce(evidence_items, evidence),
+      decision_by = case when actor_role = 'admin' then actor_id else decision_by end,
+      decision_at = case when actor_role = 'admin' then now() else decision_at end,
+      updated_at = now()
+  where id = dep_row.id;
+
+  if actor_role = 'admin' and next_status in ('partially_refunded', 'refund_completed') then
+    if coalesce(deducted_ngn, 0) > 0 then
+      insert into public.booking_payment_records (
+        booking_id, record_type, amount, provider_reference, status,
+        recorded_by, description, variance, note, operator_name
+      )
+      values (
+        dep_row.booking_id, 'caution_deduction', deducted_ngn,
+        coalesce(clean_ref, dep_row.booking_id) || ':caution_deduction',
+        'reconciled', actor_id, 'Caution deposit deduction — ' || clean_deduction,
+        0, clean_deduction, operator_label
+      )
+      on conflict (provider_reference, record_type, booking_id)
+        where provider_reference is not null do nothing;
+    end if;
+
+    if coalesce(refunded_ngn, 0) > 0 then
+      insert into public.booking_payment_records (
+        booking_id, record_type, amount, provider_reference, status,
+        recorded_by, description, variance, note, operator_name
+      )
+      values (
+        dep_row.booking_id, 'caution_refund', refunded_ngn,
+        coalesce(clean_ref, dep_row.booking_id) || ':caution_refund',
+        'reconciled', actor_id, 'Caution deposit refunded to guest post-inspection',
+        0, clean_inspection, operator_label
+      )
+      on conflict (provider_reference, record_type, booking_id)
+        where provider_reference is not null do nothing;
+    end if;
+  end if;
+
+  insert into public.admin_audit_log (actor_id, actor_role, action, target, detail)
+  values (
+    actor_id, actor_role, 'caution_deposit_' || next_status,
+    coalesce(booking_ref, dep_row.booking_id),
+    'Caution deposit (' || dep_row.amount_ngn || ' NGN) → ' || next_status
+      || '; deducted: ' || coalesce(deducted_ngn, 0) || ' NGN'
+      || '; refunded: ' || coalesce(refunded_ngn, 0) || ' NGN'
+      || '; evidence files: ' || jsonb_array_length(coalesce(evidence_items, dep_row.evidence, '[]'::jsonb))
+  );
+end;
+$$;
+
+revoke all on function public.transition_caution_deposit(text, text, integer, integer, text, text, text, jsonb)
+  from public, anon;
+grant execute on function public.transition_caution_deposit(text, text, integer, integer, text, text, text, jsonb)
+  to authenticated;
