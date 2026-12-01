@@ -342,18 +342,38 @@ export default function AdminSettlementsPage() {
                         <strong className="font-mono text-sm text-ink-900">
                           ₦{Number(item.amount || 0).toLocaleString('en-NG')}
                         </strong>
-                        <StatusPill tone={statusEntry(item.payout_status || item.status).tone}>{statusEntry(item.payout_status || item.status).label}</StatusPill>
+                        <StatusPill tone={statusEntry(item.status).tone}>{statusEntry(item.status).label}</StatusPill>
+                        {item.payout_status && item.payout_status !== 'not_applicable' && (
+                          <StatusPill tone={statusEntry(item.payout_status).tone}>{`Payout: ${statusEntry(item.payout_status).label}`}</StatusPill>
+                        )}
                         <button
                           type="button"
+                          disabled={item.status === 'settled'}
+                          title={item.status === 'settled' ? 'Settled ledger records are immutable' : undefined}
                           onClick={() => {
                             setSelectedEntry(item);
-                            setNextPayoutStatus(item.payout_status || 'approved');
-                            setPayoutNote('');
+                            setEntryAction('reconcile');
+                            setLedgerStatus(item.status === 'settled' ? 'reconciled' : item.status);
+                            setLedgerNote('');
                           }}
                           className="secondary-button min-h-[36px] px-3 text-xs"
                         >
-                          Reconcile
+                          Reconcile record
                         </button>
+                        {['accommodation_revenue', 'mandatory_charges', 'partner_commission', 'closing_agent_commission', 'referral_reward', 'owner_agent_deal_commission'].includes(item.record_type) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedEntry(item);
+                              setEntryAction('payout');
+                              setNextPayoutStatus(item.payout_status || 'pending');
+                              setPayoutNote('');
+                            }}
+                            className="secondary-button min-h-[36px] px-3 text-xs"
+                          >
+                            Payout status
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))}
