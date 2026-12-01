@@ -56,6 +56,9 @@ export default function AdminSettlementsPage() {
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
   const [cautions, setCautions] = useState<CautionRow[]>([]);
   const [selectedEntry, setSelectedEntry] = useState<LedgerEntry | null>(null);
+  const [entryAction, setEntryAction] = useState<'reconcile' | 'payout'>('reconcile');
+  const [ledgerStatus, setLedgerStatus] = useState('reconciled');
+  const [ledgerNote, setLedgerNote] = useState('');
   const [nextPayoutStatus, setNextPayoutStatus] = useState('approved');
   const [payoutNote, setPayoutNote] = useState('');
 
@@ -138,24 +141,33 @@ export default function AdminSettlementsPage() {
     return () => window.clearTimeout(timer);
   }, [load]);
 
-  async function savePayoutStatus(event: FormEvent<HTMLFormElement>) {
+  async function saveEntryAction(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!db || !selectedEntry) return;
     setBusy(true);
     setError('');
     setNotice('');
     try {
-      const { error: rpcError } = await db.rpc('update_payout_status', {
-        target_entry_id: selectedEntry.id,
-        next_payout_status: nextPayoutStatus,
-        payout_note: payoutNote.trim() || null,
-      });
-      if (rpcError) throw new Error(rpcError.message);
-      setNotice(
-        `Updated ledger reconciliation status to ${nextPayoutStatus} (administrative ledger record only).`,
-      );
+      if (entryAction === 'reconcile') {
+        const { error: rpcError } = await db.rpc('reconcile_booking_payment_record', {
+          target_entry_id: selectedEntry.id,
+          next_status: ledgerStatus,
+          reconciliation_note: ledgerNote.trim(),
+        });
+        if (rpcError) throw new Error(rpcError.message);
+        setNotice(`Ledger record ${selectedEntry.bookings?.reference || selectedEntry.booking_id} marked ${ledgerStatus}. Financial amounts were not changed.`);
+      } else {
+        const { error: rpcError } = await db.rpc('update_payout_status', {
+          target_entry_id: selectedEntry.id,
+          next_payout_status: nextPayoutStatus,
+          payout_note: payoutNote.trim() || null,
+        });
+        if (rpcError) throw new Error(rpcError.message);
+        setNotice(`Payout status updated to ${nextPayoutStatus}. Bank transfers remain a separate operation.`);
+      }
       setSelectedEntry(null);
       setPayoutNote('');
+      setLedgerNote('');
       await load();
     } catch (caught) {
       setError(
@@ -398,48 +410,38 @@ export default function AdminSettlementsPage() {
         <FocusedDrawer
           error={error}
           open={Boolean(selectedEntry)}
-          title="Update payout reconciliation status"
+          title={entryAction === 'reconcile' ? 'Reconcile payment ledger record' : 'Update beneficiary payout status'}
           subtitle={selectedEntry?.bookings?.reference || selectedEntry?.booking_id}
           onClose={() => setSelectedEntry(null)}
         >
           {selectedEntry && (
-            <form onSubmit={savePayoutStatus} className="space-y-4">
-              <FormField label="Reconciliation status">
-                {fieldProps => (
-                  <select
-                    {...fieldProps}
-                    value={nextPayoutStatus}
-                    onChange={e => setNextPayoutStatus(e.target.value)}
-                    className={FIELD_INPUT_CLASS}
-                  >
-                    <option value="pending">pending</option>
-                    <option value="approved">approved (ready for bank payout)</option>
-                    <option value="paid">paid (bank transfer completed)</option>
-                    <option value="withheld">withheld (under dispute)</option>
-                    <option value="reversed">reversed</option>
-                  </select>
-                )}
-              </FormField>
-
-              <FormField label="Reconciliation note" optional>
-                {fieldProps => (
-                  <textarea
-                    {...fieldProps}
-                    rows={3}
-                    value={payoutNote}
-                    onChange={e => setPayoutNote(e.target.value)}
-                    placeholder="Bank batch ID or reconciliation note…"
-                    className={`${FIELD_INPUT_CLASS} resize-y`}
-                  />
-                )}
-              </FormField>
-
-              <button
-                type="submit"
-                disabled={busy}
-                className="primary-button min-h-[48px] w-full"
-              >
-                {busy ? 'Saving…' : 'Record ledger status'}
+            <form onSubmit={saveEntryAction} className="space-y-4">
+              {entryAction === 'reconcile' ? (
+                <>
+                  <FormField label="Ledger reconciliation status">
+                    {fieldProps => <select {...fieldProps} value={ledgerStatus} onChange={e => setLedgerStatus(e.target.value)} className={FIELD_INPUT_CLASS}>
+                      <option value="recorded">recorded</option><option value="pending">pending review</option><option value="flagged">flagged / investigate</option><option value="reconciled">reconciled</option>
+                    </select>}
+                  </FormField>
+                  <FormField label="Reconciliation explanation / bank reference">
+                    {fieldProps => <textarea {...fieldProps} required minLength={8} rows={3} value={ledgerNote} onChange={e => setLedgerNote(e.target.value)} placeholder="State what was checked and include the bank statement or provider reference…" className={`${FIELD_INPUT_CLASS} resize-y`} />}
+                  </FormField>
+                </>
+              ) : (
+                <>
+                  <p className="text-xs text-ink-600">Payout status does not reconcile the payment itself. Only mark paid after the bank transfer has actually completed.</p>
+                  <FormField label="Beneficiary payout status">
+                    {fieldProps => <select {...fieldProps} value={nextPayoutStatus} onChange={e => setNextPayoutStatus(e.target.value)} className={FIELD_INPUT_CLASS}>
+                      <option value="pending">pending</option><option value="approved">approved (eligible for bank payout)</option><option value="paid">paid (bank transfer completed)</option><option value="withheld">withheld (under dispute)</option><option value="reversed">reversed</option>
+                    </select>}
+                  </FormField>
+                  <FormField label="Payout / bank reconciliation note" optional>
+                    {fieldProps => <textarea {...fieldProps} rows={3} value={payoutNote} onChange={e => setPayoutNote(e.target.value)} placeholder="Bank batch ID or reconciliation note…" className={`${FIELD_INPUT_CLASS} resize-y`} />}
+                  </FormField>
+                </>
+              )}
+              <button type="submit" disabled={busy} className="primary-button min-h-[48px] w-full">
+                {busy ? 'Saving…' : entryAction === 'reconcile' ? 'Save reconciliation status' : 'Save payout status'}
               </button>
             </form>
           )}
