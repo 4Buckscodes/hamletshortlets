@@ -236,7 +236,7 @@ export default function AdminSettlementsPage() {
           uploaded_at: new Date().toISOString(),
         });
       }
-      const evidenceItems = [...(selectedCaution.evidence || []).map(({ signed_url: _signedUrl, ...item }) => item), ...uploadedEvidence];
+      const evidenceItems = [...(selectedCaution.evidence || []).map(item => ({ path: item.path, file_name: item.file_name, content_type: item.content_type, size_bytes: item.size_bytes, uploaded_by: item.uploaded_by, uploaded_at: item.uploaded_at })), ...uploadedEvidence];
       const { error: rpcError } = await db.rpc('transition_caution_deposit', {
         target_booking_id: selectedCaution.booking_id,
         next_status: cautionStatus,
