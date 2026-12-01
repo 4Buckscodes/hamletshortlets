@@ -845,8 +845,19 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
       expect(byType.get('owner_agent_deal_commission')?.payout_status).toBe('pending');
       expect(byType.get('deposit_hold')?.amount).toBe(80_000);
 
-      await asUser(db, ownerPartnerId, tx =>
-        tx.query(`select public.transition_booking($1, 'cancelled', 'Test cancellation before stay')`, [booking.id]),
+      // The booking lifecycle requires a documented dispute before cancellation
+      // once payment has been confirmed. Exercise the real allowed transition path.
+      await asUser(db, adminId, tx =>
+        tx.query(
+          `select public.transition_booking($1, 'disputed', 'Guest requested cancellation before stay')`,
+          [booking.id],
+        ),
+      );
+      await asUser(db, adminId, tx =>
+        tx.query(
+          `select public.transition_booking($1, 'cancelled', 'Cancellation approved after review')`,
+          [booking.id],
+        ),
       );
 
       const reversed = await db.query<{ payout_status: string; status: string }>(
