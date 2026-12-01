@@ -171,6 +171,7 @@ begin
         or coalesce(evidence_item ->> 'uploaded_by', '') <> actor_id::text
         or evidence_path is null
         or evidence_path !~ ('^' || target_booking_id || '/[A-Za-z0-9._-]+$')
+        or evidence_mime is null
         or evidence_mime not in ('image/jpeg', 'image/png', 'image/webp', 'application/pdf')
         or evidence_size is null or evidence_size < 1 or evidence_size > 8388608 then
         raise exception 'Caution evidence metadata is invalid or exceeds the permitted file limits.';
