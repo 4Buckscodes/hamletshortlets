@@ -1,10 +1,12 @@
 /**
  * HAMLET hybrid commercial allocation engine.
  *
- * This is a pure, versionable calculation layer. It deliberately does not change
- * the existing v2_20pct_markup_10pct_fx_buffer booking path until the database
- * snapshot, checkout, webhook and ledger consumers are migrated together.
+ * The shared TypeScript pricing engine owns the accommodation base and guest-fee
+ * calculation. This module layers the owner-funded deal and payout allocations on
+ * top; the database booking trigger remains the server-side quote authority.
  */
+
+import { calculateGuestPricing, PRICING_RULES_VERSION } from './pricing';
 
 export type OwnerAgentDeal =
   | {
@@ -69,7 +71,7 @@ export interface HybridCommercialBreakdown {
   ownerMandatoryChargesProceedsNgn: number;
   ownerTotalProceedsNgn: number;
   commercialPath: 'owner_deal' | 'standard_referral' | 'direct';
-  rulesVersion: 'hybrid_v1';
+  rulesVersion: string;
 }
 
 function safeNaira(value: number | undefined): number {
@@ -155,7 +157,9 @@ export function calculateHybridCommercial(input: HybridCommercialInput): HybridC
       ? applyBps(base, directReferrerBps)
       : 0;
 
-  const guestServiceFeeNgn = applyBps(base, guestServiceFeeBps);
+  const guestServiceFeeNgn = guestServiceFeeBps === DEFAULT_HYBRID_COMMERCIAL_POLICY.guestServiceFeeBps
+    ? calculateGuestPricing({ accommodationSubtotal: base }).guestServiceFeeNgn
+    : applyBps(base, guestServiceFeeBps);
   const paymentReserveBudgetNgn = applyBps(base, paymentReserveBps);
   const hamletAllocationBeforeActualProcessingNgn = Math.max(
     0,
@@ -186,6 +190,6 @@ export function calculateHybridCommercial(input: HybridCommercialInput): HybridC
     ownerMandatoryChargesProceedsNgn: mandatory,
     ownerTotalProceedsNgn,
     commercialPath: validDeal ? 'owner_deal' : hasClosingAgent ? 'standard_referral' : 'direct',
-    rulesVersion: 'hybrid_v1',
+    rulesVersion: `hybrid_v2:${PRICING_RULES_VERSION}`,
   };
 }
