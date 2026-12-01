@@ -97,6 +97,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
     const checkOut = addDays(baseDateIso, 8 + nights);
 
     const created = await asUser(db, guestId, async tx => {
+      // Deliberately submit forged client pricing; the BEFORE INSERT trigger must replace it with the approved listing's quote.
       const { rows } = await tx.query<{
         id: string;
         reference: string;
@@ -107,7 +108,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         `insert into public.bookings (
            reference, property_id, guest_id, check_in, check_out, guest_count,
            accommodation_subtotal, hamlet_guest_fee, guest_total
-         ) values ($1, $2, $3::uuid, $4::date, $5::date, 2, 0, 0, 0)
+         ) values ($1, $2, $3::uuid, $4::date, $5::date, 2, 999999, 999999, 999999)
          returning id, reference, guest_total, refundable_deposit, accommodation_subtotal`,
         [reference, approvedPropertyId, guestId, checkIn, checkOut],
       );
