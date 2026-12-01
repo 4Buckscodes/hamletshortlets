@@ -1137,14 +1137,13 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         ),
       );
 
-      await expect(
-        asUser(db, ownerPartnerId, tx =>
-          tx.query(
-            `delete from storage.objects where bucket_id = 'caution-evidence' and name = $1`,
-            [evidence.path],
-          ),
+      const linkedDelete = await asUser(db, ownerPartnerId, tx =>
+        tx.query<{ name: string }>(
+          `delete from storage.objects where bucket_id = 'caution-evidence' and name = $1 returning name`,
+          [evidence.path],
         ),
-      ).rejects.toThrow(/row-level security|policy/i);
+      );
+      expect(linkedDelete.rows).toHaveLength(0);
 
       await expect(
         asUser(db, ownerPartnerId, tx =>
