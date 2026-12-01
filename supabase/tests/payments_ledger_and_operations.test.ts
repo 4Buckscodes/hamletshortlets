@@ -1076,6 +1076,15 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         ),
       );
 
+      await expect(
+        asUser(db, ownerPartnerId, tx =>
+          tx.query(
+            `select public.transition_caution_deposit($1, 'inspection_pending', 0, 0, 'Inspection note with missing object.', null, null, $2::jsonb)`,
+            [booking.id, JSON.stringify([{ ...evidence, path: `${booking.id}/missing-photo.jpg` }])],
+          ),
+        ),
+      ).rejects.toThrow(/Uploaded caution evidence file was not found/i);
+
       await asUser(db, ownerPartnerId, tx =>
         tx.query(
           `select public.transition_caution_deposit(
