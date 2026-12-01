@@ -6,6 +6,7 @@ import { SiteFooter, SiteHeader } from '@/components/site/SiteShell';
 import { PartnerNav } from '../partner-nav';
 
 type PropertyOption = { id: string; title: string; area: string | null; status: string };
+type PartnerOption = { id: string; full_name: string | null; role: string | null };
 type DealOffer = {
   id: string;
   property_id: string;
@@ -34,6 +35,8 @@ export default function PartnerDealsPage() {
   const [percentage, setPercentage] = useState('30');
   const [fixedAmount, setFixedAmount] = useState('');
   const [targetAgentId, setTargetAgentId] = useState('');
+  const [targetPartnerSearch, setTargetPartnerSearch] = useState('');
+  const [partners, setPartners] = useState<PartnerOption[]>([]);
   const [termsNote, setTermsNote] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -53,11 +56,13 @@ export default function PartnerDealsPage() {
       return;
     }
     setUserId(user.id);
-    const [profileResult, membershipResult, propertyResult, offerResult] = await Promise.all([
+    const [profileResult, membershipResult, propertyResult, offerResult, partnerProfilesResult, activeMembershipsResult] = await Promise.all([
       db.from('profiles').select('role,account_status').eq('id', user.id).maybeSingle(),
       db.from('partner_network_memberships').select('status').eq('user_id', user.id).maybeSingle(),
       db.from('properties').select('id,title,area,status').order('updated_at', { ascending: false }),
       db.from('owner_agent_deal_offers').select('*').order('created_at', { ascending: false }),
+      db.from('profiles').select('id,full_name,role').eq('account_status', 'active').order('full_name'),
+      db.from('partner_network_memberships').select('user_id').eq('status', 'active'),
     ]);
     const active = profileResult.data?.account_status === 'active';
     const isPartner = profileResult.data?.role === 'partner' || membershipResult.data?.status === 'active';
@@ -72,6 +77,11 @@ export default function PartnerDealsPage() {
       const rows = (propertyResult.data || []) as PropertyOption[];
       setProperties(rows);
       if (rows.length) setPropertyId(current => current || rows[0].id);
+    }
+    if (!partnerProfilesResult.error && !activeMembershipsResult.error) {
+      const memberIds = new Set((activeMembershipsResult.data || []).map(row => row.user_id));
+      const eligible = (partnerProfilesResult.data || []).filter(row => row.id !== user.id && (row.role === 'partner' || memberIds.has(row.id)));
+      setPartners(eligible as PartnerOption[]);
     }
     if (offerResult.error) {
       setError(isMissingSchemaObjectError(offerResult.error)
@@ -106,7 +116,7 @@ export default function PartnerDealsPage() {
     const payload = {
       property_id: propertyId,
       created_by: userId,
-      target_agent_id: targetAgentId.trim() || null,
+      target_agent_id: targetAgentId || null,
       commission_type: commissionType,
       commission_rate_bps: commissionType === 'percentage' ? rateBps : null,
       fixed_amount_ngn: commissionType === 'fixed' ? fixedNgn : null,
@@ -117,7 +127,7 @@ export default function PartnerDealsPage() {
     if (insertError) setError(insertError.message);
     else {
       setNotice('Deal offer published. Eligible partners can now review and accept it.');
-      setTermsNote(''); setTargetAgentId('');
+      setTermsNote(''); setTargetAgentId(''); setTargetPartnerSearch('');
       await load();
     }
     setSaving(false);
@@ -187,9 +197,15 @@ export default function PartnerDealsPage() {
                     </label>
                   )}
                 </div>
-                <label className="block text-xs font-bold text-ink-700">Target partner ID (optional)
-                  <input value={targetAgentId} onChange={e => setTargetAgentId(e.target.value)} placeholder="Leave blank for all eligible partners" className="mt-1 min-h-12 w-full rounded-xl border border-ink-200 px-3 text-sm" />
-                </label>
+                <div className="space-y-2">
+                  <label className="block text-xs font-bold text-ink-700" htmlFor="target-partner-search">Target partner (optional)</label>
+                  <input id="target-partner-search" type="search" value={targetPartnerSearch} onChange={e => setTargetPartnerSearch(e.target.value)} placeholder="Search active HAMLET partners by name" className="min-h-12 w-full rounded-xl border border-ink-200 px-3 text-sm" />
+                  <select aria-label="Choose target partner" value={targetAgentId} onChange={e => setTargetAgentId(e.target.value)} className="min-h-12 w-full rounded-xl border border-ink-200 bg-white px-3 text-sm">
+                    <option value="">All eligible partners</option>
+                    {partners.filter(partner => (partner.full_name || 'HAMLET partner').toLowerCase().includes(targetPartnerSearch.trim().toLowerCase())).map(partner => <option key={partner.id} value={partner.id}>{partner.full_name || 'HAMLET partner'}</option>)}
+                  </select>
+                  <p className="text-[11px] text-ink-500">Leave as “All eligible partners” to publish to the network. Only active partner accounts are selectable.</p>
+                </div>
                 <label className="block text-xs font-bold text-ink-700">Deal notes / conditions
                   <textarea value={termsNote} onChange={e => setTermsNote(e.target.value)} maxLength={1000} rows={3} placeholder="Explain the scope, conditions and what the agent is expected to do." className="mt-1 w-full rounded-xl border border-ink-200 p-3 text-sm" />
                 </label>
