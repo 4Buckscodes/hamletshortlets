@@ -115,15 +115,14 @@ begin
   select role, full_name into actor_role, actor_name
   from public.profiles where id = actor_id;
 
-  if actor_role = 'partner' then
-    if not public.can_manage_property(dep_row.property_id) then
-      raise exception 'You are not authorised to submit inspection reports for this property.';
-    end if;
+  if actor_role = 'admin' then
+    null;
+  elsif public.can_manage_property(dep_row.property_id) then
     if next_status not in ('inspection_pending', 'disputed') then
-      raise exception 'Partners may submit inspection notes or flag caution deposit disputes; final refund execution requires HAMLET admin.';
+      raise exception 'Property managers may submit inspection notes or flag caution deposit disputes; final refund execution requires HAMLET admin.';
     end if;
-  elsif actor_role <> 'admin' then
-    raise exception 'Only property managers and administrators can update caution deposits.';
+  else
+    raise exception 'Only authorised property managers and administrators can update caution deposits.';
   end if;
 
   if next_status not in (
@@ -369,7 +368,7 @@ declare
   operator_label text;
 begin
   if actor_id is null or not public.has_role('admin') or not public.is_account_active() then
-    raise exception 'Only active administrators can record booking refunds.';
+    raise exception 'Only administrators can record booking refunds, and the account must be active.';
   end if;
 
   if length(clean_note) < 8 then
