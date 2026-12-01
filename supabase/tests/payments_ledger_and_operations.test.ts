@@ -1085,6 +1085,37 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         ),
       );
 
+      const guestEvidence = await asUser(db, guestId, tx =>
+        tx.query<{ name: string }>(
+          `select name from storage.objects where bucket_id = 'caution-evidence' and name = $1`,
+          [evidence.path],
+        ),
+      );
+      expect(guestEvidence.rows).toHaveLength(1);
+
+      const unrelatedGuestId = await createTestUser(db, {
+        email: 'unrelated-guest@hamlet.test',
+        fullName: 'Unrelated Guest',
+        role: 'guest',
+      });
+      const hiddenEvidence = await asUser(db, unrelatedGuestId, tx =>
+        tx.query<{ name: string }>(
+          `select name from storage.objects where bucket_id = 'caution-evidence' and name = $1`,
+          [evidence.path],
+        ),
+      );
+      expect(hiddenEvidence.rows).toHaveLength(0);
+
+      await expect(
+        asUser(db, guestId, tx =>
+          tx.query(
+            `insert into storage.objects (bucket_id, name)
+             values ('caution-evidence', $1)`,
+            [`${booking.id}/guest-forged.jpg`],
+          ),
+        ),
+      ).rejects.toThrow(/row-level security|policy/i);
+
       const stored = await db.query<{ evidence: unknown; status: string }>(
         `select evidence, status from public.booking_caution_deposits where booking_id = $1`,
         [booking.id],
