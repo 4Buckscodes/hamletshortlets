@@ -102,6 +102,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         id: string;
         reference: string;
         guest_total: number;
+        hamlet_guest_fee: number;
         refundable_deposit: number;
         accommodation_subtotal: number;
       }>(
@@ -109,10 +110,15 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
            reference, property_id, guest_id, check_in, check_out, guest_count,
            accommodation_subtotal, hamlet_guest_fee, guest_total
          ) values ($1, $2, $3::uuid, $4::date, $5::date, 2, 999999, 999999, 999999)
-         returning id, reference, guest_total, refundable_deposit, accommodation_subtotal`,
+         returning id, reference, guest_total, hamlet_guest_fee, refundable_deposit, accommodation_subtotal`,
         [reference, approvedPropertyId, guestId, checkIn, checkOut],
       );
-      return rows[0];
+      const booking = rows[0];
+      // The deliberately forged amounts must be replaced by the database quote.
+      expect(booking.accommodation_subtotal).not.toBe(999999);
+      expect(booking.guest_total).not.toBe(999999);
+      expect(booking.hamlet_guest_fee).toBe(Math.round(booking.accommodation_subtotal * 0.2));
+      return booking;
     });
 
     await asUser(db, ownerPartnerId, tx =>
