@@ -318,3 +318,109 @@ revoke all on function public.reconcile_booking_payment_record(uuid, text, text)
   from public, anon;
 grant execute on function public.reconcile_booking_payment_record(uuid, text, text)
   to authenticated;
+
+
+-- A booking refund is only marked processed after the external transfer has a real provider/bank reference.
+-- Replays of the same provider reference are idempotent; a reference cannot be reused for another booking.
+create or replace function public.record_booking_refund(
+  target_booking_id text,
+  refund_amount_naira integer,
+  provider_ref text default null,
+  refund_note text default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  actor_id uuid := (select auth.uid());
+  admin_name text;
+  booking_row public.bookings%rowtype;
+  prior_refund public.booking_payment_records%rowtype;
+  max_refundable integer;
+  clean_note text := btrim(coalesce(refund_note, ''));
+  clean_ref text := nullif(btrim(coalesce(provider_ref, '')), '');
+  operator_label text;
+begin
+  if actor_id is null or not public.has_role('admin') or not public.is_account_active() then
+    raise exception 'Only active administrators can record booking refunds.';
+  end if;
+
+  if length(clean_note) < 8 then
+    raise exception 'A refund note (min 8 characters) is required.';
+  end if;
+
+  if clean_ref is null then
+    raise exception 'A completed bank or payment-provider refund reference is required before recording a refund as processed.';
+  end if;
+
+  select * into booking_row
+  from public.bookings
+  where id = target_booking_id
+  for update;
+
+  if not found then
+    raise exception 'Booking not found.';
+  end if;
+
+  select * into prior_refund
+  from public.booking_payment_records
+  where provider_reference = clean_ref and record_type = 'refund'
+  limit 1;
+
+  if found then
+    if prior_refund.booking_id = booking_row.id and prior_refund.amount = refund_amount_naira then
+      return;
+    end if;
+    raise exception 'This refund reference is already linked to another refund record.';
+  end if;
+
+  if booking_row.status not in ('cancelled', 'disputed', 'no_show') then
+    raise exception 'Refunds can only be recorded for cancelled, disputed, or no-show bookings.';
+  end if;
+
+  max_refundable := greatest(booking_row.guest_total, booking_row.settlement_total_ngn) + booking_row.refundable_deposit;
+  if refund_amount_naira is null or refund_amount_naira <= 0 or refund_amount_naira > max_refundable then
+    raise exception 'Refund amount must be positive and cannot exceed booking total plus deposit (% NGN).', max_refundable;
+  end if;
+
+  select full_name into admin_name from public.profiles where id = actor_id;
+  operator_label := coalesce(nullif(admin_name, ''), 'HAMLET administrator');
+
+  update public.bookings
+  set status = 'refunded',
+      refund_status = 'processed',
+      refund_amount = refund_amount_naira,
+      timeline = coalesce(timeline, '[]'::jsonb) || jsonb_build_array(jsonb_build_object(
+        'at', now(),
+        'label', 'Refund transfer recorded',
+        'actor', operator_label || ' (admin)',
+        'detail', refund_amount_naira || ' NGN · ' || clean_note || ' · Ref ' || clean_ref
+      ))
+  where id = booking_row.id;
+
+  insert into public.booking_payment_records (
+    booking_id, record_type, amount, provider_reference, status,
+    recorded_by, description, variance, note, operator_name
+  )
+  values (
+    booking_row.id, 'refund', refund_amount_naira, clean_ref, 'reconciled',
+    actor_id, 'Guest refund transfer recorded — ' || clean_note,
+    0, clean_note, operator_label
+  );
+
+  perform public.reverse_booking_commissions_and_referrals(
+    booking_row.id, 'refunded (' || clean_note || ')', actor_id, operator_label
+  );
+
+  insert into public.admin_audit_log (actor_id, actor_role, action, target, detail)
+  values (
+    actor_id, 'admin', 'booking_refunded', booking_row.reference,
+    'Refund transfer recorded: ' || refund_amount_naira || ' NGN (ref ' || clean_ref || '): ' || clean_note
+  );
+end;
+$$;
+
+revoke all on function public.record_booking_refund(text, integer, text, text) from public, anon;
+grant execute on function public.record_booking_refund(text, integer, text, text) to authenticated;
