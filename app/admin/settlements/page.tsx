@@ -23,6 +23,19 @@ type LedgerEntry = {
   provider_reference: string | null;
   description: string | null;
   created_at: string;
+  variance: number;
+  note: string | null;
+  operator_name: string;
+};
+
+type CautionEvidence = {
+  path: string;
+  file_name: string;
+  content_type: string;
+  size_bytes: number;
+  uploaded_by: string;
+  uploaded_at?: string;
+  signed_url?: string;
 };
 
 type CautionRow = {
@@ -34,6 +47,7 @@ type CautionRow = {
   refunded_amount_ngn: number;
   status: string;
   inspection_notes: string | null;
+  evidence: CautionEvidence[];
 };
 
 export default function AdminSettlementsPage() {
@@ -50,6 +64,9 @@ export default function AdminSettlementsPage() {
   const [refundReference, setRefundReference] = useState('');
   const [deductedNgn, setDeductedNgn] = useState(0);
   const [inspectionNote, setInspectionNote] = useState('');
+  const [evidenceFiles, setEvidenceFiles] = useState<File[]>([]);
+  const [ledgerFilter, setLedgerFilter] = useState('all');
+  const [ledgerSearch, setLedgerSearch] = useState('');
 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -84,14 +101,14 @@ export default function AdminSettlementsPage() {
       db
         .from('booking_payment_records')
         .select(
-          'id,booking_id,record_type,amount,status,payout_status,provider_reference,description,created_at,bookings(reference)',
+          'id,booking_id,record_type,amount,status,payout_status,provider_reference,description,created_at,variance,note,operator_name,bookings(reference)',
         )
         .order('created_at', { ascending: false })
         .limit(100),
       db
         .from('booking_caution_deposits')
         .select(
-          'id,booking_id,amount_ngn,deducted_amount_ngn,refunded_amount_ngn,status,inspection_notes,bookings(reference)',
+          'id,booking_id,amount_ngn,deducted_amount_ngn,refunded_amount_ngn,status,inspection_notes,evidence,bookings(reference)',
         )
         .order('created_at', { ascending: false })
         .limit(50),
@@ -101,7 +118,15 @@ export default function AdminSettlementsPage() {
       setEntries((ledgerRes.data || []) as LedgerEntry[]);
     }
     if (!cautionRes.error) {
-      setCautions((cautionRes.data || []) as CautionRow[]);
+      const rows = (cautionRes.data || []) as CautionRow[];
+      const enriched = await Promise.all(rows.map(async row => {
+        const evidence = await Promise.all((row.evidence || []).map(async item => {
+          const { data } = await db.storage.from('caution-evidence').createSignedUrl(item.path, 3600);
+          return { ...item, signed_url: data?.signedUrl };
+        }));
+        return { ...row, evidence };
+      }));
+      setCautions(enriched);
     }
     setLoading(false);
   }, [db]);
@@ -164,6 +189,37 @@ export default function AdminSettlementsPage() {
         throw new Error('Enter the bank or payment reference before recording a completed caution refund.');
       }
 
+      const { data: sessionData } = await db.auth.getSession();
+      const actorId = sessionData.session?.user.id;
+      if (!actorId) throw new Error('Your admin session has expired. Sign in again.');
+      if (evidenceFiles.length + (selectedCaution.evidence?.length || 0) > 10) {
+        throw new Error('A caution case can contain no more than 10 evidence files.');
+      }
+      const uploadedEvidence: CautionEvidence[] = [];
+      for (const file of evidenceFiles) {
+        if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(file.type)) {
+          throw new Error('Evidence must be a JPG, PNG, WEBP or PDF file.');
+        }
+        if (file.size < 1 || file.size > 8 * 1024 * 1024) {
+          throw new Error('Each evidence file must be no larger than 8 MB.');
+        }
+        const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
+        const path = `${selectedCaution.booking_id}/${crypto.randomUUID()}.${extension}`;
+        const { error: uploadError } = await db.storage.from('caution-evidence').upload(path, file, {
+          contentType: file.type,
+          upsert: false,
+        });
+        if (uploadError) throw new Error(`Could not upload ${file.name}: ${uploadError.message}`);
+        uploadedEvidence.push({
+          path,
+          file_name: file.name,
+          content_type: file.type,
+          size_bytes: file.size,
+          uploaded_by: actorId,
+          uploaded_at: new Date().toISOString(),
+        });
+      }
+      const evidenceItems = [...(selectedCaution.evidence || []).map(({ signed_url: _signedUrl, ...item }) => item), ...uploadedEvidence];
       const { error: rpcError } = await db.rpc('transition_caution_deposit', {
         target_booking_id: selectedCaution.booking_id,
         next_status: cautionStatus,
@@ -173,11 +229,12 @@ export default function AdminSettlementsPage() {
         deduction_note:
           cleanDeduct > 0 ? inspectionNote.trim() : null,
         refund_ref: refundReference.trim() || null,
-        evidence_items: null,
+        evidence_items: evidenceItems,
       });
       if (rpcError) throw new Error(rpcError.message);
       setNotice(`Caution deposit for ${selectedCaution.bookings?.reference || selectedCaution.booking_id} updated to ${cautionStatus}.`);
       setSelectedCaution(null);
+      setEvidenceFiles([]);
       await load();
     } catch (caught) {
       setError(
@@ -229,9 +286,25 @@ export default function AdminSettlementsPage() {
               <h2 className="serif m-0 text-2xl font-medium text-ink-900">
                 Payment & payout ledger ({entries.length})
               </h2>
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-2xl bg-paper p-4"><p className="m-0 text-xs text-ink-600">Flagged / variance</p><strong className="mt-1 block text-xl font-semibold">{entries.filter(item => item.status === 'flagged' || Number(item.variance || 0) !== 0).length}</strong></div>
+                <div className="rounded-2xl bg-paper p-4"><p className="m-0 text-xs text-ink-600">Pending payout records</p><strong className="mt-1 block text-xl font-semibold">{entries.filter(item => item.payout_status === 'pending').length}</strong></div>
+                <div className="rounded-2xl bg-paper p-4"><p className="m-0 text-xs text-ink-600">Awaiting reconciliation</p><strong className="mt-1 block text-xl font-semibold">{entries.filter(item => item.status === 'flagged' || item.status === 'pending').length}</strong></div>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <input aria-label="Search ledger" value={ledgerSearch} onChange={e => setLedgerSearch(e.target.value)} placeholder="Search booking, provider reference or note" className={FIELD_INPUT_CLASS + ' min-w-[240px] flex-1'} />
+                <select aria-label="Filter ledger" value={ledgerFilter} onChange={e => setLedgerFilter(e.target.value)} className={FIELD_INPUT_CLASS + ' sm:w-56'}>
+                  <option value="all">All ledger records</option><option value="flagged">Flagged / variance</option><option value="pending">Pending payout</option><option value="paid">Paid</option><option value="reversed">Reversed</option>
+                </select>
+              </div>
               {entries.length > 0 ? (
                 <div className="mt-4 divide-y divide-ink-100 text-xs">
-                  {entries.map(item => (
+                  {entries.filter(item => {
+                    const query = ledgerSearch.trim().toLowerCase();
+                    const matchesSearch = !query || [item.bookings?.reference, item.booking_id, item.provider_reference, item.description, item.note].some(value => String(value || '').toLowerCase().includes(query));
+                    const matchesFilter = ledgerFilter === 'all' || (ledgerFilter === 'flagged' ? item.status === 'flagged' || Number(item.variance || 0) !== 0 : item.payout_status === ledgerFilter);
+                    return matchesSearch && matchesFilter;
+                  }).map(item => (
                     <div
                       key={item.id}
                       className="flex flex-wrap items-center justify-between gap-3 py-3.5"
@@ -243,9 +316,9 @@ export default function AdminSettlementsPage() {
                         · <span className="capitalize">{(item.record_type || 'ledger entry').replace(/_/g, ' ')}</span>
                         <p className="m-0 mt-0.5 text-ink-500">
                           {item.description || 'Ledger entry'}
-                          {item.provider_reference
-                            ? ` · Ref: ${item.provider_reference}`
-                            : ''}
+                          {item.provider_reference ? ` · Ref: ${item.provider_reference}` : ''}
+                          {Number(item.variance || 0) !== 0 ? ` · Variance: ₦${Number(item.variance).toLocaleString('en-NG')}` : ''}
+                          {item.note ? ` · ${item.note}` : ''}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">
@@ -304,6 +377,7 @@ export default function AdminSettlementsPage() {
                           setRefundReference('');
                           setDeductedNgn(Number(c.deducted_amount_ngn || 0));
                           setInspectionNote(c.inspection_notes || '');
+                          setEvidenceFiles([]);
                         }}
                         className="secondary-button min-h-[36px] px-3 text-xs"
                       >
@@ -423,6 +497,18 @@ export default function AdminSettlementsPage() {
                 )}
               </FormField>
 
+              {selectedCaution.evidence?.length > 0 && (
+                <section className="rounded-xl border border-ink-100 p-3">
+                  <p className="m-0 mb-2 text-sm font-semibold">Existing evidence ({selectedCaution.evidence.length})</p>
+                  <ul className="m-0 list-disc space-y-1 pl-5 text-xs">
+                    {selectedCaution.evidence.map(item => <li key={item.path}>{item.signed_url ? <a className="underline" href={item.signed_url} target="_blank" rel="noreferrer">{item.file_name}</a> : item.file_name} · {(item.size_bytes / 1024).toFixed(0)} KB</li>)}
+                  </ul>
+                </section>
+              )}
+              <FormField label="Add inspection evidence (JPG, PNG, WEBP or PDF; max 8 MB each)">
+                {fieldProps => <input {...fieldProps} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple onChange={e => setEvidenceFiles(Array.from(e.target.files || []))} className={FIELD_INPUT_CLASS} />}
+              </FormField>
+              {evidenceFiles.length > 0 && <p className="m-0 text-xs text-ink-600">{evidenceFiles.length} new evidence file(s) selected. Existing files are retained.</p>}
               <FormField label="Inspection / deduction note">
                 {fieldProps => (
                   <textarea
@@ -443,7 +529,7 @@ export default function AdminSettlementsPage() {
                 disabled={busy}
                 className="primary-button min-h-[48px] w-full"
               >
-                {busy ? 'Saving…' : 'Save caution decision'}
+                {busy ? 'Uploading evidence & saving…' : 'Save caution decision'}
               </button>
             </form>
           )}
