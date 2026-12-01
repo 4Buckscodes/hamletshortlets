@@ -289,13 +289,13 @@ export default function AdminBookingsPage() {
                       />
                     )}
                   </FormField>
-                  <FormField label="Paystack / bank refund reference" optional>
+                  <FormField label="Completed Paystack / bank refund reference">
                     {fieldProps => (
                       <input
                         {...fieldProps}
                         value={refundRef}
                         onChange={e => setRefundRef(e.target.value)}
-                        placeholder="Optional external refund reference"
+                        placeholder="Required after transfer has completed"
                         className={FIELD_INPUT_CLASS}
                       />
                     )}
