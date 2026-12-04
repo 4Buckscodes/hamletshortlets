@@ -593,7 +593,7 @@ export function DiscoveryMarketplace({
           </p>
           <StayGrid>
             {rayPropStays.map((stay, index) => (
-              <RayPropStayCard key={stay.id || stay.unique_listing_id || `rayprop-${index}`} stay={stay} />
+              <RayPropStayCard key={stay.id || stay.unique_listing_id || `rayprop-${index}`} stay={stay} areaFilter={filters.area} bedroomFilter={filters.minBedrooms} />
             ))}
           </StayGrid>
         </section>
@@ -727,7 +727,7 @@ export function DiscoveryMarketplace({
   );
 }
 
-function RayPropStayCard({ stay }: { stay: RayPropListingSummary }) {
+function RayPropStayCard({ stay, areaFilter, bedroomFilter }: { stay: RayPropListingSummary; areaFilter: string; bedroomFilter: number }) {
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [checking, setChecking] = useState(false);
@@ -738,6 +738,10 @@ function RayPropStayCard({ stay }: { stay: RayPropListingSummary }) {
   const price = typeof stay.price_per_night === 'number' && stay.price_per_night > 0 ? stay.price_per_night / 100 : null;
   const location = [stay.neighborhood, stay.city, stay.state].filter(Boolean).join(', ');
   const listingId = stay.id || stay.unique_listing_id || '';
+  const detailParams = new URLSearchParams();
+  if (areaFilter) detailParams.set('area', areaFilter);
+  if (bedroomFilter > 0) detailParams.set('bedrooms', String(bedroomFilter));
+  const detailHref = listingId ? `/stays/partner/${encodeURIComponent(listingId)}${detailParams.size ? `?${detailParams.toString()}` : ''}` : '/stays';
 
   async function checkAvailability() {
     if (!listingId || !checkIn || !checkOut || checkOut <= checkIn || checking) return;
@@ -779,6 +783,7 @@ function RayPropStayCard({ stay }: { stay: RayPropListingSummary }) {
           <span className="hm-meta"> / night · indicative partner price</span>
         </p>
         {stay.amenities?.length ? <p className="hm-meta" style={{ margin: 0 }}>{stay.amenities.slice(0, 4).join(' · ')}</p> : null}
+        <Link href={detailHref} className="hm-btn hm-btn-secondary" style={{ display: 'inline-flex', justifyContent: 'center' }}>View listing details <ArrowRight size={16} aria-hidden="true" /></Link>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
           <label className="hm-field"><span className="hm-field-label">Check-in</span><input className="hm-input" type="date" min={todayIso} value={checkIn} onChange={event => { setCheckIn(event.target.value); setAvailability(null); }} /></label>
           <label className="hm-field"><span className="hm-field-label">Check-out</span><input className="hm-input" type="date" min={checkIn || todayIso} value={checkOut} onChange={event => { setCheckOut(event.target.value); setAvailability(null); }} /></label>
