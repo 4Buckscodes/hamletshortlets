@@ -85,52 +85,70 @@ export default async function StaysCataloguePage({
     }
   }
 
-  // Public catalogue is read-only. Provider source remains internal; guests see one marketplace.
+  // Public provider inventory is requested independently from the larger state catalogue.
+  // A slow state scan must never prevent the stays themselves from appearing.
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (supabaseUrl && publishableKey) {
-    try {
-      const statesResponse = await fetch(`${supabaseUrl}/functions/v1/rayprop-public-listings?resource=states`, {
-        method: 'GET',
-        headers: { apikey: publishableKey, Authorization: `Bearer ${publishableKey}` },
-        next: { revalidate: 3600 },
-        signal: AbortSignal.timeout(12000),
-      });
-      if (statesResponse.ok) {
-        const statesPayload = await statesResponse.json();
-        if (statesPayload?.ok && Array.isArray(statesPayload.states)) {
-          rayPropStates = statesPayload.states.filter((item: unknown): item is { name: string; listing_count: number } =>
-            Boolean(item && typeof item === 'object' && typeof (item as { name?: unknown }).name === 'string' && typeof (item as { listing_count?: unknown }).listing_count === 'number'),
+    const base = supabaseUrl.replace(/\/$/, '');
+    const headers = {
+      apikey: publishableKey,
+      Authorization: `Bearer ${publishableKey}`,
+    };
+
+    const [loadedStates, loadedListings] = await Promise.all([
+      (async () => {
+        try {
+          const response = await fetch(`${base}/functions/v1/rayprop-public-listings?resource=states`, {
+            method: 'GET',
+            headers,
+            next: { revalidate: 3600 },
+            signal: AbortSignal.timeout(12000),
+          });
+          if (!response.ok) return [];
+          const payload = await response.json();
+          if (!payload?.ok || !Array.isArray(payload.states)) return [];
+          return payload.states.filter((item: unknown): item is { name: string; listing_count: number } =>
+            Boolean(
+              item &&
+              typeof item === 'object' &&
+              typeof (item as { name?: unknown }).name === 'string' &&
+              typeof (item as { listing_count?: unknown }).listing_count === 'number',
+            ),
           );
+        } catch {
+          return [];
         }
-      }
-      const raypropResponse = await fetch(`${supabaseUrl}/functions/v1/rayprop-public-listings`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: publishableKey,
-          Authorization: `Bearer ${publishableKey}`,
-        },
-        body: JSON.stringify({
-          state: initialFilters.state || 'Lagos',
-          page: 1,
-          limit: 100,
-          neighborhood: initialFilters.area || undefined,
-          bedrooms: initialFilters.minBedrooms > 0 ? initialFilters.minBedrooms : undefined,
-        }),
-        cache: 'no-store',
-        signal: AbortSignal.timeout(12000),
-      });
-      if (raypropResponse.ok) {
-        const payload = await raypropResponse.json();
-        if (payload?.ok && payload?.environment === 'sandbox' && Array.isArray(payload.data)) {
-          rayPropStays = payload.data;
+      })(),
+      (async () => {
+        try {
+          const response = await fetch(`${base}/functions/v1/rayprop-public-listings`, {
+            method: 'POST',
+            headers: { ...headers, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              state: initialFilters.state || 'Lagos',
+              page: 1,
+              limit: 100,
+              neighborhood: initialFilters.area || undefined,
+              bedrooms: initialFilters.minBedrooms > 0 ? initialFilters.minBedrooms : undefined,
+            }),
+            cache: 'no-store',
+            signal: AbortSignal.timeout(12000),
+          });
+          if (!response.ok) return [];
+          const payload = await response.json();
+          if (payload?.ok && payload?.environment === 'sandbox' && Array.isArray(payload.data)) {
+            return payload.data;
+          }
+          return [];
+        } catch {
+          return [];
         }
-      }
-    } catch {
-      // A catalogue outage must not take published HAMLET listings offline.
-      rayPropStays = [];
-    }
+      })(),
+    ]);
+
+    rayPropStates = loadedStates;
+    rayPropStays = loadedListings;
   }
 
   const staysPageSchema = buildPropertyListingPageSchema({ approvedStays });
