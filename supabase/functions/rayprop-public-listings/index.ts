@@ -93,19 +93,24 @@ Deno.serve(async (req: Request) => {
   try { input = await req.json(); } catch { return json({ ok: false, error: 'Invalid search request.' }, 400); }
 
   const clean = (value: unknown, fallback = '') =>
-    typeof value === 'string' ? value.trim().replace(/[<>]/g, '').slice(0, 60) : fallback;
+    typeof value === 'string' ? value.trim().replace(/[<>]/g, '').slice(0, 80) : fallback;
   const state = clean(input.state);
-  const city = state ? '' : (clean(input.city, 'Lagos') || 'Lagos');
+  const city = state ? '' : clean(input.city);
   const neighborhood = clean(input.neighborhood);
   const bedrooms = Number.isInteger(input.bedrooms) && Number(input.bedrooms) >= 0 && Number(input.bedrooms) <= 10
     ? Number(input.bedrooms) : undefined;
+  const page = Number.isInteger(input.page) && Number(input.page) >= 1 && Number(input.page) <= 30
+    ? Number(input.page) : 1;
+  const limit = Number.isInteger(input.limit) && Number(input.limit) >= 1 && Number(input.limit) <= 100
+    ? Number(input.limit) : 100;
 
   const url = new URL('https://api.rayprop.io/functions/v1/complete-api/listings');
   if (city) url.searchParams.set('city', city);
   if (state) url.searchParams.set('state', state);
   if (neighborhood) url.searchParams.set('neighborhood', neighborhood);
   if (bedrooms !== undefined) url.searchParams.set('bedrooms', String(bedrooms));
-  url.searchParams.set('limit', '12');
+  url.searchParams.set('page', String(page));
+  url.searchParams.set('limit', String(limit));
 
   try {
     const upstream = await fetch(url, {
