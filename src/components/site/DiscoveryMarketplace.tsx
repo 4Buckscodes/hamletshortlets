@@ -37,7 +37,7 @@ import {
   type DiscoverySortKey,
 } from '@/lib/discovery';
 import { getBrowserSupabase, type PublicStayRecord } from '@/lib/next-supabase';
-import { lagosIsoDateOffset } from '@/lib/pricing';
+import { HAMLET_DOMESTIC_MARKUP_RATE, lagosIsoDateOffset } from '@/lib/pricing';
 import {
   FocusedDrawer,
   StepperCounter,
@@ -739,8 +739,11 @@ export function DiscoveryMarketplace({
 
 export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0 }: { stay: RayPropListingSummary; areaFilter?: string; bedroomFilter?: number }) {
   const image = stay.listing_images?.find(item => item.is_primary)?.image_url || stay.listing_images?.[0]?.image_url || '';
-  const price = typeof stay.price_per_night === 'number' && stay.price_per_night > 0
+  const providerBaseNightlyNgn = typeof stay.price_per_night === 'number' && stay.price_per_night > 0
     ? stay.price_per_night / 100
+    : null;
+  const guestNightlyNgn = providerBaseNightlyNgn !== null
+    ? Math.round(providerBaseNightlyNgn * (1 + HAMLET_DOMESTIC_MARKUP_RATE))
     : null;
   const location = [stay.neighborhood, stay.city, stay.state].filter(Boolean).join(', ');
   const listingId = stay.id || stay.unique_listing_id || '';
@@ -761,10 +764,10 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0 }: { 
       tag={location || 'Available stay'}
       title={stay.title || 'Shortlet apartment'}
       meta={[`${stay.bedrooms ?? '—'} bedrooms`, `${stay.bathrooms ?? '—'} bathrooms`, typeof stay.max_guests === 'number' ? `up to ${stay.max_guests} guests` : null].filter(Boolean).join(' · ')}
-      price={price !== null
-        ? new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(price)
+      price={guestNightlyNgn !== null
+        ? <StayNightlyPrice guestNightlyNgn={guestNightlyNgn} withFeesNote />
         : 'Price on request'}
-      priceSuffix={price !== null ? '/ night · indicative' : ''}
+      priceSuffix=""
     />
   );
 }
