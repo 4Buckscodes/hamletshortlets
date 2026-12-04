@@ -8,7 +8,7 @@ import {
   formatBedroomCountLabel,
   getValidPublicGuestNightlyNgn,
 } from '@/lib/discovery';
-import { formatNaira } from '@/lib/pricing';
+import { HAMLET_DOMESTIC_MARKUP_RATE, formatNaira } from '@/lib/pricing';
 import { buildPropertyPreviewVersion } from '@/lib/share-engine';
 import { JsonLd } from '@/components/seo/JsonLd';
 import {
@@ -107,8 +107,11 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
     .sort((a, b) => Number(Boolean(b.is_primary)) - Number(Boolean(a.is_primary)))
     .map(item => item.image_url!.trim())
     .slice(0, 12);
-  const nightlyRate = typeof listing.price_per_night === 'number' && listing.price_per_night > 0
+  const providerBaseNightlyNgn = typeof listing.price_per_night === 'number' && listing.price_per_night > 0
     ? Math.round(listing.price_per_night / 100)
+    : 0;
+  const nightlyRate = providerBaseNightlyNgn > 0
+    ? Math.round(providerBaseNightlyNgn * (1 + HAMLET_DOMESTIC_MARKUP_RATE))
     : 0;
 
   return (
@@ -127,8 +130,7 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
               </div>
               <div className="hm-detail-band-action">
                 <div className="hm-detail-band-price">
-                  <strong>{nightlyRate > 0 ? formatNaira(nightlyRate) : 'Price on request'}</strong>
-                  {nightlyRate > 0 ? <span className="hm-meta"> / night · indicative</span> : null}
+                  {nightlyRate > 0 ? <StayNightlyPrice guestNightlyNgn={nightlyRate} withFeesNote /> : <strong>Price on request</strong>}
                 </div>
                 <a href="#request-to-book" className="hm-btn hm-btn-lime">
                   Check dates <ArrowRight size={16} aria-hidden="true" />
