@@ -9,13 +9,14 @@ import {
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { getPublicSupabase } from '@/lib/supabase-public';
 import { isMainlandArea } from '@/lib/areas';
+import { getRayPropPublicListings } from '@/lib/rayprop-public';
 
 export const revalidate = 300;
 
 /** Live count of verified stays per area, so the guide never sends guests to empty results. */
 async function loadAreaCounts(): Promise<Record<string, number>> {
   const db = getPublicSupabase();
-  if (!db) return {};
+  const partnerListings = await getRayPropPublicListings({ city: 'Lagos' });
   const { data } = await db.from('public_properties').select('area').eq('status', 'approved');
   const counts: Record<string, number> = {};
   for (const row of (data ?? []) as Array<{ area?: string | null }>) {
