@@ -9,6 +9,7 @@ import {
 } from '@/lib/structured-data';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { V0HomeExperience } from './v0-home-experience';
+import { getRayPropPublicListings } from '@/lib/rayprop-public';
 
 export const revalidate = 60;
 
@@ -48,6 +49,8 @@ export default async function HomePage() {
     }
   }
 
+  const rayPropStays = await getRayPropPublicListings({ city: 'Lagos' });
+
   const pageSchema = buildHomepageSchema({ approvedStays });
 
   // The homepage shows six stays as cover photos only; the full gallery lives on each stay's page.
@@ -63,7 +66,7 @@ export default async function HomePage() {
       <JsonLd id="hamlet-homepage-jsonld" data={pageSchema} />
 
       <main style={{ flex: 1 }}>
-        <V0HomeExperience featuredStays={featuredStays} />
+        <V0HomeExperience featuredStays={featuredStays} rayPropStays={rayPropStays} />
       </main>
 
       <SiteFooter />
