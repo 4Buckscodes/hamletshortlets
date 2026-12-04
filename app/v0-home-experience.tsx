@@ -5,6 +5,7 @@ import { Search, ShieldCheck } from 'lucide-react';
 import { FocusedDrawer } from '@/components/forms/ProgressiveFormPrimitives';
 import type { PublicStayRecord } from '@/lib/next-supabase';
 import { StayListingCard } from '@/components/site/SiteShell';
+import { RayPropStayCard, type RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
 import { LAGOS_AREAS } from '@/lib/areas';
 import { DateInput } from '@/components/ui/DateInput';
 import { lagosIsoDateOffset } from '@/lib/pricing';
@@ -79,7 +80,7 @@ function useHeroDepth(root: React.RefObject<HTMLElement | null>) {
   }, [root]);
 }
 
-export function V0HomeExperience({ featuredStays }: { featuredStays: { stay: PublicStayRecord; photoCount: number }[] }) {
+export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { featuredStays: { stay: PublicStayRecord; photoCount: number }[]; rayPropStays?: RayPropListingSummary[] }) {
   const featured = featuredStays;
   const today = lagosIsoDateOffset(0);
   const [checkIn, setCheckIn] = useState('');
