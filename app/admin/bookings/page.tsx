@@ -109,6 +109,7 @@ export default function AdminBookingsPage() {
         status: row.status,
         refund_status: 'none',
         payment_reference: null,
+        created_at: row.created_at,
         properties: { title: row.property_title || 'HAMLET stay', area: row.location_label || '' },
         profiles: { full_name: row.guest_name || 'Guest', phone: row.guest_phone || '' },
       }));
