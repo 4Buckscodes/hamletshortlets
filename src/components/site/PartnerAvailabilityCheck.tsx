@@ -46,7 +46,7 @@ export function PartnerAvailabilityCheck({ listingId }: { listingId: string }) {
       <div>
         <p className="hm-label">Plan your dates</p>
         <h2 id="partner-availability-title" className="hm-h3">Check availability</h2>
-        <p className="hm-meta">This is a preliminary provider check, not a confirmed reservation.</p>
+        <p className="hm-meta">Availability is checked before a booking is confirmed.</p>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
         <label className="hm-field">
@@ -63,7 +63,7 @@ export function PartnerAvailabilityCheck({ listingId }: { listingId: string }) {
       </Button>
       {error ? <p role="alert" className="hm-field-error">{error}</p> : null}
       {result ? <p role="status" className="hm-meta">
-        {result.available === true ? 'The provider reports these dates as available. A quote and confirmation are still required.' : result.available === false ? 'The provider reports these dates as unavailable.' : `Provider response received${result.status ? `: ${result.status}` : ''}. Please request a quote before treating the dates as confirmed.`}
+        {result.available === true ? 'These dates appear available. Final confirmation and price are still required.' : result.available === false ? 'These dates are unavailable.' : `Availability response received${result.status ? `: ${result.status}` : ''}. Please request a quote before treating the dates as confirmed.`}
       </p> : null}
     </section>
   );
