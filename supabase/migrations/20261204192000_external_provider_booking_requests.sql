@@ -169,6 +169,29 @@ begin
     ))
   );
 
+  insert into public.admin_notifications (
+    event_type, title, message, target_type, target_id, payload
+  )
+  values (
+    'external_booking_requested',
+    'New booking request',
+    'A guest has requested ' || new_request.property_title || ' for '
+      || requested_check_in::text || ' to ' || requested_check_out::text || '.',
+    'external_booking_request',
+    new_request.id::text,
+    jsonb_build_object(
+      'request_id', new_request.id,
+      'reference', new_request.reference,
+      'property_title', new_request.property_title,
+      'provider', 'rayprop',
+      'provider_listing_id', btrim(requested_provider_listing_id),
+      'guest_id', actor_id,
+      'check_in', requested_check_in,
+      'check_out', requested_check_out,
+      'guest_count', requested_guest_count
+    )
+  );
+
   return query select new_request.id, new_request.reference, new_request.status;
 end;
 $$;
