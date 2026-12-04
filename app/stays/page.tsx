@@ -112,8 +112,9 @@ export default async function StaysCataloguePage({
           Authorization: `Bearer ${publishableKey}`,
         },
         body: JSON.stringify({
-          city: initialFilters.state ? undefined : 'Lagos',
-          state: initialFilters.state || undefined,
+          state: initialFilters.state || 'Lagos',
+          page: 1,
+          limit: 100,
           neighborhood: initialFilters.area || undefined,
           bedrooms: initialFilters.minBedrooms > 0 ? initialFilters.minBedrooms : undefined,
         }),
@@ -123,7 +124,7 @@ export default async function StaysCataloguePage({
       if (raypropResponse.ok) {
         const payload = await raypropResponse.json();
         if (payload?.ok && payload?.environment === 'sandbox' && Array.isArray(payload.data)) {
-          rayPropStays = payload.data.slice(0, 12);
+          rayPropStays = payload.data;
         }
       }
     } catch {
