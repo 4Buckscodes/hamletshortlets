@@ -448,7 +448,7 @@ export function DiscoveryMarketplace({
       <section className="hm-discovery-results" id="places-worth-staying-in" aria-labelledby="discovery-results-heading" style={{ display: 'grid', gap: 22, scrollMarginTop: 96 }}>
         <SectionHeader
           id="discovery-results-heading"
-          label={mode === 'homepage' ? 'Verified Lagos shortlets' : `${filteredApproved.length} verified ${filteredApproved.length === 1 ? 'stay' : 'stays'}${filters.area ? ` · ${filters.area}` : ' · Lagos'}`}
+          label={mode === 'homepage' ? 'Lagos shortlets' : `${filteredApproved.length + rayPropStays.length} ${filteredApproved.length + rayPropStays.length === 1 ? 'stay' : 'stays'}${filters.area ? ` · ${filters.area}` : ' · Lagos'}`}
           title="Real places,"
           accent="live listings."
           aside={
@@ -506,7 +506,7 @@ export function DiscoveryMarketplace({
               ? 'Marketplace temporarily unavailable'
               : approvedStays.length === 0
                 ? 'No stays published yet'
-                : `${filteredApproved.length} verified ${filteredApproved.length === 1 ? 'stay' : 'stays'} available`}
+                : `${filteredApproved.length + rayPropStays.length} ${filteredApproved.length + rayPropStays.length === 1 ? 'stay' : 'stays'} available`}
             {filters.area ? ` · ${filters.area}` : ''}
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -531,12 +531,12 @@ export function DiscoveryMarketplace({
               </Button>
             </div>
           </Card>
-        ) : approvedStays.length === 0 ? (
+        ) : approvedStays.length === 0 && rayPropStays.length === 0 ? (
           <Card style={{ display: 'grid', gap: 22, padding: 'clamp(20px, 4vw, 40px)' }}>
             <div style={{ display: 'grid', justifyItems: 'center', gap: 12, textAlign: 'center' }}>
               <span className="hm-status hm-status-info">Verification in progress</span>
               <h3 className="hm-h3" style={{ fontSize: 26 }}>
-                {filters.area ? `No verified stays published in ${filters.area} yet.` : 'Verified Lagos stays are completing onboarding.'}
+                {filters.area ? `No stays are currently listed in ${filters.area}.` : 'New Lagos stays are being added.'}
               </h3>
               {activeBadges.length > 0 && (
                 <Button variant="ghost" size="sm" onClick={clearAllFilters}>
@@ -553,7 +553,7 @@ export function DiscoveryMarketplace({
               </Link>
             </p>
           </Card>
-        ) : filteredApproved.length === 0 ? (
+        ) : filteredApproved.length === 0 && rayPropStays.length === 0 ? (
           <Card style={{ display: 'grid', justifyItems: 'center', gap: 12, padding: 'clamp(24px, 5vw, 48px)', textAlign: 'center' }}>
             <h3 className="hm-h3" style={{ fontSize: 26 }}>
               No verified stays match these filters.
@@ -576,28 +576,12 @@ export function DiscoveryMarketplace({
             {filteredApproved.map((stay, index) => (
               <StayResultCard key={stay.id} stay={stay} querySuffix={detailQuerySuffix} index={index} />
             ))}
-          </StayGrid>
-        )}
-      </section>
-
-      {rayPropStays.length > 0 && (
-        <section aria-labelledby="partner-supply-heading" style={{ display: 'grid', gap: 18 }}>
-          <SectionHeader
-            id="partner-supply-heading"
-            label="More places to stay"
-            title="More places,"
-            accent="more ways to stay."
-          />
-          <p className="hm-meta" style={{ margin: 0 }}>
-            Explore more places to stay. Availability and final booking price are checked before a reservation is confirmed.
-          </p>
-          <StayGrid>
             {rayPropStays.map((stay, index) => (
               <RayPropStayCard key={stay.id || stay.unique_listing_id || `rayprop-${index}`} stay={stay} areaFilter={filters.area} bedroomFilter={filters.minBedrooms} />
             ))}
           </StayGrid>
-        </section>
-      )}
+        )}
+      </section>
 
       {/* Mobile / tablet filter drawer */}
       {/* Neighbourhood rail: image toggles that filter the results below. */}
