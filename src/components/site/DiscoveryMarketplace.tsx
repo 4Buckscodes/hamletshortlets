@@ -113,7 +113,9 @@ export function DiscoveryMarketplace({
     filters.area || '',
     filters.minBedrooms || 0,
   ].join('|');
-  const providerInventoryLoading = providerQueryKey !== activeProviderQueryKey;
+  const [providerLoadingMore, setProviderLoadingMore] = useState(false);
+  // Busy while the filters changed and a fresh page is on its way, or while "load more" runs.
+  const providerInventoryLoading = providerQueryKey !== activeProviderQueryKey || providerLoadingMore;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [priceOpen, setPriceOpen] = useState(false);
@@ -355,7 +357,7 @@ export function DiscoveryMarketplace({
 
   const loadMoreRayProp = useCallback(async () => {
     if (providerNextPage === null || providerInventoryLoading || mode !== 'stays') return;
-    setProviderInventoryLoading(true);
+    setProviderLoadingMore(true);
     setProviderInventoryError('');
     try {
       const response = await fetch('/api/public/rayprop-listings', {
@@ -386,7 +388,7 @@ export function DiscoveryMarketplace({
     } catch (error) {
       setProviderInventoryError(error instanceof Error ? error.message : 'We could not load more stays right now.');
     } finally {
-      setProviderInventoryLoading(false);
+      setProviderLoadingMore(false);
     }
   }, [
     filters.area,
