@@ -47,9 +47,28 @@ import { Button, Card, Chip, ChipRow, SectionHeader, StayCard, StayGrid } from '
 import { GuestInterestPanel } from './GuestInterestPanel';
 import { StayNightlyPrice } from './SiteShell';
 
+export interface RayPropListingSummary {
+  id?: string;
+  unique_listing_id?: string;
+  title?: string;
+  city?: string;
+  state?: string;
+  neighborhood?: string;
+  property_category?: string;
+  bedrooms?: number;
+  bathrooms?: number;
+  max_guests?: number;
+  price_per_night?: number;
+  currency?: string;
+  minimum_stay?: number;
+  amenities?: string[];
+  listing_images?: Array<{ image_url?: string; is_primary?: boolean }>;
+}
+
 export interface DiscoveryMarketplaceProps {
   mode: 'homepage' | 'stays';
   approvedStays: PublicStayRecord[];
+  rayPropStays?: RayPropListingSummary[];
   initialFilters?: Partial<DiscoveryFilterState>;
   initialUnavailableIds?: string[] | null;
   availabilitySupported?: boolean;
@@ -59,6 +78,7 @@ export interface DiscoveryMarketplaceProps {
 export function DiscoveryMarketplace({
   mode,
   approvedStays,
+  rayPropStays = [],
   initialFilters,
   initialUnavailableIds = null,
   availabilitySupported = true,
@@ -559,6 +579,48 @@ export function DiscoveryMarketplace({
           </StayGrid>
         )}
       </section>
+
+      {rayPropStays.length > 0 && (
+        <section aria-labelledby="partner-supply-heading" style={{ display: 'grid', gap: 18 }}>
+          <SectionHeader
+            id="partner-supply-heading"
+            label="Additional partner inventory"
+            title="More places,"
+            accent="more ways to stay."
+          />
+          <p className="hm-meta" style={{ margin: 0 }}>
+            These partner-supplied listings are shown separately from HAMLET-managed properties. Availability and final booking price are checked before a reservation is confirmed.
+          </p>
+          <StayGrid>
+            {rayPropStays.map((stay, index) => {
+              const image = stay.listing_images?.find(item => item.is_primary)?.image_url || stay.listing_images?.[0]?.image_url || '';
+              const price = typeof stay.price_per_night === 'number' && stay.price_per_night > 0
+                ? stay.price_per_night / 100
+                : null;
+              const location = [stay.neighborhood, stay.city, stay.state].filter(Boolean).join(', ');
+              return (
+                <article key={stay.id || stay.unique_listing_id || `rayprop-${index}`} className="hm-stay-card" style={{ overflow: 'hidden' }}>
+                  {image ? <img src={image} alt={stay.title || 'Partner shortlet'} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover' }} /> : <div style={{ aspectRatio: '4 / 3', display: 'grid', placeItems: 'center' }} className="hm-surface-muted">Image unavailable</div>}
+                  <div style={{ display: 'grid', gap: 8, padding: 16 }}>
+                    <span className="hm-meta">HAMLET partner stay</span>
+                    <h3 className="hm-h3" style={{ margin: 0 }}>{stay.title || 'Shortlet apartment'}</h3>
+                    <p className="hm-meta" style={{ margin: 0 }}>{location || 'Lagos'}</p>
+                    <p className="hm-meta" style={{ margin: 0 }}>
+                      {stay.bedrooms ?? '—'} bedrooms · {stay.bathrooms ?? '—'} bathrooms · Up to {stay.max_guests ?? '—'} guests
+                    </p>
+                    <p style={{ margin: 0, fontWeight: 700 }}>
+                      {price !== null ? new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(price) : 'Price on request'}
+                      <span className="hm-meta"> / night · partner price; final quote at booking</span>
+                    </p>
+                    {stay.amenities?.length ? <p className="hm-meta" style={{ margin: 0 }}>{stay.amenities.slice(0, 4).join(' · ')}</p> : null}
+                    <p className="hm-meta" style={{ margin: 0 }}>Availability is checked before payment. Host details and exact address are shared after confirmed payment.</p>
+                  </div>
+                </article>
+              );
+            })}
+          </StayGrid>
+        </section>
+      )}
 
       {/* Mobile / tablet filter drawer */}
       {/* Neighbourhood rail: image toggles that filter the results below. */}
