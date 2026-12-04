@@ -41,6 +41,7 @@ export default async function StaysCataloguePage({
 
   let approvedStays: PublicStayRecord[] = [];
   let rayPropStays: import('@/components/site/DiscoveryMarketplace').RayPropListingSummary[] = [];
+  let rayPropStates: Array<{ name: string; listing_count: number }> = [];
   let queryError = false;
   let initialUnavailableIds: string[] | null = null;
   let availabilitySupported = true;
@@ -89,6 +90,20 @@ export default async function StaysCataloguePage({
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (supabaseUrl && publishableKey) {
     try {
+      const statesResponse = await fetch(`${supabaseUrl}/functions/v1/rayprop-public-listings?resource=states`, {
+        method: 'GET',
+        headers: { apikey: publishableKey, Authorization: `Bearer ${publishableKey}` },
+        next: { revalidate: 3600 },
+        signal: AbortSignal.timeout(12000),
+      });
+      if (statesResponse.ok) {
+        const statesPayload = await statesResponse.json();
+        if (statesPayload?.ok && Array.isArray(statesPayload.states)) {
+          rayPropStates = statesPayload.states.filter((item: unknown): item is { name: string; listing_count: number } =>
+            Boolean(item && typeof item === 'object' && typeof (item as { name?: unknown }).name === 'string' && typeof (item as { listing_count?: unknown }).listing_count === 'number'),
+          );
+        }
+      }
       const raypropResponse = await fetch(`${supabaseUrl}/functions/v1/rayprop-public-listings`, {
         method: 'POST',
         headers: {
@@ -97,7 +112,8 @@ export default async function StaysCataloguePage({
           Authorization: `Bearer ${publishableKey}`,
         },
         body: JSON.stringify({
-          city: 'Lagos',
+          city: initialFilters.state ? undefined : 'Lagos',
+          state: initialFilters.state || undefined,
           neighborhood: initialFilters.area || undefined,
           bedrooms: initialFilters.minBedrooms > 0 ? initialFilters.minBedrooms : undefined,
         }),
@@ -154,6 +170,7 @@ export default async function StaysCataloguePage({
           <StaysExplorer
             approvedStays={approvedStays}
             rayPropStays={rayPropStays}
+            rayPropStates={rayPropStates}
             initialFilters={initialFilters}
             initialUnavailableIds={initialUnavailableIds}
             availabilitySupported={availabilitySupported}
