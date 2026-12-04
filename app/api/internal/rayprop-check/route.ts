@@ -52,6 +52,7 @@ export async function GET(request: Request) {
     listings_environment: listings?.environment ?? null,
     states_http_status: statesResponse.status,
     states_count: Array.isArray(states?.states) ? states.states.length : 0,
+    states: Array.isArray(states?.states) ? states.states : [],
     states_total_scanned: typeof states?.total_listings_scanned === 'number' ? states.total_listings_scanned : null,
     states_pages_scanned: typeof states?.pages_scanned === 'number' ? states.pages_scanned : null,
     states_error: typeof states?.error === 'string' ? states.error : null,
