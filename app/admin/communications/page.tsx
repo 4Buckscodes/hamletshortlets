@@ -120,7 +120,7 @@ export default function AdminCommunicationsPage() {
       });
       if (invokeError) throw new Error(invokeError.message || 'The email request failed.');
       if (!data?.ok || !data?.id) throw new Error(data?.error || 'Resend did not confirm acceptance.');
-      setSendNotice(`Resend accepted the email. Message ID: ${data.id}. Check Resend → Emails for delivery status.`);
+      setSendNotice(`Resend accepted the email${data.from ? ` from ${data.from}` : ''}. Message ID: ${data.id}. Check Resend → Emails for delivery status.`);
     } catch (caught) {
       setSendError(caught instanceof Error ? caught.message : 'Could not send the email.');
     } finally {
@@ -154,7 +154,7 @@ export default function AdminCommunicationsPage() {
               <form onSubmit={sendEmail} className="mt-5 space-y-4">
                 <div>
                   <label htmlFor="email-from" className="mb-1 block text-xs font-semibold text-ink-600">From</label>
-                  <input id="email-from" value="HAMLET (the sender address configured for HAMLET email)" readOnly className="w-full rounded-xl border border-ink-200 bg-ink-50 px-3 py-3 text-sm text-ink-600" />
+                  <input id="email-from" value="HAMLET outreach sender (set on the server)" readOnly className="w-full rounded-xl border border-ink-200 bg-ink-50 px-3 py-3 text-sm text-ink-600" />
                 </div>
                 <div>
                   <label htmlFor="email-to" className="mb-1 block text-xs font-semibold text-ink-600">Recipient</label>

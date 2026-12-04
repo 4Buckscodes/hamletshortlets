@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { resolveAdminSender } from './sender.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -31,10 +32,13 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
   const resendKey = Deno.env.get('RESEND_API_KEY') ?? '';
-  const from = Deno.env.get('RESEND_FROM_EMAIL') ?? '';
+  const sender = resolveAdminSender(
+    Deno.env.get('RESEND_OUTREACH_FROM_EMAIL'),
+    Deno.env.get('RESEND_FROM_EMAIL'),
+  );
   const replyTo = Deno.env.get('RESEND_REPLY_TO_EMAIL') ?? '';
 
-  if (!supabaseUrl || !serviceKey || !resendKey || !from) {
+  if (!supabaseUrl || !serviceKey || !resendKey || !sender) {
     return response({ ok: false, error: 'Email sending is not fully configured on the server. Contact the system administrator.' }, 503);
   }
 
@@ -72,7 +76,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const emailPayload: Record<string, unknown> = {
-    from,
+    from: sender.from,
     to: [to],
     subject,
     text,
@@ -100,10 +104,10 @@ Deno.serve(async (req: Request) => {
       actor_role: 'admin',
       action: 'direct_email_sent',
       target: to,
-      detail: `Subject: ${subject} (Resend ${result.id})`,
+      detail: `Subject: ${subject} (from ${sender.from}, Resend ${result.id})`,
     });
     if (auditError) console.error('Audit log write failed', auditError.message);
-    return response({ ok: true, id: result.id, accepted: true });
+    return response({ ok: true, id: result.id, accepted: true, from: sender.from });
   } catch {
     return response({ ok: false, error: 'Could not connect to the email provider. Try again.' }, 502);
   }
