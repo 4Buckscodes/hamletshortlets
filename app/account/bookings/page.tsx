@@ -631,7 +631,7 @@ export default function GuestBookingsPage() {
                     </button>
                   )}
 
-                  {b.booking_source !== 'rayprop' && b.status === 'awaiting_payment' &&
+                  {b.booking_source !== 'external' && b.status === 'awaiting_payment' &&
                     !b.payment_extension_status &&
                     !paymentWindowClosed(b.payment_deadline, nowMs) && (
                       <button
@@ -644,7 +644,7 @@ export default function GuestBookingsPage() {
                       </button>
                     )}
 
-                  {b.booking_source !== 'rayprop' && b.status === 'confirmed' && (
+                  {b.booking_source !== 'external' && b.status === 'confirmed' && (
                     <button
                       type="button"
                       onClick={() => void openWayfinder(b)}
@@ -655,7 +655,7 @@ export default function GuestBookingsPage() {
                     </button>
                   )}
 
-                  {b.booking_source !== 'rayprop' && b.status === 'completed' && (
+                  {b.booking_source !== 'external' && b.status === 'completed' && (
                     <button
                       type="button"
                       onClick={() => {
@@ -680,7 +680,7 @@ export default function GuestBookingsPage() {
                     </button>
                   )}
 
-                  {b.booking_source !== 'rayprop' && <Link
+                  {b.booking_source !== 'external' && <Link
                     href={`/account/issues?bookingId=${encodeURIComponent(b.id)}`}
                     className="hm-btn hm-btn-ghost min-h-[46px]"
                   >
