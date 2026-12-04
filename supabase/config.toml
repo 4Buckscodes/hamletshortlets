@@ -56,3 +56,6 @@ verify_jwt = true
 
 [functions.rayprop-listings]
 verify_jwt = true
+
+[functions.rayprop-public-listings]
+verify_jwt = false
