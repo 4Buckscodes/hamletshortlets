@@ -1,12 +1,11 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Bath, BedDouble, Check, MapPin, ShieldCheck, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bath, BedDouble, Check, MapPin, Users } from 'lucide-react';
 import { getPublicSupabase } from '@/lib/supabase-public';
 import {
   formatAccommodationLabel,
   formatBedroomCountLabel,
-  getStayTrustStatus,
   getValidPublicGuestNightlyNgn,
 } from '@/lib/discovery';
 import { formatNaira } from '@/lib/pricing';
@@ -222,8 +221,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   }
   const db = getPublicSupabase();
   if (!db) {
+    const filters = searchParams ? await searchParams : undefined;
+    const listing = await getRayPropStayDetail(id, filters);
+    if (!listing) return { title: 'Stay unavailable', robots: { index: false, follow: false } };
+    const place = [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ');
     return {
-      title: 'Stay details',
+      title: `${listing.title || 'Shortlet stay'} in ${place || 'Nigeria'} | HAMLET`,
+      description: `Explore ${listing.title || 'this shortlet stay'} in ${place || 'Nigeria'} and request your dates on HAMLET.`,
       robots: { index: false, follow: false },
     };
   }
@@ -324,7 +328,6 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
   if (stay.slug && id !== stay.slug) {
     permanentRedirect(buildStayRedirectPath(stay.slug, searchParams ? await searchParams : undefined));
   }
-  const trust = getStayTrustStatus(stay);
   const accommodationLabel = formatAccommodationLabel(
     stay.property_type,
     stay.bedrooms,
