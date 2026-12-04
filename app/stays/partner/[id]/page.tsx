@@ -25,9 +25,9 @@ type PartnerListing = {
   listing_images?: Array<{ image_url?: string; is_primary?: boolean }>;
 };
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ area?: string; bedrooms?: string }> };
 
-async function getPartnerListing(id: string): Promise<PartnerListing | null> {
+async function getPartnerListing(id: string, filters?: { area?: string; bedrooms?: string }): Promise<PartnerListing | null> {
   const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!baseUrl || !key) return null;
@@ -40,7 +40,7 @@ async function getPartnerListing(id: string): Promise<PartnerListing | null> {
         apikey: key,
         Authorization: `Bearer ${key}`,
       },
-      body: JSON.stringify({ city: 'Lagos' }),
+      body: JSON.stringify({ city: 'Lagos', neighborhood: filters?.area || undefined, bedrooms: filters?.bedrooms && /^\\d+$/.test(filters.bedrooms) ? Number(filters.bedrooms) : undefined }),
       cache: 'no-store',
       signal: AbortSignal.timeout(12000),
     });
@@ -67,7 +67,8 @@ function formatNairaFromKobo(value?: number) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const listing = await getPartnerListing(id);
+  const filters = searchParams ? await searchParams : undefined;
+  const listing = await getPartnerListing(id, filters);
   if (!listing) return { title: 'Partner stay unavailable | HAMLET', robots: { index: false, follow: false } };
   const place = [listing.neighborhood, listing.city].filter(Boolean).join(', ');
   return {
@@ -77,9 +78,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function PartnerStayDetailPage({ params }: Props) {
+export default async function PartnerStayDetailPage({ params, searchParams }: Props) {
   const { id } = await params;
-  const listing = await getPartnerListing(id);
+  const filters = searchParams ? await searchParams : undefined;
+  const listing = await getPartnerListing(id, filters);
   if (!listing) notFound();
 
   const listingId = listing.id || listing.unique_listing_id;
