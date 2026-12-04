@@ -80,8 +80,7 @@ async function getRayPropStayDetail(
         Authorization: `Bearer ${publishableKey}`,
       },
       body: JSON.stringify({
-        state: state || undefined,
-        city: state ? undefined : city || 'Lagos',
+        state: state || city || 'Lagos',
         neighborhood: neighborhood || undefined,
         bedrooms: bedrooms && bedrooms > 0 ? bedrooms : undefined,
       }),
