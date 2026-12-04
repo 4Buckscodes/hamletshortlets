@@ -30,6 +30,7 @@ type AdminBooking = {
   status: string;
   refund_status: string;
   payment_reference: string | null;
+  created_at: string;
   properties?: { title?: string; area?: string } | null;
   profiles?: { full_name?: string; phone?: string } | null;
 };
@@ -82,7 +83,7 @@ export default function AdminBookingsPage() {
       db
       .from('bookings')
       .select(
-        'id,reference,property_id,check_in,check_out,guest_count,accommodation_subtotal,guest_total,refundable_deposit,status,refund_status,payment_reference,properties(title,area),profiles!bookings_guest_id_fkey(full_name,phone)',
+        'id,reference,property_id,check_in,check_out,guest_count,accommodation_subtotal,guest_total,refundable_deposit,status,refund_status,payment_reference,created_at,properties(title,area),profiles!bookings_guest_id_fkey(full_name,phone)',
       )
       .order('created_at', { ascending: false }),
       db.from('external_booking_requests')
@@ -111,7 +112,7 @@ export default function AdminBookingsPage() {
         properties: { title: row.property_title || 'HAMLET stay', area: row.location_label || '' },
         profiles: row.profiles || null,
       }));
-      setItems([...(data || []) as unknown as AdminBooking[], ...providerItems].sort((a, b) => String(b.id).localeCompare(String(a.id))));
+      setItems([...(data || []) as unknown as AdminBooking[], ...providerItems].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))));
     }
     setLoading(false);
   }, [db]);
