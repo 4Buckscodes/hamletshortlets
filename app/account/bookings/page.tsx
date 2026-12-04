@@ -49,6 +49,19 @@ type Booking = {
   properties?: { title?: string; area?: string; image_urls?: string[] | null } | null;
 };
 
+type ExternalBookingRequestRow = {
+  id: string;
+  reference: string;
+  property_title: string | null;
+  location_label: string | null;
+  guest_id: string;
+  check_in: string;
+  check_out: string;
+  guest_count: number;
+  status: string;
+  created_at: string;
+};
+
 type BookingFilter = 'all' | 'upcoming' | 'requests' | 'past' | 'cancelled';
 const BOOKING_FILTERS: Array<{ id: BookingFilter; label: string }> = [
   { id: 'all', label: 'All' },
@@ -189,7 +202,8 @@ export default function GuestBookingsPage() {
     } else {
       const summaries = await loadBookingPropertySummaries(db);
       const hamletItems = withPropertySummaries((data || []) as unknown as Booking[], summaries) as unknown as Booking[];
-      const providerItems: Booking[] = providerError || !Array.isArray(providerData) ? [] : providerData.map((row: any) => ({
+      const providerRows = providerError ? [] : (providerData ?? []) as ExternalBookingRequestRow[];
+      const providerItems: Booking[] = providerRows.map(row => ({
         id: row.id,
         reference: row.reference,
         property_id: 'external',
