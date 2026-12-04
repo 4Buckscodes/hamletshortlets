@@ -124,15 +124,10 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
               <Link className="hm-link" href={searchHref}>Search {guide.name} with dates</Link>
             </div>
             {stays.length > 0 || partnerStays.length > 0 ? (
-              <>
-                {stays.length > 0 ? <div className="hp-stays">{stays.map(stay => <StayListingCard key={stay.id} stay={stay} />)}</div> : null}
-                {partnerStays.length > 0 ? (
-                  <div className="mt-8 grid gap-5">
-                    <div><p className="hp-note">More places to stay</p></div>
-                    <div className="hp-stays">{partnerStays.map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `partner-${index}`} stay={stay} areaFilter={guide.searchArea} />)}</div>
-                  </div>
-                ) : null}
-              </>
+              <div className="hp-stays">
+                {stays.map(stay => <StayListingCard key={stay.id} stay={stay} />)}
+                {partnerStays.map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `listing-${index}`} stay={stay} areaFilter={guide.searchArea} />)}
+              </div>
             ) : (
               <div className="hp-empty">
                 <p className="hp-empty-title">No stays in {guide.name} are available in the current catalogue yet.</p>
