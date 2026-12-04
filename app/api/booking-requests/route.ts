@@ -9,9 +9,8 @@ export const runtime = 'nodejs';
 
 type RequestBody = {
   propertyId?: string;
-  providerListingId?: string;
-  providerListingTitle?: string;
-  providerLocation?: string;
+  propertyTitle?: string;
+  locationLabel?: string;
   checkIn?: string;
   checkOut?: string;
   guests?: number;
@@ -66,9 +65,8 @@ export async function POST(request: Request) {
   }
 
   const propertyId = body.propertyId?.trim();
-  const providerListingId = body.providerListingId?.trim();
-  const providerListingTitle = typeof body.providerListingTitle === 'string' ? body.providerListingTitle.trim().slice(0, 180) : '';
-  const providerLocation = typeof body.providerLocation === 'string' ? body.providerLocation.trim().slice(0, 180) : '';
+  const propertyTitle = typeof body.propertyTitle === 'string' ? body.propertyTitle.trim().slice(0, 180) : '';
+  const locationLabel = typeof body.locationLabel === 'string' ? body.locationLabel.trim().slice(0, 180) : '';
   const checkIn = body.checkIn;
   const checkOut = body.checkOut;
   const guests = Number(body.guests);
@@ -86,7 +84,7 @@ export async function POST(request: Request) {
       : null;
   const shareTokenInput = normalizeShareToken(body.shareToken);
 
-  if ((!propertyId && !providerListingId) || (propertyId && providerListingId) || !checkIn || !checkOut || !isValidDate(checkIn) || !isValidDate(checkOut)) {
+  if (!propertyId || !checkIn || !checkOut || !isValidDate(checkIn) || !isValidDate(checkOut)) {
     return errorResponse('Choose a property, check-in date and check-out date.');
   }
   const today = lagosToday();
@@ -132,13 +130,24 @@ export async function POST(request: Request) {
     );
   }
 
-  // API inventory follows the same HAMLET guest journey and account checks.
+  const { data: property, error: propertyError } = await db
+    .from('public_properties')
+    .select('id,status,guest_nightly_ngn,capacity,first_available_date')
+    .eq('id', propertyId)
+    .eq('status', 'approved')
+    .maybeSingle();
+
+  if (propertyError) {
+    return errorResponse('We could not load this stay. Please try again.', 503);
+  }
+
+// API inventory follows the same HAMLET guest journey and account checks.
   // Provider-origin metadata is written only to the internal request table.
-  if (providerListingId) {
-    if (!/^[A-Za-z0-9_-]{1,80}$/.test(providerListingId)) {
+  if (!property) {
+    if (!/^[A-Za-z0-9_-]{1,80}$/.test(propertyId)) {
       return errorResponse('This stay could not be identified. Refresh the listing and try again.');
     }
-    if (!providerListingTitle) {
+    if (!propertyTitle) {
       return errorResponse('Refresh this stay and try sending your request again.');
     }
 
@@ -179,7 +188,7 @@ export async function POST(request: Request) {
           requested_reference: reference,
           requested_provider_listing_id: providerListingId,
           requested_property_title: providerListingTitle,
-          requested_location_label: providerLocation || null,
+          requested_location_label: locationLabel || null,
           requested_check_in: checkIn,
           requested_check_out: checkOut,
           requested_guest_count: guests,
@@ -211,13 +220,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const { data: property, error: propertyError } = await db
-    .from('public_properties')
-    .select('id,status,guest_nightly_ngn,capacity,first_available_date')
-    .eq('id', propertyId)
-    .eq('status', 'approved')
-    .maybeSingle();
-  if (propertyError || !property) {
+  if (!property) {
     return errorResponse('This stay is not currently available to request.', 404);
   }
   const capacity = Number(property.capacity || 0);
