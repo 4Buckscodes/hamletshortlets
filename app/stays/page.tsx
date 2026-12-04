@@ -107,7 +107,7 @@ export default async function StaysCataloguePage({
             next: { revalidate: 3600 },
             signal: AbortSignal.timeout(12000),
           });
-          if (!response.ok) return [];
+          if (!response.ok) return { data: [], nextPage: null, total: null };
           const payload = await response.json();
           if (!payload?.ok || !Array.isArray(payload.states)) return [];
           return payload.states.filter((item: unknown): item is { name: string; listing_count: number } =>
