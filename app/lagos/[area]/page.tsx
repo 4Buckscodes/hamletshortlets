@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SiteHeader, SiteFooter, StayListingCard } from '@/components/site/SiteShell';
+import { RayPropStayCard } from '@/components/site/DiscoveryMarketplace';
+import { getRayPropPublicListings } from '@/lib/rayprop-public';
 import { getPublicSupabase } from '@/lib/supabase-public';
 import { stayPath } from '@/lib/stayRoutes';
 import {
@@ -119,14 +121,14 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
               </div>
               <Link className="hm-link" href={searchHref}>Search {guide.name} with dates</Link>
             </div>
-            {stays.length > 0 ? (
+            {stays.length > 0 || partnerStays.length > 0 ? (
               <div className="hp-stays">
                 {stays.map(stay => <StayListingCard key={stay.id} stay={stay} />)}
               </div>
             ) : (
               <div className="hp-empty">
-                <p className="hp-empty-title">No verified stays in {guide.name} yet.</p>
-                <p className="hm-body">Every listing passes HAMLET&apos;s checks before it appears. See what is live across Lagos, or try a neighbouring area.</p>
+                <p className="hp-empty-title">No stays in {guide.name} are available in the current catalogue yet.</p>
+                <p className="hm-body">HAMLET-managed listings are reviewed before publication. Partner listings are clearly labelled. See what is currently available across Lagos, or try a neighbouring area.</p>
                 <div className="hm-chip-row">
                   <Link className="hm-chip" href="/stays">All Lagos stays</Link>
                   {nearby.map(item => <Link key={item.slug} className="hm-chip" href={`/lagos/${item.slug}`}>{item.name}</Link>)}
