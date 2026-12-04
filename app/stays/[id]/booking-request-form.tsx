@@ -22,6 +22,9 @@ type Props = {
   deposit: number;
   capacity: number | null;
   firstAvailableDate?: string | null;
+  providerListingId?: string;
+  providerListingTitle?: string;
+  providerLocation?: string;
 };
 
 function formatDay(iso: string) {
@@ -45,6 +48,9 @@ export default function BookingRequestForm({
   deposit,
   capacity,
   firstAvailableDate,
+  providerListingId,
+  providerListingTitle,
+  providerLocation,
 }: Props) {
   const db = useMemo(() => getBrowserSupabase(), []);
   const { currency, formatPrice, formatCautionDeposit } = useCurrency();
@@ -121,7 +127,7 @@ export default function BookingRequestForm({
     let active = true;
     const timer = window.setTimeout(async () => {
       setCalendarConflict(null);
-      if (!db || !nights || nights < 1) return;
+      if (!db || providerListingId || !nights || nights < 1) return;
       setCheckingCalendar(true);
       const { data, error: rpcErr } = await db.rpc('get_unavailable_property_ids', {
         requested_check_in: checkIn,
@@ -139,7 +145,7 @@ export default function BookingRequestForm({
       active = false;
       window.clearTimeout(timer);
     };
-  }, [db, propertyId, checkIn, checkOut, nights]);
+  }, [db, propertyId, providerListingId, checkIn, checkOut, nights]);
 
   // This prop is already the guest-facing nightly price (markup included).
   // Do not feed it back through calculateGuestPricing or the markup would be applied twice.
@@ -224,7 +230,10 @@ export default function BookingRequestForm({
           Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify({
-          propertyId,
+          propertyId: providerListingId ? undefined : propertyId,
+          providerListingId,
+          providerListingTitle,
+          providerLocation,
           checkIn,
           checkOut,
           guests,
@@ -416,7 +425,7 @@ export default function BookingRequestForm({
               <>
                 <div className="hm-booking-line">
                   <span>
-                    {nights} {nights === 1 ? 'night' : 'nights'} · fees included
+                    {nights} {nights === 1 ? 'night' : 'nights'} · {providerListingId ? 'estimated' : 'fees included'}
                   </span>
                   <span className="hm-money">{formatPrice(guestAccommodationTotal)}</span>
                 </div>
@@ -427,7 +436,7 @@ export default function BookingRequestForm({
                   </div>
                 )}
                 <div className="hm-booking-total">
-                  <span>Total to pay once accepted</span>
+                  <span>{providerListingId ? 'Estimated stay total' : 'Total to pay once accepted'}</span>
                   <span className="hm-money">{formatPrice(guestStayTotal)}</span>
                 </div>
               </>
@@ -468,11 +477,13 @@ export default function BookingRequestForm({
           {!busy && <ArrowRight size={16} aria-hidden="true" />}
         </button>
         <p className="hm-field-hint" style={{ margin: 0, textAlign: 'center' }}>
-          {resumed && signedIn
-            ? 'Signed in. Your dates are saved; tap Request to book to send it.'
-            : signedIn === false
-              ? 'You won’t be charged yet. Next, sign in or create a free account; your dates are kept and your request is ready to send.'
-              : 'You won’t be charged yet. The partner reviews your request first.'}
+          {providerListingId
+            ? 'You won’t be charged yet. HAMLET will confirm availability and the final price before payment.'
+            : resumed && signedIn
+              ? 'Signed in. Your dates are saved; tap Request to book to send it.'
+              : signedIn === false
+                ? 'You won’t be charged yet. Next, sign in or create a free account; your dates are kept and your request is ready to send.'
+                : 'You won’t be charged yet. The property partner reviews your request first.'}
         </p>
       </form>
     );
@@ -487,7 +498,7 @@ export default function BookingRequestForm({
               <>
                 {formatPrice(domesticNightly, { roundWhole: true })}{' '}
                 <span className="hm-meta" style={{ display: 'inline' }}>
-                  / night · fees included
+                  / night · indicative
                 </span>
               </>
             ) : (
