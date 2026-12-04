@@ -185,10 +185,9 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
             <aside id="request-to-book" className="hm-detail-aside" aria-label="Request to book">
               <BookingRequestForm
                 propertyId={listingId}
-                providerListingId={listingId}
                 propertyTitle={title}
-                providerListingTitle={title}
-                providerLocation={place}
+                locationLabel={place}
+                priceNeedsConfirmation
                 guestNightlyRate={nightlyRate}
                 cleaningFee={0}
                 deposit={0}
