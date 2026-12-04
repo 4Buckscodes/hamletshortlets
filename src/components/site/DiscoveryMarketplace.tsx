@@ -107,13 +107,13 @@ export function DiscoveryMarketplace({
   const [providerNextPage, setProviderNextPage] = useState<number | null>(rayPropNextPage);
   const [providerTotal, setProviderTotal] = useState<number | null>(rayPropTotal);
   const [providerQueryKey, setProviderQueryKey] = useState(initialProviderQueryKey);
-  const [providerInventoryLoading, setProviderInventoryLoading] = useState(false);
   const [providerInventoryError, setProviderInventoryError] = useState('');
   const activeProviderQueryKey = [
     filters.state || 'Lagos',
     filters.area || '',
     filters.minBedrooms || 0,
   ].join('|');
+  const providerInventoryLoading = providerQueryKey !== activeProviderQueryKey;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [priceOpen, setPriceOpen] = useState(false);
@@ -210,8 +210,6 @@ export function DiscoveryMarketplace({
   useEffect(() => {
     if (mode !== 'stays' || activeProviderQueryKey === providerQueryKey) return;
     let cancelled = false;
-    setProviderInventoryLoading(true);
-    setProviderInventoryError('');
     void fetch('/api/public/rayprop-listings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -242,9 +240,7 @@ export function DiscoveryMarketplace({
         setProviderQueryKey(activeProviderQueryKey);
         setProviderInventoryError(error instanceof Error ? error.message : 'We could not load more stays right now.');
       })
-      .finally(() => {
-        if (!cancelled) setProviderInventoryLoading(false);
-      });
+      ;
     return () => {
       cancelled = true;
     };
