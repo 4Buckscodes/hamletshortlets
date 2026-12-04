@@ -9,6 +9,7 @@ import { FPS } from "./anim";
 import { Still } from "remotion";
 import { Post } from "./social/Posts";
 import { DecemberFlyer } from "./social/December";
+import { CarouselSlide } from "./social/Carousel";
 import { Lab } from "./pro/Lab";
 import { OwnerExplainer } from "./explain/OwnerExplainer";
 import { ManagerExplainer } from "./explain/ManagerExplainer";
@@ -51,6 +52,7 @@ export const RemotionRoot: React.FC = () => (
       <Still id="DecStory" component={DecemberFlyer} width={1080} height={1920} defaultProps={{ format: "story" as const }} />
       <Still id="DecA4" component={DecemberFlyer} width={1240} height={1754} defaultProps={{ format: "a4" as const }} />
     </Folder>
+    <Still id="Carousel" component={CarouselSlide} width={1080} height={1350} defaultProps={{ c: 0, s: 0 }} />
     <Composition id="Lab" component={Lab} {...V} durationInFrames={60} />
     <Folder name="Earlier">
       <Composition id="OwnersDay" component={OwnersDay} {...V} durationInFrames={24 * FPS} defaultProps={{ voiceover: true }} />
