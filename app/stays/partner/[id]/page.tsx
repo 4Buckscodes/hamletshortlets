@@ -181,7 +181,7 @@ export default async function PartnerStayDetailPage({ params, searchParams }: Pr
               <div className="hm-card" style={{ padding: 20 }}>
                 <p className="hm-label">Booking status</p>
                 <h2 className="hm-h3">Booking details</h2>
-                <p className="hm-meta">Check your dates and send a booking request. HAMLET will confirm availability and the final price before payment.</p>
+                <p className="hm-meta">Check your dates. Availability and the final price are confirmed before payment.</p>
                 <Link href="/stays" className="hm-btn hm-btn-secondary" style={{ display: 'inline-flex', marginTop: 8 }}>Explore other stays</Link>
               </div>
             </aside>
