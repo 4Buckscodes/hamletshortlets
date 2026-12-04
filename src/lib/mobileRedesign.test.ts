@@ -10,7 +10,7 @@ describe('mobile-first editorial Lagos hospitality redesign', () => {
     const homeSource = readRepoFile('app/v0-home-experience.tsx');
     expect((homeSource.match(/<h1\b/g) ?? []).length).toBe(1);
     expect(homeSource).toContain('Find your place to belong.');
-    expect(homeSource).toContain('Verified shortlets in Lagos');
+    expect(homeSource).toContain('Shortlets across Lagos');
   });
 
   it('keeps the homepage search, area shortcuts and Find a stay entry points working', () => {
@@ -26,10 +26,10 @@ describe('mobile-first editorial Lagos hospitality redesign', () => {
     expect(homeSource).toContain('View all stays');
   });
 
-  it('shows live verified stays and a helpful empty state rather than a blank section', () => {
+  it('shows live stays and a helpful empty state rather than a blank section', () => {
     const homeSource = readRepoFile('app/v0-home-experience.tsx');
     expect(homeSource).toContain('StayListingCard');
-    expect(homeSource).toContain('New verified stays are on their way.');
+    expect(homeSource).toContain('New stays are on their way.');
     expect(homeSource).toContain('Nothing to pay until the partner accepts your request.');
   });
 
