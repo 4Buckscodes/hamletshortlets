@@ -19,7 +19,8 @@ type AdminBooking = {
   id: string;
   reference: string;
   property_id: string;
-  booking_source?: 'hamlet' | 'rayprop';
+  booking_source?: 'hamlet' | 'external';
+  provider?: string;
   provider_listing_id?: string;
   check_in: string;
   check_out: string;
@@ -86,9 +87,7 @@ export default function AdminBookingsPage() {
         'id,reference,property_id,check_in,check_out,guest_count,accommodation_subtotal,guest_total,refundable_deposit,status,refund_status,payment_reference,created_at,properties(title,area),profiles!bookings_guest_id_fkey(full_name,phone)',
       )
       .order('created_at', { ascending: false }),
-      db.from('external_booking_requests')
-        .select('id,reference,provider_listing_id,property_title,location_label,guest_id,check_in,check_out,guest_count,status,availability_status,created_at,profiles!external_booking_requests_guest_id_fkey(full_name,phone)')
-        .order('created_at', { ascending: false }),
+      db.rpc('admin_list_external_booking_requests'),
     ]);
 
     if (queryError) {
@@ -97,8 +96,9 @@ export default function AdminBookingsPage() {
       const providerItems: AdminBooking[] = (providerData || []).map((row: any) => ({
         id: row.id,
         reference: row.reference,
-        property_id: 'rayprop:' + row.provider_listing_id,
-        booking_source: 'rayprop',
+        property_id: 'external',
+        booking_source: 'external',
+        provider: row.provider,
         provider_listing_id: row.provider_listing_id,
         check_in: row.check_in,
         check_out: row.check_out,
@@ -110,7 +110,7 @@ export default function AdminBookingsPage() {
         refund_status: 'none',
         payment_reference: null,
         properties: { title: row.property_title || 'HAMLET stay', area: row.location_label || '' },
-        profiles: row.profiles || null,
+        profiles: { full_name: row.guest_name || 'Guest', phone: row.guest_phone || '' },
       }));
       setItems([...(data || []) as unknown as AdminBooking[], ...providerItems].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))));
     }
@@ -151,7 +151,7 @@ export default function AdminBookingsPage() {
           `Recorded the completed refund transfer for ${selected.reference} against reference ${refundRef.trim()}.`,
         );
       } else {
-        const { error: rpcError } = selected.booking_source === 'rayprop'
+        const { error: rpcError } = selected.booking_source === 'external'
           ? await db.rpc('transition_external_booking_request', {
               target_request_id: selected.id,
               next_status: nextStatus,
@@ -163,7 +163,7 @@ export default function AdminBookingsPage() {
               transition_note: note.trim() || `Transitioned to ${nextStatus} by admin.`,
             });
         if (rpcError) throw new Error(rpcError.message);
-        if (selected.booking_source !== 'rayprop') void triggerBookingNotificationDispatchBestEffort(db, selected.id);
+        if (selected.booking_source !== 'external') void triggerBookingNotificationDispatchBestEffort(db, selected.id);
         setNotice(`Booking ${selected.reference} moved to ${nextStatus}.`);
       }
       setSelected(null);
@@ -228,7 +228,7 @@ export default function AdminBookingsPage() {
                   </span>{' '}
                   · <strong className="text-sm text-ink-900">{b.properties?.title || 'Stay'}</strong>
                   <p className="m-0 mt-1 text-xs text-ink-500">
-                    Guest: {b.profiles?.full_name || 'Guest'} · {b.check_in} → {b.check_out} · {b.booking_source === 'rayprop' ? 'Guest price: quote pending' : `Stay total: ₦${Number(b.guest_total || 0).toLocaleString('en-NG')}`}
+                    Guest: {b.profiles?.full_name || 'Guest'} · {b.check_in} → {b.check_out} · {b.booking_source === 'external' ? 'Guest price: quote pending' : `Stay total: ₦${Number(b.guest_total || 0).toLocaleString('en-NG')}`}
                   </p>
                   {b.booking_source === 'rayprop' && <p className="m-0 mt-1 text-xs font-semibold text-brass-700">Internal source: RayProp API · Listing {b.provider_listing_id}</p>}
                 </div>
