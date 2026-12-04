@@ -10,13 +10,13 @@ import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { getPublicSupabase } from '@/lib/supabase-public';
 import { isMainlandArea } from '@/lib/areas';
 import { getRayPropPublicListings } from '@/lib/rayprop-public';
+import { RayPropStayCard, type RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
 
 export const revalidate = 300;
 
 /** Live count of verified stays per area, so the guide never sends guests to empty results. */
-async function loadAreaCounts(): Promise<Record<string, number>> {
+async function loadAreaCounts(partnerListings: RayPropListingSummary[]): Promise<Record<string, number>> {
   const db = getPublicSupabase();
-  const partnerListings = await getRayPropPublicListings({ city: 'Lagos' });
   const { data } = db ? await db.from('public_properties').select('area').eq('status', 'approved') : { data: [] };
   const counts: Record<string, number> = {};
   for (const row of (data ?? []) as Array<{ area?: string | null }>) {
@@ -129,7 +129,8 @@ const MAINLAND_CHIPS = [
 ] as const;
 
 export default async function LagosGuidePage() {
-  const counts = await loadAreaCounts();
+  const partnerListings = await getRayPropPublicListings({ city: 'Lagos' });
+  const counts = await loadAreaCounts(partnerListings);
   const schema = buildLagosNeighbourhoodGuideSchema([
     ...MAINLAND_GUIDES,
     ...ISLAND_GUIDES,
@@ -164,6 +165,14 @@ export default async function LagosGuidePage() {
             </div>
           </div>
         </section>
+
+        {partnerListings.length > 0 ? (
+          <section className="hm-shell hm-section-tight" aria-labelledby="lagos-partner-listings">
+            <div className="hp-head"><div><p className="hp-note">Additional partner inventory</p><h2 className="hp-h2" id="lagos-partner-listings">More places to stay across Lagos.</h2></div><Link className="hm-link" href="/stays">Explore all stays</Link></div>
+            <p className="hm-body">These are partner-supplied listings from the current sandbox catalogue. They are shown separately from HAMLET-managed properties.</p>
+            <div className="hp-stays">{partnerListings.map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `partner-${index}`} stay={stay} />)}</div>
+          </section>
+        ) : null}
 
         {/* Lagos Mainland & Environs */}
         <section data-hamlet-reveal className="border-b border-ink-100 bg-paper py-12 sm:py-16">
