@@ -157,6 +157,11 @@ export default function BookingRequestForm({
 
   function buildIntentReturnUrl() {
     const qs = new URLSearchParams();
+    const currentParams = new URLSearchParams(window.location.search);
+    for (const key of ['state', 'city', 'area', 'bedrooms']) {
+      const value = currentParams.get(key);
+      if (value) qs.set(key, value);
+    }
     if (checkIn) qs.set('checkIn', checkIn);
     if (checkOut) qs.set('checkOut', checkOut);
     qs.set('guests', String(guests));
@@ -276,7 +281,7 @@ export default function BookingRequestForm({
   }
 
   const renderFormBody = (variant: 'card' | 'sheet') => {
-    if (domesticNightly === null) {
+    if (domesticNightly === null && !providerListingId) {
       return (
         <div
           role="status"
@@ -419,7 +424,23 @@ export default function BookingRequestForm({
         )}
 
         {/* Authoritative Price Breakdown (`src/lib/pricing.ts`) */}
-        {domesticNightly !== null && (
+        {providerListingId ? (
+          <div className="hm-booking-breakdown" aria-live="polite">
+            <div className="hm-booking-line">
+              <span>Listing price <small>Indicative only</small></span>
+              <span className="hm-money">{domesticNightly !== null ? formatPrice(domesticNightly, { roundWhole: true }) : 'Price on request'}</span>
+            </div>
+            {nights > 0 ? (
+              <div className="hm-booking-total">
+                <span>Final stay total</span>
+                <span className="hm-money">Confirmed by HAMLET after your request</span>
+              </div>
+            ) : (
+              <div className="hm-booking-line"><span>Add dates to send a booking request</span></div>
+            )}
+            <p className="hm-meta" style={{ margin: 0 }}>The final quote may include provider charges, applicable taxes and HAMLET fees. Nothing is charged when you send this request.</p>
+          </div>
+        ) : domesticNightly !== null && (
           <div className="hm-booking-breakdown" aria-live="polite">
             {nights > 0 ? (
               <>
@@ -519,7 +540,7 @@ export default function BookingRequestForm({
             <p className="hm-booking-bar-price">
               {domesticNightly === null ? (
                 <span className="hm-meta" style={{ fontWeight: 700 }}>
-                  Price unavailable
+                  {providerListingId ? 'Price on request' : 'Price unavailable'}
                 </span>
               ) : (
                 <>
@@ -538,7 +559,7 @@ export default function BookingRequestForm({
           </div>
           <button
             type="button"
-            disabled={domesticNightly === null}
+            disabled={domesticNightly === null && !providerListingId}
             onClick={() => setMobileSheetOpen(true)}
             className="hm-btn hm-btn-primary"
           >
