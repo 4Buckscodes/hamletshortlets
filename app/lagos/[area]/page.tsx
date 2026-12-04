@@ -60,7 +60,8 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
     pathname: `/lagos/${guide.slug}`,
   });
   // A page with no live stay yet is useful to visitors but too thin to ask search engines to index.
-  return stays.length > 0 ? meta : { ...meta, robots: { index: false, follow: true } };
+  const partnerStays = await getRayPropPublicListings({ city: 'Lagos', neighborhood: guide.searchArea });
+  return stays.length > 0 || partnerStays.length > 0 ? meta : { ...meta, robots: { index: false, follow: true } };
 }
 
 function AreaSchema(guide: LagosAreaGuide, stays: PublicStayRecord[]) {
@@ -95,6 +96,7 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
   const guide = getLagosAreaGuide(area);
   if (!guide) notFound();
   const stays = await loadAreaStays(area);
+  const partnerStays = await getRayPropPublicListings({ city: 'Lagos', neighborhood: guide.searchArea });
   const nearby = guide.nearby.map(getLagosAreaGuide).filter((g): g is LagosAreaGuide => Boolean(g));
   const searchHref = `/stays?area=${encodeURIComponent(guide.searchArea)}`;
 
@@ -116,15 +118,21 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
           <section aria-labelledby="area-stays">
             <div className="hp-head">
               <div>
-                <p className="hp-note">{stays.length > 0 ? `${stays.length} verified ${stays.length === 1 ? 'stay' : 'stays'} live now` : 'Verified stays'}</p>
+                <p className="hp-note">{stays.length + partnerStays.length} listings in this catalogue</p>
                 <h2 className="hp-h2" id="area-stays">Where you can stay in {guide.name}</h2>
               </div>
               <Link className="hm-link" href={searchHref}>Search {guide.name} with dates</Link>
             </div>
             {stays.length > 0 || partnerStays.length > 0 ? (
-              <div className="hp-stays">
-                {stays.map(stay => <StayListingCard key={stay.id} stay={stay} />)}
-              </div>
+              <>
+                {stays.length > 0 ? <div className="hp-stays">{stays.map(stay => <StayListingCard key={stay.id} stay={stay} />)}</div> : null}
+                {partnerStays.length > 0 ? (
+                  <div className="mt-8 grid gap-5">
+                    <div><p className="hp-note">Additional partner inventory</p><p className="hm-body">Partner-supplied listings, shown separately from HAMLET-managed stays.</p></div>
+                    <div className="hp-stays">{partnerStays.map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `partner-${index}`} stay={stay} areaFilter={guide.searchArea} />)}</div>
+                  </div>
+                ) : null}
+              </>
             ) : (
               <div className="hp-empty">
                 <p className="hp-empty-title">No stays in {guide.name} are available in the current catalogue yet.</p>
