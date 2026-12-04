@@ -30,7 +30,6 @@ import {
   filterAndSortApprovedStays,
   formatAccommodationLabel,
   getActiveFilterBadges,
-  getStayTrustStatus,
   validatePriceRange,
   validateStayDates,
   type ActiveFilterBadge,
