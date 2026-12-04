@@ -421,7 +421,7 @@ export default function BookingRequestForm({
         )}
 
         {/* Authoritative Price Breakdown (`src/lib/pricing.ts`) */}
-        {providerListingId ? (
+        {priceNeedsConfirmation ? (
           <div className="hm-booking-breakdown" aria-live="polite">
             <div className="hm-booking-line">
               <span>Nightly rate</span>
@@ -495,7 +495,7 @@ export default function BookingRequestForm({
           {!busy && <ArrowRight size={16} aria-hidden="true" />}
         </button>
         <p className="hm-field-hint" style={{ margin: 0, textAlign: 'center' }}>
-          {providerListingId
+          {priceNeedsConfirmation
             ? 'You won’t be charged yet. HAMLET will confirm availability and the final price before payment.'
             : resumed && signedIn
               ? 'Signed in. Your dates are saved; tap Request to book to send it.'
@@ -521,7 +521,7 @@ export default function BookingRequestForm({
               </>
             ) : (
               <span className="hm-meta" style={{ fontWeight: 700 }}>
-                {providerListingId ? 'Price on request' : 'Price unavailable'}
+                {priceNeedsConfirmation ? 'Price on request' : 'Price unavailable'}
               </span>
             )}
           </p>
@@ -537,11 +537,11 @@ export default function BookingRequestForm({
             <p className="hm-booking-bar-price">
               {domesticNightly === null ? (
                 <span className="hm-meta" style={{ fontWeight: 700 }}>
-                  {providerListingId ? 'Price on request' : 'Price unavailable'}
+                  {priceNeedsConfirmation ? 'Price on request' : 'Price unavailable'}
                 </span>
               ) : (
                 <>
-                  {providerListingId
+                  {priceNeedsConfirmation
                     ? domesticNightly !== null
                       ? formatPrice(domesticNightly, { roundWhole: true })
                       : 'Price on request'
@@ -549,7 +549,7 @@ export default function BookingRequestForm({
                       ? formatPrice(guestStayTotal)
                       : formatPrice(domesticNightly as number, { roundWhole: true })}
                   <span className="hm-meta" style={{ display: 'inline', marginLeft: 4 }}>
-                    {providerListingId
+                    {priceNeedsConfirmation
                       ? '/ night · fees included'
                       : nights > 0
                         ? `total · ${nights} ${nights === 1 ? 'night' : 'nights'}`
@@ -564,7 +564,7 @@ export default function BookingRequestForm({
           </div>
           <button
             type="button"
-            disabled={domesticNightly === null && !providerListingId}
+            disabled={domesticNightly === null && !priceNeedsConfirmation}
             onClick={() => setMobileSheetOpen(true)}
             className="hm-btn hm-btn-primary"
           >
