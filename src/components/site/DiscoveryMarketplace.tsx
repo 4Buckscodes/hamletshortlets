@@ -584,12 +584,12 @@ export function DiscoveryMarketplace({
         <section aria-labelledby="partner-supply-heading" style={{ display: 'grid', gap: 18 }}>
           <SectionHeader
             id="partner-supply-heading"
-            label="Additional partner inventory"
+            label="More places to stay"
             title="More places,"
             accent="more ways to stay."
           />
           <p className="hm-meta" style={{ margin: 0 }}>
-            These partner-supplied listings are shown separately from HAMLET-managed properties. Availability and final booking price are checked before a reservation is confirmed.
+            Explore more places to stay. Availability and final booking price are checked before a reservation is confirmed.
           </p>
           <StayGrid>
             {rayPropStays.map((stay, index) => (
@@ -772,15 +772,15 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0 }: { 
 
   return (
     <article className="hm-stay-card" style={{ overflow: 'hidden' }}>
-      {image ? <img src={image} alt={stay.title || 'Partner shortlet'} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover' }} /> : <div style={{ aspectRatio: '4 / 3', display: 'grid', placeItems: 'center' }} className="hm-surface-muted">Image unavailable</div>}
+      {image ? <img src={image} alt={stay.title || 'Shortlet apartment'} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover' }} /> : <div style={{ aspectRatio: '4 / 3', display: 'grid', placeItems: 'center' }} className="hm-surface-muted">Image unavailable</div>}
       <div style={{ display: 'grid', gap: 8, padding: 16 }}>
-        <span className="hm-meta">HAMLET partner stay</span>
+        
         <h3 className="hm-h3" style={{ margin: 0 }}>{stay.title || 'Shortlet apartment'}</h3>
         <p className="hm-meta" style={{ margin: 0 }}>{location || 'Lagos'}</p>
         <p className="hm-meta" style={{ margin: 0 }}>{stay.bedrooms ?? '—'} bedrooms · {stay.bathrooms ?? '—'} bathrooms · Up to {stay.max_guests ?? '—'} guests</p>
         <p style={{ margin: 0, fontWeight: 700 }}>
           {price !== null ? new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(price) : 'Price on request'}
-          <span className="hm-meta"> / night · indicative partner price</span>
+          <span className="hm-meta"> / night</span>
         </p>
         {stay.amenities?.length ? <p className="hm-meta" style={{ margin: 0 }}>{stay.amenities.slice(0, 4).join(' · ')}</p> : null}
         <Link href={detailHref} className="hm-btn hm-btn-secondary" style={{ display: 'inline-flex', justifyContent: 'center' }}>View listing details <ArrowRight size={16} aria-hidden="true" /></Link>
