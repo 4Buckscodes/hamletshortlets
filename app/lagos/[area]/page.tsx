@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
   const stays = await loadAreaStays(area);
   const meta = buildPublicPageMetadata({
     title: `Shortlets in ${guide.name}, Lagos`,
-    description: `Verified shortlets in ${guide.name}, Lagos (${guide.subareas.replaceAll(' · ', ', ')}). ${guide.summary} Request a stay and pay only once the partner accepts.`.slice(0, 300),
+    description: `Shortlets in ${guide.name}, Lagos (${guide.subareas.replaceAll(' · ', ', ')}). ${guide.summary} Request a stay and pay only once the partner accepts.`.slice(0, 300),
     pathname: `/lagos/${guide.slug}`,
   });
   // A page with no live stay yet is useful to visitors but too thin to ask search engines to index.
@@ -78,7 +78,7 @@ function AreaSchema(guide: LagosAreaGuide, stays: PublicStayRecord[]) {
     graph.push({
       '@type': 'ItemList',
       '@id': `${buildNextCanonicalUrl(pathname)}#stays`,
-      name: `Verified shortlets in ${guide.name}`,
+      name: `Shortlets in ${guide.name}`,
       numberOfItems: stays.length,
       itemListElement: stays.slice(0, 20).map((stay, index) => ({
         '@type': 'ListItem',
@@ -128,7 +128,7 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
                 {stays.length > 0 ? <div className="hp-stays">{stays.map(stay => <StayListingCard key={stay.id} stay={stay} />)}</div> : null}
                 {partnerStays.length > 0 ? (
                   <div className="mt-8 grid gap-5">
-                    <div><p className="hp-note">Additional partner inventory</p><p className="hm-body">Partner-supplied listings, shown separately from HAMLET-managed stays.</p></div>
+                    <div><p className="hp-note">More places to stay</p></div>
                     <div className="hp-stays">{partnerStays.map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `partner-${index}`} stay={stay} areaFilter={guide.searchArea} />)}</div>
                   </div>
                 ) : null}
@@ -136,7 +136,7 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
             ) : (
               <div className="hp-empty">
                 <p className="hp-empty-title">No stays in {guide.name} are available in the current catalogue yet.</p>
-                <p className="hm-body">HAMLET-managed listings are reviewed before publication. Partner listings are clearly labelled. See what is currently available across Lagos, or try a neighbouring area.</p>
+                <p className="hm-body">Explore what is currently available across Lagos, or try a neighbouring area.</p>
                 <div className="hm-chip-row">
                   <Link className="hm-chip" href="/stays">All Lagos stays</Link>
                   {nearby.map(item => <Link key={item.slug} className="hm-chip" href={`/lagos/${item.slug}`}>{item.name}</Link>)}
