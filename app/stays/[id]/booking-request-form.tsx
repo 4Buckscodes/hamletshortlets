@@ -544,17 +544,25 @@ export default function BookingRequestForm({
                 </span>
               ) : (
                 <>
-                  {nights > 0
-                    ? formatPrice(guestStayTotal)
-                    : formatPrice(domesticNightly, { roundWhole: true })}
+                  {providerListingId
+                    ? domesticNightly !== null
+                      ? formatPrice(domesticNightly, { roundWhole: true })
+                      : 'Price on request'
+                    : nights > 0
+                      ? formatPrice(guestStayTotal)
+                      : formatPrice(domesticNightly as number, { roundWhole: true })}
                   <span className="hm-meta" style={{ display: 'inline', marginLeft: 4 }}>
-                    {nights > 0 ? `total · ${nights} ${nights === 1 ? 'night' : 'nights'}` : '/ night · fees included'}
+                    {providerListingId
+                      ? '/ night · indicative'
+                      : nights > 0
+                        ? `total · ${nights} ${nights === 1 ? 'night' : 'nights'}`
+                        : '/ night · fees included'}
                   </span>
                 </>
               )}
             </p>
             <p className="hm-meta" style={{ fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              No charge until accepted
+              {providerListingId ? 'Final price confirmed before payment' : 'No charge until accepted'}
             </p>
           </div>
           <button
