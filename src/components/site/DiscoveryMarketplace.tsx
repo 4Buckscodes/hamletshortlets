@@ -592,32 +592,9 @@ export function DiscoveryMarketplace({
             These partner-supplied listings are shown separately from HAMLET-managed properties. Availability and final booking price are checked before a reservation is confirmed.
           </p>
           <StayGrid>
-            {rayPropStays.map((stay, index) => {
-              const image = stay.listing_images?.find(item => item.is_primary)?.image_url || stay.listing_images?.[0]?.image_url || '';
-              const price = typeof stay.price_per_night === 'number' && stay.price_per_night > 0
-                ? stay.price_per_night / 100
-                : null;
-              const location = [stay.neighborhood, stay.city, stay.state].filter(Boolean).join(', ');
-              return (
-                <article key={stay.id || stay.unique_listing_id || `rayprop-${index}`} className="hm-stay-card" style={{ overflow: 'hidden' }}>
-                  {image ? <img src={image} alt={stay.title || 'Partner shortlet'} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover' }} /> : <div style={{ aspectRatio: '4 / 3', display: 'grid', placeItems: 'center' }} className="hm-surface-muted">Image unavailable</div>}
-                  <div style={{ display: 'grid', gap: 8, padding: 16 }}>
-                    <span className="hm-meta">HAMLET partner stay</span>
-                    <h3 className="hm-h3" style={{ margin: 0 }}>{stay.title || 'Shortlet apartment'}</h3>
-                    <p className="hm-meta" style={{ margin: 0 }}>{location || 'Lagos'}</p>
-                    <p className="hm-meta" style={{ margin: 0 }}>
-                      {stay.bedrooms ?? '—'} bedrooms · {stay.bathrooms ?? '—'} bathrooms · Up to {stay.max_guests ?? '—'} guests
-                    </p>
-                    <p style={{ margin: 0, fontWeight: 700 }}>
-                      {price !== null ? new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(price) : 'Price on request'}
-                      <span className="hm-meta"> / night · partner price; final quote at booking</span>
-                    </p>
-                    {stay.amenities?.length ? <p className="hm-meta" style={{ margin: 0 }}>{stay.amenities.slice(0, 4).join(' · ')}</p> : null}
-                    <p className="hm-meta" style={{ margin: 0 }}>Availability is checked before payment. Host details and exact address are shared after confirmed payment.</p>
-                  </div>
-                </article>
-              );
-            })}
+            {rayPropStays.map((stay, index) => (
+              <RayPropStayCard key={stay.id || stay.unique_listing_id || `rayprop-${index}`} stay={stay} />
+            ))}
           </StayGrid>
         </section>
       )}
@@ -747,6 +724,76 @@ export function DiscoveryMarketplace({
         </div>
       </FocusedDrawer>
     </div>
+  );
+}
+
+function RayPropStayCard({ stay }: { stay: RayPropListingSummary }) {
+  const [checkIn, setCheckIn] = useState('');
+  const [checkOut, setCheckOut] = useState('');
+  const [checking, setChecking] = useState(false);
+  const [availability, setAvailability] = useState<{ available: boolean | null; status: string | null } | null>(null);
+  const [error, setError] = useState('');
+  const image = stay.listing_images?.find(item => item.is_primary)?.image_url || stay.listing_images?.[0]?.image_url || '';
+  const price = typeof stay.price_per_night === 'number' && stay.price_per_night > 0 ? stay.price_per_night / 100 : null;
+  const location = [stay.neighborhood, stay.city, stay.state].filter(Boolean).join(', ');
+  const listingId = stay.id || stay.unique_listing_id || '';
+
+  async function checkAvailability() {
+    if (!listingId || !checkIn || !checkOut || checkOut <= checkIn || checking) return;
+    const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    if (!baseUrl || !publishableKey) {
+      setError('Availability checking is not configured yet.');
+      return;
+    }
+    setChecking(true);
+    setError('');
+    setAvailability(null);
+    try {
+      const response = await fetch(`${baseUrl}/functions/v1/rayprop-availability`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: publishableKey, Authorization: `Bearer ${publishableKey}` },
+        body: JSON.stringify({ listing_id: listingId, check_in: checkIn, check_out: checkOut }),
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload?.ok) throw new Error(payload?.error || 'Could not check availability.');
+      setAvailability({ available: typeof payload.available === 'boolean' ? payload.available : null, status: payload.status || null });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not check availability.');
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  return (
+    <article className="hm-stay-card" style={{ overflow: 'hidden' }}>
+      {image ? <img src={image} alt={stay.title || 'Partner shortlet'} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover' }} /> : <div style={{ aspectRatio: '4 / 3', display: 'grid', placeItems: 'center' }} className="hm-surface-muted">Image unavailable</div>}
+      <div style={{ display: 'grid', gap: 8, padding: 16 }}>
+        <span className="hm-meta">HAMLET partner stay</span>
+        <h3 className="hm-h3" style={{ margin: 0 }}>{stay.title || 'Shortlet apartment'}</h3>
+        <p className="hm-meta" style={{ margin: 0 }}>{location || 'Lagos'}</p>
+        <p className="hm-meta" style={{ margin: 0 }}>{stay.bedrooms ?? '—'} bedrooms · {stay.bathrooms ?? '—'} bathrooms · Up to {stay.max_guests ?? '—'} guests</p>
+        <p style={{ margin: 0, fontWeight: 700 }}>
+          {price !== null ? new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(price) : 'Price on request'}
+          <span className="hm-meta"> / night · indicative partner price</span>
+        </p>
+        {stay.amenities?.length ? <p className="hm-meta" style={{ margin: 0 }}>{stay.amenities.slice(0, 4).join(' · ')}</p> : null}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
+          <label className="hm-field"><span className="hm-field-label">Check-in</span><input className="hm-input" type="date" value={checkIn} onChange={event => { setCheckIn(event.target.value); setAvailability(null); }} /></label>
+          <label className="hm-field"><span className="hm-field-label">Check-out</span><input className="hm-input" type="date" min={checkIn || undefined} value={checkOut} onChange={event => { setCheckOut(event.target.value); setAvailability(null); }} /></label>
+        </div>
+        <Button block disabled={!listingId || !checkIn || !checkOut || checkOut <= checkIn || checking} onClick={() => void checkAvailability()}>
+          {checking ? 'Checking dates…' : 'Check availability'}
+        </Button>
+        {error ? <p role="alert" className="hm-field-error" style={{ margin: 0 }}>{error}</p> : null}
+        {availability ? (
+          <p role="status" className="hm-meta" style={{ margin: 0 }}>
+            {availability.available === true ? 'The provider reports these dates as available. A booking quote is still required.' : availability.available === false ? 'These dates are not available.' : `Provider response received${availability.status ? `: ${availability.status}` : ''}. Please request a quote before treating the dates as confirmed.`}
+          </p>
+        ) : null}
+        <p className="hm-meta" style={{ margin: 0 }}>Final price is confirmed by quote. Host contact and exact address are shared after successful payment.</p>
+      </div>
+    </article>
   );
 }
 
