@@ -50,3 +50,6 @@ verify_jwt = false
 
 [functions.customer-notifications-dispatch]
 verify_jwt = false
+
+[functions.admin-send-email]
+verify_jwt = true
