@@ -22,9 +22,8 @@ type Props = {
   deposit: number;
   capacity: number | null;
   firstAvailableDate?: string | null;
-  providerListingId?: string;
-  providerListingTitle?: string;
-  providerLocation?: string;
+  priceNeedsConfirmation?: boolean;
+  locationLabel?: string;
 };
 
 function formatDay(iso: string) {
@@ -48,9 +47,8 @@ export default function BookingRequestForm({
   deposit,
   capacity,
   firstAvailableDate,
-  providerListingId,
-  providerListingTitle,
-  providerLocation,
+  priceNeedsConfirmation = false,
+  locationLabel,
 }: Props) {
   const db = useMemo(() => getBrowserSupabase(), []);
   const { currency, formatPrice, formatCautionDeposit } = useCurrency();
@@ -127,7 +125,7 @@ export default function BookingRequestForm({
     let active = true;
     const timer = window.setTimeout(async () => {
       setCalendarConflict(null);
-      if (!db || providerListingId || !nights || nights < 1) return;
+      if (!db || priceNeedsConfirmation || !nights || nights < 1) return;
       setCheckingCalendar(true);
       const { data, error: rpcErr } = await db.rpc('get_unavailable_property_ids', {
         requested_check_in: checkIn,
@@ -145,7 +143,7 @@ export default function BookingRequestForm({
       active = false;
       window.clearTimeout(timer);
     };
-  }, [db, propertyId, providerListingId, checkIn, checkOut, nights]);
+  }, [db, propertyId, priceNeedsConfirmation, checkIn, checkOut, nights]);
 
   // This prop is already the guest-facing nightly price (markup included).
   // Do not feed it back through calculateGuestPricing or the markup would be applied twice.
@@ -235,10 +233,9 @@ export default function BookingRequestForm({
           Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify({
-          propertyId: providerListingId ? undefined : propertyId,
-          providerListingId,
-          providerListingTitle,
-          providerLocation,
+          propertyId,
+          propertyTitle,
+          locationLabel,
           checkIn,
           checkOut,
           guests,
@@ -281,7 +278,7 @@ export default function BookingRequestForm({
   }
 
   const renderFormBody = (variant: 'card' | 'sheet') => {
-    if (domesticNightly === null && !providerListingId) {
+    if (domesticNightly === null && !priceNeedsConfirmation) {
       return (
         <div
           role="status"
