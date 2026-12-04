@@ -438,7 +438,7 @@ export default function BookingRequestForm({
             ) : (
               <div className="hm-booking-line"><span>Add dates to send a booking request</span></div>
             )}
-            <p className="hm-meta" style={{ margin: 0 }}>The final quote may include provider charges, applicable taxes and HAMLET fees. Nothing is charged when you send this request.</p>
+            <p className="hm-meta" style={{ margin: 0 }}>The final quote may include applicable taxes, charges and HAMLET fees. Nothing is charged when you send this request.</p>
           </div>
         ) : domesticNightly !== null && (
           <div className="hm-booking-breakdown" aria-live="polite">
@@ -446,7 +446,7 @@ export default function BookingRequestForm({
               <>
                 <div className="hm-booking-line">
                   <span>
-                    {nights} {nights === 1 ? 'night' : 'nights'} · {providerListingId ? 'estimated' : 'fees included'}
+                    {nights} {nights === 1 ? 'night' : 'nights'} · fees included
                   </span>
                   <span className="hm-money">{formatPrice(guestAccommodationTotal)}</span>
                 </div>
@@ -457,7 +457,7 @@ export default function BookingRequestForm({
                   </div>
                 )}
                 <div className="hm-booking-total">
-                  <span>{providerListingId ? 'Estimated stay total' : 'Total to pay once accepted'}</span>
+                  <span>Total to pay once accepted</span>
                   <span className="hm-money">{formatPrice(guestStayTotal)}</span>
                 </div>
               </>
@@ -519,7 +519,7 @@ export default function BookingRequestForm({
               <>
                 {formatPrice(domesticNightly, { roundWhole: true })}{' '}
                 <span className="hm-meta" style={{ display: 'inline' }}>
-                  / night · indicative
+                  / night · fees included
                 </span>
               </>
             ) : (
@@ -562,7 +562,7 @@ export default function BookingRequestForm({
               )}
             </p>
             <p className="hm-meta" style={{ fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {providerListingId ? 'No charge until accepted' : 'No charge until accepted'}
+              No charge until accepted
             </p>
           </div>
           <button
