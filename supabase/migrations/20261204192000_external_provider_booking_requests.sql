@@ -50,11 +50,10 @@ alter table public.external_booking_request_sources enable row level security;
 revoke all on public.external_booking_requests from public, anon, authenticated;
 revoke all on public.external_booking_request_sources from public, anon, authenticated;
 
--- Guests can read only the safe columns needed by My Bookings.
-grant select (
-  id, reference, property_title, location_label, guest_id,
-  check_in, check_out, guest_count, status, created_at
-) on public.external_booking_requests to authenticated;
+-- Authenticated users can query their own safe request rows; RLS limits rows to the guest.
+-- This table deliberately contains no provider name or provider listing identifier.
+grant select on public.external_booking_requests to authenticated;
+-- external_booking_request_sources remains service-role-only. Admins use the guarded RPC below.
 
 grant all on public.external_booking_requests, public.external_booking_request_sources to service_role;
 
