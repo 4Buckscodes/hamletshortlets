@@ -180,3 +180,10 @@
 .hm-area-facts dt { color: var(--hm-muted); font-size: 14px; font-weight: 600; }
 .hm-area-facts dd { margin: 0; max-width: 62ch; line-height: 1.6; }
 @media (max-width: 640px) { .hm-area-facts dl > div { grid-template-columns: 1fr; gap: 4px; } }
+
+
+/* Partner acquisition CTA: clearly visible on phones without competing with guest actions. */
+.hp-partner-cta { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: -8px; color: var(--hm-muted); font-size: 13px; line-height: 1.4; }
+.hp-partner-cta span { color: var(--hm-text); font-weight: 700; text-decoration: underline; text-decoration-color: var(--hm-gold); text-underline-offset: 4px; }
+.hp-partner-cta:hover span { color: var(--hm-accent); }
+@media (max-width: 760px) { .hp-partner-cta { min-height: 44px; margin-top: -10px; font-size: 13px; } }
