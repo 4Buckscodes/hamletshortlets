@@ -183,7 +183,7 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
 
             <aside id="request-to-book" className="hm-detail-aside" aria-label="Request to book">
               <BookingRequestForm
-                propertyId={`rp-${listingId}`}
+                propertyId={listingId}
                 providerListingId={listingId}
                 propertyTitle={title}
                 providerListingTitle={title}
@@ -235,8 +235,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     .maybeSingle();
 
   if (!data) {
+    const filters = searchParams ? await searchParams : undefined;
+    const listing = await getRayPropStayDetail(id, filters);
+    if (!listing) return { title: 'Stay unavailable', robots: { index: false, follow: false } };
+    const place = [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ');
     return {
-      title: 'Stay unavailable',
+      title: `${listing.title || 'Shortlet stay'} in ${place || 'Nigeria'} | HAMLET`,
+      description: `Explore ${listing.title || 'this shortlet stay'} in ${place || 'Nigeria'} and request your dates on HAMLET.`,
       robots: { index: false, follow: false },
     };
   }
@@ -294,11 +299,9 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
   const db = getPublicSupabase();
 
   if (!db) {
-    if (id.startsWith('rp-')) {
-      const filters = searchParams ? await searchParams : undefined;
-      const listing = await getRayPropStayDetail(id.slice(3), filters);
-      if (listing) return <RayPropStayDetailPage listing={listing} listingId={id.slice(3)} />;
-    }
+    const filters = searchParams ? await searchParams : undefined;
+    const listing = await getRayPropStayDetail(id, filters);
+    if (listing) return <RayPropStayDetailPage listing={listing} listingId={id} />;
     notFound();
   }
 
@@ -310,11 +313,9 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
     .maybeSingle();
 
   if (error || !data) {
-    if (id.startsWith('rp-')) {
-      const filters = searchParams ? await searchParams : undefined;
-      const listing = await getRayPropStayDetail(id.slice(3), filters);
-      if (listing) return <RayPropStayDetailPage listing={listing} listingId={id.slice(3)} />;
-    }
+    const filters = searchParams ? await searchParams : undefined;
+    const listing = await getRayPropStayDetail(id, filters);
+    if (listing) return <RayPropStayDetailPage listing={listing} listingId={id} />;
     notFound();
   }
 
