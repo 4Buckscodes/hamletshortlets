@@ -111,9 +111,9 @@ export function V0HomeExperience({ featuredStays }: { featuredStays: { stay: Pub
             <div className="hp-actions">
               <Button href="/stays">Find a stay</Button>
               <a href="#find-your-stay" className="hm-btn hm-btn-ghost" onClick={event => { if (window.matchMedia('(max-width: 760px)').matches) { event.preventDefault(); setSearchOpen(true); } }}>Search dates</a>
-              <Link href="/partners/apply" className="hm-btn hm-btn-ghost" style={{ minHeight: 40, padding: '0 14px', fontSize: 13, whiteSpace: 'nowrap' }}>List your property <span aria-hidden="true">→</span></Link>
             </div>
             <p className="hp-trust"><ShieldCheck size={16} aria-hidden="true" /> Nothing to pay until the partner accepts your request.</p>
+            <Link href="/partners/apply" className="hp-partner-cta">Own or manage a shortlet? <span>List your property →</span></Link>
           </div>
           <figure className="hp-hero-art">
             <div className="hp-hero-frame" data-hero-parallax>
