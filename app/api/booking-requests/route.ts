@@ -144,7 +144,7 @@ export async function POST(request: Request) {
 
     try {
       const availabilityResponse = await fetch(
-        `${url.replace(/\\/$/, '')}/functions/v1/rayprop-availability`,
+        `${url.replace(/\/$/, '')}/functions/v1/rayprop-availability`,
         {
           method: 'POST',
           headers: {
