@@ -118,7 +118,7 @@ export default async function PartnerStayDetailPage({ params, searchParams }: Pr
             {images.length ? (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 12, marginTop: 24 }}>
                 {images.map((item, index) => (
-                  <img key={item.image_url} src={item.image_url} alt={`${listing.title || 'Partner stay'} photo ${index + 1}`} loading={index === 0 ? 'eager' : 'lazy'} style={{ width: '100%', height: 250, objectFit: 'cover', borderRadius: 14 }} />
+                  <img key={item.image_url!} src={item.image_url!} alt={`${listing.title || 'Partner stay'} photo ${index + 1}`} loading={index === 0 ? 'eager' : 'lazy'} style={{ width: '100%', height: 250, objectFit: 'cover', borderRadius: 14 }} />
                 ))}
               </div>
             ) : (
