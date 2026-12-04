@@ -53,7 +53,7 @@ export default function AdminBookingsPage() {
   const [query, setQuery] = useState('');
   const [refundOnly, setRefundOnly] = useState(false);
   const isRefundReview = (b: AdminBooking) => b.refund_status === 'pending_review' || b.status === 'no_show';
-  const canRecordRefund = (b: AdminBooking) => b.booking_source !== 'rayprop' && (b.refund_status === 'pending_review' || b.status === 'no_show');
+  const canRecordRefund = (b: AdminBooking) => b.booking_source !== 'external' && (b.refund_status === 'pending_review' || b.status === 'no_show');
   const visibleItems = items.filter(b => (!refundOnly || isRefundReview(b)) && (!query.trim() || JSON.stringify(b).toLowerCase().includes(query.trim().toLowerCase())));
 
   const load = useCallback(async () => {
@@ -230,7 +230,7 @@ export default function AdminBookingsPage() {
                   <p className="m-0 mt-1 text-xs text-ink-500">
                     Guest: {b.profiles?.full_name || 'Guest'} · {b.check_in} → {b.check_out} · {b.booking_source === 'external' ? 'Guest price: quote pending' : `Stay total: ₦${Number(b.guest_total || 0).toLocaleString('en-NG')}`}
                   </p>
-                  {b.booking_source === 'rayprop' && <p className="m-0 mt-1 text-xs font-semibold text-brass-700">Internal source: RayProp API · Listing {b.provider_listing_id}</p>}
+                  {b.booking_source === 'external' && <p className="m-0 mt-1 text-xs font-semibold text-brass-700">Internal source: RayProp API · Listing {b.provider_listing_id}</p>}
                 </div>
 
                 <div className="flex items-center gap-2.5">
@@ -299,8 +299,8 @@ export default function AdminBookingsPage() {
 
               {mode === 'transition' ? (
                 <FormField
-                  label={selected.booking_source === 'rayprop' ? 'Provider request status' : 'Next booking status'}
-                  hint={selected.booking_source === 'rayprop' ? 'This changes HAMLET’s internal request queue only; it does not place or confirm a provider reservation.' : 'Confirmed status is normally set by verified Paystack webhook.'}
+                  label={selected.booking_source === 'external' ? 'Provider request status' : 'Next booking status'}
+                  hint={selected.booking_source === 'external' ? 'This changes HAMLET’s internal request queue only; it does not place or confirm a provider reservation.' : 'Confirmed status is normally set by verified Paystack webhook.'}
                 >
                   {fieldProps => (
                     <select
@@ -309,7 +309,7 @@ export default function AdminBookingsPage() {
                       onChange={e => setNextStatus(e.target.value)}
                       className={FIELD_INPUT_CLASS}
                     >
-                      {selected.booking_source === 'rayprop' ? (
+                      {selected.booking_source === 'external' ? (
                         <>
                           <option value="checking">checking</option>
                           <option value="requested">requested</option>
