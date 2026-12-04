@@ -21,7 +21,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Explore Lagos Shortlet Stays',
   description:
-    'Explore verified shortlets across Lagos Island (Lekki Phase 1, Ikate, Victoria Island, Ikoyi, Ajah) and Lagos Mainland (Yaba, Ikeja GRA, Surulere, Shomolu).',
+    'Explore shortlet stays across Lagos Island (Lekki Phase 1, Ikate, Victoria Island, Ikoyi, Ajah) and Lagos Mainland (Yaba, Ikeja GRA, Surulere, Shomolu).',
   pathname: '/stays',
 });
 
@@ -134,7 +134,7 @@ export default async function StaysCataloguePage({
 
   const staysPageSchema = buildPropertyListingPageSchema({ approvedStays });
 
-  const liveCount = approvedStays.length;
+  const liveCount = approvedStays.length + rayPropStays.length;
   const heroPhoto = approvedStays.find(stay => (stay.image_urls ?? []).some(url => url.trim()));
   const heroSrc = heroPhoto?.image_urls?.find(url => url.trim())?.trim();
 
@@ -161,7 +161,7 @@ export default async function StaysCataloguePage({
             alt: heroPhoto ? `${heroPhoto.title} in ${heroPhoto.area || 'Lagos'}` : 'Penthouse living room with a Lagos skyline view',
             caption: ['A good place to land', heroPhoto?.area?.trim() || 'Lagos'],
             inset: { src: '/images/prop/bed-1.jpg', alt: 'Calm bedroom in a Lagos shortlet' },
-            stamp: ['Verified', 'Your stay', 'Lagos'],
+            stamp: ['HAMLET', 'Your stay', 'Lagos'],
           }}
           footer={<AreaTicker />}
         />
