@@ -66,6 +66,7 @@ export interface RayPropListingSummary {
 }
 
 export interface DiscoveryMarketplaceProps {
+  rayPropStates?: Array<{ name: string; listing_count: number }>;
   mode: 'homepage' | 'stays';
   approvedStays: PublicStayRecord[];
   rayPropStays?: RayPropListingSummary[];
@@ -79,6 +80,7 @@ export function DiscoveryMarketplace({
   mode,
   approvedStays,
   rayPropStays = [],
+  rayPropStates = [],
   initialFilters,
   initialUnavailableIds = null,
   availabilitySupported = true,
@@ -149,6 +151,8 @@ export function DiscoveryMarketplace({
     (key: ActiveFilterBadge['key']) => {
       updateFilters(prev => {
         switch (key) {
+          case 'state':
+            return { ...prev, state: '' };
           case 'area':
             return { ...prev, area: '' };
           case 'side':
@@ -277,6 +281,10 @@ export function DiscoveryMarketplace({
   );
 
   const activeBadges = useMemo(() => getActiveFilterBadges(filters), [filters]);
+  const filteredRayPropStays = useMemo(
+    () => rayPropStays.filter(stay => !filters.state || (stay.state || '').trim().toLowerCase() === filters.state.toLowerCase()),
+    [rayPropStays, filters.state],
+  );
 
   const detailQuerySuffix = useMemo(() => {
     const qp = new URLSearchParams();
@@ -361,6 +369,15 @@ export function DiscoveryMarketplace({
           </div>
 
           <div className="hm-filter-toolbar hm-strip-filters">
+            {mode === 'stays' && rayPropStates.length > 0 && (
+              <label className="hm-chip hm-chip-select" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <span className="hm-sr-only">Filter by state</span>
+                <select aria-label="Filter by state" value={filters.state} onChange={e => updateFilters({ state: e.target.value, area: '', side: 'all' })}>
+                  <option value="">All states</option>
+                  {rayPropStates.map(item => <option key={item.name} value={item.name}>{item.name} ({item.listing_count})</option>)}
+                </select>
+              </label>
+            )}
             <ChipRow label="Lagos corridor" className="hm-chip-row-scroll">
               {(
                 [
@@ -448,7 +465,7 @@ export function DiscoveryMarketplace({
       <section className="hm-discovery-results" id="places-worth-staying-in" aria-labelledby="discovery-results-heading" style={{ display: 'grid', gap: 22, scrollMarginTop: 96 }}>
         <SectionHeader
           id="discovery-results-heading"
-          label={mode === 'homepage' ? 'Lagos shortlets' : `${filteredApproved.length + rayPropStays.length} ${filteredApproved.length + rayPropStays.length === 1 ? 'stay' : 'stays'}${filters.area ? ` · ${filters.area}` : ' · Lagos'}`}
+          label={mode === 'homepage' ? 'Lagos shortlets' : `${filteredApproved.length + filteredRayPropStays.length} ${filteredApproved.length + rayPropStays.length === 1 ? 'stay' : 'stays'}${filters.area ? ` · ${filters.area}` : ' · Lagos'}`}
           title="Real places,"
           accent="live listings."
           aside={
@@ -531,7 +548,7 @@ export function DiscoveryMarketplace({
               </Button>
             </div>
           </Card>
-        ) : approvedStays.length === 0 && rayPropStays.length === 0 ? (
+        ) : approvedStays.length === 0 && filteredRayPropStays.length === 0 ? (
           <Card style={{ display: 'grid', gap: 22, padding: 'clamp(20px, 4vw, 40px)' }}>
             <div style={{ display: 'grid', justifyItems: 'center', gap: 12, textAlign: 'center' }}>
               <span className="hm-status hm-status-info">Verification in progress</span>
@@ -553,7 +570,7 @@ export function DiscoveryMarketplace({
               </Link>
             </p>
           </Card>
-        ) : filteredApproved.length === 0 && rayPropStays.length === 0 ? (
+        ) : filteredApproved.length === 0 && filteredRayPropStays.length === 0 ? (
           <Card style={{ display: 'grid', justifyItems: 'center', gap: 12, padding: 'clamp(24px, 5vw, 48px)', textAlign: 'center' }}>
             <h3 className="hm-h3" style={{ fontSize: 26 }}>
               No verified stays match these filters.
@@ -576,7 +593,7 @@ export function DiscoveryMarketplace({
             {filteredApproved.map((stay, index) => (
               <StayResultCard key={stay.id} stay={stay} querySuffix={detailQuerySuffix} index={index} />
             ))}
-            {rayPropStays.map((stay, index) => (
+            {filteredRayPropStays.map((stay, index) => (
               <RayPropStayCard key={stay.id || stay.unique_listing_id || `rayprop-${index}`} stay={stay} areaFilter={filters.area} bedroomFilter={filters.minBedrooms} />
             ))}
           </StayGrid>
@@ -642,6 +659,13 @@ export function DiscoveryMarketplace({
 
       <FocusedDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title="Filter Lagos stays">
         <div style={{ display: 'grid', gap: 16 }}>
+          <label className="hm-field">
+            <span className="hm-field-label">State</span>
+            <select value={filters.state} onChange={e => updateFilters({ state: e.target.value, area: '', side: 'all' })} className="hm-input">
+              <option value="">All states</option>
+              {rayPropStates.map(item => <option key={item.name} value={item.name}>{item.name} ({item.listing_count})</option>)}
+            </select>
+          </label>
           <label className="hm-field">
             <span className="hm-field-label">Lagos neighbourhood</span>
             <select value={filters.area} onChange={e => updateFilters({ area: e.target.value, side: 'all' })} className="hm-input">
