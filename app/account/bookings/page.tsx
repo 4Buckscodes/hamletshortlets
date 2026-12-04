@@ -32,8 +32,7 @@ type Booking = {
   id: string;
   reference: string;
   property_id: string;
-  booking_source?: 'hamlet' | 'rayprop';
-  provider_listing_id?: string;
+  booking_source?: 'hamlet' | 'external';
   check_in: string;
   check_out: string;
   guest_count: number;
@@ -181,7 +180,7 @@ export default function GuestBookingsPage() {
       )
       .order('created_at', { ascending: false }),
       db.from('external_booking_requests')
-        .select('id,reference,provider_listing_id,property_title,location_label,guest_id,check_in,check_out,guest_count,status,created_at')
+        .select('id,reference,property_title,location_label,guest_id,check_in,check_out,guest_count,status,created_at')
         .order('created_at', { ascending: false }),
     ]);
 
@@ -193,9 +192,8 @@ export default function GuestBookingsPage() {
       const providerItems: Booking[] = providerError || !Array.isArray(providerData) ? [] : providerData.map((row: any) => ({
         id: row.id,
         reference: row.reference,
-        property_id: 'rayprop:' + row.provider_listing_id,
-        booking_source: 'rayprop',
-        provider_listing_id: row.provider_listing_id,
+        property_id: 'external',
+        booking_source: 'external',
         check_in: row.check_in,
         check_out: row.check_out,
         guest_count: row.guest_count,
@@ -234,7 +232,7 @@ export default function GuestBookingsPage() {
     setNotice('');
     setBusyId(booking.id);
     try {
-      const { error: rpcError } = booking.booking_source === 'rayprop'
+      const { error: rpcError } = booking.booking_source === 'external'
         ? await db.rpc('transition_external_booking_request', {
             target_request_id: booking.id,
             next_status: 'cancelled',
@@ -246,7 +244,7 @@ export default function GuestBookingsPage() {
             transition_note: 'Cancelled by guest from account bookings.',
           });
       if (rpcError) throw new Error(rpcError.message);
-      if (booking.booking_source !== 'rayprop') void triggerBookingNotificationDispatchBestEffort(db, booking.id);
+      if (booking.booking_source !== 'external') void triggerBookingNotificationDispatchBestEffort(db, booking.id);
       setNotice(`Booking request ${booking.reference} has been cancelled.`);
       await load();
     } catch (caught) {
@@ -562,7 +560,7 @@ export default function GuestBookingsPage() {
                     {nightsLabel(b.check_in, b.check_out)} · {b.guest_count} {b.guest_count === 1 ? 'guest' : 'guests'}
                   </p>
                 <div className="hm-booking-item-facts">
-                  {b.booking_source === 'rayprop' ? (
+                  {b.booking_source === 'external' ? (
                     <span>Final price: <strong className="text-ink-900">To be confirmed by HAMLET before payment</strong></span>
                   ) : <>
                   <span>
@@ -621,7 +619,7 @@ export default function GuestBookingsPage() {
                 </div>
 
                 <div className="hm-booking-item-actions">
-                  {b.booking_source !== 'rayprop' && b.status === 'awaiting_payment' && (
+                  {b.booking_source !== 'external' && b.status === 'awaiting_payment' && (
                     <button
                       type="button"
                       disabled={busyId === b.id || paymentWindowClosed(b.payment_deadline, nowMs)}
