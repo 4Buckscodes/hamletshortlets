@@ -427,7 +427,7 @@ export default function BookingRequestForm({
         {providerListingId ? (
           <div className="hm-booking-breakdown" aria-live="polite">
             <div className="hm-booking-line">
-              <span>Listing price <small>Indicative only</small></span>
+              <span>Nightly rate</span>
               <span className="hm-money">{domesticNightly !== null ? formatPrice(domesticNightly, { roundWhole: true }) : 'Price on request'}</span>
             </div>
             {nights > 0 ? (
@@ -553,7 +553,7 @@ export default function BookingRequestForm({
                       : formatPrice(domesticNightly as number, { roundWhole: true })}
                   <span className="hm-meta" style={{ display: 'inline', marginLeft: 4 }}>
                     {providerListingId
-                      ? '/ night · indicative'
+                      ? '/ night · fees included'
                       : nights > 0
                         ? `total · ${nights} ${nights === 1 ? 'night' : 'nights'}`
                         : '/ night · fees included'}
@@ -562,7 +562,7 @@ export default function BookingRequestForm({
               )}
             </p>
             <p className="hm-meta" style={{ fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {providerListingId ? 'Final price confirmed before payment' : 'No charge until accepted'}
+              {providerListingId ? 'No charge until accepted' : 'No charge until accepted'}
             </p>
           </div>
           <button
