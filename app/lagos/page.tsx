@@ -17,13 +17,21 @@ export const revalidate = 300;
 async function loadAreaCounts(): Promise<Record<string, number>> {
   const db = getPublicSupabase();
   const partnerListings = await getRayPropPublicListings({ city: 'Lagos' });
-  const { data } = await db.from('public_properties').select('area').eq('status', 'approved');
+  const { data } = db ? await db.from('public_properties').select('area').eq('status', 'approved') : { data: [] };
   const counts: Record<string, number> = {};
   for (const row of (data ?? []) as Array<{ area?: string | null }>) {
     const key = (row.area || '').trim();
     if (!key) continue;
     counts[key.toLowerCase()] = (counts[key.toLowerCase()] || 0) + 1;
     if (isMainlandArea(key)) counts['lagos mainland'] = (counts['lagos mainland'] || 0) + 1;
+  }
+  for (const listing of partnerListings) {
+    const key = (listing.neighborhood || '').trim().toLowerCase();
+    if (key) counts[key] = (counts[key] || 0) + 1;
+    if (listing.state?.trim()) {
+      const stateKey = listing.state.trim().toLowerCase();
+      counts[stateKey] = (counts[stateKey] || 0) + 1;
+    }
   }
   return counts;
 }
@@ -34,7 +42,7 @@ function stayCount(href: string, counts: Record<string, number>) {
 }
 
 function countLabel(count: number) {
-  return count > 0 ? `${count} verified ${count === 1 ? 'stay' : 'stays'}` : 'No stays here yet · see the corridor';
+  return count > 0 ? `${count} ${count === 1 ? 'listing' : 'listings'} available` : 'No current listings · see the corridor';
 }
 
 export const metadata: Metadata = buildPublicPageMetadata({
