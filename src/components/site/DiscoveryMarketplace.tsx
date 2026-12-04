@@ -750,7 +750,7 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0 }: { 
   if (stay.state) detailParams.set('state', stay.state);
   if (stay.city) detailParams.set('city', stay.city);
   const detailHref = listingId
-    ? `/stays/rp-${encodeURIComponent(listingId)}${detailParams.size ? `?${detailParams.toString()}` : ''}`
+    ? `/stays/${encodeURIComponent(listingId)}${detailParams.size ? `?${detailParams.toString()}` : ''}`
     : '/stays';
 
   return (
