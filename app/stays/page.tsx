@@ -40,6 +40,7 @@ export default async function StaysCataloguePage({
   const db = getPublicSupabase();
 
   let approvedStays: PublicStayRecord[] = [];
+  let rayPropStays: import('@/components/site/DiscoveryMarketplace').RayPropListingSummary[] = [];
   let queryError = false;
   let initialUnavailableIds: string[] | null = null;
   let availabilitySupported = true;
@@ -83,6 +84,38 @@ export default async function StaysCataloguePage({
     }
   }
 
+  // Public RayProp catalogue is sandbox-only and read-only. Keep it separate from HAMLET-owned records.
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (supabaseUrl && publishableKey) {
+    try {
+      const raypropResponse = await fetch(`${supabaseUrl}/functions/v1/rayprop-public-listings`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: publishableKey,
+          Authorization: `Bearer ${publishableKey}`,
+        },
+        body: JSON.stringify({
+          city: 'Lagos',
+          neighborhood: initialFilters.area || undefined,
+          bedrooms: initialFilters.minBedrooms > 0 ? initialFilters.minBedrooms : undefined,
+        }),
+        cache: 'no-store',
+        signal: AbortSignal.timeout(12000),
+      });
+      if (raypropResponse.ok) {
+        const payload = await raypropResponse.json();
+        if (payload?.ok && payload?.environment === 'sandbox' && Array.isArray(payload.data)) {
+          rayPropStays = payload.data.slice(0, 12);
+        }
+      }
+    } catch {
+      // A partner catalogue outage must not take HAMLET-owned listings offline.
+      rayPropStays = [];
+    }
+  }
+
   const staysPageSchema = buildPropertyListingPageSchema({ approvedStays });
 
   const liveCount = approvedStays.length;
@@ -120,6 +153,7 @@ export default async function StaysCataloguePage({
         <div className="hm-shell hm-section-tight">
           <StaysExplorer
             approvedStays={approvedStays}
+            rayPropStays={rayPropStays}
             initialFilters={initialFilters}
             initialUnavailableIds={initialUnavailableIds}
             availabilitySupported={availabilitySupported}
