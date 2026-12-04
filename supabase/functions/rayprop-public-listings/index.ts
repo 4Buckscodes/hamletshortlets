@@ -139,6 +139,9 @@ Deno.serve(async (req: Request) => {
       amenities: Array.isArray(listing.amenities)
         ? listing.amenities.filter((item): item is string => typeof item === 'string').slice(0, 30)
         : undefined,
+      house_rules: Array.isArray(listing.house_rules)
+        ? listing.house_rules.filter((item): item is string => typeof item === 'string').slice(0, 30)
+        : undefined,
       listing_images: Array.isArray(listing.listing_images)
         ? listing.listing_images.slice(0, 12).flatMap((item: unknown) => {
             if (!item || typeof item !== 'object') return [];
