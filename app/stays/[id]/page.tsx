@@ -207,18 +207,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (!isValidStayRef(id)) {
     return { title: 'Stay unavailable', robots: { index: false, follow: false } };
   }
-  if (id.startsWith('rp-')) {
-    const listingId = id.slice(3);
-    const filters = searchParams ? await searchParams : undefined;
-    const listing = await getRayPropStayDetail(listingId, filters);
-    if (!listing) return { title: 'Stay unavailable | HAMLET', robots: { index: false, follow: false } };
-    const place = [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ');
-    return {
-      title: `${listing.title || 'Shortlet stay'} in ${place || 'Nigeria'} | HAMLET`,
-      description: `Explore ${listing.title || 'this shortlet stay'} in ${place || 'Nigeria'} and request your dates on HAMLET.`,
-      robots: { index: false, follow: false },
-    };
-  }
+
   const db = getPublicSupabase();
   if (!db) {
     const filters = searchParams ? await searchParams : undefined;
@@ -299,6 +288,10 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
   const { id } = await params;
   if (!isValidStayRef(id)) {
     notFound();
+  }
+  if (id.startsWith('rp-')) {
+    const raw = searchParams ? await searchParams : {};
+    permanentRedirect(buildStayRedirectPath(id.slice(3), raw));
   }
   const db = getPublicSupabase();
 
