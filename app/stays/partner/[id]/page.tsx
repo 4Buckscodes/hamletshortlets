@@ -65,7 +65,7 @@ function formatNairaFromKobo(value?: number) {
   }).format(value / 100);
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { id } = await params;
   const filters = searchParams ? await searchParams : undefined;
   const listing = await getPartnerListing(id, filters);
