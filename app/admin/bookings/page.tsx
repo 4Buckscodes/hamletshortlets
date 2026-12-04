@@ -19,6 +19,8 @@ type AdminBooking = {
   id: string;
   reference: string;
   property_id: string;
+  booking_source?: 'hamlet' | 'rayprop';
+  provider_listing_id?: string;
   check_in: string;
   check_out: string;
   guest_count: number;
@@ -49,7 +51,7 @@ export default function AdminBookingsPage() {
   const [query, setQuery] = useState('');
   const [refundOnly, setRefundOnly] = useState(false);
   const isRefundReview = (b: AdminBooking) => b.refund_status === 'pending_review' || b.status === 'no_show';
-  const canRecordRefund = (b: AdminBooking) => b.refund_status === 'pending_review' || b.status === 'no_show';
+  const canRecordRefund = (b: AdminBooking) => b.booking_source !== 'rayprop' && (b.refund_status === 'pending_review' || b.status === 'no_show');
   const visibleItems = items.filter(b => (!refundOnly || isRefundReview(b)) && (!query.trim() || JSON.stringify(b).toLowerCase().includes(query.trim().toLowerCase())));
 
   const load = useCallback(async () => {
@@ -76,17 +78,40 @@ export default function AdminBookingsPage() {
     }
     setAllowed(true);
 
-    const { data, error: queryError } = await db
+    const [{ data, error: queryError }, { data: providerData }] = await Promise.all([
+      db
       .from('bookings')
       .select(
         'id,reference,property_id,check_in,check_out,guest_count,accommodation_subtotal,guest_total,refundable_deposit,status,refund_status,payment_reference,properties(title,area),profiles!bookings_guest_id_fkey(full_name,phone)',
       )
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false }),
+      db.from('external_booking_requests')
+        .select('id,reference,provider_listing_id,property_title,location_label,guest_id,check_in,check_out,guest_count,status,availability_status,created_at,profiles!external_booking_requests_guest_id_fkey(full_name,phone)')
+        .order('created_at', { ascending: false }),
+    ]);
 
     if (queryError) {
       setError('Could not load bookings.');
     } else {
-      setItems((data || []) as unknown as AdminBooking[]);
+      const providerItems: AdminBooking[] = (providerData || []).map((row: any) => ({
+        id: row.id,
+        reference: row.reference,
+        property_id: 'rayprop:' + row.provider_listing_id,
+        booking_source: 'rayprop',
+        provider_listing_id: row.provider_listing_id,
+        check_in: row.check_in,
+        check_out: row.check_out,
+        guest_count: row.guest_count,
+        accommodation_subtotal: 0,
+        guest_total: 0,
+        refundable_deposit: 0,
+        status: row.status,
+        refund_status: 'none',
+        payment_reference: null,
+        properties: { title: row.property_title || 'HAMLET stay', area: row.location_label || '' },
+        profiles: row.profiles || null,
+      }));
+      setItems([...(data || []) as unknown as AdminBooking[], ...providerItems].sort((a, b) => String(b.id).localeCompare(String(a.id))));
     }
     setLoading(false);
   }, [db]);
@@ -125,13 +150,19 @@ export default function AdminBookingsPage() {
           `Recorded the completed refund transfer for ${selected.reference} against reference ${refundRef.trim()}.`,
         );
       } else {
-        const { error: rpcError } = await db.rpc('transition_booking', {
-          target_booking_id: selected.id,
-          next_status: nextStatus,
-          transition_note: note.trim() || `Transitioned to ${nextStatus} by admin.`,
-        });
+        const { error: rpcError } = selected.booking_source === 'rayprop'
+          ? await db.rpc('transition_external_booking_request', {
+              target_request_id: selected.id,
+              next_status: nextStatus,
+              transition_note: note.trim() || `Updated provider request to ${nextStatus}.`,
+            })
+          : await db.rpc('transition_booking', {
+              target_booking_id: selected.id,
+              next_status: nextStatus,
+              transition_note: note.trim() || `Transitioned to ${nextStatus} by admin.`,
+            });
         if (rpcError) throw new Error(rpcError.message);
-        void triggerBookingNotificationDispatchBestEffort(db, selected.id);
+        if (selected.booking_source !== 'rayprop') void triggerBookingNotificationDispatchBestEffort(db, selected.id);
         setNotice(`Booking ${selected.reference} moved to ${nextStatus}.`);
       }
       setSelected(null);
@@ -196,9 +227,9 @@ export default function AdminBookingsPage() {
                   </span>{' '}
                   · <strong className="text-sm text-ink-900">{b.properties?.title || 'Stay'}</strong>
                   <p className="m-0 mt-1 text-xs text-ink-500">
-                    Guest: {b.profiles?.full_name || 'Guest'} · {b.check_in} → {b.check_out} · Stay total: ₦
-                    {Number(b.guest_total || 0).toLocaleString('en-NG')}
+                    Guest: {b.profiles?.full_name || 'Guest'} · {b.check_in} → {b.check_out} · {b.booking_source === 'rayprop' ? 'Guest price: quote pending' : `Stay total: ₦${Number(b.guest_total || 0).toLocaleString('en-NG')}`}
                   </p>
+                  {b.booking_source === 'rayprop' && <p className="m-0 mt-1 text-xs font-semibold text-brass-700">Internal source: RayProp API · Listing {b.provider_listing_id}</p>}
                 </div>
 
                 <div className="flex items-center gap-2.5">
@@ -267,8 +298,8 @@ export default function AdminBookingsPage() {
 
               {mode === 'transition' ? (
                 <FormField
-                  label="Next booking status"
-                  hint="Confirmed status is normally set by verified Paystack webhook."
+                  label={selected.booking_source === 'rayprop' ? 'Provider request status' : 'Next booking status'}
+                  hint={selected.booking_source === 'rayprop' ? 'This changes HAMLET’s internal request queue only; it does not place or confirm a provider reservation.' : 'Confirmed status is normally set by verified Paystack webhook.'}
                 >
                   {fieldProps => (
                     <select
@@ -277,13 +308,23 @@ export default function AdminBookingsPage() {
                       onChange={e => setNextStatus(e.target.value)}
                       className={FIELD_INPUT_CLASS}
                     >
-                      <option value="checking">checking</option>
-                      <option value="awaiting_payment">awaiting_payment (2-hour hold)</option>
-                      <option value="completed">completed</option>
-                      <option value="disputed">disputed</option>
-                      <option value="cancelled">cancelled</option>
-                      <option value="declined">declined</option>
-                      <option value="no_show">no_show</option>
+                      {selected.booking_source === 'rayprop' ? (
+                        <>
+                          <option value="checking">checking</option>
+                          <option value="requested">requested</option>
+                          <option value="declined">declined</option>
+                        </>
+                      ) : (
+                        <>
+                          <option value="checking">checking</option>
+                          <option value="awaiting_payment">awaiting_payment (2-hour hold)</option>
+                          <option value="completed">completed</option>
+                          <option value="disputed">disputed</option>
+                          <option value="cancelled">cancelled</option>
+                          <option value="declined">declined</option>
+                          <option value="no_show">no_show</option>
+                        </>
+                      )}
                     </select>
                   )}
                 </FormField>
