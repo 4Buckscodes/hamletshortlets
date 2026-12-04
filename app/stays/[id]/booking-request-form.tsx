@@ -524,7 +524,7 @@ export default function BookingRequestForm({
               </>
             ) : (
               <span className="hm-meta" style={{ fontWeight: 700 }}>
-                Price unavailable
+                {providerListingId ? 'Price on request' : 'Price unavailable'}
               </span>
             )}
           </p>
