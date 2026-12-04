@@ -142,7 +142,7 @@ export async function POST(request: Request) {
   }
 
 // API inventory follows the same HAMLET guest journey and account checks.
-  // Provider-origin metadata is written only to the internal request table.
+  // Internal source metadata is written only to the internal request table.
   if (!property) {
     if (!/^[A-Za-z0-9_-]{1,80}$/.test(propertyId)) {
       return errorResponse('This stay could not be identified. Refresh the listing and try again.');
@@ -162,7 +162,7 @@ export async function POST(request: Request) {
             Authorization: `Bearer ${key}`,
           },
           body: JSON.stringify({
-            listing_id: providerListingId,
+            listing_id: propertyId,
             check_in: checkIn,
             check_out: checkOut,
           }),
@@ -186,8 +186,8 @@ export async function POST(request: Request) {
         'create_external_booking_request',
         {
           requested_reference: reference,
-          requested_provider_listing_id: providerListingId,
-          requested_property_title: providerListingTitle,
+          requested_provider_listing_id: propertyId,
+          requested_property_title: propertyTitle,
           requested_location_label: locationLabel || null,
           requested_check_in: checkIn,
           requested_check_out: checkOut,
@@ -203,7 +203,7 @@ export async function POST(request: Request) {
       const providerRequest = Array.isArray(providerRows) ? providerRows[0] : providerRows;
 
       if (providerInsertError || !providerRequest) {
-        console.error('Provider booking request could not be recorded', providerInsertError?.code || 'unknown');
+        console.error('Booking request could not be recorded', providerInsertError?.code || 'unknown');
         return errorResponse('We could not save your booking request. Please try again.', 400);
       }
 
