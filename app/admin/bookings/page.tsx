@@ -31,6 +31,7 @@ type AdminBooking = {
   status: string;
   refund_status: string;
   payment_reference: string | null;
+  special_requests?: string | null;
   created_at: string;
   properties?: { title?: string; area?: string } | null;
   profiles?: { full_name?: string; phone?: string } | null;
@@ -109,6 +110,7 @@ export default function AdminBookingsPage() {
         status: row.status,
         refund_status: 'none',
         payment_reference: null,
+        special_requests: row.special_requests || null,
         created_at: row.created_at,
         properties: { title: row.property_title || 'HAMLET stay', area: row.location_label || '' },
         profiles: { full_name: row.guest_name || 'Guest', phone: row.guest_phone || '' },
@@ -232,6 +234,7 @@ export default function AdminBookingsPage() {
                     Guest: {b.profiles?.full_name || 'Guest'} · {b.check_in} → {b.check_out} · {b.booking_source === 'external' ? 'Guest price: quote pending' : `Stay total: ₦${Number(b.guest_total || 0).toLocaleString('en-NG')}`}
                   </p>
                   {b.booking_source === 'external' && <p className="m-0 mt-1 text-xs font-semibold text-brass-700">Internal source: RayProp API · Listing {b.provider_listing_id}</p>}
+                  {b.special_requests && <p className="m-0 mt-1 max-w-2xl text-xs text-ink-600">Guest note: {b.special_requests}</p>}
                 </div>
 
                 <div className="flex items-center gap-2.5">
