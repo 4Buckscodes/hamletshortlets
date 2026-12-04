@@ -10,7 +10,7 @@ import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { getPublicSupabase } from '@/lib/supabase-public';
 import { isMainlandArea } from '@/lib/areas';
 import { getRayPropPublicListings } from '@/lib/rayprop-public';
-import { RayPropStayCard, type RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
+import type { RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
 
 export const revalidate = 300;
 
@@ -177,14 +177,6 @@ export default async function LagosGuidePage() {
             </div>
           </div>
         </section>
-
-        {partnerListings.length > 0 ? (
-          <section className="hm-shell hm-section-tight" aria-labelledby="lagos-partner-listings">
-            <div className="hp-head"><div><p className="hp-note">Additional partner inventory</p><h2 className="hp-h2" id="lagos-partner-listings">More places to stay across Lagos.</h2></div><Link className="hm-link" href="/stays">Explore all stays</Link></div>
-            <p className="hm-body">Explore available stays across Lagos.</p>
-            <div className="hp-stays">{partnerListings.map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `partner-${index}`} stay={stay} />)}</div>
-          </section>
-        ) : null}
 
         {/* Lagos Mainland & Environs */}
         <section data-hamlet-reveal className="border-b border-ink-100 bg-paper py-12 sm:py-16">
