@@ -340,7 +340,7 @@ export async function POST(request: Request) {
         quotedGuestTotal: Number(booking.quoted_guest_total),
       },
       message:
-        'Request received. The property partner will review your dates and confirm availability before payment opens.',
+        'Request received. HAMLET will confirm availability and the final price before payment.',
     },
     { status: 201 },
   );
