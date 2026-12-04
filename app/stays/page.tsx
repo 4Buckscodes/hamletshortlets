@@ -135,7 +135,7 @@ export default async function StaysCataloguePage({
           kicker={liveCount > 0 ? `Explore Lagos stays · ${liveCount} live now` : 'Explore Lagos stays'}
           title="Find a stay"
           accent="that feels like yours."
-          intro="Every listing is reviewed before it goes live. The price you see already includes HAMLET’s service fee."
+          intro="HAMLET-managed listings are reviewed before publication. Partner listings are clearly labelled; availability and final booking prices are confirmed before you pay."
           scrollCue={{
             href: '#places-worth-staying-in',
             label: liveCount > 0 ? `Scroll to see ${liveCount} ${liveCount === 1 ? 'stay' : 'stays'}` : 'Scroll to explore',
