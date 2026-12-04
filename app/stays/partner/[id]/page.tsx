@@ -73,7 +73,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const place = [listing.neighborhood, listing.city].filter(Boolean).join(', ');
   return {
     title: `${listing.title || 'Partner stay'} in ${place || 'Lagos'} | HAMLET`,
-    description: `Explore this HAMLET partner listing in ${place || 'Lagos'}. Check dates and request a confirmed quote.`,
+    description: `Explore this shortlet in ${place || 'Lagos'}. Check dates and request a confirmed quote.`,
     robots: { index: false, follow: false },
   };
 }
@@ -103,14 +103,14 @@ export default async function PartnerStayDetailPage({ params, searchParams }: Pr
             <Link href="/stays" className="hm-detail-back"><ArrowLeft size={16} aria-hidden="true" /> Back to all stays</Link>
             <div className="hm-band-row">
               <div className="hm-band-copy">
-                <p className="hm-label"><MapPin size={14} aria-hidden="true" /> HAMLET partner listing · {place}</p>
+                <p className="hm-label"><MapPin size={14} aria-hidden="true" /> {place}</p>
                 <h1 className="hm-display hm-detail-title">{listing.title || 'Partner shortlet'}</h1>
-                <p className="hm-meta">Partner-supplied listing information. This listing is not represented as independently verified by HAMLET.</p>
+                
               </div>
               <div className="hm-detail-band-action">
                 <div className="hm-detail-band-price">
                   <strong>{price || 'Price on request'}</strong>
-                  {price ? <span className="hm-meta"> / night · indicative provider price</span> : null}
+                  {price ? <span className="hm-meta"> / night · estimated</span> : null}
                 </div>
                 <a href="#partner-availability-title" className="hm-btn hm-btn-lime">Check dates</a>
               </div>
@@ -172,7 +172,7 @@ export default async function PartnerStayDetailPage({ params, searchParams }: Pr
                   <li>HAMLET has not yet enabled booking or payment for this partner listing.</li>
                 </ul>
                 {(listing.check_in_time || listing.check_out_time) ? (
-                  <p className="hm-meta">Partner-supplied times: {listing.check_in_time ? `Check-in ${listing.check_in_time}` : ''}{listing.check_in_time && listing.check_out_time ? ' · ' : ''}{listing.check_out_time ? `Check-out ${listing.check_out_time}` : ''}</p>
+                  <p className="hm-meta">{listing.check_in_time ? `Check-in ${listing.check_in_time}` : ''}{listing.check_in_time && listing.check_out_time ? ' · ' : ''}{listing.check_out_time ? `Check-out ${listing.check_out_time}` : ''}</p>
                 ) : null}
               </section>
             </div>
