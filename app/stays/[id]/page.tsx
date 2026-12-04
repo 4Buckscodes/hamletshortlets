@@ -70,10 +70,10 @@ async function getRayPropStayDetail(
   const city = typeof filters?.city === 'string' ? filters.city : '';
   const neighborhood = typeof filters?.area === 'string' ? filters.area : '';
   const bedroomsRaw = typeof filters?.bedrooms === 'string' ? filters.bedrooms : '';
-  const bedrooms = /^\\d+$/.test(bedroomsRaw) ? Number(bedroomsRaw) : undefined;
+  const bedrooms = /^\d+$/.test(bedroomsRaw) ? Number(bedroomsRaw) : undefined;
 
   try {
-    const response = await fetch(`${supabaseUrl.replace(/\\/$/, '')}/functions/v1/rayprop-public-listings`, {
+    const response = await fetch(`${supabaseUrl.replace(/\/$/, '')}/functions/v1/rayprop-public-listings`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -185,6 +185,7 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
               <BookingRequestForm
                 propertyId={`rp-${listingId}`}
                 providerListingId={listingId}
+                propertyTitle={title}
                 providerListingTitle={title}
                 providerLocation={place}
                 guestNightlyRate={nightlyRate}
@@ -365,7 +366,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
               <div className="hm-band-copy">
                 <p className="hm-label">
                   <MapPin size={14} aria-hidden="true" />
-                  {trust.verified ? 'Verified stay · ' : ''}{place}, Lagos
+                  {place}, Lagos
                 </p>
                 <h1 id="stay-title" className="hm-display hm-detail-title">
                   {stay.title}
@@ -489,18 +490,8 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
                 </section>
               </div>
 
-              <section className="hm-detail-verified-panel" aria-labelledby="stay-verification">
-                <span className="hm-detail-verified-icon" aria-hidden="true">
-                  <ShieldCheck size={26} />
-                </span>
-                <div>
-                  <h2 id="stay-verification" className="hm-h4">{trust.verified ? 'Verified by HAMLET' : trust.badge}</h2>
-                  <p className="hm-meta">
-                    {trust.verified
-                      ? 'Listing, photos and partner identity were reviewed before this stay went live. Payment is only taken after the partner accepts your request.'
-                      : 'HAMLET is still reviewing this listing. Payment is only taken after the partner accepts your request.'}
-                  </p>
-                </div>
+              <section className="hm-detail-block">
+                <p className="hm-meta">Availability and the final price are confirmed before payment. Sending a request does not charge you or reserve the dates.</p>
               </section>
             </div>
 
