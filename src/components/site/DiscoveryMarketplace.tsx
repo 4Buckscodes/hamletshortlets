@@ -727,7 +727,7 @@ export function DiscoveryMarketplace({
   );
 }
 
-function RayPropStayCard({ stay, areaFilter, bedroomFilter }: { stay: RayPropListingSummary; areaFilter: string; bedroomFilter: number }) {
+export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0 }: { stay: RayPropListingSummary; areaFilter?: string; bedroomFilter?: number }) {
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [checking, setChecking] = useState(false);
