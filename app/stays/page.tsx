@@ -42,6 +42,8 @@ export default async function StaysCataloguePage({
   let approvedStays: PublicStayRecord[] = [];
   let rayPropStays: import('@/components/site/DiscoveryMarketplace').RayPropListingSummary[] = [];
   let rayPropStates: Array<{ name: string; listing_count: number }> = [];
+  let rayPropNextPage: number | null = null;
+  let rayPropTotal: number | null = null;
   let queryError = false;
   let initialUnavailableIds: string[] | null = null;
   let availabilitySupported = true;
@@ -138,22 +140,28 @@ export default async function StaysCataloguePage({
           if (!response.ok) return [];
           const payload = await response.json();
           if (payload?.ok && payload?.environment === 'sandbox' && Array.isArray(payload.data)) {
-            return payload.data;
+            return {
+              data: payload.data,
+              nextPage: typeof payload.next_page === 'number' ? payload.next_page : null,
+              total: typeof payload.total_listings === 'number' ? payload.total_listings : null,
+            };
           }
-          return [];
+          return { data: [], nextPage: null, total: null };
         } catch {
-          return [];
+          return { data: [], nextPage: null, total: null };
         }
       })(),
     ]);
 
     rayPropStates = loadedStates;
-    rayPropStays = loadedListings;
+    rayPropStays = loadedListings.data;
+    rayPropNextPage = loadedListings.nextPage;
+    rayPropTotal = loadedListings.total;
   }
 
   const staysPageSchema = buildPropertyListingPageSchema({ approvedStays });
 
-  const liveCount = approvedStays.length + rayPropStays.length;
+  const liveCount = approvedStays.length + (rayPropTotal ?? rayPropStays.length);
   const heroPhoto = approvedStays.find(stay => (stay.image_urls ?? []).some(url => url.trim()));
   const heroSrc = heroPhoto?.image_urls?.find(url => url.trim())?.trim();
 
@@ -189,6 +197,8 @@ export default async function StaysCataloguePage({
           <StaysExplorer
             approvedStays={approvedStays}
             rayPropStays={rayPropStays}
+            rayPropNextPage={rayPropNextPage}
+            rayPropTotal={rayPropTotal}
             rayPropStates={rayPropStates}
             initialFilters={initialFilters}
             initialUnavailableIds={initialUnavailableIds}
