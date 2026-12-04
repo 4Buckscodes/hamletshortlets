@@ -125,7 +125,7 @@ Deno.serve(async (req: Request) => {
     }
     const listings = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload?.listings) ? payload.listings : [];
     // Explicitly project public catalogue fields; never forward arbitrary provider fields.
-    const publicListings = listings.slice(0, 12).map((listing: Record<string, unknown>) => ({
+    const publicListings = listings.slice(0, limit).map((listing: Record<string, unknown>) => ({
       id: typeof listing.id === 'string' ? listing.id : undefined,
       unique_listing_id: typeof listing.unique_listing_id === 'string' ? listing.unique_listing_id : undefined,
       title: typeof listing.title === 'string' ? listing.title : undefined,
@@ -164,6 +164,11 @@ Deno.serve(async (req: Request) => {
       environment: 'sandbox',
       data: publicListings,
       returned: publicListings.length,
+      page,
+      limit,
+      has_more: payload?.meta?.hasMore === true || (payload?.meta?.hasMore == null && publicListings.length === limit),
+      next_page: payload?.meta?.hasMore === true || (payload?.meta?.hasMore == null && publicListings.length === limit) ? page + 1 : null,
+      total_listings: typeof payload?.meta?.total === 'number' ? payload.meta.total : null,
     });
   } catch (error) {
     console.error('RayProp public catalogue connection failed', error instanceof Error ? error.name : 'unknown');
