@@ -94,13 +94,15 @@ Deno.serve(async (req: Request) => {
 
   const clean = (value: unknown, fallback = '') =>
     typeof value === 'string' ? value.trim().replace(/[<>]/g, '').slice(0, 60) : fallback;
-  const city = clean(input.city, 'Lagos') || 'Lagos';
+  const state = clean(input.state);
+  const city = state ? '' : (clean(input.city, 'Lagos') || 'Lagos');
   const neighborhood = clean(input.neighborhood);
   const bedrooms = Number.isInteger(input.bedrooms) && Number(input.bedrooms) >= 0 && Number(input.bedrooms) <= 10
     ? Number(input.bedrooms) : undefined;
 
   const url = new URL('https://api.rayprop.io/functions/v1/complete-api/listings');
-  url.searchParams.set('city', city);
+  if (city) url.searchParams.set('city', city);
+  if (state) url.searchParams.set('state', state);
   if (neighborhood) url.searchParams.set('neighborhood', neighborhood);
   if (bedrooms !== undefined) url.searchParams.set('bedrooms', String(bedrooms));
   url.searchParams.set('limit', '12');
