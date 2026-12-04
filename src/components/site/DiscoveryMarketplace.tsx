@@ -228,6 +228,7 @@ export function DiscoveryMarketplace({
         }
         if (cancelled) return;
         setProviderInventory(payload.data);
+        setProviderInventoryError('');
         setProviderNextPage(typeof payload.next_page === 'number' ? payload.next_page : null);
         setProviderTotal(typeof payload.total_listings === 'number' ? payload.total_listings : null);
         setProviderQueryKey(activeProviderQueryKey);
@@ -239,8 +240,7 @@ export function DiscoveryMarketplace({
         setProviderTotal(null);
         setProviderQueryKey(activeProviderQueryKey);
         setProviderInventoryError(error instanceof Error ? error.message : 'We could not load more stays right now.');
-      })
-      ;
+      });
     return () => {
       cancelled = true;
     };
