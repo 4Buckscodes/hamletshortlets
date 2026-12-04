@@ -17,44 +17,41 @@ export async function GET(request: Request) {
   }
 
   const base = supabaseUrl.replace(/\/$/, '');
-  const headers = {
-    apikey: publishableKey,
-    Authorization: `Bearer ${publishableKey}`,
-    Accept: 'application/json',
-  };
-
-  const [listingsResponse, statesResponse] = await Promise.all([
-    fetch(`${base}/functions/v1/rayprop-public-listings`, {
+  try {
+    const response = await fetch(`${base}/functions/v1/rayprop-public-listings`, {
       method: 'POST',
-      headers: { ...headers, 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: publishableKey,
+        Authorization: `Bearer ${publishableKey}`,
+      },
       body: JSON.stringify({ state: 'Lagos', page: 1, limit: 100 }),
       cache: 'no-store',
-      signal: AbortSignal.timeout(25000),
-    }),
-    fetch(`${base}/functions/v1/rayprop-public-listings?resource=states`, {
-      method: 'GET',
-      headers,
-      cache: 'no-store',
-      signal: AbortSignal.timeout(25000),
-    }),
-  ]);
-
-  const [listings, states] = await Promise.all([
-    listingsResponse.json().catch(() => null),
-    statesResponse.json().catch(() => null),
-  ]);
-
-  return NextResponse.json({
-    ok: listingsResponse.ok && Boolean(listings?.ok),
-    listings_http_status: listingsResponse.status,
-    listings_returned: Array.isArray(listings?.data) ? listings.data.length : 0,
-    listings_error: typeof listings?.error === 'string' ? listings.error : null,
-    listings_environment: listings?.environment ?? null,
-    states_http_status: statesResponse.status,
-    states_count: Array.isArray(states?.states) ? states.states.length : 0,
-    states: Array.isArray(states?.states) ? states.states : [],
-    states_total_scanned: typeof states?.total_listings_scanned === 'number' ? states.total_listings_scanned : null,
-    states_pages_scanned: typeof states?.pages_scanned === 'number' ? states.pages_scanned : null,
-    states_error: typeof states?.error === 'string' ? states.error : null,
-  }, { headers: { 'Cache-Control': 'no-store' } });
+      signal: AbortSignal.timeout(15000),
+    });
+    const payload = await response.json().catch(() => null);
+    const data = Array.isArray(payload?.data) ? payload.data : [];
+    return NextResponse.json({
+      ok: response.ok && Boolean(payload?.ok),
+      http_status: response.status,
+      returned: data.length,
+      page: payload?.page ?? null,
+      limit: payload?.limit ?? null,
+      has_more: payload?.has_more ?? null,
+      next_page: payload?.next_page ?? null,
+      total_listings: payload?.total_listings ?? null,
+      error: typeof payload?.error === 'string' ? payload.error : null,
+      sample: data.slice(0, 5).map((item: Record<string, unknown>) => ({
+        title: typeof item.title === 'string' ? item.title : null,
+        state: typeof item.state === 'string' ? item.state : null,
+        city: typeof item.city === 'string' ? item.city : null,
+        neighborhood: typeof item.neighborhood === 'string' ? item.neighborhood : null,
+      })),
+    }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch (error) {
+    return NextResponse.json({
+      ok: false,
+      error: error instanceof Error ? error.name : 'Request failed',
+    }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+  }
 }
