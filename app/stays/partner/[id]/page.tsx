@@ -69,10 +69,10 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { id } = await params;
   const filters = searchParams ? await searchParams : undefined;
   const listing = await getPartnerListing(id, filters);
-  if (!listing) return { title: 'Partner stay unavailable | HAMLET', robots: { index: false, follow: false } };
+  if (!listing) return { title: 'Stay unavailable | HAMLET', robots: { index: false, follow: false } };
   const place = [listing.neighborhood, listing.city].filter(Boolean).join(', ');
   return {
-    title: `${listing.title || 'Partner stay'} in ${place || 'Lagos'} | HAMLET`,
+    title: `${listing.title || 'Stay'} in ${place || 'Lagos'} | HAMLET`,
     description: `Explore this shortlet in ${place || 'Lagos'}. Check dates and request a confirmed quote.`,
     robots: { index: false, follow: false },
   };
@@ -104,7 +104,7 @@ export default async function PartnerStayDetailPage({ params, searchParams }: Pr
             <div className="hm-band-row">
               <div className="hm-band-copy">
                 <p className="hm-label"><MapPin size={14} aria-hidden="true" /> {place}</p>
-                <h1 className="hm-display hm-detail-title">{listing.title || 'Partner shortlet'}</h1>
+                <h1 className="hm-display hm-detail-title">{listing.title || 'Shortlet stay'}</h1>
                 
               </div>
               <div className="hm-detail-band-action">
@@ -118,7 +118,7 @@ export default async function PartnerStayDetailPage({ params, searchParams }: Pr
             {images.length ? (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 12, marginTop: 24 }}>
                 {images.map((item, index) => (
-                  <img key={item.image_url!} src={item.image_url!} alt={`${listing.title || 'Partner stay'} photo ${index + 1}`} loading={index === 0 ? 'eager' : 'lazy'} style={{ width: '100%', height: 250, objectFit: 'cover', borderRadius: 14 }} />
+                  <img key={item.image_url!} src={item.image_url!} alt={`${listing.title || 'Stay'} photo ${index + 1}`} loading={index === 0 ? 'eager' : 'lazy'} style={{ width: '100%', height: 250, objectFit: 'cover', borderRadius: 14 }} />
                 ))}
               </div>
             ) : (
@@ -162,14 +162,14 @@ export default async function PartnerStayDetailPage({ params, searchParams }: Pr
 
               <hr className="hm-rule" />
               <section className="hm-detail-block">
-                <p className="hm-label">Before you book</p>
-                <h2 className="hm-h3">A few important details</h2>
+                <p className="hm-label">Your stay</p>
+                <h2 className="hm-h3">A few things to know</h2>
                 <ul className="hm-detail-rules">
-                  <li>This is a partner listing, not a HAMLET-owned property.</li>
+                  <li>Your stay is arranged through HAMLET.</li>
                   <li>Availability shown here is preliminary and must be reconfirmed before a booking is accepted.</li>
                   <li>The displayed nightly price is indicative. A formal quote is needed for the final amount.</li>
                   <li>Exact address and arrival instructions are not displayed on this page.</li>
-                  <li>HAMLET has not yet enabled booking or payment for this partner listing.</li>
+                  <li>A booking request does not confirm the stay until availability and the final quote are confirmed.</li>
                 </ul>
                 {(listing.check_in_time || listing.check_out_time) ? (
                   <p className="hm-meta">{listing.check_in_time ? `Check-in ${listing.check_in_time}` : ''}{listing.check_in_time && listing.check_out_time ? ' · ' : ''}{listing.check_out_time ? `Check-out ${listing.check_out_time}` : ''}</p>
@@ -180,8 +180,8 @@ export default async function PartnerStayDetailPage({ params, searchParams }: Pr
               <PartnerAvailabilityCheck listingId={listingId} />
               <div className="hm-card" style={{ padding: 20 }}>
                 <p className="hm-label">Booking status</p>
-                <h2 className="hm-h3">Requests are not open yet</h2>
-                <p className="hm-meta">HAMLET is preparing the partner booking and quote process. Checking dates does not reserve the property or collect payment.</p>
+                <h2 className="hm-h3">Booking details</h2>
+                <p className="hm-meta">Check your dates and send a booking request. HAMLET will confirm availability and the final price before payment.</p>
                 <Link href="/stays" className="hm-btn hm-btn-secondary" style={{ display: 'inline-flex', marginTop: 8 }}>Explore other stays</Link>
               </div>
             </aside>
