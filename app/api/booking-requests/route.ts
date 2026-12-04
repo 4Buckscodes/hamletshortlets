@@ -171,61 +171,38 @@ export async function POST(request: Request) {
         return errorResponse('Those dates are no longer available. Please choose different dates.', 409);
       }
 
-      const { data: existingRequest, error: existingError } = await db
-        .from('external_booking_requests')
-        .select('id,reference,status')
-        .eq('guest_id', user.id)
-        .eq('provider', 'rayprop')
-        .eq('provider_listing_id', providerListingId)
-        .eq('check_in', checkIn)
-        .eq('check_out', checkOut)
-        .in('status', ['requested', 'checking'])
-        .maybeSingle();
-
-      if (existingError) {
-        return errorResponse('Booking requests are being prepared. Please try again shortly.', 503);
-      }
-      if (existingRequest) {
-        return NextResponse.json({
-          booking: { id: existingRequest.id, reference: existingRequest.reference, status: existingRequest.status },
-          message: 'Your booking request is already with HAMLET. We will confirm availability and the final price before payment.',
-        }, { status: 200 });
-      }
-
       const reference =
         'HML-' + crypto.randomUUID().replaceAll('-', '').slice(0, 10).toUpperCase();
-      const { data: providerRequest, error: providerInsertError } = await db
-        .from('external_booking_requests')
-        .insert({
-          reference,
-          provider: 'rayprop',
-          provider_listing_id: providerListingId,
-          property_title: providerListingTitle,
-          location_label: providerLocation || null,
-          guest_id: user.id,
-          check_in: checkIn,
-          check_out: checkOut,
-          guest_count: guests,
-          special_requests: specialRequests || null,
-          availability_status: typeof availability.available === 'boolean'
+      const { data: providerRows, error: providerInsertError } = await db.rpc(
+        'create_external_booking_request',
+        {
+          requested_reference: reference,
+          requested_provider_listing_id: providerListingId,
+          requested_property_title: providerListingTitle,
+          requested_location_label: providerLocation || null,
+          requested_check_in: checkIn,
+          requested_check_out: checkOut,
+          requested_guest_count: guests,
+          requested_special_requests: specialRequests || null,
+          requested_availability_status: typeof availability.available === 'boolean'
             ? (availability.available ? 'available' : 'unavailable')
             : 'needs_confirmation',
-          share_session_key: visitorSessionKey,
-          share_token_input: shareTokenInput,
-          status: 'requested',
-        })
-        .select('id,reference,status')
-        .single();
+          requested_share_session_key: visitorSessionKey,
+          requested_share_token_input: shareTokenInput,
+        },
+      );
+      const providerRequest = Array.isArray(providerRows) ? providerRows[0] : providerRows;
 
       if (providerInsertError || !providerRequest) {
+        console.error('Provider booking request could not be recorded', providerInsertError?.code || 'unknown');
         return errorResponse('We could not save your booking request. Please try again.', 400);
       }
 
       return NextResponse.json({
         booking: {
-          id: providerRequest.id,
-          reference: providerRequest.reference,
-          status: providerRequest.status,
+          id: providerRequest.request_id,
+          reference: providerRequest.booking_reference,
+          status: providerRequest.request_status,
         },
         message: 'Request received. HAMLET will confirm availability and the final price before payment.',
       }, { status: 201 });
