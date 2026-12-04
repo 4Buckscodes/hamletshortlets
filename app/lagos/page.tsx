@@ -38,7 +38,19 @@ async function loadAreaCounts(partnerListings: RayPropListingSummary[]): Promise
 
 function stayCount(href: string, counts: Record<string, number>) {
   const area = new URLSearchParams(href.split('?')[1] || '').get('area');
-  return area ? counts[area.toLowerCase()] || 0 : 0;
+  if (area) return counts[area.toLowerCase()] || 0;
+  const slug = href.split('?')[0].split('/').filter(Boolean).at(-1) || '';
+  const guideAreas: Record<string, string[]> = {
+    yaba: ['yaba'],
+    surulere: ['surulere'],
+    shomolu: ['shomolu', 'gbagada', 'ilupeju'],
+    ikeja: ['ikeja gra', 'maryland', 'ogudu', 'magodo'],
+    'victoria-island': ['victoria island'],
+    ikoyi: ['ikoyi', 'banana island'],
+    lekki: ['lekki phase 1', 'oniru', 'ikate'],
+    ajah: ['ajah'],
+  };
+  return (guideAreas[slug] || []).reduce((total, key) => total + (counts[key] || 0), 0);
 }
 
 function countLabel(count: number) {
