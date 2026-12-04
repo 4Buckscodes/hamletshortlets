@@ -1,26 +1,93 @@
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, apikey, x-client-info, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 };
 
-function json(body: Record<string, unknown>, status = 200) {
+function json(body: Record<string, unknown>, status = 200, cacheControl = 'public, max-age=60, s-maxage=60, stale-while-revalidate=120') {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       ...corsHeaders,
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'public, max-age=60, s-maxage=60, stale-while-revalidate=120',
+      'Cache-Control': cacheControl,
     },
   });
 }
 
+async function loadCatalogueStates(apiKey: string) {
+  const counts = new Map<string, number>();
+  let page = 1;
+  let pagesRead = 0;
+  let totalListings = 0;
+  const pageSize = 100;
+  const maxPages = 30;
+
+  while (page <= maxPages) {
+    const url = new URL('https://api.rayprop.io/functions/v1/complete-api/listings');
+    url.searchParams.set('page', String(page));
+    url.searchParams.set('limit', String(pageSize));
+
+    const upstream = await fetch(url, {
+      method: 'GET',
+      headers: { 'x-api-key': apiKey, Accept: 'application/json' },
+      signal: AbortSignal.timeout(10000),
+    });
+    const payload = await upstream.json().catch(() => null);
+    if (!upstream.ok) throw new Error(`RayProp catalogue page ${page} returned ${upstream.status}`);
+
+    const listings = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload?.listings) ? payload.listings : [];
+    pagesRead += 1;
+    totalListings += listings.length;
+
+    for (const listing of listings) {
+      if (!listing || typeof listing !== 'object') continue;
+      const state = typeof listing.state === 'string' ? listing.state.trim().replace(/[<>]/g, '').slice(0, 80) : '';
+      if (state) counts.set(state, (counts.get(state) ?? 0) + 1);
+    }
+
+    const hasMore = payload?.meta?.hasMore;
+    if (hasMore === false || listings.length === 0 || (hasMore !== true && listings.length < pageSize)) break;
+    page += 1;
+  }
+
+  if (page > maxPages) throw new Error('RayProp catalogue pagination exceeded the safety limit.');
+
+  return {
+    states: [...counts.entries()]
+      .map(([name, listing_count]) => ({ name, listing_count }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    total_listings_scanned: totalListings,
+    pages_scanned: pagesRead,
+  };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
-  if (req.method !== 'POST') return json({ ok: false, error: 'POST required.' }, 405);
 
   const raypropKey = Deno.env.get('RAYPROP_SANDBOX_API_KEY') ?? '';
   if (!raypropKey) return json({ ok: false, error: 'The property catalogue is temporarily unavailable.' }, 503);
+
+  if (req.method === 'GET') {
+    const url = new URL(req.url);
+    if (url.searchParams.get('resource') !== 'states') {
+      return json({ ok: false, error: 'Unknown catalogue resource.' }, 404);
+    }
+    try {
+      const result = await loadCatalogueStates(raypropKey);
+      return json({
+        ok: true,
+        source: 'rayprop',
+        ...result,
+        cached_for_seconds: 3600,
+      }, 200, 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400');
+    } catch (error) {
+      console.error('RayProp state catalogue request failed', error instanceof Error ? error.message : 'unknown');
+      return json({ ok: false, error: 'The state catalogue could not be loaded. Please try again.' }, 502, 'public, max-age=30, s-maxage=30');
+    }
+  }
+
+  if (req.method !== 'POST') return json({ ok: false, error: 'POST or GET required.' }, 405);
 
   let input: Record<string, unknown>;
   try { input = await req.json(); } catch { return json({ ok: false, error: 'Invalid search request.' }, 400); }
