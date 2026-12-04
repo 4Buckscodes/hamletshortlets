@@ -84,7 +84,7 @@ export default async function StaysCataloguePage({
     }
   }
 
-  // Public RayProp catalogue is sandbox-only and read-only. Keep it separate from HAMLET-owned records.
+  // Public catalogue is read-only. Provider source remains internal; guests see one marketplace.
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (supabaseUrl && publishableKey) {
@@ -111,7 +111,7 @@ export default async function StaysCataloguePage({
         }
       }
     } catch {
-      // A partner catalogue outage must not take HAMLET-owned listings offline.
+      // A catalogue outage must not take published HAMLET listings offline.
       rayPropStays = [];
     }
   }
@@ -135,7 +135,7 @@ export default async function StaysCataloguePage({
           kicker={liveCount > 0 ? `Explore Lagos stays · ${liveCount} live now` : 'Explore Lagos stays'}
           title="Find a stay"
           accent="that feels like yours."
-          intro="HAMLET-managed listings are reviewed before publication. Partner listings are clearly labelled; availability and final booking prices are confirmed before you pay."
+          intro="Explore stays across Lagos. Availability and final booking prices are confirmed before you pay."
           scrollCue={{
             href: '#places-worth-staying-in',
             label: liveCount > 0 ? `Scroll to see ${liveCount} ${liveCount === 1 ? 'stay' : 'stays'}` : 'Scroll to explore',
