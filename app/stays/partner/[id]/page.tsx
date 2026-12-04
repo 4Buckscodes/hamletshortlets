@@ -40,7 +40,7 @@ async function getPartnerListing(id: string, filters?: { area?: string; bedrooms
         apikey: key,
         Authorization: `Bearer ${key}`,
       },
-      body: JSON.stringify({ city: 'Lagos', neighborhood: filters?.area || undefined, bedrooms: filters?.bedrooms && /^\\d+$/.test(filters.bedrooms) ? Number(filters.bedrooms) : undefined }),
+      body: JSON.stringify({ city: 'Lagos', neighborhood: filters?.area || undefined, bedrooms: filters?.bedrooms && /^\d+$/.test(filters.bedrooms) ? Number(filters.bedrooms) : undefined }),
       cache: 'no-store',
       signal: AbortSignal.timeout(12000),
     });
