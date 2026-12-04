@@ -778,7 +778,7 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0 }: { 
         {error ? <p role="alert" className="hm-field-error" style={{ margin: 0 }}>{error}</p> : null}
         {availability ? (
           <p role="status" className="hm-meta" style={{ margin: 0 }}>
-            {availability.available === true ? 'The provider reports these dates as available. A booking quote is still required.' : availability.available === false ? 'These dates are not available.' : `Provider response received${availability.status ? `: ${availability.status}` : ''}. Please request a quote before treating the dates as confirmed.`}
+            {availability.available === true ? 'These dates appear available. A booking quote is still required.' : availability.available === false ? 'These dates are not available.' : `Availability response received${availability.status ? `: ${availability.status}` : ''}. Please request a quote before treating the dates as confirmed.`}
           </p>
         ) : null}
         <p className="hm-meta" style={{ margin: 0 }}>Final price is confirmed by quote. Host contact and exact address are shared after successful payment.</p>
