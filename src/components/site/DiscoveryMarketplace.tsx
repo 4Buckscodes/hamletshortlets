@@ -61,6 +61,7 @@ export interface RayPropListingSummary {
   currency?: string;
   minimum_stay?: number;
   amenities?: string[];
+  house_rules?: string[];
   listing_images?: Array<{ image_url?: string; is_primary?: boolean }>;
 }
 
@@ -746,8 +747,10 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0 }: { 
   const detailParams = new URLSearchParams();
   if (areaFilter) detailParams.set('area', areaFilter);
   if (bedroomFilter > 0) detailParams.set('bedrooms', String(bedroomFilter));
+  if (stay.state) detailParams.set('state', stay.state);
+  if (stay.city) detailParams.set('city', stay.city);
   const detailHref = listingId
-    ? `/stays/partner/${encodeURIComponent(listingId)}${detailParams.size ? `?${detailParams.toString()}` : ''}`
+    ? `/stays/rp-${encodeURIComponent(listingId)}${detailParams.size ? `?${detailParams.toString()}` : ''}`
     : '/stays';
 
   return (
