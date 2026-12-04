@@ -181,7 +181,7 @@ export default async function LagosGuidePage() {
         {partnerListings.length > 0 ? (
           <section className="hm-shell hm-section-tight" aria-labelledby="lagos-partner-listings">
             <div className="hp-head"><div><p className="hp-note">Additional partner inventory</p><h2 className="hp-h2" id="lagos-partner-listings">More places to stay across Lagos.</h2></div><Link className="hm-link" href="/stays">Explore all stays</Link></div>
-            <p className="hm-body">These are partner-supplied listings from the current sandbox catalogue. They are shown separately from HAMLET-managed properties.</p>
+            <p className="hm-body">Explore available stays across Lagos.</p>
             <div className="hp-stays">{partnerListings.map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `partner-${index}`} stay={stay} />)}</div>
           </section>
         ) : null}
