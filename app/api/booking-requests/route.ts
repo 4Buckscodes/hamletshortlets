@@ -9,6 +9,9 @@ export const runtime = 'nodejs';
 
 type RequestBody = {
   propertyId?: string;
+  providerListingId?: string;
+  providerListingTitle?: string;
+  providerLocation?: string;
   checkIn?: string;
   checkOut?: string;
   guests?: number;
@@ -63,6 +66,9 @@ export async function POST(request: Request) {
   }
 
   const propertyId = body.propertyId?.trim();
+  const providerListingId = body.providerListingId?.trim();
+  const providerListingTitle = typeof body.providerListingTitle === 'string' ? body.providerListingTitle.trim().slice(0, 180) : '';
+  const providerLocation = typeof body.providerLocation === 'string' ? body.providerLocation.trim().slice(0, 180) : '';
   const checkIn = body.checkIn;
   const checkOut = body.checkOut;
   const guests = Number(body.guests);
@@ -80,7 +86,7 @@ export async function POST(request: Request) {
       : null;
   const shareTokenInput = normalizeShareToken(body.shareToken);
 
-  if (!propertyId || !checkIn || !checkOut || !isValidDate(checkIn) || !isValidDate(checkOut)) {
+  if ((!propertyId && !providerListingId) || (propertyId && providerListingId) || !checkIn || !checkOut || !isValidDate(checkIn) || !isValidDate(checkOut)) {
     return errorResponse('Choose a property, check-in date and check-out date.');
   }
   const today = lagosToday();
@@ -124,6 +130,108 @@ export async function POST(request: Request) {
       'Your account is currently suspended. Contact HAMLET support.',
       403,
     );
+  }
+
+  // API inventory follows the same HAMLET guest journey and account checks.
+  // Provider-origin metadata is written only to the internal request table.
+  if (providerListingId) {
+    if (!/^[A-Za-z0-9_-]{1,80}$/.test(providerListingId)) {
+      return errorResponse('This stay could not be identified. Refresh the listing and try again.');
+    }
+    if (!providerListingTitle) {
+      return errorResponse('Refresh this stay and try sending your request again.');
+    }
+
+    try {
+      const availabilityResponse = await fetch(
+        `${url.replace(/\\/$/, '')}/functions/v1/rayprop-availability`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: key,
+            Authorization: `Bearer ${key}`,
+          },
+          body: JSON.stringify({
+            listing_id: providerListingId,
+            check_in: checkIn,
+            check_out: checkOut,
+          }),
+          signal: AbortSignal.timeout(15000),
+        },
+      );
+      const availability = await availabilityResponse.json().catch(() => null);
+      if (!availabilityResponse.ok || !availability?.ok) {
+        return errorResponse(
+          availability?.error || 'We could not check these dates. Please try again.',
+          availabilityResponse.status >= 500 ? 503 : availabilityResponse.status,
+        );
+      }
+      if (availability.available === false) {
+        return errorResponse('Those dates are no longer available. Please choose different dates.', 409);
+      }
+
+      const { data: existingRequest, error: existingError } = await db
+        .from('external_booking_requests')
+        .select('id,reference,status')
+        .eq('guest_id', user.id)
+        .eq('provider', 'rayprop')
+        .eq('provider_listing_id', providerListingId)
+        .eq('check_in', checkIn)
+        .eq('check_out', checkOut)
+        .in('status', ['requested', 'checking'])
+        .maybeSingle();
+
+      if (existingError) {
+        return errorResponse('Booking requests are being prepared. Please try again shortly.', 503);
+      }
+      if (existingRequest) {
+        return NextResponse.json({
+          booking: { id: existingRequest.id, reference: existingRequest.reference, status: existingRequest.status },
+          message: 'Your booking request is already with HAMLET. We will confirm availability and the final price before payment.',
+        }, { status: 200 });
+      }
+
+      const reference =
+        'HML-' + crypto.randomUUID().replaceAll('-', '').slice(0, 10).toUpperCase();
+      const { data: providerRequest, error: providerInsertError } = await db
+        .from('external_booking_requests')
+        .insert({
+          reference,
+          provider: 'rayprop',
+          provider_listing_id: providerListingId,
+          property_title: providerListingTitle,
+          location_label: providerLocation || null,
+          guest_id: user.id,
+          check_in: checkIn,
+          check_out: checkOut,
+          guest_count: guests,
+          special_requests: specialRequests || null,
+          availability_status: typeof availability.available === 'boolean'
+            ? (availability.available ? 'available' : 'unavailable')
+            : 'needs_confirmation',
+          share_session_key: visitorSessionKey,
+          share_token_input: shareTokenInput,
+          status: 'requested',
+        })
+        .select('id,reference,status')
+        .single();
+
+      if (providerInsertError || !providerRequest) {
+        return errorResponse('We could not save your booking request. Please try again.', 400);
+      }
+
+      return NextResponse.json({
+        booking: {
+          id: providerRequest.id,
+          reference: providerRequest.reference,
+          status: providerRequest.status,
+        },
+        message: 'Request received. HAMLET will confirm availability and the final price before payment.',
+      }, { status: 201 });
+    } catch {
+      return errorResponse('We could not reach the availability service. Please try again.', 503);
+    }
   }
 
   const { data: property, error: propertyError } = await db
