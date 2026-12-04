@@ -27,7 +27,7 @@ export async function GET(request: Request) {
     fetch(`${base}/functions/v1/rayprop-public-listings`, {
       method: 'POST',
       headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ city: 'Lagos' }),
+      body: JSON.stringify({ state: 'Lagos', page: 1, limit: 100 }),
       cache: 'no-store',
       signal: AbortSignal.timeout(25000),
     }),
