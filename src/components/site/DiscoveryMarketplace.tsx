@@ -733,6 +733,7 @@ function RayPropStayCard({ stay }: { stay: RayPropListingSummary }) {
   const [checking, setChecking] = useState(false);
   const [availability, setAvailability] = useState<{ available: boolean | null; status: string | null } | null>(null);
   const [error, setError] = useState('');
+  const todayIso = useMemo(() => lagosIsoDateOffset(0), []);
   const image = stay.listing_images?.find(item => item.is_primary)?.image_url || stay.listing_images?.[0]?.image_url || '';
   const price = typeof stay.price_per_night === 'number' && stay.price_per_night > 0 ? stay.price_per_night / 100 : null;
   const location = [stay.neighborhood, stay.city, stay.state].filter(Boolean).join(', ');
@@ -779,8 +780,8 @@ function RayPropStayCard({ stay }: { stay: RayPropListingSummary }) {
         </p>
         {stay.amenities?.length ? <p className="hm-meta" style={{ margin: 0 }}>{stay.amenities.slice(0, 4).join(' · ')}</p> : null}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
-          <label className="hm-field"><span className="hm-field-label">Check-in</span><input className="hm-input" type="date" value={checkIn} onChange={event => { setCheckIn(event.target.value); setAvailability(null); }} /></label>
-          <label className="hm-field"><span className="hm-field-label">Check-out</span><input className="hm-input" type="date" min={checkIn || undefined} value={checkOut} onChange={event => { setCheckOut(event.target.value); setAvailability(null); }} /></label>
+          <label className="hm-field"><span className="hm-field-label">Check-in</span><input className="hm-input" type="date" min={todayIso} value={checkIn} onChange={event => { setCheckIn(event.target.value); setAvailability(null); }} /></label>
+          <label className="hm-field"><span className="hm-field-label">Check-out</span><input className="hm-input" type="date" min={checkIn || todayIso} value={checkOut} onChange={event => { setCheckOut(event.target.value); setAvailability(null); }} /></label>
         </div>
         <Button block disabled={!listingId || !checkIn || !checkOut || checkOut <= checkIn || checking} onClick={() => void checkAvailability()}>
           {checking ? 'Checking dates…' : 'Check availability'}
