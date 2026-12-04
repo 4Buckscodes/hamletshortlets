@@ -12,6 +12,16 @@ const availabilityProxy = readFileSync(
 );
 
 describe('RayProp public proxy safety', () => {
+  it('loads every API catalogue page to derive state coverage and caches the state response', () => {
+    expect(publicProxy).toContain("url.searchParams.set('page', String(page))");
+    expect(publicProxy).toContain("url.searchParams.set('limit', String(pageSize))");
+    expect(publicProxy).toContain('payload?.meta?.hasMore');
+    expect(publicProxy).toContain("url.searchParams.get('resource') !== 'states'");
+    expect(publicProxy).toContain('listing.state');
+    expect(publicProxy).toContain('s-maxage=3600');
+    expect(publicProxy).toContain('stale-while-revalidate=86400');
+  });
+
   it('projects an explicit public listing allowlist', () => {
     expect(publicProxy).toContain('const publicListings = listings.slice(0, 12).map');
     for (const field of [
