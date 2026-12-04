@@ -55,9 +55,9 @@ export default function AdminCommunicationsPage() {
   const [rows, setRows] = useState<AdminNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [to, setTo] = useState('ezekiel@rayprop.io');
-  const [subject, setSubject] = useState('Request for RayProp API Access – HAMLET');
-  const [message, setMessage] = useState(RAYPROP_MESSAGE);
+  const [to, setTo] = useState('');
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [sendNotice, setSendNotice] = useState('');
   const [sendError, setSendError] = useState('');
@@ -154,7 +154,7 @@ export default function AdminCommunicationsPage() {
               <form onSubmit={sendEmail} className="mt-5 space-y-4">
                 <div>
                   <label htmlFor="email-from" className="mb-1 block text-xs font-semibold text-ink-600">From</label>
-                  <input id="email-from" value="HAMLET · notifications@send.hamlet.rest" readOnly className="w-full rounded-xl border border-ink-200 bg-ink-50 px-3 py-3 text-sm text-ink-600" />
+                  <input id="email-from" value="HAMLET (the sender address configured for HAMLET email)" readOnly className="w-full rounded-xl border border-ink-200 bg-ink-50 px-3 py-3 text-sm text-ink-600" />
                 </div>
                 <div>
                   <label htmlFor="email-to" className="mb-1 block text-xs font-semibold text-ink-600">Recipient</label>
@@ -175,9 +175,9 @@ export default function AdminCommunicationsPage() {
                   <button type="submit" disabled={sending || !to.trim() || !subject.trim() || message.trim().length < 10} className="primary-button min-h-[44px] disabled:cursor-not-allowed disabled:opacity-50">
                     {sending ? 'Sending…' : 'Send email'}
                   </button>
-                  <button type="button" onClick={() => { setTo('ezekiel@rayprop.io'); setSubject('Request for RayProp API Access – HAMLET'); setMessage(RAYPROP_MESSAGE); setSendError(''); setSendNotice(''); }} className="secondary-button min-h-[44px]">Reset RayProp draft</button>
+                  <button type="button" onClick={() => { setTo('ezekiel@rayprop.io'); setSubject('Request for RayProp API Access – HAMLET'); setMessage(RAYPROP_MESSAGE); setSendError(''); setSendNotice(''); }} className="secondary-button min-h-[44px]">Load RayProp draft</button>
                 </div>
-                <p className="text-xs text-ink-500">One recipient per send. Sending requires administrator access and is recorded in Resend's email logs. Resend acceptance is not a guarantee of inbox delivery.</p>
+                <p className="text-xs text-ink-500">One recipient per send. Sending requires administrator access and is recorded in the admin audit log and in Resend's email logs. Resend acceptance is not a guarantee of inbox delivery.</p>
               </form>
             </section>
 

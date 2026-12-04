@@ -29,32 +29,29 @@ Deno.serve(async (req: Request) => {
   if (!token) return response({ ok: false, error: 'Sign in as a HAMLET administrator to send email.' }, 401);
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-  const publicKey = Deno.env.get('SUPABASE_ANON_KEY') ?? Deno.env.get('SUPABASE_PUBLISHABLE_KEY') ?? '';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
   const resendKey = Deno.env.get('RESEND_API_KEY') ?? '';
   const from = Deno.env.get('RESEND_FROM_EMAIL') ?? '';
   const replyTo = Deno.env.get('RESEND_REPLY_TO_EMAIL') ?? '';
 
-  if (!supabaseUrl || !publicKey || !serviceKey || !resendKey || !from) {
+  if (!supabaseUrl || !serviceKey || !resendKey || !from) {
     return response({ ok: false, error: 'Email sending is not fully configured on the server. Contact the system administrator.' }, 503);
   }
-
-  const userClient = createClient(supabaseUrl, publicKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data: authData, error: authError } = await userClient.auth.getUser(token);
-  if (authError || !authData.user) return response({ ok: false, error: 'Your session is invalid or expired. Sign in again.' }, 401);
 
   const adminClient = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const { data: authData, error: authError } = await adminClient.auth.getUser(token);
+  if (authError || !authData.user) return response({ ok: false, error: 'Your session is invalid or expired. Sign in again.' }, 401);
   const { data: profile, error: profileError } = await adminClient
     .from('profiles')
-    .select('role')
+    .select('role,account_status')
     .eq('id', authData.user.id)
     .maybeSingle();
   if (profileError) return response({ ok: false, error: 'Could not verify administrator permissions.' }, 500);
-  if (profile?.role !== 'admin') return response({ ok: false, error: 'Administrator access required.' }, 403);
+  if (profile?.role !== 'admin' || profile?.account_status !== 'active') {
+    return response({ ok: false, error: 'Administrator access required.' }, 403);
+  }
 
   let payload: { to?: unknown; subject?: unknown; text?: unknown };
   try {
@@ -96,6 +93,16 @@ Deno.serve(async (req: Request) => {
       console.error('Resend send failed', resendResponse.status, result.name ?? 'provider_error');
       return response({ ok: false, error: result.message || 'Resend could not accept this email.' }, 502);
     }
+    // Record who sent what to whom. Best effort: the email is already sent, so a logging
+    // failure must not turn into a failed response.
+    const { error: auditError } = await adminClient.from('admin_audit_log').insert({
+      actor_id: authData.user.id,
+      actor_role: 'admin',
+      action: 'direct_email_sent',
+      target: to,
+      detail: `Subject: ${subject} (Resend ${result.id})`,
+    });
+    if (auditError) console.error('Audit log write failed', auditError.message);
     return response({ ok: true, id: result.id, accepted: true });
   } catch {
     return response({ ok: false, error: 'Could not connect to the email provider. Try again.' }, 502);
