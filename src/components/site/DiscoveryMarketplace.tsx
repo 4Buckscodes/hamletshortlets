@@ -573,7 +573,7 @@ export function DiscoveryMarketplace({
         ) : filteredApproved.length === 0 && filteredRayPropStays.length === 0 ? (
           <Card style={{ display: 'grid', justifyItems: 'center', gap: 12, padding: 'clamp(24px, 5vw, 48px)', textAlign: 'center' }}>
             <h3 className="hm-h3" style={{ fontSize: 26 }}>
-              No verified stays match these filters.
+              No stays match these filters.
             </h3>
             <p className="hm-body" style={{ maxWidth: 520 }}>
               {!priceValidation.valid && priceValidation.error ? priceValidation.error : 'Clear filters or broaden your search.'}
@@ -590,12 +590,14 @@ export function DiscoveryMarketplace({
           </Card>
         ) : (
           <StayGrid>
-            {filteredApproved.map((stay, index) => (
-              <StayResultCard key={stay.id} stay={stay} querySuffix={detailQuerySuffix} index={index} />
-            ))}
-            {filteredRayPropStays.map((stay, index) => (
-              <RayPropStayCard key={stay.id || stay.unique_listing_id || `rayprop-${index}`} stay={stay} areaFilter={filters.area} bedroomFilter={filters.minBedrooms} />
-            ))}
+            {Array.from({ length: Math.max(filteredApproved.length, filteredRayPropStays.length) }, (_, index) => [
+              filteredApproved[index] ? (
+                <StayResultCard key={filteredApproved[index].id} stay={filteredApproved[index]} querySuffix={detailQuerySuffix} index={index * 2} />
+              ) : null,
+              filteredRayPropStays[index] ? (
+                <RayPropStayCard key={filteredRayPropStays[index].id || filteredRayPropStays[index].unique_listing_id || `rayprop-${index}`} stay={filteredRayPropStays[index]} areaFilter={filters.area} bedroomFilter={filters.minBedrooms} />
+              ) : null,
+            ]).flat().filter(Boolean)}
           </StayGrid>
         )}
       </section>
@@ -797,7 +799,6 @@ function StayResultCard({ stay, querySuffix, index }: { stay: PublicStayRecord; 
   const images = useMemo(() => (stay.image_urls ?? []).map(url => url.trim()).filter(Boolean), [stay.image_urls]);
   const [failed, setFailed] = useState(0);
   const photo = images[failed] ?? '';
-  const trust = getStayTrustStatus(stay);
   const area = (stay.area || '').trim();
   const corridor = area ? (isMainlandArea(area) ? 'Mainland' : 'Island') : null;
   const locationText = area || 'Location pending';
@@ -809,7 +810,7 @@ function StayResultCard({ stay, querySuffix, index }: { stay: PublicStayRecord; 
       imageSrc={photo}
       imageAlt={`${stay.title} in ${locationText}`}
       onImageError={() => setFailed(count => count + 1)}
-      tag={[trust.verified ? 'Verified' : 'Approved', area || corridor].filter(Boolean).join(' · ')}
+      tag={area || corridor || 'Lagos'}
       title={stay.title}
       meta={`${formatAccommodationLabel(stay.property_type, stay.bedrooms)}${capacity}`}
       price={<StayNightlyPrice guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)} withFeesNote />}
