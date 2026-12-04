@@ -34,6 +34,13 @@ Deno.serve(async (req: Request) => {
     return json({ ok: false, error: 'Choose a valid listing, check-in date and later check-out date.' }, 400);
   }
 
+  const todayInLagos = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date());
+  if (checkIn < todayInLagos) {
+    return json({ ok: false, error: 'Check-in date cannot be in the past.' }, 400);
+  }
+
   const url = new URL('https://api.rayprop.io/functions/v1/complete-api/availability');
   url.searchParams.set('listing_id', listingId);
   url.searchParams.set('check_in', checkIn);
