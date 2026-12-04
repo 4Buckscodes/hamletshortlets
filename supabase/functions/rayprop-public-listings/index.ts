@@ -50,11 +50,43 @@ Deno.serve(async (req: Request) => {
       return json({ ok: false, error: 'The property catalogue could not be loaded. Please try again.' }, 502);
     }
     const listings = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload?.listings) ? payload.listings : [];
+    // Explicitly project public catalogue fields; never forward arbitrary provider fields.
+    const publicListings = listings.slice(0, 12).map((listing: Record<string, unknown>) => ({
+      id: typeof listing.id === 'string' ? listing.id : undefined,
+      unique_listing_id: typeof listing.unique_listing_id === 'string' ? listing.unique_listing_id : undefined,
+      title: typeof listing.title === 'string' ? listing.title : undefined,
+      city: typeof listing.city === 'string' ? listing.city : undefined,
+      state: typeof listing.state === 'string' ? listing.state : undefined,
+      neighborhood: typeof listing.neighborhood === 'string' ? listing.neighborhood : undefined,
+      property_category: typeof listing.property_category === 'string' ? listing.property_category : undefined,
+      bedrooms: typeof listing.bedrooms === 'number' ? listing.bedrooms : undefined,
+      bathrooms: typeof listing.bathrooms === 'number' ? listing.bathrooms : undefined,
+      max_guests: typeof listing.max_guests === 'number' ? listing.max_guests : undefined,
+      price_per_night: typeof listing.price_per_night === 'number' ? listing.price_per_night : undefined,
+      currency: typeof listing.currency === 'string' ? listing.currency : undefined,
+      minimum_stay: typeof listing.minimum_stay === 'number' ? listing.minimum_stay : undefined,
+      check_in_time: typeof listing.check_in_time === 'string' ? listing.check_in_time : undefined,
+      check_out_time: typeof listing.check_out_time === 'string' ? listing.check_out_time : undefined,
+      amenities: Array.isArray(listing.amenities)
+        ? listing.amenities.filter((item): item is string => typeof item === 'string').slice(0, 30)
+        : undefined,
+      listing_images: Array.isArray(listing.listing_images)
+        ? listing.listing_images.slice(0, 12).flatMap((item: unknown) => {
+            if (!item || typeof item !== 'object') return [];
+            const image = item as Record<string, unknown>;
+            if (typeof image.image_url !== 'string') return [];
+            return [{
+              image_url: image.image_url,
+              is_primary: typeof image.is_primary === 'boolean' ? image.is_primary : false,
+            }];
+          })
+        : undefined,
+    }));
     return json({
       ok: true,
       environment: 'sandbox',
-      data: listings.slice(0, 12),
-      returned: Math.min(listings.length, 12),
+      data: publicListings,
+      returned: publicListings.length,
     });
   } catch (error) {
     console.error('RayProp public catalogue connection failed', error instanceof Error ? error.name : 'unknown');
