@@ -465,7 +465,7 @@ export function DiscoveryMarketplace({
       <section className="hm-discovery-results" id="places-worth-staying-in" aria-labelledby="discovery-results-heading" style={{ display: 'grid', gap: 22, scrollMarginTop: 96 }}>
         <SectionHeader
           id="discovery-results-heading"
-          label={mode === 'homepage' ? 'Lagos shortlets' : `${filteredApproved.length + filteredRayPropStays.length} ${filteredApproved.length + rayPropStays.length === 1 ? 'stay' : 'stays'}${filters.area ? ` · ${filters.area}` : ' · Lagos'}`}
+          label={mode === 'homepage' ? 'Lagos shortlets' : `${filteredApproved.length + filteredRayPropStays.length} ${filteredApproved.length + filteredRayPropStays.length === 1 ? 'stay' : 'stays'}${filters.area ? ` · ${filters.area}` : ' · Lagos'}`}
           title="Real places,"
           accent="live listings."
           aside={
@@ -523,7 +523,7 @@ export function DiscoveryMarketplace({
               ? 'Marketplace temporarily unavailable'
               : approvedStays.length === 0
                 ? 'No stays published yet'
-                : `${filteredApproved.length + rayPropStays.length} ${filteredApproved.length + rayPropStays.length === 1 ? 'stay' : 'stays'} available`}
+                : `${filteredApproved.length + filteredRayPropStays.length} ${filteredApproved.length + filteredRayPropStays.length === 1 ? 'stay' : 'stays'} available`}
             {filters.area ? ` · ${filters.area}` : ''}
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
