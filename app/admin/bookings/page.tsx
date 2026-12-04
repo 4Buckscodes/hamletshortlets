@@ -37,6 +37,25 @@ type AdminBooking = {
   profiles?: { full_name?: string; phone?: string } | null;
 };
 
+type ExternalAdminBookingRequestRow = {
+  id: string;
+  reference: string;
+  provider: string;
+  provider_listing_id: string;
+  property_title: string | null;
+  location_label: string | null;
+  guest_id: string;
+  guest_name: string | null;
+  guest_phone: string | null;
+  check_in: string;
+  check_out: string;
+  guest_count: number;
+  special_requests: string | null;
+  status: string;
+  availability_status: string;
+  created_at: string;
+};
+
 export default function AdminBookingsPage() {
   const db = useMemo(() => getBrowserSupabase(), []);
   const [allowed, setAllowed] = useState(false);
@@ -94,7 +113,8 @@ export default function AdminBookingsPage() {
     if (queryError) {
       setError('Could not load bookings.');
     } else {
-      const providerItems: AdminBooking[] = (providerData || []).map((row: any) => ({
+      const providerRows = (providerData ?? []) as ExternalAdminBookingRequestRow[];
+      const providerItems: AdminBooking[] = providerRows.map(row => ({
         id: row.id,
         reference: row.reference,
         property_id: 'external',
