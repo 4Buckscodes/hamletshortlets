@@ -99,7 +99,7 @@ export default async function StaysCataloguePage({
     };
 
     const [loadedStates, loadedListings] = await Promise.all([
-      (async () => {
+      (async (): Promise<Array<{ name: string; listing_count: number }>> => {
         try {
           const response = await fetch(`${base}/functions/v1/rayprop-public-listings?resource=states`, {
             method: 'GET',
@@ -107,7 +107,7 @@ export default async function StaysCataloguePage({
             next: { revalidate: 3600 },
             signal: AbortSignal.timeout(12000),
           });
-          if (!response.ok) return { data: [], nextPage: null, total: null };
+          if (!response.ok) return [];
           const payload = await response.json();
           if (!payload?.ok || !Array.isArray(payload.states)) return [];
           return payload.states.filter((item: unknown): item is { name: string; listing_count: number } =>
@@ -122,7 +122,11 @@ export default async function StaysCataloguePage({
           return [];
         }
       })(),
-      (async () => {
+      (async (): Promise<{
+        data: import('@/components/site/DiscoveryMarketplace').RayPropListingSummary[];
+        nextPage: number | null;
+        total: number | null;
+      }> => {
         try {
           const response = await fetch(`${base}/functions/v1/rayprop-public-listings`, {
             method: 'POST',
@@ -137,11 +141,11 @@ export default async function StaysCataloguePage({
             cache: 'no-store',
             signal: AbortSignal.timeout(12000),
           });
-          if (!response.ok) return [];
+          if (!response.ok) return { data: [], nextPage: null, total: null };
           const payload = await response.json();
           if (payload?.ok && payload?.environment === 'sandbox' && Array.isArray(payload.data)) {
             return {
-              data: payload.data,
+              data: payload.data as import('@/components/site/DiscoveryMarketplace').RayPropListingSummary[],
               nextPage: typeof payload.next_page === 'number' ? payload.next_page : null,
               total: typeof payload.total_listings === 'number' ? payload.total_listings : null,
             };
@@ -152,7 +156,6 @@ export default async function StaysCataloguePage({
         }
       })(),
     ]);
-
     rayPropStates = loadedStates;
     rayPropStays = loadedListings.data;
     rayPropNextPage = loadedListings.nextPage;
