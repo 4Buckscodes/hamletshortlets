@@ -49,7 +49,7 @@ export default async function HomePage() {
     }
   }
 
-  const rayPropStays = await getRayPropPublicListings({ city: 'Lagos' });
+  const rayPropStays = await getRayPropPublicListings({ state: 'Lagos' });
 
   const pageSchema = buildHomepageSchema({ approvedStays });
 

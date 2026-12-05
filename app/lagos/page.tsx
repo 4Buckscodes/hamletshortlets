@@ -141,7 +141,7 @@ const MAINLAND_CHIPS = [
 ] as const;
 
 export default async function LagosGuidePage() {
-  const partnerListings = await getRayPropPublicListings({ city: 'Lagos' });
+  const partnerListings = await getRayPropPublicListings({ state: 'Lagos' });
   const counts = await loadAreaCounts(partnerListings);
   const schema = buildLagosNeighbourhoodGuideSchema([
     ...MAINLAND_GUIDES,
