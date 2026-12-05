@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
     pathname: `/lagos/${guide.slug}`,
   });
   // A page with no live stay yet is useful to visitors but too thin to ask search engines to index.
-  const partnerStays = await getRayPropPublicListings({ city: 'Lagos', neighborhood: guide.searchArea });
+  const partnerStays = await getRayPropPublicListings({ city: guide.searchArea });
   return stays.length > 0 || partnerStays.length > 0 ? meta : { ...meta, robots: { index: false, follow: true } };
 }
 
@@ -96,7 +96,7 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
   const guide = getLagosAreaGuide(area);
   if (!guide) notFound();
   const stays = await loadAreaStays(area);
-  const partnerStays = await getRayPropPublicListings({ city: 'Lagos', neighborhood: guide.searchArea });
+  const partnerStays = await getRayPropPublicListings({ city: guide.searchArea });
   const nearby = guide.nearby.map(getLagosAreaGuide).filter((g): g is LagosAreaGuide => Boolean(g));
   const searchHref = `/stays?area=${encodeURIComponent(guide.searchArea)}`;
 

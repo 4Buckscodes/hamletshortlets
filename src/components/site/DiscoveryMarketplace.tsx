@@ -38,6 +38,7 @@ import {
 } from '@/lib/discovery';
 import { getBrowserSupabase, type PublicStayRecord } from '@/lib/next-supabase';
 import { HAMLET_DOMESTIC_MARKUP_RATE, lagosIsoDateOffset } from '@/lib/pricing';
+import { filterAndSortProviderStays } from '@/lib/providerFilters';
 import {
   FocusedDrawer,
   StepperCounter,
@@ -350,9 +351,11 @@ export function DiscoveryMarketplace({
   );
 
   const activeBadges = useMemo(() => getActiveFilterBadges(filters), [filters]);
+  // Every filter button (side, area, type, bedrooms, guests, price, dates, sort) applies to the
+  // provider's stays too, using the stays already loaded, so a filter change costs no extra call.
   const filteredRayPropStays = useMemo(
-    () => providerInventory.filter(stay => !filters.state || (stay.state || '').trim().toLowerCase() === filters.state.toLowerCase()),
-    [providerInventory, filters.state],
+    () => filterAndSortProviderStays(providerInventory, filters, { todayIso }),
+    [providerInventory, filters, todayIso],
   );
 
   const loadMoreRayProp = useCallback(async () => {
@@ -709,7 +712,7 @@ export function DiscoveryMarketplace({
                 <StayResultCard key={filteredApproved[index].id} stay={filteredApproved[index]} querySuffix={detailQuerySuffix} index={index * 2} />
               ) : null,
               filteredRayPropStays[index] ? (
-                <RayPropStayCard key={filteredRayPropStays[index].id || filteredRayPropStays[index].unique_listing_id || `rayprop-${index}`} stay={filteredRayPropStays[index]} areaFilter={filters.area} bedroomFilter={filters.minBedrooms} />
+                <RayPropStayCard key={filteredRayPropStays[index].id || filteredRayPropStays[index].unique_listing_id || `rayprop-${index}`} stay={filteredRayPropStays[index]} areaFilter={filters.area} bedroomFilter={filters.minBedrooms} tripParams={detailQuerySuffix} />
               ) : null,
             ]).flat().filter(Boolean)}
           </StayGrid>
@@ -721,7 +724,9 @@ export function DiscoveryMarketplace({
           <div style={{ display: 'grid', justifyItems: 'center', gap: 8, paddingTop: 12 }}>
             {providerTotal !== null && (
               <p className="hm-meta" aria-live="polite">
-                Showing {providerInventory.length.toLocaleString('en-NG')} of {providerTotal.toLocaleString('en-NG')} available stays
+                {filteredRayPropStays.length === providerInventory.length
+                  ? `Showing ${providerInventory.length.toLocaleString('en-NG')} of ${providerTotal.toLocaleString('en-NG')} available stays`
+                  : `Showing ${filteredRayPropStays.length.toLocaleString('en-NG')} matching stays from the ${providerInventory.length.toLocaleString('en-NG')} loaded (${providerTotal.toLocaleString('en-NG')} available). Show more to search further.`}
               </p>
             )}
             <Button onClick={() => void loadMoreRayProp()} disabled={providerInventoryLoading}>
@@ -868,7 +873,7 @@ export function DiscoveryMarketplace({
   );
 }
 
-export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0 }: { stay: RayPropListingSummary; areaFilter?: string; bedroomFilter?: number }) {
+export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, tripParams = '' }: { stay: RayPropListingSummary; areaFilter?: string; bedroomFilter?: number; tripParams?: string }) {
   const image = stay.listing_images?.find(item => item.is_primary)?.image_url || stay.listing_images?.[0]?.image_url || '';
   const providerBaseNightlyNgn = typeof stay.price_per_night === 'number' && stay.price_per_night > 0
     ? stay.price_per_night / 100
@@ -883,6 +888,8 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0 }: { 
   if (bedroomFilter > 0) detailParams.set('bedrooms', String(bedroomFilter));
   if (stay.state) detailParams.set('state', stay.state);
   if (stay.city) detailParams.set('city', stay.city);
+  // Dates and guests chosen in the filters carry over to the stay page, like for HAMLET's own stays.
+  new URLSearchParams(tripParams.replace(/^\?/, '')).forEach((value, key) => detailParams.set(key, value));
   const detailHref = listingId
     ? `/stays/${encodeURIComponent(listingId)}${detailParams.size ? `?${detailParams.toString()}` : ''}`
     : '/stays';
