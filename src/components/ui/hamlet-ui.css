@@ -1075,3 +1075,17 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
 .hm-footer-social a { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--hm-band-line); border-radius: 999px; color: var(--hm-on-band); transition: background-color 0.15s ease; }
 .hm-footer-social a:hover { background: var(--hm-neutral-soft); }
 .hm-footer-social a:focus-visible { outline: 2px solid var(--hm-text); outline-offset: 2px; }
+
+
+/* Compact stay search: date and guest controls share one row; destination suggestions float above it. */
+.hm-strip-search{position:relative;align-items:stretch}
+.hm-strip-search .hm-pin-search-field{position:relative;z-index:18}
+.hm-search-compact-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0;align-items:stretch}
+.hm-search-compact-row .hm-search-field{min-width:0;padding:8px 7px;border:1px solid var(--hm-field-line);border-radius:12px;background:var(--hm-surface)}
+.hm-search-compact-row .hamlet-calendar-field__label,.hm-search-compact-row .hm-field-label{display:block;margin:0 0 4px;font-size:11px}
+.hm-search-compact-row .hamlet-calendar-field__trigger,.hm-search-compact-row .cloth-select__trigger{min-height:42px;gap:5px;padding-inline:6px;border:0;background:transparent}
+.hm-search-compact-row .hamlet-calendar-field__trigger span,.hm-search-compact-row .cloth-select__trigger span{font-size:12px}
+.hm-search-compact-row .hamlet-calendar-field__trigger svg,.hm-search-compact-row .cloth-select__trigger svg{width:15px;height:15px}
+.hm-strip-search .hm-search-compact-row{grid-column:2 / 5}
+.hm-strip-search .hm-search-field .psearch__body{z-index:90}
+@media(max-width:760px){.hm-strip-search{gap:9px}.hm-search-compact-row{gap:6px}.hm-search-compact-row .hm-search-field{padding:7px 5px}.hm-search-compact-row .hamlet-calendar-field__label,.hm-search-compact-row .hm-field-label{font-size:10px}.hm-search-compact-row .hamlet-calendar-field__trigger,.hm-search-compact-row .cloth-select__trigger{padding-inline:4px}.hm-search-compact-row .hamlet-calendar-field__trigger span,.hm-search-compact-row .cloth-select__trigger span{font-size:11px}}
