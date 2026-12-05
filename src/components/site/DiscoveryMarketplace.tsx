@@ -49,6 +49,12 @@ import CalendarCard from '@/components/pinui/CalendarCard';
 import { GuestInterestPanel } from './GuestInterestPanel';
 import { StayNightlyPrice } from './SiteShell';
 
+function hamletAddIsoDays(iso: string, days: number) {
+  const date = new Date(`${iso}T00:00:00`);
+  date.setDate(date.getDate() + days);
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+}
+
 export interface RayPropListingSummary {
   id?: string;
   unique_listing_id?: string;
@@ -457,7 +463,7 @@ export function DiscoveryMarketplace({
             </div>
             <div className="hm-search-field hm-pin-calendar-field">
               <span>Check out</span>
-              <CalendarCard theme="light" value={filters.checkOut || undefined} minDate={filters.checkIn || todayIso} onChange={date => updateFilters({ checkOut: `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}` })} />
+              <CalendarCard theme="light" value={filters.checkOut || undefined} minDate={filters.checkIn ? hamletAddIsoDays(filters.checkIn, 1) : hamletAddIsoDays(todayIso, 1)} onChange={date => updateFilters({ checkOut: `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}` })} />
             </div>
             <label className="hm-search-field">
               <span>Guests</span>
