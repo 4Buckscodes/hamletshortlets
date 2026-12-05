@@ -9,7 +9,8 @@ import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
 import { RayPropStayCard, type RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
 import { LAGOS_AREAS } from '@/lib/areas';
 import SearchCard from '@/components/pinui/SearchCard';
-import CalendarCard from '@/components/pinui/CalendarCard';
+import CalendarField from '@/components/pinui/CalendarField';
+import ClothSelect from '@/components/pinui/ClothSelect';
 import { lagosIsoDateOffset } from '@/lib/pricing';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -97,9 +98,9 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   const searchForm = (variant: 'inline' | 'sheet') => (
     <form action="/stays" method="get" className={`hp-search-form hp-search-form-${variant}`} role="search" aria-label="Search Lagos shortlets">
       <div className="hp-field hp-field-wide"><span>Destination</span><SearchCard theme="light" corner={18} rows={4} value={area} onChange={setArea} suggestions={LAGOS_AREAS} placeholder="Lekki, Ikoyi, Yaba…" /><input type="hidden" name="area" value={area} /></div>
-      <div className="hp-field hp-calendar-field"><span>Check in · Select a date</span><CalendarCard theme="light" value={checkIn || undefined} minDate={today} onChange={date => { const iso = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`; setCheckIn(iso); setCheckOut(''); }} /><input type="hidden" name="checkIn" value={checkIn} /></div>
-      <div className="hp-field hp-calendar-field"><span>Check out · Select a date</span><CalendarCard theme="light" value={checkOut || undefined} minDate={checkIn ? addDaysIso(checkIn, 1) : addDaysIso(today, 1)} maxDate={checkIn ? addDaysIso(checkIn, 60) : undefined} onChange={date => setCheckOut(`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`)} /><input type="hidden" name="checkOut" value={checkOut} /></div>
-      <label className="hp-field"><span>Guests</span><select name="guests" value={guests} onChange={event => setGuests(event.target.value)} aria-label="Number of guests">{[1,2,3,4,5,6,7,8,9,10].map(count => <option key={count} value={count}>{count} {count===1?'guest':'guests'}</option>)}</select></label>
+      <div className="hp-field"><CalendarField label="Check in" value={checkIn} minDate={today} onChange={date => { const iso = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`; setCheckIn(iso); setCheckOut(''); }} /><input type="hidden" name="checkIn" value={checkIn} /></div>
+      <div className="hp-field"><CalendarField label="Check out" value={checkOut} minDate={checkIn ? addDaysIso(checkIn, 1) : addDaysIso(today, 1)} maxDate={checkIn ? addDaysIso(checkIn, 60) : undefined} onChange={date => setCheckOut(`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`)} /><input type="hidden" name="checkOut" value={checkOut} /></div>
+      <div className="hp-field"><span>Guests</span><ClothSelect name="guests" value={guests} onChange={setGuests} options={[1,2,3,4,5,6,7,8,9,10]} /></div>
       <Button type="submit" className="hp-search-submit">Find my stay</Button>
     </form>
   );
