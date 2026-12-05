@@ -32,7 +32,7 @@ describe('PinPropertyCard', () => {
     expect(html).toContain('2 beds');
     expect(html).toContain('2 baths');
     expect(html).toContain('4 guests');
-    expect(html).toContain('View stay');
+    expect(html).toContain('Reserve Now');
     expect(html).toContain('href="/stays/ocean-view-apartment"');
   });
 
