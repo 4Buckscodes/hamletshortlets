@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeProviderFailure, listingsFromPayload, pageHasMore, toCacheRow } from './logic';
+import { describeProviderFailure, listingsFromPayload, pageHasMore, providerMessage, toCacheRow } from './logic';
 
 const NOW = '2026-12-05T06:00:00.000Z';
 const lagos = (over: Record<string, unknown> = {}) => ({
@@ -68,5 +68,21 @@ describe('page helpers', () => {
     expect(describeProviderFailure(429)).toMatch(/rate-limited/);
     expect(describeProviderFailure(503)).toMatch(/server error/);
     expect(describeProviderFailure(404)).toBe('RayProp returned 404.');
+  });
+});
+
+describe('providerMessage', () => {
+  it('reads the provider message in the usual shapes and cleans it', () => {
+    expect(providerMessage({ error: { message: 'Rate limit exceeded' } })).toBe('Rate limit exceeded');
+    expect(providerMessage({ error: 'API key suspended' })).toBe('API key suspended');
+    expect(providerMessage({ message: 'Forbidden\n\tfor this IP' })).toBe('Forbidden for this IP');
+    expect(providerMessage({ message: 'x'.repeat(500) })).toHaveLength(160);
+    expect(providerMessage(null)).toBe('');
+    expect(providerMessage({ error: { code: 5 } })).toBe('');
+  });
+
+  it('adds the provider message to the failure description', () => {
+    expect(describeProviderFailure(403, 'Rate limit exceeded')).toMatch(/refused.*Provider said: "Rate limit exceeded"/);
+    expect(describeProviderFailure(403)).not.toMatch(/Provider said/);
   });
 });

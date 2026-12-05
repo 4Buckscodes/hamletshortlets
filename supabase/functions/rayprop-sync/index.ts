@@ -7,6 +7,7 @@ import {
   describeProviderFailure,
   listingsFromPayload,
   pageHasMore,
+  providerMessage,
   toCacheRow,
   type CacheRow,
 } from './logic.ts';
@@ -89,7 +90,8 @@ Deno.serve(async (req: Request) => {
         signal: AbortSignal.timeout(15000),
       });
       if (!upstream.ok) {
-        failure = describeProviderFailure(upstream.status);
+        const errorBody = await upstream.json().catch(() => null);
+        failure = describeProviderFailure(upstream.status, providerMessage(errorBody));
         break;
       }
       payload = await upstream.json().catch(() => null);

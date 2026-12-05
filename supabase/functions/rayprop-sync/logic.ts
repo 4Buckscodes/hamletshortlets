@@ -58,10 +58,26 @@ export function listingsFromPayload(payload: unknown): unknown[] {
   return [];
 }
 
-/** A short, safe description of why a provider page failed (never includes keys or bodies). */
-export function describeProviderFailure(status: number): string {
-  if (status === 401 || status === 403) return `RayProp refused the request (${status}). The key may be blocked or rate-limited.`;
-  if (status === 429) return 'RayProp rate-limited the request (429).';
-  if (status >= 500) return `RayProp had a server error (${status}).`;
-  return `RayProp returned ${status}.`;
+/** The provider's own error message (if it sent one), cleaned and shortened. Never includes keys. */
+export function providerMessage(payload: unknown): string {
+  const body = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
+  const nested = body.error && typeof body.error === 'object' ? (body.error as Record<string, unknown>).message : undefined;
+  const raw = [nested, typeof body.error === 'string' ? body.error : undefined, body.message].find(
+    (value): value is string => typeof value === 'string' && value.trim() !== '',
+  );
+  if (!raw) return '';
+  return Array.from(raw, char => (char.charCodeAt(0) < 32 ? ' ' : char))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 160);
+}
+
+/** A short, safe description of why a provider page failed. */
+export function describeProviderFailure(status: number, message = ''): string {
+  const suffix = message ? ` Provider said: "${message}"` : '';
+  if (status === 401 || status === 403) return `RayProp refused the request (${status}). The key may be blocked or rate-limited.${suffix}`;
+  if (status === 429) return `RayProp rate-limited the request (429).${suffix}`;
+  if (status >= 500) return `RayProp had a server error (${status}).${suffix}`;
+  return `RayProp returned ${status}.${suffix}`;
 }

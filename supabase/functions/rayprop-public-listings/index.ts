@@ -126,7 +126,10 @@ async function searchLive(key: string, search: Search): Promise<Answer> {
     });
     const payload = await upstream.json().catch(() => null);
     if (!upstream.ok) {
-      console.error('RayProp public catalogue request failed', upstream.status);
+      const detail = typeof payload?.error?.message === 'string' ? payload.error.message
+        : typeof payload?.message === 'string' ? payload.message
+        : typeof payload?.error === 'string' ? payload.error : '';
+      console.error('RayProp public catalogue request failed', upstream.status, String(detail).replace(/\s+/g, ' ').slice(0, 160));
       return providerFailure;
     }
     const listings = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload?.listings) ? payload.listings : [];
