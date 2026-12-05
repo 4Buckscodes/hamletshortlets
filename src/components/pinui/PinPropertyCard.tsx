@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, BadgeCheck, BedDouble, Bath, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BadgeCheck, CheckCircle2, BedDouble, Bath, Users } from 'lucide-react';
 import type { PublicStayRecord } from '@/lib/next-supabase';
 import { getStayTrustStatus } from '@/lib/discovery';
 import { stayPath } from '@/lib/stayRoutes';
@@ -27,7 +27,7 @@ export function PinPropertyCard({
   const image = usableImages[Math.min(activeImage, Math.max(usableImages.length - 1, 0))] ?? '';
   const totalPhotos = Math.max(photoCount ?? 0, images.length);
   const trust = getStayTrustStatus(stay);
-  const location = (stay.area || '').trim() || 'Lagos';
+  const location = (stay.area || '').trim() || 'Location pending';
   const href = `${stayPath(stay)}${querySuffix}`;
 
   function moveImage(direction: -1 | 1) {
@@ -53,7 +53,7 @@ export function PinPropertyCard({
         </Link>
         <span className="pin-property-shade" aria-hidden="true" />
         <span className="pin-property-trust">
-          <BadgeCheck size={14} aria-hidden="true" />
+          {trust.verified ? <BadgeCheck size={14} aria-hidden="true" /> : <CheckCircle2 size={14} aria-hidden="true" />}
           {trust.badge}
         </span>
         {usableImages.length > 1 ? (
@@ -92,7 +92,7 @@ export function PinPropertyCard({
           </div>
           <div className="pin-property-footer">
             <div className="pin-property-price">
-              <StayNightlyPrice guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)} />
+              <StayNightlyPrice guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)} withFeesNote />
             </div>
             <Link href={href} className="pin-property-reserve">Reserve Now <ArrowRight size={16} /></Link>
           </div>
