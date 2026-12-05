@@ -31,13 +31,13 @@ npx shadcn@latest add "https://www.pinui.xyz/r/cloth-select.json"
 
 The registry JSON endpoints were not retrievable from the current integration environment, so the registry components have **not** been installed or represented as exact Pin UI source.
 
-The Cloth Select React component and cloth engine were supplied, but its required `cloth-select.css` file has not yet been supplied. Do not add the component until that stylesheet is available and the complete registry/source dependency set can be reviewed.
+HAMLET now has a small, accessible guest selector (`ClothSelect`) adapted to the existing guest-count contract. It is a HAMLET-native implementation, not a verbatim copy of the full Pin UI cloth engine. The exact registry CSS/source dependency set was not available for verification.
 
 Search and calendar experiences already exist in HAMLET and are wired to production query and availability contracts. Replace or enhance them only after reviewing the exact registry source and adapting its props to those existing contracts.
 
 ## Validation required before merge
 
-- Run `npm ci`, `npm run lint`, `npm test`, and `npm run build`.
+- Run `npm ci`, `npm run lint`, `npm test`, and `npm run build` (GitHub Actions checks are currently queued/pending for the current head).
 - Review the homepage at mobile, tablet, and desktop widths.
 - Test image fallback and gallery controls with one, multiple, and broken image URLs.
 - Confirm the card price matches the stay detail page's guest-facing nightly price.
