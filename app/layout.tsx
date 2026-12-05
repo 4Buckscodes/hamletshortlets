@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import './globals.css';
 import '@/components/ui/hamlet-ui.css';
 import '@/components/ui/home.css';
+import '@/components/pinui/pin-property-card.css';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SiteProviders } from '@/components/site/SiteShell';
 import ReferralAttributionCapture from '@/components/site/ReferralAttributionCapture';
