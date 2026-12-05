@@ -9,13 +9,13 @@ Introduce selected Pin UI-inspired interactions without replacing HAMLET's exist
 - Added `src/components/pinui/PinPropertyCard.tsx`, a responsive public-listing card with a multi-image viewer, trust label, available bedroom/bathroom/guest facts, guest-facing nightly price, and a detail-page call to action.
 - Added isolated card styles to `src/components/pinui/pin-property-card.css` and loaded them from the App Router layout.
 - Switched the homepage's approved HAMLET listings to the new card. Provider-sourced RayProp cards remain on their existing rendering path.
-- Added server-rendered component tests for listing details, gallery controls, and omission of unavailable facts.
+- Added server-rendered component tests for listing details, gallery controls and full-gallery handoff, the four-pillar trust threshold, guest-facing price disclosure, and omission of unavailable facts.
 
 ## Existing functionality intentionally retained
 
 - Homepage search still submits to `/stays` using the established `area`, `checkIn`, `checkOut`, and `guests` query parameters.
 - Existing date validation and the booking availability lookup remain authoritative.
-- The card's `View stay` action opens the existing stay detail route. It does not create a booking or bypass partner acceptance.
+- The card's `Reserve Now` action opens the existing stay detail route; the guest still submits the existing booking request from that page. It does not create a booking or bypass partner acceptance.
 - Price display uses HAMLET's existing `StayNightlyPrice` component and guest-facing public price field. No owner-only rate is passed to the client.
 - The card only displays fields present in the public listing contract. It does not invent square footage, ratings, or amenities.
 
