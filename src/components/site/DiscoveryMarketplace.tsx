@@ -44,6 +44,8 @@ import {
   StepperCounter,
 } from '@/components/forms/ProgressiveFormPrimitives';
 import { Button, Card, Chip, ChipRow, SectionHeader, StayCard, StayGrid } from '@/components/ui';
+import SearchCard from '@/components/pinui/SearchCard';
+import CalendarCard from '@/components/pinui/CalendarCard';
 import { GuestInterestPanel } from './GuestInterestPanel';
 import { StayNightlyPrice } from './SiteShell';
 
@@ -445,26 +447,18 @@ export function DiscoveryMarketplace({
             </span>
           </button>
           <div className="hm-search hm-strip-search">
-            <label className="hm-search-field">
+            <div className="hm-search-field hm-pin-search-field">
               <span>Destination</span>
-              <select value={filters.area} onChange={e => updateFilters({ area: e.target.value, side: 'all' })} aria-label="Destination">
-                <AreaOptions />
-              </select>
-            </label>
-            <label className="hm-search-field">
+              <SearchCard theme="light" corner={16} rows={4} value={filters.area} onChange={area => updateFilters({ area, side: 'all' })} suggestions={DISCOVERY_NEIGHBOURHOODS.map(item => item.name)} placeholder="Search Lagos areas" />
+            </div>
+            <div className="hm-search-field hm-pin-calendar-field">
               <span>Check in</span>
-              <span className="hm-date-wrap" data-empty={filters.checkIn ? 'false' : 'true'}>
-                <input type="date" min={todayIso} value={filters.checkIn} onChange={e => updateFilters({ checkIn: e.target.value })} aria-label="Check-in date" />
-                <span className="hm-date-ph" aria-hidden="true">Add date</span>
-              </span>
-            </label>
-            <label className="hm-search-field">
+              <CalendarCard theme="light" value={filters.checkIn || undefined} minDate={todayIso} onChange={date => updateFilters({ checkIn: `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`, checkOut: '' })} />
+            </div>
+            <div className="hm-search-field hm-pin-calendar-field">
               <span>Check out</span>
-              <span className="hm-date-wrap" data-empty={filters.checkOut ? 'false' : 'true'}>
-                <input type="date" min={filters.checkIn || todayIso} value={filters.checkOut} onChange={e => updateFilters({ checkOut: e.target.value })} aria-label="Check-out date" />
-                <span className="hm-date-ph" aria-hidden="true">Add date</span>
-              </span>
-            </label>
+              <CalendarCard theme="light" value={filters.checkOut || undefined} minDate={filters.checkIn || todayIso} onChange={date => updateFilters({ checkOut: `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}` })} />
+            </div>
             <label className="hm-search-field">
               <span>Guests</span>
               <select value={String(filters.guests || 1)} onChange={e => updateFilters({ guests: Number(e.target.value) || 1 })} aria-label="Guests">
