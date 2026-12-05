@@ -94,7 +94,7 @@ export function PinPropertyCard({
             <div className="pin-property-price">
               <StayNightlyPrice guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)} />
             </div>
-            <Link href={href} className="pin-property-reserve">View stay <ArrowRight size={16} /></Link>
+            <Link href={href} className="pin-property-reserve">Reserve Now <ArrowRight size={16} /></Link>
           </div>
           <p className="pin-property-booking-note">
             {stay.first_available_date ? `From ${stay.first_available_date} · dates confirmed by partner` : 'Request to book · partner confirms dates'}
