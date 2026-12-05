@@ -45,3 +45,23 @@
 @media (prefers-reduced-motion: reduce) {
   .pin-property-image-link img, .pin-property-reserve { transition: none; }
 }
+
+/* Shared card surface for StayCard-based discovery/provider results. */
+.pin-property-card-link { display: block; color: inherit; text-decoration: none; }
+.pin-property-cover { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 700ms cubic-bezier(.2,.72,.25,1); }
+.pin-property-card-link:hover .pin-property-cover { transform: scale(1.035); }
+.pin-property-card-link .pin-property-trust { text-decoration: none; }
+.pin-property-card-link .pin-property-overlay { pointer-events: none; }
+.pin-property-card-link .pin-property-reserve { pointer-events: none; }
+.pin-property-card-link .pin-property-price > span { color: rgba(255,255,255,.78); font-size: 11px; font-weight: 500; }
+.pin-property-card-link .pin-property-facts { line-height: 1.45; }
+.pin-property-card-link:focus-visible { outline: 3px solid var(--hm-gold-ink, #b99a59); outline-offset: 4px; border-radius: var(--hm-r-media); }
+@media (max-width: 640px) {
+  .pin-property-card-link .pin-property-media { min-height: 400px; }
+  .pin-property-card-link .pin-property-overlay { padding: 42px 17px 18px; }
+  .pin-property-card-link .pin-property-footer { align-items: stretch; flex-direction: column; }
+  .pin-property-card-link .pin-property-reserve { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin-property-card-link .pin-property-cover { transition: none; }
+}
