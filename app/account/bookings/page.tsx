@@ -32,6 +32,7 @@ type Booking = {
   id: string;
   reference: string;
   property_id: string;
+  requiresConfirmation?: boolean;
   check_in: string;
   check_out: string;
   guest_count: number;
@@ -46,6 +47,19 @@ type Booking = {
   quote_expires_at?: string | null;
   created_at: string;
   properties?: { title?: string; area?: string; image_urls?: string[] | null } | null;
+};
+
+type ExternalBookingRequestRow = {
+  id: string;
+  reference: string;
+  property_title: string | null;
+  location_label: string | null;
+  guest_id: string;
+  check_in: string;
+  check_out: string;
+  guest_count: number;
+  status: string;
+  created_at: string;
 };
 
 type BookingFilter = 'all' | 'upcoming' | 'requests' | 'past' | 'cancelled';
@@ -171,18 +185,39 @@ export default function GuestBookingsPage() {
       () => undefined,
     );
 
-    const { data, error: queryError } = await db
+    const [{ data, error: queryError }, { data: providerData, error: providerError }] = await Promise.all([
+      db
       .from('bookings')
       .select(
         'id,reference,property_id,check_in,check_out,guest_count,guest_total,refundable_deposit,status,payment_deadline,payment_extension_status,payment_reference,quote_currency,quoted_guest_total,quote_expires_at,created_at',
       )
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false }),
+      db.from('external_booking_requests')
+        .select('id,reference,property_title,location_label,guest_id,check_in,check_out,guest_count,status,created_at')
+        .order('created_at', { ascending: false }),
+    ]);
 
     if (queryError) {
       setError('We could not load your booking requests. Please refresh and try again.');
     } else {
       const summaries = await loadBookingPropertySummaries(db);
-      setItems(withPropertySummaries((data || []) as unknown as Booking[], summaries) as unknown as Booking[]);
+      const hamletItems = withPropertySummaries((data || []) as unknown as Booking[], summaries) as unknown as Booking[];
+      const providerRows = providerError ? [] : (providerData ?? []) as ExternalBookingRequestRow[];
+      const providerItems: Booking[] = providerRows.map(row => ({
+        id: row.id,
+        reference: row.reference,
+        property_id: '',
+        requiresConfirmation: true,
+        check_in: row.check_in,
+        check_out: row.check_out,
+        guest_count: row.guest_count,
+        guest_total: 0,
+        refundable_deposit: 0,
+        status: row.status,
+        created_at: row.created_at,
+        properties: { title: row.property_title || 'HAMLET stay', area: row.location_label || '', image_urls: [] },
+      }));
+      setItems([...hamletItems, ...providerItems].sort((a, b) => b.created_at.localeCompare(a.created_at)));
       setError('');
     }
     setLoading(false);
@@ -211,13 +246,19 @@ export default function GuestBookingsPage() {
     setNotice('');
     setBusyId(booking.id);
     try {
-      const { error: rpcError } = await db.rpc('transition_booking', {
-        target_booking_id: booking.id,
-        next_status: 'cancelled',
-        transition_note: 'Cancelled by guest from account bookings.',
-      });
+      const { error: rpcError } = booking.requiresConfirmation
+        ? await db.rpc('transition_external_booking_request', {
+            target_request_id: booking.id,
+            next_status: 'cancelled',
+            transition_note: 'Cancelled by guest from account bookings.',
+          })
+        : await db.rpc('transition_booking', {
+            target_booking_id: booking.id,
+            next_status: 'cancelled',
+            transition_note: 'Cancelled by guest from account bookings.',
+          });
       if (rpcError) throw new Error(rpcError.message);
-      void triggerBookingNotificationDispatchBestEffort(db, booking.id);
+      if (!booking.requiresConfirmation) void triggerBookingNotificationDispatchBestEffort(db, booking.id);
       setNotice(`Booking request ${booking.reference} has been cancelled.`);
       await load();
     } catch (caught) {
@@ -533,6 +574,9 @@ export default function GuestBookingsPage() {
                     {nightsLabel(b.check_in, b.check_out)} · {b.guest_count} {b.guest_count === 1 ? 'guest' : 'guests'}
                   </p>
                 <div className="hm-booking-item-facts">
+                  {b.requiresConfirmation ? (
+                    <span>Final price: <strong className="text-ink-900">To be confirmed by HAMLET before payment</strong></span>
+                  ) : <>
                   <span>
                     Stay total:{' '}
                     <strong className="font-mono text-ink-900">
@@ -556,6 +600,7 @@ export default function GuestBookingsPage() {
                   <span>
                     Charged in naira: <strong className="text-ink-900">{formatNaira(Number(b.guest_total || 0))}</strong>
                   </span>
+                  </>}
                   {Number(b.refundable_deposit) > 0 && (
                     <span>
                       Refundable caution deposit:{' '}
@@ -588,7 +633,7 @@ export default function GuestBookingsPage() {
                 </div>
 
                 <div className="hm-booking-item-actions">
-                  {b.status === 'awaiting_payment' && (
+                  {!b.requiresConfirmation && b.status === 'awaiting_payment' && (
                     <button
                       type="button"
                       disabled={busyId === b.id || paymentWindowClosed(b.payment_deadline, nowMs)}
@@ -600,7 +645,7 @@ export default function GuestBookingsPage() {
                     </button>
                   )}
 
-                  {b.status === 'awaiting_payment' &&
+                  {!b.requiresConfirmation && b.status === 'awaiting_payment' &&
                     !b.payment_extension_status &&
                     !paymentWindowClosed(b.payment_deadline, nowMs) && (
                       <button
@@ -613,7 +658,7 @@ export default function GuestBookingsPage() {
                       </button>
                     )}
 
-                  {b.status === 'confirmed' && (
+                  {!b.requiresConfirmation && b.status === 'confirmed' && (
                     <button
                       type="button"
                       onClick={() => void openWayfinder(b)}
@@ -624,7 +669,7 @@ export default function GuestBookingsPage() {
                     </button>
                   )}
 
-                  {b.status === 'completed' && (
+                  {!b.requiresConfirmation && b.status === 'completed' && (
                     <button
                       type="button"
                       onClick={() => {
@@ -649,12 +694,12 @@ export default function GuestBookingsPage() {
                     </button>
                   )}
 
-                  <Link
+                  {!b.requiresConfirmation && <Link
                     href={`/account/issues?bookingId=${encodeURIComponent(b.id)}`}
                     className="hm-btn hm-btn-ghost min-h-[46px]"
                   >
                     Report an issue
-                  </Link>
+                  </Link>}
                 </div>
               </article>
             ))}

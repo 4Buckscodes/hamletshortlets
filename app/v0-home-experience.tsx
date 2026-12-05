@@ -5,6 +5,7 @@ import { Search, ShieldCheck } from 'lucide-react';
 import { FocusedDrawer } from '@/components/forms/ProgressiveFormPrimitives';
 import type { PublicStayRecord } from '@/lib/next-supabase';
 import { StayListingCard } from '@/components/site/SiteShell';
+import { RayPropStayCard, type RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
 import { LAGOS_AREAS } from '@/lib/areas';
 import { DateInput } from '@/components/ui/DateInput';
 import { lagosIsoDateOffset } from '@/lib/pricing';
@@ -26,7 +27,7 @@ const destinations = [
 ];
 
 const promises = [
-  { title: 'Verified before it goes live', body: 'Ownership, the partner\'s identity and the place itself are checked.' },
+  { title: 'Clear details before you request', body: 'Review the listing information, amenities and location before sending a request.' },
   { title: 'Prices with fees included', body: 'Our service fee is already in the nightly price. Cleaning and the refundable deposit are shown separately before you request.' },
   { title: 'Nothing to pay until accepted', body: 'Request first. Pay only once the partner says yes.' },
 ];
@@ -79,7 +80,7 @@ function useHeroDepth(root: React.RefObject<HTMLElement | null>) {
   }, [root]);
 }
 
-export function V0HomeExperience({ featuredStays }: { featuredStays: { stay: PublicStayRecord; photoCount: number }[] }) {
+export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { featuredStays: { stay: PublicStayRecord; photoCount: number }[]; rayPropStays?: RayPropListingSummary[] }) {
   const featured = featuredStays;
   const today = lagosIsoDateOffset(0);
   const [checkIn, setCheckIn] = useState('');
@@ -105,7 +106,7 @@ export function V0HomeExperience({ featuredStays }: { featuredStays: { stay: Pub
       <section className="hp-hero" aria-labelledby="home-title" ref={heroRef}>
         <div className="hp-shell hp-hero-grid">
           <div className="hp-hero-copy">
-            <p className="hp-note">Verified shortlets in Lagos</p>
+            <p className="hp-note">Shortlets across Lagos</p>
             <h1 id="home-title">{HERO_HEADLINE.split(' ').map((word, index, all) => (<span key={`${word}-${index}`}><span className="hp-word"><span className="hp-word-in" style={{ '--i': index } as React.CSSProperties}>{word}</span></span>{index < all.length - 1 ? ' ' : null}</span>))}</h1>
             <p className="hp-lede">Studios and family apartments from Victoria Island to Yaba, with every detail clear before you ask.</p>
             <div className="hp-actions">
@@ -142,8 +143,15 @@ export function V0HomeExperience({ featuredStays }: { featuredStays: { stay: Pub
 
       <section className="hp-section" aria-labelledby="live-title">
         <div className="hp-shell">
-          <div className="hp-head"><div><p className="hp-note">{featured.length ? 'Real places, live listings' : 'Verified stays'}</p><h2 className="hp-h2" id="live-title">Find somewhere that feels right.</h2></div><Link className="hm-link" href="/stays">View all stays</Link></div>
-          {featured.length ? <div className="hp-stays">{featured.map(({ stay, photoCount }) => <StayListingCard key={stay.id} stay={stay} photoCount={photoCount}/>)}</div> : <div className="hp-empty" data-hamlet-reveal><p className="hp-empty-title">New verified stays are on their way.</p><p className="hm-body">Every listing passes HAMLET&apos;s four checks before it appears here. Meanwhile, browse by area and we will show what is live.</p><div className="hm-chip-row">{['Victoria Island','Lekki Phase 1','Ikoyi','Yaba','Ikeja GRA'].map(name => <Chip key={name} href={`/stays?area=${encodeURIComponent(name)}`}>{name}</Chip>)}</div></div>}
+          <div className="hp-head"><div><p className="hp-note">{featured.length || rayPropStays.length ? 'Real places, live listings' : 'Stays to explore'}</p><h2 className="hp-h2" id="live-title">Find somewhere that feels right.</h2></div><Link className="hm-link" href="/stays">View all stays</Link></div>
+          {featured.length > 0 || rayPropStays.length > 0 ? (
+            <div className="hp-stays">
+              {featured.map(({ stay, photoCount }) => <StayListingCard key={stay.id} stay={stay} photoCount={photoCount} />)}
+              {rayPropStays.slice(0, 6).map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />)}
+            </div>
+          ) : (
+            <div className="hp-empty" data-hamlet-reveal><p className="hp-empty-title">New stays are on their way.</p><p className="hm-body">Browse by area to see what is currently available.</p><div className="hm-chip-row">{['Victoria Island','Lekki Phase 1','Ikoyi','Yaba','Ikeja GRA'].map(name => <Chip key={name} href={`/stays?area=${encodeURIComponent(name)}`}>{name}</Chip>)}</div></div>
+          )}
         </div>
       </section>
 

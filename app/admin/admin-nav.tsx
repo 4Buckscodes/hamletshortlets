@@ -3,6 +3,7 @@ import { WorkspaceTabs } from '@/components/ui';
 const ADMIN_LINKS = [
   { href: '/admin', label: 'Overview', id: 'overview' },
   { href: '/admin/communications', label: 'Communications', id: 'communications' },
+  { href: '/admin/integrations/rayprop', label: 'Supply catalogue', id: 'integrations' },
   { href: '/admin/properties', label: 'Property review', id: 'properties' },
   { href: '/admin/partners', label: 'Partner queue', id: 'partners' },
   { href: '/admin/partners/network', label: 'Partner network', id: 'network' },

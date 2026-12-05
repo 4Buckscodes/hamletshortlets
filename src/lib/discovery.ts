@@ -298,6 +298,7 @@ export function validatePriceRange(
 }
 
 export interface DiscoveryFilterState {
+  state: string;
   area: string;
   side: CorridorSideFilter;
   type: AccommodationFilterValue;
@@ -311,6 +312,7 @@ export interface DiscoveryFilterState {
 }
 
 export const DEFAULT_DISCOVERY_FILTERS: DiscoveryFilterState = {
+  state: '',
   area: '',
   side: 'all',
   type: '',
@@ -504,6 +506,7 @@ export function filterAndSortApprovedStays(
 
 export interface ActiveFilterBadge {
   key:
+    | 'state'
     | 'area'
     | 'side'
     | 'type'
@@ -517,6 +520,7 @@ export interface ActiveFilterBadge {
 
 export function getActiveFilterBadges(filters: DiscoveryFilterState): ActiveFilterBadge[] {
   const badges: ActiveFilterBadge[] = [];
+  if (filters.state.trim()) badges.push({ key: 'state', label: filters.state.trim() });
   if (filters.area.trim()) {
     badges.push({ key: 'area', label: filters.area.trim() });
   } else if (filters.side !== 'all') {
@@ -574,6 +578,7 @@ export function getActiveFilterBadges(filters: DiscoveryFilterState): ActiveFilt
 export function parseDiscoverySearchParams(
   params: Record<string, string | undefined>,
 ): DiscoveryFilterState {
+  const state = (params.state || '').trim().replace(/[<>]/g, '').slice(0, 80);
   const area = (params.area || '').trim().slice(0, 80);
   const rawSide = (params.side || '').trim().toLowerCase();
   const side: CorridorSideFilter =
@@ -600,6 +605,7 @@ export function parseDiscoverySearchParams(
     : 'recommended';
 
   return {
+    state,
     area,
     side,
     type,
@@ -615,6 +621,7 @@ export function parseDiscoverySearchParams(
 
 export function buildDiscoverySearchParams(filters: DiscoveryFilterState): URLSearchParams {
   const params = new URLSearchParams();
+  if (filters.state.trim()) params.set('state', filters.state.trim());
   if (filters.area.trim()) {
     params.set('area', filters.area.trim());
   } else if (filters.side !== 'all') {

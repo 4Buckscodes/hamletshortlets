@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SiteHeader, SiteFooter, StayListingCard } from '@/components/site/SiteShell';
+import { RayPropStayCard } from '@/components/site/DiscoveryMarketplace';
+import { getRayPropPublicListings } from '@/lib/rayprop-public';
 import { getPublicSupabase } from '@/lib/supabase-public';
 import { stayPath } from '@/lib/stayRoutes';
 import {
@@ -54,11 +56,12 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
   const stays = await loadAreaStays(area);
   const meta = buildPublicPageMetadata({
     title: `Shortlets in ${guide.name}, Lagos`,
-    description: `Verified shortlets in ${guide.name}, Lagos (${guide.subareas.replaceAll(' · ', ', ')}). ${guide.summary} Request a stay and pay only once the partner accepts.`.slice(0, 300),
+    description: `Shortlets in ${guide.name}, Lagos (${guide.subareas.replaceAll(' · ', ', ')}). ${guide.summary} Request a stay and pay only once the partner accepts.`.slice(0, 300),
     pathname: `/lagos/${guide.slug}`,
   });
   // A page with no live stay yet is useful to visitors but too thin to ask search engines to index.
-  return stays.length > 0 ? meta : { ...meta, robots: { index: false, follow: true } };
+  const partnerStays = await getRayPropPublicListings({ city: 'Lagos', neighborhood: guide.searchArea });
+  return stays.length > 0 || partnerStays.length > 0 ? meta : { ...meta, robots: { index: false, follow: true } };
 }
 
 function AreaSchema(guide: LagosAreaGuide, stays: PublicStayRecord[]) {
@@ -75,7 +78,7 @@ function AreaSchema(guide: LagosAreaGuide, stays: PublicStayRecord[]) {
     graph.push({
       '@type': 'ItemList',
       '@id': `${buildNextCanonicalUrl(pathname)}#stays`,
-      name: `Verified shortlets in ${guide.name}`,
+      name: `Shortlets in ${guide.name}`,
       numberOfItems: stays.length,
       itemListElement: stays.slice(0, 20).map((stay, index) => ({
         '@type': 'ListItem',
@@ -93,6 +96,7 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
   const guide = getLagosAreaGuide(area);
   if (!guide) notFound();
   const stays = await loadAreaStays(area);
+  const partnerStays = await getRayPropPublicListings({ city: 'Lagos', neighborhood: guide.searchArea });
   const nearby = guide.nearby.map(getLagosAreaGuide).filter((g): g is LagosAreaGuide => Boolean(g));
   const searchHref = `/stays?area=${encodeURIComponent(guide.searchArea)}`;
 
@@ -114,19 +118,20 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
           <section aria-labelledby="area-stays">
             <div className="hp-head">
               <div>
-                <p className="hp-note">{stays.length > 0 ? `${stays.length} verified ${stays.length === 1 ? 'stay' : 'stays'} live now` : 'Verified stays'}</p>
+                <p className="hp-note">{stays.length + partnerStays.length} listings in this catalogue</p>
                 <h2 className="hp-h2" id="area-stays">Where you can stay in {guide.name}</h2>
               </div>
               <Link className="hm-link" href={searchHref}>Search {guide.name} with dates</Link>
             </div>
-            {stays.length > 0 ? (
+            {stays.length > 0 || partnerStays.length > 0 ? (
               <div className="hp-stays">
                 {stays.map(stay => <StayListingCard key={stay.id} stay={stay} />)}
+                {partnerStays.map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `listing-${index}`} stay={stay} areaFilter={guide.searchArea} />)}
               </div>
             ) : (
               <div className="hp-empty">
-                <p className="hp-empty-title">No verified stays in {guide.name} yet.</p>
-                <p className="hm-body">Every listing passes HAMLET&apos;s checks before it appears. See what is live across Lagos, or try a neighbouring area.</p>
+                <p className="hp-empty-title">No stays in {guide.name} are available in the current catalogue yet.</p>
+                <p className="hm-body">Explore what is currently available across Lagos, or try a neighbouring area.</p>
                 <div className="hm-chip-row">
                   <Link className="hm-chip" href="/stays">All Lagos stays</Link>
                   {nearby.map(item => <Link key={item.slug} className="hm-chip" href={`/lagos/${item.slug}`}>{item.name}</Link>)}

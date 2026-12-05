@@ -9,14 +9,15 @@ import {
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { getPublicSupabase } from '@/lib/supabase-public';
 import { isMainlandArea } from '@/lib/areas';
+import { getRayPropPublicListings } from '@/lib/rayprop-public';
+import type { RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
 
 export const revalidate = 300;
 
 /** Live count of verified stays per area, so the guide never sends guests to empty results. */
-async function loadAreaCounts(): Promise<Record<string, number>> {
+async function loadAreaCounts(partnerListings: RayPropListingSummary[]): Promise<Record<string, number>> {
   const db = getPublicSupabase();
-  if (!db) return {};
-  const { data } = await db.from('public_properties').select('area').eq('status', 'approved');
+  const { data } = db ? await db.from('public_properties').select('area').eq('status', 'approved') : { data: [] };
   const counts: Record<string, number> = {};
   for (const row of (data ?? []) as Array<{ area?: string | null }>) {
     const key = (row.area || '').trim();
@@ -24,16 +25,36 @@ async function loadAreaCounts(): Promise<Record<string, number>> {
     counts[key.toLowerCase()] = (counts[key.toLowerCase()] || 0) + 1;
     if (isMainlandArea(key)) counts['lagos mainland'] = (counts['lagos mainland'] || 0) + 1;
   }
+  for (const listing of partnerListings) {
+    const key = (listing.neighborhood || '').trim().toLowerCase();
+    if (key) counts[key] = (counts[key] || 0) + 1;
+    if (listing.state?.trim()) {
+      const stateKey = listing.state.trim().toLowerCase();
+      counts[stateKey] = (counts[stateKey] || 0) + 1;
+    }
+  }
   return counts;
 }
 
 function stayCount(href: string, counts: Record<string, number>) {
   const area = new URLSearchParams(href.split('?')[1] || '').get('area');
-  return area ? counts[area.toLowerCase()] || 0 : 0;
+  if (area) return counts[area.toLowerCase()] || 0;
+  const slug = href.split('?')[0].split('/').filter(Boolean).at(-1) || '';
+  const guideAreas: Record<string, string[]> = {
+    yaba: ['yaba'],
+    surulere: ['surulere'],
+    shomolu: ['shomolu', 'gbagada', 'ilupeju'],
+    ikeja: ['ikeja gra', 'maryland', 'ogudu', 'magodo'],
+    'victoria-island': ['victoria island'],
+    ikoyi: ['ikoyi', 'banana island'],
+    lekki: ['lekki phase 1', 'oniru', 'ikate'],
+    ajah: ['ajah'],
+  };
+  return (guideAreas[slug] || []).reduce((total, key) => total + (counts[key] || 0), 0);
 }
 
 function countLabel(count: number) {
-  return count > 0 ? `${count} verified ${count === 1 ? 'stay' : 'stays'}` : 'No stays here yet · see the corridor';
+  return count > 0 ? `${count} ${count === 1 ? 'listing' : 'listings'} available` : 'No current listings · see the corridor';
 }
 
 export const metadata: Metadata = buildPublicPageMetadata({
@@ -120,7 +141,8 @@ const MAINLAND_CHIPS = [
 ] as const;
 
 export default async function LagosGuidePage() {
-  const counts = await loadAreaCounts();
+  const partnerListings = await getRayPropPublicListings({ city: 'Lagos' });
+  const counts = await loadAreaCounts(partnerListings);
   const schema = buildLagosNeighbourhoodGuideSchema([
     ...MAINLAND_GUIDES,
     ...ISLAND_GUIDES,

@@ -30,7 +30,6 @@ import {
   filterAndSortApprovedStays,
   formatAccommodationLabel,
   getActiveFilterBadges,
-  getStayTrustStatus,
   validatePriceRange,
   validateStayDates,
   type ActiveFilterBadge,
@@ -38,7 +37,7 @@ import {
   type DiscoverySortKey,
 } from '@/lib/discovery';
 import { getBrowserSupabase, type PublicStayRecord } from '@/lib/next-supabase';
-import { lagosIsoDateOffset } from '@/lib/pricing';
+import { HAMLET_DOMESTIC_MARKUP_RATE, lagosIsoDateOffset } from '@/lib/pricing';
 import {
   FocusedDrawer,
   StepperCounter,
@@ -47,9 +46,32 @@ import { Button, Card, Chip, ChipRow, SectionHeader, StayCard, StayGrid } from '
 import { GuestInterestPanel } from './GuestInterestPanel';
 import { StayNightlyPrice } from './SiteShell';
 
+export interface RayPropListingSummary {
+  id?: string;
+  unique_listing_id?: string;
+  title?: string;
+  city?: string;
+  state?: string;
+  neighborhood?: string;
+  property_category?: string;
+  bedrooms?: number;
+  bathrooms?: number;
+  max_guests?: number;
+  price_per_night?: number;
+  currency?: string;
+  minimum_stay?: number;
+  amenities?: string[];
+  house_rules?: string[];
+  listing_images?: Array<{ image_url?: string; is_primary?: boolean }>;
+}
+
 export interface DiscoveryMarketplaceProps {
+  rayPropStates?: Array<{ name: string; listing_count: number }>;
   mode: 'homepage' | 'stays';
   approvedStays: PublicStayRecord[];
+  rayPropStays?: RayPropListingSummary[];
+  rayPropNextPage?: number | null;
+  rayPropTotal?: number | null;
   initialFilters?: Partial<DiscoveryFilterState>;
   initialUnavailableIds?: string[] | null;
   availabilitySupported?: boolean;
@@ -59,6 +81,10 @@ export interface DiscoveryMarketplaceProps {
 export function DiscoveryMarketplace({
   mode,
   approvedStays,
+  rayPropStays = [],
+  rayPropNextPage = null,
+  rayPropTotal = null,
+  rayPropStates = [],
   initialFilters,
   initialUnavailableIds = null,
   availabilitySupported = true,
@@ -72,6 +98,24 @@ export function DiscoveryMarketplace({
     ...DEFAULT_DISCOVERY_FILTERS,
     ...initialFilters,
   }));
+  const initialProviderQueryKey = [
+    initialFilters?.state || 'Lagos',
+    initialFilters?.area || '',
+    initialFilters?.minBedrooms || 0,
+  ].join('|');
+  const [providerInventory, setProviderInventory] = useState<RayPropListingSummary[]>(rayPropStays);
+  const [providerNextPage, setProviderNextPage] = useState<number | null>(rayPropNextPage);
+  const [providerTotal, setProviderTotal] = useState<number | null>(rayPropTotal);
+  const [providerQueryKey, setProviderQueryKey] = useState(initialProviderQueryKey);
+  const [providerInventoryError, setProviderInventoryError] = useState('');
+  const activeProviderQueryKey = [
+    filters.state || 'Lagos',
+    filters.area || '',
+    filters.minBedrooms || 0,
+  ].join('|');
+  const [providerLoadingMore, setProviderLoadingMore] = useState(false);
+  // Busy while the filters changed and a fresh page is on its way, or while "load more" runs.
+  const providerInventoryLoading = providerQueryKey !== activeProviderQueryKey || providerLoadingMore;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [priceOpen, setPriceOpen] = useState(false);
@@ -129,6 +173,8 @@ export function DiscoveryMarketplace({
     (key: ActiveFilterBadge['key']) => {
       updateFilters(prev => {
         switch (key) {
+          case 'state':
+            return { ...prev, state: '' };
           case 'area':
             return { ...prev, area: '' };
           case 'side':
@@ -161,6 +207,53 @@ export function DiscoveryMarketplace({
   const activeDatePairKey = dateValidation.valid
     ? `${filters.checkIn}|${filters.checkOut}`
     : '';
+
+  // State, area, and bedroom changes fetch the matching first inventory page.
+  useEffect(() => {
+    if (mode !== 'stays' || activeProviderQueryKey === providerQueryKey) return;
+    let cancelled = false;
+    void fetch('/api/public/rayprop-listings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        state: filters.state || 'Lagos',
+        neighborhood: filters.area || undefined,
+        bedrooms: filters.minBedrooms > 0 ? filters.minBedrooms : undefined,
+        page: 1,
+      }),
+      cache: 'no-store',
+    })
+      .then(async response => {
+        const payload = await response.json().catch(() => null);
+        if (!response.ok || !payload?.ok || !Array.isArray(payload.data)) {
+          throw new Error(payload?.error || 'We could not load more stays right now.');
+        }
+        if (cancelled) return;
+        setProviderInventory(payload.data);
+        setProviderInventoryError('');
+        setProviderNextPage(typeof payload.next_page === 'number' ? payload.next_page : null);
+        setProviderTotal(typeof payload.total_listings === 'number' ? payload.total_listings : null);
+        setProviderQueryKey(activeProviderQueryKey);
+      })
+      .catch(error => {
+        if (cancelled) return;
+        setProviderInventory([]);
+        setProviderNextPage(null);
+        setProviderTotal(null);
+        setProviderQueryKey(activeProviderQueryKey);
+        setProviderInventoryError(error instanceof Error ? error.message : 'We could not load more stays right now.');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    activeProviderQueryKey,
+    filters.area,
+    filters.minBedrooms,
+    filters.state,
+    mode,
+    providerQueryKey,
+  ]);
 
   // Live Supabase calendar conflict check via `get_unavailable_property_ids` RPC when valid dates change.
   useEffect(() => {
@@ -257,6 +350,55 @@ export function DiscoveryMarketplace({
   );
 
   const activeBadges = useMemo(() => getActiveFilterBadges(filters), [filters]);
+  const filteredRayPropStays = useMemo(
+    () => providerInventory.filter(stay => !filters.state || (stay.state || '').trim().toLowerCase() === filters.state.toLowerCase()),
+    [providerInventory, filters.state],
+  );
+
+  const loadMoreRayProp = useCallback(async () => {
+    if (providerNextPage === null || providerInventoryLoading || mode !== 'stays') return;
+    setProviderLoadingMore(true);
+    setProviderInventoryError('');
+    try {
+      const response = await fetch('/api/public/rayprop-listings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          state: filters.state || 'Lagos',
+          neighborhood: filters.area || undefined,
+          bedrooms: filters.minBedrooms > 0 ? filters.minBedrooms : undefined,
+          page: providerNextPage,
+        }),
+        cache: 'no-store',
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload?.ok || !Array.isArray(payload.data)) {
+        throw new Error(payload?.error || 'We could not load more stays right now.');
+      }
+      setProviderInventory(previous => {
+        const merged = new Map<string, RayPropListingSummary>();
+        for (const stay of [...previous, ...(payload.data as RayPropListingSummary[])]) {
+          const key = stay.id || stay.unique_listing_id || `${stay.title || 'stay'}|${stay.city || ''}|${stay.neighborhood || ''}`;
+          merged.set(key, stay);
+        }
+        return [...merged.values()];
+      });
+      setProviderNextPage(typeof payload.next_page === 'number' ? payload.next_page : null);
+      setProviderTotal(typeof payload.total_listings === 'number' ? payload.total_listings : providerTotal);
+    } catch (error) {
+      setProviderInventoryError(error instanceof Error ? error.message : 'We could not load more stays right now.');
+    } finally {
+      setProviderLoadingMore(false);
+    }
+  }, [
+    filters.area,
+    filters.minBedrooms,
+    filters.state,
+    mode,
+    providerInventoryLoading,
+    providerNextPage,
+    providerTotal,
+  ]);
 
   const detailQuerySuffix = useMemo(() => {
     const qp = new URLSearchParams();
@@ -341,6 +483,15 @@ export function DiscoveryMarketplace({
           </div>
 
           <div className="hm-filter-toolbar hm-strip-filters">
+            {mode === 'stays' && rayPropStates.length > 0 && (
+              <label className="hm-chip hm-chip-select" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <span className="hm-sr-only">Filter by state</span>
+                <select aria-label="Filter by state" value={filters.state} onChange={e => updateFilters({ state: e.target.value, area: '', side: 'all' })}>
+                  <option value="">All states</option>
+                  {rayPropStates.map(item => <option key={item.name} value={item.name}>{item.name} ({item.listing_count})</option>)}
+                </select>
+              </label>
+            )}
             <ChipRow label="Lagos corridor" className="hm-chip-row-scroll">
               {(
                 [
@@ -428,7 +579,7 @@ export function DiscoveryMarketplace({
       <section className="hm-discovery-results" id="places-worth-staying-in" aria-labelledby="discovery-results-heading" style={{ display: 'grid', gap: 22, scrollMarginTop: 96 }}>
         <SectionHeader
           id="discovery-results-heading"
-          label={mode === 'homepage' ? 'Verified Lagos shortlets' : `${filteredApproved.length} verified ${filteredApproved.length === 1 ? 'stay' : 'stays'}${filters.area ? ` · ${filters.area}` : ' · Lagos'}`}
+          label={mode === 'homepage' ? 'Lagos shortlets' : `${filteredApproved.length + filteredRayPropStays.length} ${filteredApproved.length + filteredRayPropStays.length === 1 ? 'stay' : 'stays'}${filters.area ? ` · ${filters.area}` : ' · Lagos'}`}
           title="Real places,"
           accent="live listings."
           aside={
@@ -486,7 +637,7 @@ export function DiscoveryMarketplace({
               ? 'Marketplace temporarily unavailable'
               : approvedStays.length === 0
                 ? 'No stays published yet'
-                : `${filteredApproved.length} verified ${filteredApproved.length === 1 ? 'stay' : 'stays'} available`}
+                : `${filteredApproved.length + filteredRayPropStays.length} ${filteredApproved.length + filteredRayPropStays.length === 1 ? 'stay' : 'stays'} available`}
             {filters.area ? ` · ${filters.area}` : ''}
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -511,12 +662,12 @@ export function DiscoveryMarketplace({
               </Button>
             </div>
           </Card>
-        ) : approvedStays.length === 0 ? (
+        ) : approvedStays.length === 0 && filteredRayPropStays.length === 0 ? (
           <Card style={{ display: 'grid', gap: 22, padding: 'clamp(20px, 4vw, 40px)' }}>
             <div style={{ display: 'grid', justifyItems: 'center', gap: 12, textAlign: 'center' }}>
               <span className="hm-status hm-status-info">Verification in progress</span>
               <h3 className="hm-h3" style={{ fontSize: 26 }}>
-                {filters.area ? `No verified stays published in ${filters.area} yet.` : 'Verified Lagos stays are completing onboarding.'}
+                {filters.area ? `No stays are currently listed in ${filters.area}.` : 'New Lagos stays are being added.'}
               </h3>
               {activeBadges.length > 0 && (
                 <Button variant="ghost" size="sm" onClick={clearAllFilters}>
@@ -533,10 +684,10 @@ export function DiscoveryMarketplace({
               </Link>
             </p>
           </Card>
-        ) : filteredApproved.length === 0 ? (
+        ) : filteredApproved.length === 0 && filteredRayPropStays.length === 0 ? (
           <Card style={{ display: 'grid', justifyItems: 'center', gap: 12, padding: 'clamp(24px, 5vw, 48px)', textAlign: 'center' }}>
             <h3 className="hm-h3" style={{ fontSize: 26 }}>
-              No verified stays match these filters.
+              No stays match these filters.
             </h3>
             <p className="hm-body" style={{ maxWidth: 520 }}>
               {!priceValidation.valid && priceValidation.error ? priceValidation.error : 'Clear filters or broaden your search.'}
@@ -553,10 +704,32 @@ export function DiscoveryMarketplace({
           </Card>
         ) : (
           <StayGrid>
-            {filteredApproved.map((stay, index) => (
-              <StayResultCard key={stay.id} stay={stay} querySuffix={detailQuerySuffix} index={index} />
-            ))}
+            {Array.from({ length: Math.max(filteredApproved.length, filteredRayPropStays.length) }, (_, index) => [
+              filteredApproved[index] ? (
+                <StayResultCard key={filteredApproved[index].id} stay={filteredApproved[index]} querySuffix={detailQuerySuffix} index={index * 2} />
+              ) : null,
+              filteredRayPropStays[index] ? (
+                <RayPropStayCard key={filteredRayPropStays[index].id || filteredRayPropStays[index].unique_listing_id || `rayprop-${index}`} stay={filteredRayPropStays[index]} areaFilter={filters.area} bedroomFilter={filters.minBedrooms} />
+              ) : null,
+            ]).flat().filter(Boolean)}
           </StayGrid>
+        )}
+        {providerInventoryError && (
+          <p className="hm-meta" role="status" aria-live="polite">{providerInventoryError}</p>
+        )}
+        {providerNextPage !== null && (
+          <div style={{ display: 'grid', justifyItems: 'center', gap: 8, paddingTop: 12 }}>
+            {providerTotal !== null && (
+              <p className="hm-meta" aria-live="polite">
+                Showing {providerInventory.length.toLocaleString('en-NG')} of {providerTotal.toLocaleString('en-NG')} available stays
+              </p>
+            )}
+            <Button onClick={() => void loadMoreRayProp()} disabled={providerInventoryLoading}>
+              {providerInventoryLoading ? (
+                <><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Loading stays…</>
+              ) : 'Show more stays'}
+            </Button>
+          </div>
         )}
       </section>
 
@@ -619,6 +792,13 @@ export function DiscoveryMarketplace({
 
       <FocusedDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title="Filter Lagos stays">
         <div style={{ display: 'grid', gap: 16 }}>
+          <label className="hm-field">
+            <span className="hm-field-label">State</span>
+            <select value={filters.state} onChange={e => updateFilters({ state: e.target.value, area: '', side: 'all' })} className="hm-input">
+              <option value="">All states</option>
+              {rayPropStates.map(item => <option key={item.name} value={item.name}>{item.name} ({item.listing_count})</option>)}
+            </select>
+          </label>
           <label className="hm-field">
             <span className="hm-field-label">Lagos neighbourhood</span>
             <select value={filters.area} onChange={e => updateFilters({ area: e.target.value, side: 'all' })} className="hm-input">
@@ -688,6 +868,41 @@ export function DiscoveryMarketplace({
   );
 }
 
+export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0 }: { stay: RayPropListingSummary; areaFilter?: string; bedroomFilter?: number }) {
+  const image = stay.listing_images?.find(item => item.is_primary)?.image_url || stay.listing_images?.[0]?.image_url || '';
+  const providerBaseNightlyNgn = typeof stay.price_per_night === 'number' && stay.price_per_night > 0
+    ? stay.price_per_night / 100
+    : null;
+  const guestNightlyNgn = providerBaseNightlyNgn !== null
+    ? Math.round(providerBaseNightlyNgn * (1 + HAMLET_DOMESTIC_MARKUP_RATE))
+    : null;
+  const location = [stay.neighborhood, stay.city, stay.state].filter(Boolean).join(', ');
+  const listingId = stay.id || stay.unique_listing_id || '';
+  const detailParams = new URLSearchParams();
+  if (areaFilter) detailParams.set('area', areaFilter);
+  if (bedroomFilter > 0) detailParams.set('bedrooms', String(bedroomFilter));
+  if (stay.state) detailParams.set('state', stay.state);
+  if (stay.city) detailParams.set('city', stay.city);
+  const detailHref = listingId
+    ? `/stays/${encodeURIComponent(listingId)}${detailParams.size ? `?${detailParams.toString()}` : ''}`
+    : '/stays';
+
+  return (
+    <StayCard
+      href={detailHref}
+      imageSrc={image}
+      imageAlt={`${stay.title || 'Shortlet apartment'} in ${location || 'Nigeria'}`}
+      tag={location || 'Available stay'}
+      title={stay.title || 'Shortlet apartment'}
+      meta={[`${stay.bedrooms ?? '—'} bedrooms`, `${stay.bathrooms ?? '—'} bathrooms`, typeof stay.max_guests === 'number' ? `up to ${stay.max_guests} guests` : null].filter(Boolean).join(' · ')}
+      price={guestNightlyNgn !== null
+        ? <StayNightlyPrice guestNightlyNgn={guestNightlyNgn} withFeesNote />
+        : 'Price on request'}
+      priceSuffix=""
+    />
+  );
+}
+
 function sanitisePrice(value: string) {
   return value.replace(/[^\d]/g, '').slice(0, 10);
 }
@@ -720,7 +935,6 @@ function StayResultCard({ stay, querySuffix, index }: { stay: PublicStayRecord; 
   const images = useMemo(() => (stay.image_urls ?? []).map(url => url.trim()).filter(Boolean), [stay.image_urls]);
   const [failed, setFailed] = useState(0);
   const photo = images[failed] ?? '';
-  const trust = getStayTrustStatus(stay);
   const area = (stay.area || '').trim();
   const corridor = area ? (isMainlandArea(area) ? 'Mainland' : 'Island') : null;
   const locationText = area || 'Location pending';
@@ -732,7 +946,7 @@ function StayResultCard({ stay, querySuffix, index }: { stay: PublicStayRecord; 
       imageSrc={photo}
       imageAlt={`${stay.title} in ${locationText}`}
       onImageError={() => setFailed(count => count + 1)}
-      tag={[trust.verified ? 'Verified' : 'Approved', area || corridor].filter(Boolean).join(' · ')}
+      tag={area || corridor || 'Lagos'}
       title={stay.title}
       meta={`${formatAccommodationLabel(stay.property_type, stay.bedrooms)}${capacity}`}
       price={<StayNightlyPrice guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)} withFeesNote />}

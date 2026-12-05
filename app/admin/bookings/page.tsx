@@ -19,6 +19,9 @@ type AdminBooking = {
   id: string;
   reference: string;
   property_id: string;
+  booking_source?: 'hamlet' | 'external';
+  provider?: string;
+  provider_listing_id?: string;
   check_in: string;
   check_out: string;
   guest_count: number;
@@ -28,8 +31,29 @@ type AdminBooking = {
   status: string;
   refund_status: string;
   payment_reference: string | null;
+  special_requests?: string | null;
+  created_at: string;
   properties?: { title?: string; area?: string } | null;
   profiles?: { full_name?: string; phone?: string } | null;
+};
+
+type ExternalAdminBookingRequestRow = {
+  id: string;
+  reference: string;
+  provider: string;
+  provider_listing_id: string;
+  property_title: string | null;
+  location_label: string | null;
+  guest_id: string;
+  guest_name: string | null;
+  guest_phone: string | null;
+  check_in: string;
+  check_out: string;
+  guest_count: number;
+  special_requests: string | null;
+  status: string;
+  availability_status: string;
+  created_at: string;
 };
 
 export default function AdminBookingsPage() {
@@ -49,7 +73,7 @@ export default function AdminBookingsPage() {
   const [query, setQuery] = useState('');
   const [refundOnly, setRefundOnly] = useState(false);
   const isRefundReview = (b: AdminBooking) => b.refund_status === 'pending_review' || b.status === 'no_show';
-  const canRecordRefund = (b: AdminBooking) => b.refund_status === 'pending_review' || b.status === 'no_show';
+  const canRecordRefund = (b: AdminBooking) => b.booking_source !== 'external' && (b.refund_status === 'pending_review' || b.status === 'no_show');
   const visibleItems = items.filter(b => (!refundOnly || isRefundReview(b)) && (!query.trim() || JSON.stringify(b).toLowerCase().includes(query.trim().toLowerCase())));
 
   const load = useCallback(async () => {
@@ -76,17 +100,42 @@ export default function AdminBookingsPage() {
     }
     setAllowed(true);
 
-    const { data, error: queryError } = await db
+    const [{ data, error: queryError }, { data: providerData }] = await Promise.all([
+      db
       .from('bookings')
       .select(
-        'id,reference,property_id,check_in,check_out,guest_count,accommodation_subtotal,guest_total,refundable_deposit,status,refund_status,payment_reference,properties(title,area),profiles!bookings_guest_id_fkey(full_name,phone)',
+        'id,reference,property_id,check_in,check_out,guest_count,accommodation_subtotal,guest_total,refundable_deposit,status,refund_status,payment_reference,created_at,properties(title,area),profiles!bookings_guest_id_fkey(full_name,phone)',
       )
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false }),
+      db.rpc('admin_list_external_booking_requests'),
+    ]);
 
     if (queryError) {
       setError('Could not load bookings.');
     } else {
-      setItems((data || []) as unknown as AdminBooking[]);
+      const providerRows = (providerData ?? []) as ExternalAdminBookingRequestRow[];
+      const providerItems: AdminBooking[] = providerRows.map(row => ({
+        id: row.id,
+        reference: row.reference,
+        property_id: 'external',
+        booking_source: 'external',
+        provider: row.provider,
+        provider_listing_id: row.provider_listing_id,
+        check_in: row.check_in,
+        check_out: row.check_out,
+        guest_count: row.guest_count,
+        accommodation_subtotal: 0,
+        guest_total: 0,
+        refundable_deposit: 0,
+        status: row.status,
+        refund_status: 'none',
+        payment_reference: null,
+        special_requests: row.special_requests || null,
+        created_at: row.created_at,
+        properties: { title: row.property_title || 'HAMLET stay', area: row.location_label || '' },
+        profiles: { full_name: row.guest_name || 'Guest', phone: row.guest_phone || '' },
+      }));
+      setItems([...(data || []) as unknown as AdminBooking[], ...providerItems].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))));
     }
     setLoading(false);
   }, [db]);
@@ -125,13 +174,19 @@ export default function AdminBookingsPage() {
           `Recorded the completed refund transfer for ${selected.reference} against reference ${refundRef.trim()}.`,
         );
       } else {
-        const { error: rpcError } = await db.rpc('transition_booking', {
-          target_booking_id: selected.id,
-          next_status: nextStatus,
-          transition_note: note.trim() || `Transitioned to ${nextStatus} by admin.`,
-        });
+        const { error: rpcError } = selected.booking_source === 'external'
+          ? await db.rpc('transition_external_booking_request', {
+              target_request_id: selected.id,
+              next_status: nextStatus,
+              transition_note: note.trim() || `Updated provider request to ${nextStatus}.`,
+            })
+          : await db.rpc('transition_booking', {
+              target_booking_id: selected.id,
+              next_status: nextStatus,
+              transition_note: note.trim() || `Transitioned to ${nextStatus} by admin.`,
+            });
         if (rpcError) throw new Error(rpcError.message);
-        void triggerBookingNotificationDispatchBestEffort(db, selected.id);
+        if (selected.booking_source !== 'external') void triggerBookingNotificationDispatchBestEffort(db, selected.id);
         setNotice(`Booking ${selected.reference} moved to ${nextStatus}.`);
       }
       setSelected(null);
@@ -196,9 +251,10 @@ export default function AdminBookingsPage() {
                   </span>{' '}
                   · <strong className="text-sm text-ink-900">{b.properties?.title || 'Stay'}</strong>
                   <p className="m-0 mt-1 text-xs text-ink-500">
-                    Guest: {b.profiles?.full_name || 'Guest'} · {b.check_in} → {b.check_out} · Stay total: ₦
-                    {Number(b.guest_total || 0).toLocaleString('en-NG')}
+                    Guest: {b.profiles?.full_name || 'Guest'} · {b.check_in} → {b.check_out} · {b.booking_source === 'external' ? 'Guest price: quote pending' : `Stay total: ₦${Number(b.guest_total || 0).toLocaleString('en-NG')}`}
                   </p>
+                  {b.booking_source === 'external' && <p className="m-0 mt-1 text-xs font-semibold text-brass-700">Internal source: RayProp API · Listing {b.provider_listing_id}</p>}
+                  {b.special_requests && <p className="m-0 mt-1 max-w-2xl text-xs text-ink-600">Guest note: {b.special_requests}</p>}
                 </div>
 
                 <div className="flex items-center gap-2.5">
@@ -267,8 +323,8 @@ export default function AdminBookingsPage() {
 
               {mode === 'transition' ? (
                 <FormField
-                  label="Next booking status"
-                  hint="Confirmed status is normally set by verified Paystack webhook."
+                  label={selected.booking_source === 'external' ? 'Provider request status' : 'Next booking status'}
+                  hint={selected.booking_source === 'external' ? 'This changes HAMLET’s internal request queue only; it does not place or confirm a provider reservation.' : 'Confirmed status is normally set by verified Paystack webhook.'}
                 >
                   {fieldProps => (
                     <select
@@ -277,13 +333,23 @@ export default function AdminBookingsPage() {
                       onChange={e => setNextStatus(e.target.value)}
                       className={FIELD_INPUT_CLASS}
                     >
-                      <option value="checking">checking</option>
-                      <option value="awaiting_payment">awaiting_payment (2-hour hold)</option>
-                      <option value="completed">completed</option>
-                      <option value="disputed">disputed</option>
-                      <option value="cancelled">cancelled</option>
-                      <option value="declined">declined</option>
-                      <option value="no_show">no_show</option>
+                      {selected.booking_source === 'external' ? (
+                        <>
+                          <option value="checking">checking</option>
+                          <option value="requested">requested</option>
+                          <option value="declined">declined</option>
+                        </>
+                      ) : (
+                        <>
+                          <option value="checking">checking</option>
+                          <option value="awaiting_payment">awaiting_payment (2-hour hold)</option>
+                          <option value="completed">completed</option>
+                          <option value="disputed">disputed</option>
+                          <option value="cancelled">cancelled</option>
+                          <option value="declined">declined</option>
+                          <option value="no_show">no_show</option>
+                        </>
+                      )}
                     </select>
                   )}
                 </FormField>
