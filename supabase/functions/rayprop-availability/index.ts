@@ -16,8 +16,8 @@ function json(body: Record<string, unknown>, status = 200) {
 type Answer = { status: number; body: Record<string, unknown> };
 const answerCache = new TtlCache<Answer>(30_000, 300);
 const inflight = new Map<string, Promise<Answer>>();
-// Availability checks cost one provider call each; 20 a minute per visitor is plenty for browsing.
-const checkLimit = createRateLimiter({ limit: 20, windowMs: 60_000 });
+// Counts only checks that would reach the provider; answers kept in memory are free.
+const checkLimit = createRateLimiter({ limit: 30, windowMs: 60_000 });
 
 const validDate = (value: unknown): value is string => {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -28,14 +28,6 @@ const validDate = (value: unknown): value is string => {
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ ok: false, error: 'POST required.' }, 405);
-
-  const limited = checkLimit(clientKey(req));
-  if (!limited.allowed) {
-    return new Response(JSON.stringify({ ok: false, error: 'Too many availability checks. Please wait a moment and try again.' }), {
-      status: 429,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8', 'Retry-After': String(limited.retryAfterSeconds) },
-    });
-  }
 
   const key = Deno.env.get('RAYPROP_SANDBOX_API_KEY') ?? '';
   if (!key) return json({ ok: false, error: 'Availability checking is temporarily unavailable.' }, 503);
@@ -96,6 +88,13 @@ Deno.serve(async (req: Request) => {
   const cacheKey = `${listingId}|${checkIn}|${checkOut}`;
   const cached = answerCache.get(cacheKey);
   if (cached) return json(cached.body, cached.status);
+  const limited = checkLimit(clientKey(req));
+  if (!limited.allowed) {
+    return new Response(JSON.stringify({ ok: false, error: 'Too many availability checks. Please wait a moment and try again.' }), {
+      status: 429,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8', 'Retry-After': String(limited.retryAfterSeconds) },
+    });
+  }
   const answer = await coalesce(inflight, cacheKey, async () => {
     const fresh = await check();
     if (fresh.status === 200) answerCache.set(cacheKey, fresh);

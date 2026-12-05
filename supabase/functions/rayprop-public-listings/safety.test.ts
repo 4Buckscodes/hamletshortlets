@@ -65,8 +65,15 @@ describe('RayProp public proxy safety', () => {
       expect(source).toContain("'Retry-After'");
       expect(source).toContain('coalesce(');
     }
-    // The limit is checked before any provider call is made.
-    expect(publicProxy.indexOf('searchLimit(clientKey(req))')).toBeLessThan(publicProxy.indexOf('await fetchPage()'));
-    expect(availabilityProxy.indexOf('checkLimit(clientKey(req))')).toBeLessThan(availabilityProxy.indexOf('await fetch(url'));
+    // Answers kept in memory are free: the limit is checked only after the memory lookup, and always
+    // before any provider call. (HAMLET's own servers make these calls for every visitor, so counting
+    // memory hits would let one busy minute block everyone.)
+    const listingsPostTail = publicProxy.slice(publicProxy.indexOf('const cacheKey = url.toString()'));
+    expect(listingsPostTail.indexOf('pageCache.get(cacheKey)')).toBeLessThan(listingsPostTail.indexOf('searchLimit(clientKey(req))'));
+    expect(listingsPostTail.indexOf('searchLimit(clientKey(req))')).toBeLessThan(listingsPostTail.indexOf('await fetchPage()'));
+    expect(publicProxy.indexOf('statesCache.get(\'states\')')).toBeLessThan(publicProxy.indexOf('searchLimit(clientKey(req))'));
+    const availabilityTail = availabilityProxy.slice(availabilityProxy.indexOf('const cacheKey ='));
+    expect(availabilityTail.indexOf('answerCache.get(cacheKey)')).toBeLessThan(availabilityTail.indexOf('checkLimit(clientKey(req))'));
+    expect(availabilityTail.indexOf('checkLimit(clientKey(req))')).toBeLessThan(availabilityTail.indexOf('await check()'));
   });
 });

@@ -21,8 +21,16 @@ const pageCache = new TtlCache<{ status: number; body: Record<string, unknown> }
 const pageInflight = new Map<string, Promise<{ status: number; body: Record<string, unknown> }>>();
 const statesCache = new TtlCache<Record<string, unknown>>(600_000, 4);
 const statesInflight = new Map<string, Promise<Record<string, unknown>>>();
-// 60 searches a minute per visitor is far above normal browsing and far below abuse.
-const searchLimit = createRateLimiter({ limit: 60, windowMs: 60_000 });
+// Limits only calls that would reach the provider (answers kept in memory are never counted).
+// HAMLET's own servers make these calls for every visitor, so this is deliberately generous.
+const searchLimit = createRateLimiter({ limit: 120, windowMs: 60_000 });
+
+function tooMany(retryAfterSeconds: number) {
+  return new Response(JSON.stringify({ ok: false, error: 'Too many searches. Please wait a moment and try again.' }), {
+    status: 429,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8', 'Retry-After': String(retryAfterSeconds) },
+  });
+}
 
 async function loadCatalogueStates(apiKey: string) {
   const counts = new Map<string, number>();
@@ -82,16 +90,14 @@ Deno.serve(async (req: Request) => {
     if (url.searchParams.get('resource') !== 'states') {
       return json({ ok: false, error: 'Unknown catalogue resource.' }, 404);
     }
-    const limited = searchLimit(clientKey(req));
-    if (!limited.allowed) {
-      return new Response(JSON.stringify({ ok: false, error: 'Too many searches. Please wait a moment and try again.' }), {
-        status: 429,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8', 'Retry-After': String(limited.retryAfterSeconds) },
-      });
+    const kept = statesCache.get('states');
+    if (!kept) {
+      const limited = searchLimit(clientKey(req));
+      if (!limited.allowed) return tooMany(limited.retryAfterSeconds);
     }
     try {
       // The full scan reads up to 30 provider pages, so it is kept for ten minutes and shared.
-      const result = statesCache.get('states')
+      const result = kept
         ?? await coalesce(statesInflight, 'states', async () => {
           const fresh = await loadCatalogueStates(raypropKey);
           statesCache.set('states', fresh);
@@ -114,14 +120,6 @@ Deno.serve(async (req: Request) => {
   }
 
   if (req.method !== 'POST') return json({ ok: false, error: 'POST or GET required.' }, 405);
-
-  const limited = searchLimit(clientKey(req));
-  if (!limited.allowed) {
-    return new Response(JSON.stringify({ ok: false, error: 'Too many searches. Please wait a moment and try again.' }), {
-      status: 429,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8', 'Retry-After': String(limited.retryAfterSeconds) },
-    });
-  }
 
   let input: Record<string, unknown>;
   try { input = await req.json(); } catch { return json({ ok: false, error: 'Invalid search request.' }, 400); }
@@ -216,6 +214,8 @@ Deno.serve(async (req: Request) => {
   const cacheKey = url.toString();
   const cached = pageCache.get(cacheKey);
   if (cached) return json(cached.body, cached.status, 'public, max-age=60, s-maxage=60, stale-while-revalidate=120');
+  const limited = searchLimit(clientKey(req));
+  if (!limited.allowed) return tooMany(limited.retryAfterSeconds);
   const result = await coalesce(pageInflight, cacheKey, async () => {
     const fresh = await fetchPage();
     if (fresh.status === 200) pageCache.set(cacheKey, fresh);
