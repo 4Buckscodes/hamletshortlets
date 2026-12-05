@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { Search, ShieldCheck } from 'lucide-react';
 import { FocusedDrawer } from '@/components/forms/ProgressiveFormPrimitives';
 import type { PublicStayRecord } from '@/lib/next-supabase';
-import { StayListingCard } from '@/components/site/SiteShell';
+// StayListingCard remains available for legacy routes; the homepage now uses the Pin UI-inspired card.
+import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
 import { RayPropStayCard, type RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
 import { LAGOS_AREAS } from '@/lib/areas';
 import { DateInput } from '@/components/ui/DateInput';
@@ -146,7 +147,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
           <div className="hp-head"><div><p className="hp-note">{featured.length || rayPropStays.length ? 'Real places, live listings' : 'Stays to explore'}</p><h2 className="hp-h2" id="live-title">Find somewhere that feels right.</h2></div><Link className="hm-link" href="/stays">View all stays</Link></div>
           {featured.length > 0 || rayPropStays.length > 0 ? (
             <div className="hp-stays">
-              {featured.map(({ stay, photoCount }) => <StayListingCard key={stay.id} stay={stay} photoCount={photoCount} />)}
+              {featured.map(({ stay, photoCount }) => <PinPropertyCard key={stay.id} stay={stay} photoCount={photoCount} />)}
               {rayPropStays.slice(0, 6).map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />)}
             </div>
           ) : (
