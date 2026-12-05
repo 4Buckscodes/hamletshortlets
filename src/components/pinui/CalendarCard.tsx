@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import './calendar-card.css';
 
@@ -22,7 +22,6 @@ export default function CalendarCard({ defaultDate, value, minDate, maxDate, the
   const [internal, setInternal] = useState(() => parse(defaultDate) ?? today);
   const selected = parse(value) ?? internal;
   const [month, setMonth] = useState(() => new Date(selected.getFullYear(), selected.getMonth(), 1));
-  useEffect(() => { if (value) setMonth(new Date(selected.getFullYear(), selected.getMonth(), 1)); }, [value]);
   const min = parse(minDate), max = parse(maxDate);
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const offset = (new Date(month.getFullYear(), month.getMonth(), 1).getDay() + 6) % 7;
