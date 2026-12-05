@@ -42,3 +42,8 @@
 @media (prefers-reduced-motion: reduce) {
   .pin-property-image-link img, .pin-property-reserve { transition: none; }
 }
+
+
+.hp-stays > .pin-property-card:first-child { grid-column: span 2; }
+@media (max-width: 1023px) { .hp-stays > .pin-property-card:first-child { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .hp-stays > .pin-property-card:first-child { grid-column: auto; } }
