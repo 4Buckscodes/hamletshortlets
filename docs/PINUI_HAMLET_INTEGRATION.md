@@ -7,7 +7,7 @@ Introduce selected Pin UI-inspired interactions without replacing HAMLET's exist
 ## Implemented in this branch
 
 - Added `src/components/pinui/PinPropertyCard.tsx`, a responsive public-listing card with a multi-image viewer, trust label, available bedroom/bathroom/guest facts, guest-facing nightly price, and a detail-page call to action.
-- Added scoped card styles to `src/components/ui/home.css`.
+- Added isolated card styles to `src/components/pinui/pin-property-card.css` and loaded them from the App Router layout.
 - Switched the homepage's approved HAMLET listings to the new card. Provider-sourced RayProp cards remain on their existing rendering path.
 - Added server-rendered component tests for listing details, gallery controls, and omission of unavailable facts.
 
