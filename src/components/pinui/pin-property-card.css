@@ -1,0 +1,45 @@
+/* Pin UI-inspired HAMLET property showcase card. Scoped to the new card only. */
+.pin-property-card { min-width: 0; }
+.pin-property-media { position: relative; min-height: 440px; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--hm-r-media); background: var(--hm-sand, #eae8e1); color: #fff; isolation: isolate; }
+.pin-property-image-link { position: absolute; inset: 0; display: block; }
+.pin-property-image-link img { display: block; width: 100%; height: 100%; object-fit: cover; filter: none; transition: transform 700ms cubic-bezier(.2,.72,.25,1); }
+.pin-property-card:hover .pin-property-image-link img { transform: scale(1.035); }
+.pin-property-empty { display: grid; width: 100%; height: 100%; place-items: center; color: var(--hm-muted); }
+.pin-property-shade { position: absolute; inset: 25% 0 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 0%, rgba(7,18,14,.12) 22%, rgba(7,18,14,.82) 100%); }
+.pin-property-trust { position: absolute; z-index: 2; top: 16px; left: 16px; display: inline-flex; align-items: center; gap: 7px; max-width: calc(100% - 32px); padding: 8px 12px; border: 1px solid rgba(255,255,255,.38); border-radius: 999px; background: rgba(8,24,18,.56); color: #fff; font-size: 12px; font-weight: 700; backdrop-filter: blur(12px); }
+.pin-property-gallery-controls { position: absolute; z-index: 3; top: 50%; left: 12px; right: 12px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; transform: translateY(-50%); }
+.pin-property-gallery-controls button { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid rgba(255,255,255,.45); border-radius: 50%; background: rgba(8,24,18,.42); color: #fff; cursor: pointer; pointer-events: auto; backdrop-filter: blur(10px); }
+.pin-property-gallery-controls span { padding: 5px 9px; border-radius: 999px; background: rgba(8,24,18,.46); color: #fff; font-size: 11px; font-weight: 700; backdrop-filter: blur(10px); }
+.pin-property-dots { position: absolute; z-index: 3; right: 0; bottom: 224px; left: 0; display: flex; justify-content: center; gap: 7px; pointer-events: none; }
+.pin-property-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.55); pointer-events: auto; cursor: pointer; }
+.pin-property-dots button[aria-current="true"] { width: 19px; border-radius: 99px; background: #fff; }
+.pin-property-photo-count { position: absolute; z-index: 3; right: 16px; top: 16px; padding: 7px 10px; border-radius: 999px; background: rgba(8,24,18,.55); color: #fff; font-size: 11px; font-weight: 700; }
+.pin-property-overlay { position: absolute; z-index: 2; right: 0; bottom: 0; left: 0; padding: 54px 22px 22px; }
+.pin-property-location { margin: 0 0 7px; color: rgba(255,255,255,.78); font-size: 13px; font-weight: 650; letter-spacing: .02em; }
+.pin-property-overlay h3 { margin: 0; color: #fff; font-family: var(--hm-serif); font-size: clamp(25px, 2.6vw, 34px); font-weight: 450; line-height: 1.12; text-wrap: balance; }
+.pin-property-facts { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 15px; color: rgba(255,255,255,.9); font-size: 13px; }
+.pin-property-facts span { display: inline-flex; align-items: center; gap: 6px; }
+.pin-property-facts svg { flex: none; }
+.pin-property-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
+.pin-property-price { min-width: 0; color: #fff; }
+.pin-property-price .hm-money { color: #fff !important; font-size: 20px; }
+.pin-property-price > span > span { color: rgba(255,255,255,.78) !important; }
+.pin-property-price .hm-naira-ref { color: rgba(255,255,255,.7); }
+.pin-property-reserve { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 0 19px; border-radius: 999px; background: #fff; color: #10271d; font-size: 14px; font-weight: 750; white-space: nowrap; transition: transform .2s ease, background .2s ease; }
+.pin-property-reserve:hover { transform: translateY(-2px); background: #f3eddf; }
+.pin-property-booking-note { margin: 12px 0 0; color: rgba(255,255,255,.76); font-size: 11px; line-height: 1.4; }
+.hp-stays > .pin-property-card:first-child { grid-column: span 2; }
+@media (max-width: 1023px) { .hp-stays > .pin-property-card:first-child { grid-column: 1 / -1; } }
+@media (max-width: 640px) {
+  .pin-property-media { min-height: 400px; aspect-ratio: 4 / 5; }
+  .pin-property-overlay { padding: 46px 17px 18px; }
+  .pin-property-overlay h3 { font-size: 27px; }
+  .pin-property-facts { gap: 8px 13px; font-size: 12px; }
+  .pin-property-footer { align-items: stretch; flex-direction: column; }
+  .pin-property-reserve { width: 100%; }
+  .pin-property-dots { bottom: 255px; }
+  .hp-stays > .pin-property-card:first-child { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin-property-image-link img, .pin-property-reserve { transition: none; }
+}
