@@ -1,3 +1,5 @@
+import { TtlCache, clientKey, coalesce, createRateLimiter } from './guard.ts';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, apikey, x-client-info, content-type',
@@ -11,6 +13,12 @@ function json(body: Record<string, unknown>, status = 200) {
   });
 }
 
+type Answer = { status: number; body: Record<string, unknown> };
+const answerCache = new TtlCache<Answer>(30_000, 300);
+const inflight = new Map<string, Promise<Answer>>();
+// Availability checks cost one provider call each; 20 a minute per visitor is plenty for browsing.
+const checkLimit = createRateLimiter({ limit: 20, windowMs: 60_000 });
+
 const validDate = (value: unknown): value is string => {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(value + 'T00:00:00.000Z');
@@ -20,6 +28,14 @@ const validDate = (value: unknown): value is string => {
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ ok: false, error: 'POST required.' }, 405);
+
+  const limited = checkLimit(clientKey(req));
+  if (!limited.allowed) {
+    return new Response(JSON.stringify({ ok: false, error: 'Too many availability checks. Please wait a moment and try again.' }), {
+      status: 429,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8', 'Retry-After': String(limited.retryAfterSeconds) },
+    });
+  }
 
   const key = Deno.env.get('RAYPROP_SANDBOX_API_KEY') ?? '';
   if (!key) return json({ ok: false, error: 'Availability checking is temporarily unavailable.' }, 503);
@@ -46,6 +62,8 @@ Deno.serve(async (req: Request) => {
   url.searchParams.set('check_in', checkIn);
   url.searchParams.set('check_out', checkOut);
 
+  const respond = (body: Record<string, unknown>, status = 200): Answer => ({ status, body });
+  const check = async (): Promise<Answer> => {
   try {
     const upstream = await fetch(url, {
       method: 'GET',
@@ -55,7 +73,7 @@ Deno.serve(async (req: Request) => {
     const payload = await upstream.json().catch(() => null);
     if (!upstream.ok) {
       const message = typeof payload?.error?.message === 'string' ? payload.error.message : 'Could not check these dates. Please try again.';
-      return json({ ok: false, error: message, upstream_status: upstream.status }, upstream.status >= 500 ? 502 : upstream.status);
+      return respond({ ok: false, error: message, upstream_status: upstream.status }, upstream.status >= 500 ? 502 : upstream.status);
     }
 
     // Return only availability primitives; never forward provider payloads that could contain private fields.
@@ -68,8 +86,20 @@ Deno.serve(async (req: Request) => {
     const status = typeof source?.status === 'string' ? source.status.slice(0, 40)
       : typeof payload?.status === 'string' ? payload.status.slice(0, 40)
       : null;
-    return json({ ok: true, available, status, check_in: checkIn, check_out: checkOut });
+    return respond({ ok: true, available, status, check_in: checkIn, check_out: checkOut });
   } catch {
-    return json({ ok: false, error: 'Availability service could not be reached. Please try again.' }, 502);
+    return respond({ ok: false, error: 'Availability service could not be reached. Please try again.' }, 502);
   }
+  };
+
+  // The same dates for the same stay are answered from memory for 30 seconds.
+  const cacheKey = `${listingId}|${checkIn}|${checkOut}`;
+  const cached = answerCache.get(cacheKey);
+  if (cached) return json(cached.body, cached.status);
+  const answer = await coalesce(inflight, cacheKey, async () => {
+    const fresh = await check();
+    if (fresh.status === 200) answerCache.set(cacheKey, fresh);
+    return fresh;
+  });
+  return json(answer.body, answer.status);
 });

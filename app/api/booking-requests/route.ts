@@ -141,8 +141,9 @@ export async function POST(request: Request) {
     return errorResponse('We could not load this stay. Please try again.', 503);
   }
 
-// API inventory follows the same HAMLET guest journey and account checks.
-  // Internal source metadata is written only to the internal request table.
+  // Provider-backed (API) stays follow the same guest journey. They are recorded only by the
+  // external-booking-request function, which checks the guest and the listing server-side; this
+  // route no longer writes them to the database itself.
   if (!property) {
     if (!/^[A-Za-z0-9_-]{1,80}$/.test(propertyId)) {
       return errorResponse('This stay could not be identified. Refresh the listing and try again.');
@@ -152,71 +153,47 @@ export async function POST(request: Request) {
     }
 
     try {
-      const availabilityResponse = await fetch(
-        `${url.replace(/\/$/, '')}/functions/v1/rayprop-availability`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            apikey: key,
-            Authorization: `Bearer ${key}`,
-          },
-          body: JSON.stringify({
-            listing_id: propertyId,
-            check_in: checkIn,
-            check_out: checkOut,
-          }),
-          signal: AbortSignal.timeout(15000),
+      const response = await fetch(`${url.replace(/\/$/, '')}/functions/v1/external-booking-request`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: key,
+          Authorization: `Bearer ${token}`,
         },
-      );
-      const availability = await availabilityResponse.json().catch(() => null);
-      if (!availabilityResponse.ok || !availability?.ok) {
+        body: JSON.stringify({
+          listing_id: propertyId,
+          title: propertyTitle,
+          location: locationLabel || null,
+          check_in: checkIn,
+          check_out: checkOut,
+          guests,
+          special_requests: specialRequests || null,
+          visitor_session_key: visitorSessionKey,
+          share_token: shareTokenInput,
+        }),
+        signal: AbortSignal.timeout(25000),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload?.ok) {
+        const status = [400, 401, 403, 409, 429].includes(response.status) ? response.status : 503;
         return errorResponse(
-          availability?.error || 'We could not check these dates. Please try again.',
-          availabilityResponse.status >= 500 ? 503 : availabilityResponse.status,
+          typeof payload?.error === 'string'
+            ? payload.error
+            : 'We could not save your booking request. Please try again.',
+          status,
         );
-      }
-      if (availability.available === false) {
-        return errorResponse('Those dates are no longer available. Please choose different dates.', 409);
-      }
-
-      const reference =
-        'HML-' + crypto.randomUUID().replaceAll('-', '').slice(0, 10).toUpperCase();
-      const { data: providerRows, error: providerInsertError } = await db.rpc(
-        'create_external_booking_request',
-        {
-          requested_reference: reference,
-          requested_provider_listing_id: propertyId,
-          requested_property_title: propertyTitle,
-          requested_location_label: locationLabel || null,
-          requested_check_in: checkIn,
-          requested_check_out: checkOut,
-          requested_guest_count: guests,
-          requested_special_requests: specialRequests || null,
-          requested_availability_status: typeof availability.available === 'boolean'
-            ? (availability.available ? 'available' : 'unavailable')
-            : 'needs_confirmation',
-          requested_share_session_key: visitorSessionKey,
-          requested_share_token_input: shareTokenInput,
-        },
-      );
-      const providerRequest = Array.isArray(providerRows) ? providerRows[0] : providerRows;
-
-      if (providerInsertError || !providerRequest) {
-        console.error('Booking request could not be recorded', providerInsertError?.code || 'unknown');
-        return errorResponse('We could not save your booking request. Please try again.', 400);
       }
 
       return NextResponse.json({
         booking: {
-          id: providerRequest.request_id,
-          reference: providerRequest.booking_reference,
-          status: providerRequest.request_status,
+          id: payload.request_id,
+          reference: payload.reference,
+          status: payload.status,
         },
         message: 'Request received. HAMLET will confirm availability and the final price before payment.',
       }, { status: 201 });
     } catch {
-      return errorResponse('We could not reach the availability service. Please try again.', 503);
+      return errorResponse('We could not reach the booking service. Please try again.', 503);
     }
   }
 

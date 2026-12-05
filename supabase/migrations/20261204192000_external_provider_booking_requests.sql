@@ -63,7 +63,11 @@ create policy "Guests can read their external booking requests"
   to authenticated
   using (guest_id = (select auth.uid()));
 
+-- Server-only: the external-booking-request edge function authenticates the guest, checks the
+-- listing and dates with the provider, and then calls this with the guest's id. Guests cannot
+-- call it directly, so they cannot create requests for listings or titles that were never checked.
 create or replace function public.create_external_booking_request(
+  requested_guest_id uuid,
   requested_reference text,
   requested_provider_listing_id text,
   requested_property_title text,
@@ -82,22 +86,16 @@ security definer
 set search_path = ''
 as $$
 declare
-  actor_id uuid := (select auth.uid());
-  actor_role text;
+  actor_id uuid := requested_guest_id;
   found_request public.external_booking_requests%rowtype;
   new_request public.external_booking_requests%rowtype;
   lock_key text;
 begin
-  if actor_id is null or not public.is_account_active() then
-    raise exception 'Sign in with an active HAMLET guest account to send a booking request.';
-  end if;
-
-  select role into actor_role
-    from public.profiles
-    where id = actor_id;
-
-  if actor_role is distinct from 'guest' then
-    raise exception 'Booking requests require a guest account.';
+  if actor_id is null or not exists (
+    select 1 from public.profiles p
+    where p.id = actor_id and p.role = 'guest' and p.account_status = 'active'
+  ) then
+    raise exception 'Booking requests require an active HAMLET guest account.';
   end if;
 
   if requested_reference is null
@@ -136,6 +134,21 @@ begin
   if found_request.id is not null then
     return query select found_request.id, found_request.reference, found_request.status;
     return;
+  end if;
+
+  -- Keep the admin queue usable: a guest can hold a handful of open requests and send a bounded
+  -- number per day. Repeating an identical request is handled above and does not count.
+  if (
+    select count(*) from public.external_booking_requests r
+    where r.guest_id = actor_id and r.status in ('requested', 'checking')
+  ) >= 10 then
+    raise exception 'You already have several open requests. Wait for HAMLET to respond before sending more.';
+  end if;
+  if (
+    select count(*) from public.external_booking_requests r
+    where r.guest_id = actor_id and r.created_at > now() - interval '1 day'
+  ) >= 20 then
+    raise exception 'Daily request limit reached. Please try again tomorrow.';
   end if;
 
   insert into public.external_booking_requests (
@@ -202,11 +215,11 @@ end;
 $$;
 
 revoke all on function public.create_external_booking_request(
-  text, text, text, text, date, date, integer, text, text, text, text
-) from public, anon;
+  uuid, text, text, text, text, date, date, integer, text, text, text, text
+) from public, anon, authenticated;
 grant execute on function public.create_external_booking_request(
-  text, text, text, text, date, date, integer, text, text, text, text
-) to authenticated;
+  uuid, text, text, text, text, date, date, integer, text, text, text, text
+) to service_role;
 
 create or replace function public.admin_list_external_booking_requests()
 returns table(

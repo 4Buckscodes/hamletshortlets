@@ -20,10 +20,11 @@ describe('RayProp public proxy safety', () => {
     expect(publicProxy).toContain('listing.state');
     expect(publicProxy).toContain('s-maxage=3600');
     expect(publicProxy).toContain('stale-while-revalidate=86400');
+    expect(publicProxy).toContain('statesCache');
   });
 
   it('projects an explicit public listing allowlist', () => {
-    expect(publicProxy).toContain('const publicListings = listings.slice(0, 12).map');
+    expect(publicProxy).toContain('const publicListings = listings.slice(0, limit).map');
     for (const field of [
       'id:', 'unique_listing_id:', 'title:', 'city:', 'state:', 'neighborhood:',
       'property_category:', 'bedrooms:', 'bathrooms:', 'max_guests:',
@@ -54,5 +55,18 @@ describe('RayProp public proxy safety', () => {
   it('returns only availability primitives, not the raw provider payload', () => {
     expect(availabilityProxy).toContain('available, status, check_in: checkIn, check_out: checkOut');
     expect(availabilityProxy).not.toContain('data: payload');
+  });
+
+  it('limits and caches public lookups so visitors cannot drain the provider allowance', () => {
+    for (const source of [publicProxy, availabilityProxy]) {
+      expect(source).toContain("from './guard.ts'");
+      expect(source).toContain('createRateLimiter(');
+      expect(source).toContain('status: 429');
+      expect(source).toContain("'Retry-After'");
+      expect(source).toContain('coalesce(');
+    }
+    // The limit is checked before any provider call is made.
+    expect(publicProxy.indexOf('searchLimit(clientKey(req))')).toBeLessThan(publicProxy.indexOf('await fetchPage()'));
+    expect(availabilityProxy.indexOf('checkLimit(clientKey(req))')).toBeLessThan(availabilityProxy.indexOf('await fetch(url'));
   });
 });

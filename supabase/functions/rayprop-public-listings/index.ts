@@ -1,3 +1,5 @@
+import { TtlCache, clientKey, coalesce, createRateLimiter } from './guard.ts';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, apikey, x-client-info, content-type',
@@ -14,6 +16,13 @@ function json(body: Record<string, unknown>, status = 200, cacheControl = 'publi
     },
   });
 }
+
+const pageCache = new TtlCache<{ status: number; body: Record<string, unknown> }>(120_000, 300);
+const pageInflight = new Map<string, Promise<{ status: number; body: Record<string, unknown> }>>();
+const statesCache = new TtlCache<Record<string, unknown>>(600_000, 4);
+const statesInflight = new Map<string, Promise<Record<string, unknown>>>();
+// 60 searches a minute per visitor is far above normal browsing and far below abuse.
+const searchLimit = createRateLimiter({ limit: 60, windowMs: 60_000 });
 
 async function loadCatalogueStates(apiKey: string) {
   const counts = new Map<string, number>();
@@ -73,8 +82,21 @@ Deno.serve(async (req: Request) => {
     if (url.searchParams.get('resource') !== 'states') {
       return json({ ok: false, error: 'Unknown catalogue resource.' }, 404);
     }
+    const limited = searchLimit(clientKey(req));
+    if (!limited.allowed) {
+      return new Response(JSON.stringify({ ok: false, error: 'Too many searches. Please wait a moment and try again.' }), {
+        status: 429,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8', 'Retry-After': String(limited.retryAfterSeconds) },
+      });
+    }
     try {
-      const result = await loadCatalogueStates(raypropKey);
+      // The full scan reads up to 30 provider pages, so it is kept for ten minutes and shared.
+      const result = statesCache.get('states')
+        ?? await coalesce(statesInflight, 'states', async () => {
+          const fresh = await loadCatalogueStates(raypropKey);
+          statesCache.set('states', fresh);
+          return fresh;
+        });
       return json({
         ok: true,
         source: 'rayprop',
@@ -83,11 +105,23 @@ Deno.serve(async (req: Request) => {
       }, 200, 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400');
     } catch (error) {
       console.error('RayProp state catalogue request failed', error instanceof Error ? error.message : 'unknown');
+      const stale = statesCache.getStale('states');
+      if (stale) {
+        return json({ ok: true, source: 'rayprop', ...stale, cached_for_seconds: 60, stale: true }, 200, 'public, max-age=60, s-maxage=60');
+      }
       return json({ ok: false, error: 'The state catalogue could not be loaded. Please try again.' }, 502, 'public, max-age=30, s-maxage=30');
     }
   }
 
   if (req.method !== 'POST') return json({ ok: false, error: 'POST or GET required.' }, 405);
+
+  const limited = searchLimit(clientKey(req));
+  if (!limited.allowed) {
+    return new Response(JSON.stringify({ ok: false, error: 'Too many searches. Please wait a moment and try again.' }), {
+      status: 429,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8', 'Retry-After': String(limited.retryAfterSeconds) },
+    });
+  }
 
   let input: Record<string, unknown>;
   try { input = await req.json(); } catch { return json({ ok: false, error: 'Invalid search request.' }, 400); }
@@ -112,6 +146,8 @@ Deno.serve(async (req: Request) => {
   url.searchParams.set('page', String(page));
   url.searchParams.set('limit', String(limit));
 
+  const respond = (body: Record<string, unknown>, status = 200) => ({ status, body });
+  const fetchPage = async (): Promise<{ status: number; body: Record<string, unknown> }> => {
   try {
     const upstream = await fetch(url, {
       method: 'GET',
@@ -121,7 +157,7 @@ Deno.serve(async (req: Request) => {
     const payload = await upstream.json().catch(() => null);
     if (!upstream.ok) {
       console.error('RayProp public catalogue request failed', upstream.status);
-      return json({ ok: false, error: 'The property catalogue could not be loaded. Please try again.' }, 502);
+      return respond({ ok: false, error: 'The property catalogue could not be loaded. Please try again.' }, 502);
     }
     const listings = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload?.listings) ? payload.listings : [];
     // Explicitly project public catalogue fields; never forward arbitrary provider fields.
@@ -159,7 +195,7 @@ Deno.serve(async (req: Request) => {
           })
         : undefined,
     }));
-    return json({
+    return respond({
       ok: true,
       environment: 'sandbox',
       data: publicListings,
@@ -172,6 +208,18 @@ Deno.serve(async (req: Request) => {
     });
   } catch (error) {
     console.error('RayProp public catalogue connection failed', error instanceof Error ? error.name : 'unknown');
-    return json({ ok: false, error: 'The property catalogue could not be reached. Please try again.' }, 502);
+    return respond({ ok: false, error: 'The property catalogue could not be reached. Please try again.' }, 502);
   }
+  };
+
+  // Identical searches within two minutes are answered from memory and never reach the provider.
+  const cacheKey = url.toString();
+  const cached = pageCache.get(cacheKey);
+  if (cached) return json(cached.body, cached.status, 'public, max-age=60, s-maxage=60, stale-while-revalidate=120');
+  const result = await coalesce(pageInflight, cacheKey, async () => {
+    const fresh = await fetchPage();
+    if (fresh.status === 200) pageCache.set(cacheKey, fresh);
+    return fresh;
+  });
+  return json(result.body, result.status, result.status === 200 ? undefined : 'no-store');
 });
