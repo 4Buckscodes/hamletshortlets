@@ -29,7 +29,8 @@
 .pin-property-reserve:hover { transform: translateY(-2px); background: #f3eddf; }
 .pin-property-booking-note { margin: 12px 0 0; color: rgba(255,255,255,.76); font-size: 11px; line-height: 1.4; }
 .hp-stays > .pin-property-card:first-child { grid-column: span 2; }
-@media (max-width: 1023px) { .hp-stays > .pin-property-card:first-child { grid-column: 1 / -1; } }
+.hp-stays > .pin-property-card:first-child .pin-property-media { aspect-ratio: 16 / 10; min-height: 460px; }
+@media (max-width: 1023px) { .hp-stays > .pin-property-card:first-child { grid-column: 1 / -1; } .hp-stays > .pin-property-card:first-child .pin-property-media { aspect-ratio: 16 / 10; min-height: 420px; } }
 @media (max-width: 640px) {
   .pin-property-media { min-height: 400px; aspect-ratio: 4 / 5; }
   .pin-property-overlay { padding: 46px 17px 18px; }
@@ -39,6 +40,7 @@
   .pin-property-reserve { width: 100%; }
   .pin-property-dots { bottom: 255px; }
   .hp-stays > .pin-property-card:first-child { grid-column: auto; }
+  .hp-stays > .pin-property-card:first-child .pin-property-media { aspect-ratio: 4 / 5; min-height: 400px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pin-property-image-link img, .pin-property-reserve { transition: none; }
