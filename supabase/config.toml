@@ -65,3 +65,6 @@ verify_jwt = false
 
 [functions.external-booking-request]
 verify_jwt = true
+
+[functions.rayprop-sync]
+verify_jwt = false

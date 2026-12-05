@@ -238,9 +238,8 @@ export function DiscoveryMarketplace({
       })
       .catch(error => {
         if (cancelled) return;
-        setProviderInventory([]);
-        setProviderNextPage(null);
-        setProviderTotal(null);
+        // Keep the stays already on the page (the filters still apply to them) instead of
+        // emptying the list when the refresh fails.
         setProviderQueryKey(activeProviderQueryKey);
         setProviderInventoryError(error instanceof Error ? error.message : 'We could not load more stays right now.');
       });
