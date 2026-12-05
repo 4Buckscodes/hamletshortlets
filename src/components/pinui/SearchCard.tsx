@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import './search-card.css';
@@ -24,15 +24,22 @@ export default function SearchCard({
 }: SearchCardProps) {
   const [internal, setInternal] = useState(value ?? '');
   const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: PointerEvent) => { if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false); };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [open]);
   const current = value ?? internal;
   const matches = useMemo(() => suggestions.filter(item => !current || item.toLowerCase().includes(current.toLowerCase())).slice(0, Math.max(0, rows)), [current, rows, suggestions]);
   const update = (next: string) => { if (value === undefined) setInternal(next); onChange?.(next); };
   return (
-    <div className={`psearch psearch--hamlet${open ? ' psearch--open' : ''}`} data-theme={theme}>
+    <div ref={root} className={`psearch psearch--hamlet${open ? ' psearch--open' : ''}`} data-theme={theme}>
       <motion.div layout className={`psearch__card${open ? ' psearch__card--open' : ''}`} style={{ borderRadius: corner }}>
         <div className="psearch__bar">
           <Search size={18} aria-hidden="true" className="psearch__glass" />
-          <input className="psearch__input" value={current} placeholder={placeholder} aria-label="Search destination" aria-expanded={open} aria-autocomplete="list" onFocus={() => setOpen(true)} onChange={e => update(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); onSubmit?.(current); setOpen(false); } if (e.key === 'Escape') setOpen(false); }} />
+          <input className="psearch__input" value={current} placeholder={placeholder} aria-label="Enter a Lagos area" aria-expanded={open} aria-autocomplete="list" onFocus={() => setOpen(true)} onChange={e => update(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); onSubmit?.(current); setOpen(false); } if (e.key === 'Escape') setOpen(false); }} />
           {current && <button type="button" className="psearch__close" aria-label="Clear destination" onClick={() => update('')}><X size={16}/></button>}
         </div>
         <AnimatePresence>
@@ -44,7 +51,6 @@ export default function SearchCard({
           </motion.div>}
         </AnimatePresence>
       </motion.div>
-      {open && <button className="psearch__dismiss" type="button" aria-label="Close destination suggestions" onClick={() => setOpen(false)} />}
     </div>
   );
 }
