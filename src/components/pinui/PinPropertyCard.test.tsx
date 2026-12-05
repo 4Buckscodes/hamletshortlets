@@ -15,6 +15,7 @@ const stay = {
   title: 'Ocean-view 2-bed apartment',
   area: 'Lekki Phase 1',
   property_type: 'apartment',
+  status: 'approved',
   bedrooms: 2,
   bathrooms: 2,
   capacity: 4,
@@ -33,6 +34,8 @@ describe('PinPropertyCard', () => {
     expect(html).toContain('2 baths');
     expect(html).toContain('4 guests');
     expect(html).toContain('Reserve Now');
+    expect(html).toContain('Approved listing');
+    expect(html).toContain('fees included');
     expect(html).toContain('href="/stays/ocean-view-apartment"');
   });
 
