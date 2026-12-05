@@ -38,7 +38,7 @@ export function PinPropertyCard({
   return (
     <article className="pin-property-card">
       <div className="pin-property-media">
-        <Link href={href} className="pin-property-image-link" aria-label={`View ${stay.title} in ${location}`}>
+        <Link href={href} className="pin-property-image-link" aria-label={totalPhotos > 1 ? `View all ${totalPhotos} photos of ${stay.title} in ${location}` : `View ${stay.title} in ${location}`}>
           {image ? (
             <img
               src={image}
@@ -80,7 +80,7 @@ export function PinPropertyCard({
             </div>
           </>
         ) : totalPhotos > 1 ? (
-          <span className="pin-property-photo-count">{totalPhotos} photos in gallery</span>
+          <span className="pin-property-photo-count">View all {totalPhotos} photos</span>
         ) : null}
         <div className="pin-property-overlay">
           <p className="pin-property-location">{location}</p>
