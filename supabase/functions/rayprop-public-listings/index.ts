@@ -1,4 +1,4 @@
-import { TtlCache, clientKey, coalesce, createRateLimiter } from './guard.ts';
+import { TtlCache, clientKey, coalesce, createRateLimiter, stripInvisible } from './guard.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -59,7 +59,7 @@ async function loadCatalogueStates(apiKey: string) {
 
     for (const listing of listings) {
       if (!listing || typeof listing !== 'object') continue;
-      const state = typeof listing.state === 'string' ? listing.state.trim().replace(/[<>]/g, '').slice(0, 80) : '';
+      const state = typeof listing.state === 'string' ? stripInvisible(listing.state).trim().replace(/[<>]/g, '').slice(0, 80) : '';
       if (state) counts.set(state, (counts.get(state) ?? 0) + 1);
     }
 
@@ -160,26 +160,26 @@ Deno.serve(async (req: Request) => {
     const listings = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload?.listings) ? payload.listings : [];
     // Explicitly project public catalogue fields; never forward arbitrary provider fields.
     const publicListings = listings.slice(0, limit).map((listing: Record<string, unknown>) => ({
-      id: typeof listing.id === 'string' ? listing.id : undefined,
-      unique_listing_id: typeof listing.unique_listing_id === 'string' ? listing.unique_listing_id : undefined,
-      title: typeof listing.title === 'string' ? listing.title : undefined,
-      city: typeof listing.city === 'string' ? listing.city : undefined,
-      state: typeof listing.state === 'string' ? listing.state : undefined,
-      neighborhood: typeof listing.neighborhood === 'string' ? listing.neighborhood : undefined,
-      property_category: typeof listing.property_category === 'string' ? listing.property_category : undefined,
+      id: typeof listing.id === 'string' ? stripInvisible(listing.id) : undefined,
+      unique_listing_id: typeof listing.unique_listing_id === 'string' ? stripInvisible(listing.unique_listing_id) : undefined,
+      title: typeof listing.title === 'string' ? stripInvisible(listing.title) : undefined,
+      city: typeof listing.city === 'string' ? stripInvisible(listing.city) : undefined,
+      state: typeof listing.state === 'string' ? stripInvisible(listing.state) : undefined,
+      neighborhood: typeof listing.neighborhood === 'string' ? stripInvisible(listing.neighborhood) : undefined,
+      property_category: typeof listing.property_category === 'string' ? stripInvisible(listing.property_category) : undefined,
       bedrooms: typeof listing.bedrooms === 'number' ? listing.bedrooms : undefined,
       bathrooms: typeof listing.bathrooms === 'number' ? listing.bathrooms : undefined,
       max_guests: typeof listing.max_guests === 'number' ? listing.max_guests : undefined,
       price_per_night: typeof listing.price_per_night === 'number' ? listing.price_per_night : undefined,
-      currency: typeof listing.currency === 'string' ? listing.currency : undefined,
+      currency: typeof listing.currency === 'string' ? stripInvisible(listing.currency) : undefined,
       minimum_stay: typeof listing.minimum_stay === 'number' ? listing.minimum_stay : undefined,
-      check_in_time: typeof listing.check_in_time === 'string' ? listing.check_in_time : undefined,
-      check_out_time: typeof listing.check_out_time === 'string' ? listing.check_out_time : undefined,
+      check_in_time: typeof listing.check_in_time === 'string' ? stripInvisible(listing.check_in_time) : undefined,
+      check_out_time: typeof listing.check_out_time === 'string' ? stripInvisible(listing.check_out_time) : undefined,
       amenities: Array.isArray(listing.amenities)
-        ? listing.amenities.filter((item): item is string => typeof item === 'string').slice(0, 30)
+        ? listing.amenities.filter((item): item is string => typeof item === 'string').map(stripInvisible).slice(0, 30)
         : undefined,
       house_rules: Array.isArray(listing.house_rules)
-        ? listing.house_rules.filter((item): item is string => typeof item === 'string').slice(0, 30)
+        ? listing.house_rules.filter((item): item is string => typeof item === 'string').map(stripInvisible).slice(0, 30)
         : undefined,
       listing_images: Array.isArray(listing.listing_images)
         ? listing.listing_images.slice(0, 12).flatMap((item: unknown) => {
@@ -187,7 +187,7 @@ Deno.serve(async (req: Request) => {
             const image = item as Record<string, unknown>;
             if (typeof image.image_url !== 'string') return [];
             return [{
-              image_url: image.image_url,
+              image_url: stripInvisible(image.image_url),
               is_primary: typeof image.is_primary === 'boolean' ? image.is_primary : false,
             }];
           })

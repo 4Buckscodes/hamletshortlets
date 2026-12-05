@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { TtlCache, clientKey, coalesce, createRateLimiter } from './guard';
+import { TtlCache, clientKey, coalesce, createRateLimiter, stripInvisible } from './guard';
 
 describe('TtlCache', () => {
   it('returns fresh entries, drops expired ones, and keeps stale copies for outages', () => {
@@ -64,6 +64,15 @@ describe('clientKey', () => {
     expect(clientKey(new Request('https://x.test', { headers: { 'cf-connecting-ip': '1.2.3.4', 'x-forwarded-for': '9.9.9.9' } }))).toBe('1.2.3.4');
     expect(clientKey(new Request('https://x.test', { headers: { 'x-forwarded-for': '5.6.7.8, 10.0.0.1' } }))).toBe('5.6.7.8');
     expect(clientKey(new Request('https://x.test'))).toBe('unknown');
+  });
+});
+
+describe('stripInvisible', () => {
+  it('removes hidden characters but keeps visible text, accents and spaces', () => {
+    const marked = 'Studio Apa\u200B\u200C\u200Brtment in \u200BMende\uFEFF Mary\u202Eland \u{E0041}\u{E0042}';
+    expect(stripInvisible(marked)).toBe('Studio Apartment in Mende Maryland ');
+    expect(stripInvisible('Café Ikoyi — 2 bed')).toBe('Café Ikoyi — 2 bed');
+    expect(stripInvisible('')).toBe('');
   });
 });
 

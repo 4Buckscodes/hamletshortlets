@@ -78,3 +78,28 @@ export function clientKey(req: Request): string {
   const forwarded = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
   return req.headers.get('cf-connecting-ip')?.trim() || forwarded || 'unknown';
 }
+
+/**
+ * Removes invisible characters (zero-width spaces and joiners, direction marks, soft hyphens,
+ * byte-order marks, variation selectors and Unicode tag characters) from provider text.
+ * Provider feeds can carry hidden characters; they must not reach our database, admin screens
+ * or AI assistant, where they could hide text or make identical titles look different.
+ */
+export function stripInvisible(value: string): string {
+  let out = '';
+  for (const char of value) {
+    const code = char.codePointAt(0) ?? 0;
+    const hidden =
+      code === 0x00ad ||
+      (code >= 0x200b && code <= 0x200f) ||
+      (code >= 0x202a && code <= 0x202e) ||
+      (code >= 0x2060 && code <= 0x2064) ||
+      (code >= 0x2066 && code <= 0x206f) ||
+      code === 0xfeff ||
+      (code >= 0xfe00 && code <= 0xfe0e) ||
+      (code >= 0xe0000 && code <= 0xe007f) ||
+      (code >= 0xe0100 && code <= 0xe01ef);
+    if (!hidden) out += char;
+  }
+  return out;
+}

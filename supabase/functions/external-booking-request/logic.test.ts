@@ -48,6 +48,12 @@ describe('helpers', () => {
     expect(cleanLabel('x'.repeat(300), 180)).toHaveLength(180);
   });
 
+  it('strips hidden characters from titles and notes', () => {
+    expect(cleanLabel('Studio Apa\u200B\u200Crtment\uFEFF in Mende', 180)).toBe('Studio Apartment in Mende');
+    const parsed = parseExternalRequest({ ...base, title: 'Lekki\u200B Terrace\u202E Flat' }, TODAY);
+    expect(parsed).toMatchObject({ ok: true, value: { title: 'Lekki Terrace Flat' } });
+  });
+
   it('reads availability from the provider reply in either shape', () => {
     expect(availabilityFromProvider({ data: { available: false } })).toBe(false);
     expect(availabilityFromProvider({ is_available: true })).toBe(true);

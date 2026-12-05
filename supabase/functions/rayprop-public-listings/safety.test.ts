@@ -33,7 +33,7 @@ describe('RayProp public proxy safety', () => {
     ]) {
       expect(publicProxy).toContain(field);
     }
-    expect(publicProxy).toContain('image_url: image.image_url');
+    expect(publicProxy).toContain('image_url: stripInvisible(image.image_url)');
     expect(publicProxy).toContain('is_primary:');
     expect(publicProxy).not.toMatch(/return\s+json\(\{\s*ok:\s*true,\s*data:\s*listings/);
   });
@@ -75,5 +75,14 @@ describe('RayProp public proxy safety', () => {
     const availabilityTail = availabilityProxy.slice(availabilityProxy.indexOf('const cacheKey ='));
     expect(availabilityTail.indexOf('answerCache.get(cacheKey)')).toBeLessThan(availabilityTail.indexOf('checkLimit(clientKey(req))'));
     expect(availabilityTail.indexOf('checkLimit(clientKey(req))')).toBeLessThan(availabilityTail.indexOf('await check()'));
+  });
+
+  it('strips hidden characters from every provider text field before it is returned', () => {
+    expect(publicProxy).toContain("stripInvisible(listing.title)");
+    for (const field of ['city', 'state', 'neighborhood', 'property_category', 'unique_listing_id']) {
+      expect(publicProxy).toContain(`stripInvisible(listing.${field})`);
+    }
+    expect(publicProxy).toContain('.map(stripInvisible)');
+    expect(publicProxy).toContain('stripInvisible(image.image_url)');
   });
 });
