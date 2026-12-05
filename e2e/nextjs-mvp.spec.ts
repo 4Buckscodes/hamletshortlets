@@ -367,3 +367,54 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
     }
   });
 });
+
+
+test('completes the destination, date and guest search journey on mobile and desktop', async ({ browser }) => {
+  for (const width of [390, 1440]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+      locale: 'en-NG',
+      timezoneId: 'Africa/Lagos',
+    });
+    const page = await context.newPage();
+    await page.goto('/');
+
+    if (width < 761) {
+      const region = page.getByRole('region', { name: 'Search for a stay' });
+      await region.getByRole('button', { name: /Search Lagos stays/i }).click();
+      await expect(page.getByRole('dialog', { name: 'Find a stay' })).toBeVisible();
+    }
+
+    const form = page.getByRole('search', { name: /Search Lagos shortlets/i });
+    await expect(form).toBeVisible();
+    const area = form.getByLabel('Enter a Lagos area');
+    await area.fill('Yaba');
+    await form.getByRole('option', { name: /Yaba/i }).click();
+
+    const todayDay = await page.evaluate(() => new Date().getDate());
+    const targetDay = todayDay <= 20 ? 20 : 20;
+    const checkInField = form.locator('.hamlet-calendar-field').nth(0);
+    await checkInField.getByRole('button').click();
+    const checkInDialog = form.getByRole('dialog', { name: 'Choose check in date' });
+    if (todayDay > targetDay) await checkInDialog.getByRole('button', { name: 'Next month' }).click();
+    await checkInDialog.getByRole('button', { name: String(targetDay), exact: true }).click();
+
+    const checkOutField = form.locator('.hamlet-calendar-field').nth(1);
+    await checkOutField.getByRole('button').click();
+    const checkOutDialog = form.getByRole('dialog', { name: 'Choose check out date' });
+    if (todayDay > targetDay) await checkOutDialog.getByRole('button', { name: 'Next month' }).click();
+    await checkOutDialog.getByRole('button', { name: '22', exact: true }).click();
+
+    await form.locator('.cloth-select__trigger').click();
+    await form.getByRole('option', { name: '3 guests' }).click();
+    await form.getByRole('button', { name: /Find my stay/i }).click();
+
+    await expect(page).toHaveURL(/\/stays\?/);
+    const url = new URL(page.url());
+    expect(url.searchParams.get('area')).toBe('Yaba');
+    expect(url.searchParams.get('checkIn')).toBeTruthy();
+    expect(url.searchParams.get('checkOut')).toBeTruthy();
+    expect(url.searchParams.get('guests')).toBe('3');
+    await context.close();
+  }
+});
