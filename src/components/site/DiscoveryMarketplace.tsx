@@ -45,7 +45,8 @@ import {
 } from '@/components/forms/ProgressiveFormPrimitives';
 import { Button, Card, Chip, ChipRow, SectionHeader, StayCard, StayGrid } from '@/components/ui';
 import SearchCard from '@/components/pinui/SearchCard';
-import CalendarCard from '@/components/pinui/CalendarCard';
+import CalendarField from '@/components/pinui/CalendarField';
+import ClothSelect from '@/components/pinui/ClothSelect';
 import { GuestInterestPanel } from './GuestInterestPanel';
 import { StayNightlyPrice } from './SiteShell';
 
@@ -457,24 +458,9 @@ export function DiscoveryMarketplace({
               <span>Destination</span>
               <SearchCard theme="light" corner={16} rows={4} value={filters.area} onChange={area => updateFilters({ area, side: 'all' })} suggestions={DISCOVERY_NEIGHBOURHOODS.map(item => item.name)} placeholder="Search Lagos areas" />
             </div>
-            <div className="hm-search-field hm-pin-calendar-field">
-              <span>Check in</span>
-              <CalendarCard theme="light" value={filters.checkIn || undefined} minDate={todayIso} onChange={date => updateFilters({ checkIn: `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`, checkOut: '' })} />
-            </div>
-            <div className="hm-search-field hm-pin-calendar-field">
-              <span>Check out</span>
-              <CalendarCard theme="light" value={filters.checkOut || undefined} minDate={filters.checkIn ? hamletAddIsoDays(filters.checkIn, 1) : hamletAddIsoDays(todayIso, 1)} onChange={date => updateFilters({ checkOut: `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}` })} />
-            </div>
-            <label className="hm-search-field">
-              <span>Guests</span>
-              <select value={String(filters.guests || 1)} onChange={e => updateFilters({ guests: Number(e.target.value) || 1 })} aria-label="Guests">
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20].map(count => (
-                  <option key={count} value={count}>
-                    {count} {count === 1 ? 'guest' : 'guests'}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="hm-search-field"><CalendarField label="Check in" value={filters.checkIn} minDate={todayIso} onChange={date => updateFilters({ checkIn: `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`, checkOut: '' })} /></div>
+            <div className="hm-search-field"><CalendarField label="Check out" value={filters.checkOut} minDate={filters.checkIn ? hamletAddIsoDays(filters.checkIn, 1) : hamletAddIsoDays(todayIso, 1)} onChange={date => updateFilters({ checkOut: `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}` })} /></div>
+            <div className="hm-search-field"><span className="hm-field-label">Guests</span><ClothSelect value={filters.guests || 1} onChange={value => updateFilters({ guests: Number(value) || 1 })} options={[1,2,3,4,5,6,7,8,9,10,12,15,20]} /></div>
             <a
               href="#places-worth-staying-in"
               className="hm-btn hm-btn-primary"
