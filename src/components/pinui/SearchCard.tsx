@@ -13,7 +13,7 @@ export type SearchCardProps = {
   value?: string;
   onChange?: (value: string) => void;
   onSubmit?: (value: string) => void;
-  suggestions?: string[];
+  suggestions?: readonly string[];
   placeholder?: string;
 };
 
