@@ -8,7 +8,8 @@ import type { PublicStayRecord } from '@/lib/next-supabase';
 import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
 import { RayPropStayCard, type RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
 import { LAGOS_AREAS } from '@/lib/areas';
-import { DateInput } from '@/components/ui/DateInput';
+import SearchCard from '@/components/pinui/SearchCard';
+import CalendarCard from '@/components/pinui/CalendarCard';
 import { lagosIsoDateOffset } from '@/lib/pricing';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -95,9 +96,9 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   const pillDates = checkIn && checkOut ? `${shortDate(checkIn)} – ${shortDate(checkOut)}` : 'Add dates';
   const searchForm = (variant: 'inline' | 'sheet') => (
     <form action="/stays" method="get" className={`hp-search-form hp-search-form-${variant}`} role="search" aria-label="Search Lagos shortlets">
-      <label className="hp-field hp-field-wide"><span>Destination</span><input name="area" type="text" list={`hamlet-destinations-${variant}`} placeholder="Lekki, Ikoyi, Yaba…" aria-label="Enter a Lagos area" value={area} onChange={event => setArea(event.target.value)} autoComplete="off" /><datalist id={`hamlet-destinations-${variant}`}>{LAGOS_AREAS.map(name => <option key={name} value={name} />)}</datalist></label>
-      <label className="hp-field"><span>Check in</span><DateInput name="checkIn" aria-label="Check-in date" min={today} value={checkIn} onChange={event => { setCheckIn(event.target.value); setCheckOut(''); }} /></label>
-      <label className="hp-field"><span>Check out</span><DateInput name="checkOut" aria-label="Check-out date" min={checkIn ? addDaysIso(checkIn, 1) : addDaysIso(today, 1)} max={checkIn ? addDaysIso(checkIn, 60) : undefined} value={checkOut} onChange={event => setCheckOut(event.target.value)} /></label>
+      <div className="hp-field hp-field-wide"><span>Destination</span><SearchCard theme="light" corner={18} rows={4} value={area} onChange={setArea} suggestions={LAGOS_AREAS} placeholder="Lekki, Ikoyi, Yaba…" /><input type="hidden" name="area" value={area} /></div>
+      <div className="hp-field hp-calendar-field"><span>Check in · Select a date</span><CalendarCard theme="light" value={checkIn || undefined} minDate={today} onChange={date => { const iso = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`; setCheckIn(iso); setCheckOut(''); }} /><input type="hidden" name="checkIn" value={checkIn} /></div>
+      <div className="hp-field hp-calendar-field"><span>Check out · Select a date</span><CalendarCard theme="light" value={checkOut || undefined} minDate={checkIn ? addDaysIso(checkIn, 1) : addDaysIso(today, 1)} maxDate={checkIn ? addDaysIso(checkIn, 60) : undefined} onChange={date => setCheckOut(`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`)} /><input type="hidden" name="checkOut" value={checkOut} /></div>
       <label className="hp-field"><span>Guests</span><select name="guests" value={guests} onChange={event => setGuests(event.target.value)} aria-label="Number of guests">{[1,2,3,4,5,6,7,8,9,10].map(count => <option key={count} value={count}>{count} {count===1?'guest':'guests'}</option>)}</select></label>
       <Button type="submit" className="hp-search-submit">Find my stay</Button>
     </form>
