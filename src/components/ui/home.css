@@ -187,3 +187,18 @@
 .hp-partner-cta span { color: var(--hm-text); font-weight: 700; text-decoration: underline; text-decoration-color: var(--hm-gold); text-underline-offset: 4px; }
 .hp-partner-cta:hover span { color: var(--hm-accent); }
 @media (max-width: 760px) { .hp-partner-cta { min-height: 44px; margin-top: -10px; font-size: 13px; } }
+
+
+/* Compact three-control date/guest row shared by the homepage inline search and mobile sheet. */
+.hp-search-compact-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}
+.hp-search-compact-row .hp-field{min-width:0;padding:9px 8px;border:1px solid var(--hm-field-line);border-radius:12px;background:var(--hm-surface)}
+.hp-search-compact-row .hamlet-calendar-field__label{margin-bottom:4px;font-size:11px}
+.hp-search-compact-row .hamlet-calendar-field__trigger,.hp-search-compact-row .cloth-select__trigger{min-height:42px;gap:5px;padding-inline:7px;border:0;background:transparent}
+.hp-search-compact-row .hamlet-calendar-field__trigger span,.hp-search-compact-row .cloth-select__trigger span{font-size:12px}
+.hp-search-compact-row .hamlet-calendar-field__trigger svg,.hp-search-compact-row .cloth-select__trigger svg{width:15px;height:15px}
+.hp-search-form-inline .hp-search-compact-row{grid-column:2 / 5;align-self:stretch}
+.hp-search-form-inline .hp-search-compact-row .hp-field{border-left:0}
+.hp-search-form-sheet .hp-search-compact-row{margin-top:2px}
+.hp-search-form-sheet .hp-field-wide{position:relative;z-index:15}
+.hp-search-form-sheet .hp-search-compact-row .hp-field{padding:8px 6px}
+@media(max-width:420px){.hp-search-compact-row{gap:6px}.hp-search-compact-row .hp-field{padding-inline:5px}.hp-search-compact-row .hamlet-calendar-field__label{font-size:10px}.hp-search-compact-row .hamlet-calendar-field__trigger,.hp-search-compact-row .cloth-select__trigger{padding-inline:4px}.hp-search-compact-row .hamlet-calendar-field__trigger span,.hp-search-compact-row .cloth-select__trigger span{font-size:11px}}
