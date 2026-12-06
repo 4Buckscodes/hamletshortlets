@@ -70,3 +70,22 @@
 .pin-property-gallery-controls .pin-property-gallery-dot{width:9px;height:9px;min-width:9px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.62);box-shadow:0 1px 4px rgba(0,0,0,.22)}
 .pin-property-gallery-controls .pin-property-gallery-dot[aria-pressed="true"]{width:20px;background:#fff}
 @media(max-width:640px){.pin-property-gallery-controls{left:10px;right:10px}.pin-property-gallery-controls>button:not(.pin-property-gallery-dot){width:36px;height:36px}.pin-property-gallery-controls .pin-property-gallery-dot{width:7px;height:7px;min-width:7px}.pin-property-gallery-controls .pin-property-gallery-dot[aria-pressed="true"]{width:17px}}
+
+/* HAMLET card refresh — compact decision-first preview inspired by the supplied reference. */
+.pin-property-media{min-height:420px;aspect-ratio:4/5;border-radius:18px}
+.pin-property-shade{inset:38% 0 0;background:linear-gradient(180deg,rgba(7,18,14,0) 0%,rgba(7,18,14,.18) 18%,rgba(7,18,14,.84) 100%)}
+.pin-property-overlay{padding:34px 18px 18px}
+.pin-property-overlay h3{max-width:22ch;font-size:clamp(21px,2.15vw,29px);line-height:1.12;letter-spacing:-.018em}
+.pin-property-location{display:block;max-width:100%;margin:7px 0 0;color:rgba(255,255,255,.78);font-size:13px;font-weight:500;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pin-property-trust{position:static;display:inline-flex;width:max-content;max-width:100%;margin-top:9px;padding:5px 9px;border:1px solid rgba(255,255,255,.28);background:rgba(8,24,18,.42);font-size:10px;line-height:1.2}
+.pin-property-facts{gap:7px 14px;margin-top:12px;font-size:12px;line-height:1.3}
+.pin-property-footer{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;margin-top:15px}
+.pin-property-price{display:flex;min-height:44px;min-width:0;flex:0 1 auto;flex-direction:column;justify-content:center;padding:7px 13px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.2);backdrop-filter:blur(9px);color:#fff}
+.pin-property-price .hm-money{font-size:18px!important;line-height:1.1}
+.pin-property-price>span>span,.pin-property-price .hm-naira-ref{font-size:10px;color:rgba(255,255,255,.78)!important}
+.pin-property-reserve{min-height:44px;flex:1;padding-inline:13px;border-radius:999px;font-size:13px;font-weight:700}
+.pin-property-booking-note{margin-top:9px;font-size:10px;line-height:1.35}
+.pin-property-gallery-controls,.pin-property-photo-count{display:none!important}
+.pin-property-card-link .pin-property-overlay{pointer-events:none}
+.pin-property-card-link .pin-property-reserve{pointer-events:none}
+@media(max-width:640px){.pin-property-media,.pin-property-card-link .pin-property-media{min-height:390px;aspect-ratio:4/5;border-radius:16px}.pin-property-overlay,.pin-property-card-link .pin-property-overlay{padding:26px 14px 15px}.pin-property-overlay h3{font-size:21px;line-height:1.12}.pin-property-location{font-size:12px}.pin-property-facts{gap:6px 10px;margin-top:10px;font-size:11px}.pin-property-footer,.pin-property-card-link .pin-property-footer{flex-direction:row;align-items:center;gap:8px;margin-top:13px}.pin-property-price{min-height:42px;padding:6px 11px}.pin-property-price .hm-money{font-size:16px!important}.pin-property-reserve,.pin-property-card-link .pin-property-reserve{width:auto;min-height:42px;flex:1;padding-inline:10px;font-size:12px}.pin-property-booking-note{font-size:9px}}
