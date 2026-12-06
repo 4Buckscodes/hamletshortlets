@@ -181,3 +181,61 @@
   .hp-stays .pin-property-facts { margin-top: 6px; font-size: 8px; gap: 3px 6px; }
   .hp-stays .pin-property-price .hm-money { font-size: 16px !important; }
 }
+
+
+/* Homepage cards: photo first, then a maximum two-line property summary. */
+.hp-stays .pin-property-card-link { display:block; color:inherit; text-decoration:none; }
+.hp-stays .pin-property-media,
+.hp-stays .pin-property-card-link .pin-property-media {
+  position:relative;
+  width:100%;
+  min-height:0;
+  aspect-ratio:4/3;
+  overflow:hidden;
+  border-radius:14px;
+  background:#e9e6df;
+}
+.hp-stays .pin-property-cover,
+.hp-stays .pin-property-card-link .pin-property-cover {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:transform .45s ease;
+}
+.hp-stays .pin-property-card-link:hover .pin-property-cover { transform:scale(1.025); }
+.hp-stays .pin-property-summary { padding:8px 2px 0; }
+.hp-stays .pin-property-summary-title {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:1;
+  overflow:hidden;
+  margin:0;
+  color:var(--hm-ink,#14213d);
+  font-size:14px;
+  font-weight:650;
+  line-height:1.25;
+}
+.hp-stays .pin-property-summary-meta {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:1;
+  overflow:hidden;
+  margin:3px 0 0;
+  color:var(--hm-muted,#687080);
+  font-size:10px;
+  line-height:1.35;
+  white-space:normal;
+}
+.hp-stays .pin-property-summary-price { color:var(--hm-ink,#14213d); font-weight:700; }
+.hp-stays .pin-property-summary-price .hm-money { font-size:12px!important; color:inherit; }
+.hp-stays .pin-property-summary-price>span>span { font-size:9px; color:inherit!important; }
+.hp-stays .pin-property-card-link:focus-visible { outline:2px solid var(--hm-gold-ink,#b99a59); outline-offset:4px; border-radius:14px; }
+@media(max-width:640px) {
+  .hp-stays .pin-property-media,.hp-stays .pin-property-card-link .pin-property-media { aspect-ratio:4/3; border-radius:12px; }
+  .hp-stays .pin-property-summary { padding-top:7px; }
+  .hp-stays .pin-property-summary-title { font-size:13px; }
+  .hp-stays .pin-property-summary-meta { font-size:9px; }
+  .hp-stays .pin-property-summary-price .hm-money { font-size:11px!important; }
+}
