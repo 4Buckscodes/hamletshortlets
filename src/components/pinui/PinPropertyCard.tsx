@@ -10,9 +10,12 @@ import { StayNightlyPrice } from '@/components/site/SiteShell';
 export function PinPropertyCard({
   stay,
   querySuffix = '',
+  photoCount: _photoCount,
 }: {
   stay: PublicStayRecord;
   querySuffix?: string;
+  /** @deprecated Preview cards intentionally render a single cover image. */
+  photoCount?: number;
 }) {
   const image = (stay.image_urls ?? []).map(url => url.trim()).find(Boolean) ?? '';
   const trust = getStayTrustStatus(stay);
@@ -22,8 +25,7 @@ export function PinPropertyCard({
   return (
     <article className="pin-property-card">
       <div className="pin-property-media">
-        <Link href={href} className="pin-property-image-link" aria-label={totalPhotos > 1 ? `View all ${totalPhotos} photos of ${stay.title} in ${location}` : `View ${stay.title} in ${location}`}>
-          {totalPhotos > 1 ? <span className="sr-only">View all {totalPhotos} photos</span> : null}
+        <Link href={href} className="pin-property-image-link" aria-label={`View ${stay.title} in ${location}`}>
           {image ? (
             <img src={image} alt={`${stay.title} in ${location}`} loading="lazy" decoding="async" />
           ) : (
