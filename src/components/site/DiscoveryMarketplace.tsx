@@ -50,12 +50,6 @@ import ClothSelect from '@/components/pinui/ClothSelect';
 import { GuestInterestPanel } from './GuestInterestPanel';
 import { StayNightlyPrice } from './SiteShell';
 
-function hamletAddIsoDays(iso: string, days: number) {
-  const date = new Date(`${iso}T00:00:00`);
-  date.setDate(date.getDate() + days);
-  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-}
-
 export interface RayPropListingSummary {
   id?: string;
   unique_listing_id?: string;
