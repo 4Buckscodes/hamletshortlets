@@ -71,7 +71,7 @@ function useHeroDepth(root: React.RefObject<HTMLElement | null>) {
   }, [root]);
 }
 
-export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { featuredStays: { stay: PublicStayRecord; photoCount: number }[]; rayPropStays?: RayPropListingSummary[] }) {
+export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { featuredStays: { stay: PublicStayRecord }[]; rayPropStays?: RayPropListingSummary[] }) {
   const featured = featuredStays;
   const today = lagosIsoDateOffset(0);
   const [checkIn, setCheckIn] = useState('');
@@ -139,7 +139,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
           {featured.length > 0 || rayPropStays.length > 0 ? (
             <div className="hp-stays">
               {featured.map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />)}
-              {rayPropStays.slice(0, 6).map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />)}
+              {rayPropStays.slice(0, 8).map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />)}
             </div>
           ) : (
             <div className="hp-empty" data-hamlet-reveal><p className="hp-empty-title">New stays are on their way.</p><p className="hm-body">Browse by area to see what is currently available.</p><div className="hm-chip-row">{['Victoria Island','Lekki Phase 1','Ikoyi','Yaba','Ikeja GRA'].map(name => <Chip key={name} href={`/stays?area=${encodeURIComponent(name)}`}>{name}</Chip>)}</div></div>
