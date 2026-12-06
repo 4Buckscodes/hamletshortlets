@@ -37,15 +37,15 @@ export function StayCard({ href, imageSrc, imageAlt, onImageError, tag, title, m
           <span className="pin-property-empty">Property photos coming soon</span>
         )}
         <span className="pin-property-shade" aria-hidden="true" />
-        {tag ? <span className="pin-property-trust">{tag}</span> : null}
         <div className="pin-property-overlay">
           <h3>{title}</h3>
+          {tag ? <p className="pin-property-location">{tag}</p> : null}
           {meta ? <div className="pin-property-facts"><span>{meta}</span></div> : null}
           <div className="pin-property-footer">
             <div className="pin-property-price">
               {price ? <>{price} <span>{priceSuffix}</span></> : 'Price on request'}
             </div>
-            <span className="pin-property-reserve">View stay <ArrowRight size={16} aria-hidden="true" /></span>
+            <span className="pin-property-reserve">Reserve Now <ArrowRight size={16} aria-hidden="true" /></span>
           </div>
         </div>
       </div>
