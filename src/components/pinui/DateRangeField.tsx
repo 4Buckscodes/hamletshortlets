@@ -12,7 +12,6 @@ type Props = {
 
 const iso = (date: Date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 const fromIso = (value: string) => new Date(`${value}T00:00:00`);
-const same = (a: Date, b: Date) => iso(a) === iso(b);
 
 export default function DateRangeField({ start, end, minDate, onChange }: Props) {
   const [open, setOpen] = useState(false);
