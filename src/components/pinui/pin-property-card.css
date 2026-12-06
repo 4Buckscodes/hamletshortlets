@@ -107,3 +107,77 @@
 .hp-stays .pin-property-reserve svg{width:13px;height:13px}
 .hp-stays .pin-property-booking-note{display:none}
 @media(max-width:640px){.hp-stays .pin-property-overlay,.hp-stays .pin-property-card-link .pin-property-overlay{padding:15px 10px 10px}.hp-stays .pin-property-overlay h3{font-size:16px}.hp-stays .pin-property-location{font-size:10px}.hp-stays .pin-property-trust{font-size:8px;padding:3px 6px}.hp-stays .pin-property-facts,.hp-stays .pin-property-card-link .pin-property-facts{font-size:9px;gap:4px 7px}.hp-stays .pin-property-price .hm-money{font-size:13px!important}.hp-stays .pin-property-reserve,.hp-stays .pin-property-card-link .pin-property-reserve{font-size:10px;min-height:34px}}
+
+
+/* Homepage listing cards: image-led, compact information only; booking happens on the stay page. */
+.hp-stays .pin-property-overlay,
+.hp-stays .pin-property-card-link .pin-property-overlay {
+  padding: 14px 12px 13px;
+  gap: 0;
+}
+.hp-stays .pin-property-overlay h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 19ch;
+  font-size: clamp(15px, 1.35vw, 19px);
+  line-height: 1.12;
+  letter-spacing: -.015em;
+}
+.hp-stays .pin-property-location {
+  margin-top: 4px;
+  font-size: 10px;
+  line-height: 1.25;
+}
+.hp-stays .pin-property-trust {
+  margin-top: 6px;
+  padding: 3px 6px;
+  font-size: 8px;
+}
+.hp-stays .pin-property-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  margin-top: 7px;
+  font-size: 9px;
+  line-height: 1.2;
+}
+.hp-stays .pin-property-footer {
+  display: block;
+  margin-top: 7px;
+}
+.hp-stays .pin-property-price {
+  display: block;
+  width: fit-content;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.hp-stays .pin-property-price .hm-money {
+  font-size: 17px !important;
+  line-height: 1.15;
+  color: #fff;
+}
+.hp-stays .pin-property-price > span > span,
+.hp-stays .pin-property-price .hm-naira-ref {
+  font-size: 9px;
+  color: rgba(255,255,255,.82) !important;
+}
+.hp-stays .pin-property-reserve,
+.hp-stays .pin-property-booking-note {
+  display: none !important;
+}
+@media(max-width:640px) {
+  .hp-stays .pin-property-overlay,
+  .hp-stays .pin-property-card-link .pin-property-overlay { padding: 12px 10px 11px; }
+  .hp-stays .pin-property-overlay h3 { font-size: 15px; line-height: 1.12; }
+  .hp-stays .pin-property-location { font-size: 9px; }
+  .hp-stays .pin-property-trust { margin-top: 5px; font-size: 7px; }
+  .hp-stays .pin-property-facts { margin-top: 6px; font-size: 8px; gap: 3px 6px; }
+  .hp-stays .pin-property-price .hm-money { font-size: 16px !important; }
+}
