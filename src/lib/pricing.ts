@@ -860,6 +860,23 @@ export function formatNaira(n: number): string {
   }).format(Math.round(n));
 }
 
+/** Compact guest-facing Naira display for property cards; calculations always use the full amount. */
+export function formatCompactNaira(n: number): string {
+  if (!Number.isFinite(n) || n <= 0) return '₦0';
+  const abs = Math.abs(n);
+  const compact = (value: number) =>
+    new Intl.NumberFormat('en-NG', { maximumFractionDigits: 1, minimumFractionDigits: 0 }).format(value);
+  if (abs >= 1_000_000) {
+    const value = Math.round((n / 1_000_000) * 10) / 10;
+    return `₦${compact(value)}M`;
+  }
+  if (abs >= 1_000) {
+    const value = Math.round((n / 1_000) * 10) / 10;
+    return `₦${compact(value)}K`;
+  }
+  return formatNaira(n);
+}
+
 export function formatDate(iso: string): string {
   if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
     return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
