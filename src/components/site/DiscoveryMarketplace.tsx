@@ -862,7 +862,7 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
   const guestNightlyNgn = providerBaseNightlyNgn !== null
     ? Math.round(providerBaseNightlyNgn * (1 + HAMLET_DOMESTIC_MARKUP_RATE))
     : null;
-  const location = [stay.neighborhood, stay.city, stay.state].filter(Boolean).join(', ');
+  const location = (stay.neighborhood || stay.city || 'Lagos').trim();
   const listingId = stay.id || stay.unique_listing_id || '';
   const detailParams = new URLSearchParams();
   if (areaFilter) detailParams.set('area', areaFilter);
@@ -873,11 +873,7 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
   const detailHref = listingId
     ? `/stays/${encodeURIComponent(listingId)}${detailParams.size ? `?${detailParams.toString()}` : ''}`
     : '/stays';
-  const facts = [
-    typeof stay.bedrooms === 'number' ? `${stay.bedrooms} bed${stay.bedrooms === 1 ? '' : 's'}` : null,
-    typeof stay.bathrooms === 'number' ? `${stay.bathrooms} bath${stay.bathrooms === 1 ? '' : 's'}` : null,
-    typeof stay.max_guests === 'number' ? `${stay.max_guests} guests` : null,
-  ].filter(Boolean).join(' · ');
+
 
   return (
     <article className="pin-property-card">
@@ -891,13 +887,12 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
         </div>
         <div className="pin-property-summary">
           <h3 className="pin-property-summary-title">{stay.title || 'Shortlet apartment'}</h3>
-          <p className="pin-property-summary-meta">
-            <span>{location || 'Location pending'}</span>
-            {facts ? <span> · {facts}</span> : null}
+          <div className="pin-property-summary-meta">
+            <span className="pin-property-summary-location">{location || 'Lagos'}</span>
             <span className="pin-property-summary-price">{guestNightlyNgn !== null
               ? <StayNightlyPrice guestNightlyNgn={guestNightlyNgn} />
               : 'Price on request'}</span>
-          </p>
+          </div>
         </div>
       </Link>
     </article>
