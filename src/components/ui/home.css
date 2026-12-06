@@ -202,3 +202,16 @@
 .hp-search-form-sheet .hp-field-wide{position:relative;z-index:15}
 .hp-search-form-sheet .hp-search-compact-row .hp-field{padding:8px 6px}
 @media(max-width:420px){.hp-search-compact-row{gap:6px}.hp-search-compact-row .hp-field{padding-inline:5px}.hp-search-compact-row .hamlet-calendar-field__label{font-size:10px}.hp-search-compact-row .hamlet-calendar-field__trigger,.hp-search-compact-row .cloth-select__trigger{padding-inline:4px}.hp-search-compact-row .hamlet-calendar-field__trigger span,.hp-search-compact-row .cloth-select__trigger span{font-size:11px}}
+
+
+/* Shared date range and guest controls in homepage search. */
+.hp-search-dates-guests{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(110px,1fr);gap:10px;align-items:end;min-width:0}
+.hp-search-range{min-width:0}
+.hp-search-range .hamlet-date-range__label{font-size:11px;margin-bottom:5px}
+.hp-search-range .hamlet-date-range__trigger{min-height:56px}
+.hp-search-dates-guests>.hp-field{min-width:0}
+.hp-search-dates-guests>.hp-field>span{display:block;margin-bottom:5px;font-size:11px}
+.hp-search-dates-guests .cloth-select__trigger{min-height:56px}
+.hp-search-form-inline .hp-search-dates-guests{grid-column:2 / 5}
+.hp-search-form-sheet .hp-search-dates-guests{margin-top:0}
+@media(max-width:420px){.hp-search-dates-guests{grid-template-columns:minmax(0,1.55fr) minmax(100px,1fr);gap:7px}.hp-search-range .hamlet-date-range__values{gap:5px}.hp-search-range .hamlet-date-range__values b{font-size:11px}.hp-search-range .hamlet-date-range__trigger{padding-inline:8px}}
