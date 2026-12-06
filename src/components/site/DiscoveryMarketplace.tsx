@@ -875,6 +875,12 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
     : '/stays';
 
 
+  const facts = [
+    typeof stay.bedrooms === 'number' && stay.bedrooms > 0 ? { label: `Bed: ${stay.bedrooms}`, icon: BedDouble } : null,
+    typeof stay.bathrooms === 'number' && stay.bathrooms > 0 ? { label: `Baths: ${stay.bathrooms}`, icon: Bath } : null,
+    typeof stay.max_guests === 'number' && stay.max_guests > 0 ? { label: `Guests: ${stay.max_guests}`, icon: Users } : null,
+  ].filter((item): item is {label:string;icon:typeof BedDouble} => item !== null);
+
   return (
     <article className="pin-property-card">
       <Link href={detailHref} className="pin-property-card-link" aria-label={`View ${stay.title || 'shortlet apartment'} in ${location || 'Nigeria'}`}>
@@ -882,23 +888,24 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
           {image ? (
             <img className="pin-property-cover" src={image} alt={`${stay.title || 'Shortlet apartment'} in ${location || 'Nigeria'}`} loading="lazy" decoding="async" />
           ) : (
-            <span className="pin-property-empty">Property photos coming soon</span>
+            <span className="pin-property-empty">Property photo coming soon</span>
           )}
-        </div>
-        <div className="pin-property-summary">
-          <h3 className="pin-property-summary-title">{stay.title || 'Shortlet apartment'}</h3>
-          <div className="pin-property-summary-meta">
-            <span className="pin-property-summary-location">{location || 'Lagos'}</span>
-            <span className="pin-property-summary-price">{guestNightlyNgn !== null
-              ? <StayNightlyPrice guestNightlyNgn={guestNightlyNgn} />
-              : 'Price on request'}</span>
+          <span className="pin-property-status">HAMLET stay</span>
+          <div className="pin-property-overlay">
+            <div className="pin-property-title-price">
+              <h3>{stay.title || 'Shortlet apartment'}</h3>
+              <span className="pin-property-price">{guestNightlyNgn !== null ? <StayNightlyPrice guestNightlyNgn={guestNightlyNgn} /> : 'Price on request'}</span>
+            </div>
+            <p className="pin-property-address">{location || 'Lagos'}</p>
+            <div className="pin-property-divider" />
+            <div className="pin-property-facts">
+              {facts.map(({label,icon:Icon}) => <span key={label}><Icon size={15} strokeWidth={1.7}/>{label}</span>)}
+            </div>
           </div>
         </div>
       </Link>
     </article>
   );
-}
-
 function sanitisePrice(value: string) {
   return value.replace(/[^\d]/g, '').slice(0, 10);
 }
