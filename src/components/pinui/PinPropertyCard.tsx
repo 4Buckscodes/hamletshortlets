@@ -1,8 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, BadgeCheck, CheckCircle2, BedDouble, Bath, Users } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowRight, BadgeCheck, CheckCircle2, BedDouble, Bath, Users } from 'lucide-react';
 import type { PublicStayRecord } from '@/lib/next-supabase';
 import { getStayTrustStatus } from '@/lib/discovery';
 import { stayPath } from '@/lib/stayRoutes';
@@ -17,11 +16,7 @@ export function PinPropertyCard({
   photoCount?: number;
   querySuffix?: string;
 }) {
-  const photos = (stay.image_urls ?? []).map(url => url.trim()).filter(Boolean);
-  const [activePhoto, setActivePhoto] = useState(0);
-  const image = photos[activePhoto] ?? photos[0] ?? '';
-  const totalPhotos = Math.max(photoCount ?? 0, photos.length);
-  const hasGallery = photos.length > 1;
+  const image = (stay.image_urls ?? []).map(url => url.trim()).find(Boolean) ?? '';
   const trust = getStayTrustStatus(stay);
   const location = (stay.area || '').trim() || 'Location pending';
   const href = `${stayPath(stay)}${querySuffix}`;
@@ -42,17 +37,9 @@ export function PinPropertyCard({
           {trust.verified ? <BadgeCheck size={14} aria-hidden="true" /> : <CheckCircle2 size={14} aria-hidden="true" />}
           {trust.badge}
         </span>
-        {totalPhotos > 1 ? <span className="pin-property-photo-count">{totalPhotos} photos</span> : null}
-        {hasGallery ? (
-          <div className="pin-property-gallery-controls" aria-label="Property photo gallery">
-            <button type="button" aria-label="Previous property photo" onClick={() => setActivePhoto(current => (current - 1 + photos.length) % photos.length)}><ArrowLeft size={14} aria-hidden="true" /></button>
-            {photos.map((photo, index) => <button key={`${photo}-${index}`} type="button" className="pin-property-gallery-dot" aria-label={`Show photo ${index + 1}`} aria-pressed={activePhoto === index} onClick={() => setActivePhoto(index)} />)}
-            <button type="button" aria-label="Next property photo" onClick={() => setActivePhoto(current => (current + 1) % photos.length)}><ArrowRight size={14} aria-hidden="true" /></button>
-          </div>
-        ) : null}
         <div className="pin-property-overlay">
-          <p className="pin-property-location">{location}</p>
           <h3>{stay.title}</h3>
+          <p className="pin-property-location">{location}</p>
           <div className="pin-property-facts">
             {typeof stay.bedrooms === 'number' && stay.bedrooms > 0 ? <span><BedDouble size={15} /> {stay.bedrooms} {stay.bedrooms === 1 ? 'bed' : 'beds'}</span> : null}
             {typeof stay.bathrooms === 'number' && stay.bathrooms > 0 ? <span><Bath size={15} /> {stay.bathrooms} {stay.bathrooms === 1 ? 'bath' : 'baths'}</span> : null}
