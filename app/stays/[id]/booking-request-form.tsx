@@ -13,6 +13,7 @@ import {
   readVisitorSessionKey,
 } from '@/lib/share-engine';
 import { FocusedDrawer, FormField } from '@/components/forms/ProgressiveFormPrimitives';
+import DateRangeField from '@/components/pinui/DateRangeField';
 
 type Props = {
   propertyId: string;
@@ -337,53 +338,21 @@ export default function BookingRequestForm({
 
     return (
       <form onSubmit={handleStepSubmit} className="hm-booking-form" noValidate>
-        <div className="hm-booking-dates">
-          <FormField label="Check-in">
-            {fieldProps => (
-              <span className="hm-date-wrap" data-empty={checkIn ? 'false' : 'true'}>
-                <input
-                  {...fieldProps}
-                  aria-invalid={dateError || undefined}
-                  aria-describedby={dateError && error ? `booking-error-${variant}` : fieldProps['aria-describedby']}
-                  required
-                  type="date"
-                  min={minCheckIn}
-                  value={checkIn}
-                  onChange={e => {
-                    const next = e.target.value;
-                    setCheckIn(next);
-                    if (next && (!checkOut || checkOut <= next)) setCheckOut(addDays(next, 1));
-                    setError('');
-                    setDateError(false);
-                  }}
-                  className="hm-input"
-                />
-                <span className="hm-date-ph" aria-hidden="true">Add date</span>
-              </span>
-            )}
-          </FormField>
-          <FormField label="Check-out">
-            {fieldProps => (
-              <span className="hm-date-wrap" data-empty={checkOut ? 'false' : 'true'}>
-                <input
-                  {...fieldProps}
-                  aria-invalid={dateError || undefined}
-                  aria-describedby={dateError && error ? `booking-error-${variant}` : fieldProps['aria-describedby']}
-                  required
-                  type="date"
-                  min={checkIn ? addDays(checkIn, 1) : addDays(minCheckIn, 1)}
-                  value={checkOut}
-                  onChange={e => {
-                    setCheckOut(e.target.value);
-                    setError('');
-                    setDateError(false);
-                  }}
-                  className="hm-input"
-                />
-                <span className="hm-date-ph" aria-hidden="true">Add date</span>
-              </span>
-            )}
-          </FormField>
+        <div className="hm-booking-date-range" aria-invalid={dateError || undefined}>
+          <DateRangeField
+            start={checkIn}
+            end={checkOut}
+            minDate={minCheckIn}
+            onChange={(start, end) => {
+              setCheckIn(start);
+              setCheckOut(end);
+              setError('');
+              setDateError(false);
+            }}
+          />
+          <input type="hidden" name="checkIn" value={checkIn} />
+          <input type="hidden" name="checkOut" value={checkOut} />
+          {nights > 0 ? <p className="hm-booking-date-summary">{nights} {nights === 1 ? 'night' : 'nights'} selected</p> : <p className="hm-booking-date-summary">Choose check-in, then check-out</p>}
         </div>
 
         <FormField label="Guests">
