@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, BadgeCheck, CheckCircle2, BedDouble, Bath, Users } from 'lucide-react';
+import { BadgeCheck, CheckCircle2, BedDouble, Bath, Users } from 'lucide-react';
 import type { PublicStayRecord } from '@/lib/next-supabase';
 import { getStayTrustStatus } from '@/lib/discovery';
 import { stayPath } from '@/lib/stayRoutes';
@@ -42,12 +42,8 @@ export function PinPropertyCard({
             {typeof stay.capacity === 'number' && stay.capacity > 0 ? <span><Users size={15} /> {stay.capacity} guests</span> : null}
           </div>
           <div className="pin-property-footer">
-            <div className="pin-property-price"><StayNightlyPrice guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)} withFeesNote /></div>
-            <Link href={href} className="pin-property-reserve">Reserve Now <ArrowRight size={16} /></Link>
+            <div className="pin-property-price"><StayNightlyPrice guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)} /></div>
           </div>
-          <p className="pin-property-booking-note">
-            {stay.first_available_date ? `From ${stay.first_available_date} · dates confirmed by partner` : 'Request to book · partner confirms dates'}
-          </p>
         </div>
       </div>
     </article>
