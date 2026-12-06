@@ -15,15 +15,12 @@ export function PinPropertyCard({
   photoCount?: number;
 }) {
   const image = (stay.image_urls ?? []).map(url => url.trim()).find(Boolean) ?? '';
-  const location = (stay.public_address || stay.area || '').trim() || 'Location pending';
+  const rawLocation = (stay.area || stay.public_address || '').trim();
+  const locationParts = rawLocation.split(',').map(part => part.trim()).filter(Boolean);
+  const location = (locationParts.find(part => /maryland|lekki|ikate|ikoyi|yaba|ikeja|ajah|gbagada|victoria island|shomolu|surulere|magodo/i.test(part)) || locationParts[0] || 'Lagos').replace(/^Mende\\s+/i, '');
   const href = `${stayPath(stay)}${querySuffix}`;
 
-  const facts = [
-    typeof stay.bedrooms === 'number' && stay.bedrooms > 0 ? `${stay.bedrooms} bed${stay.bedrooms === 1 ? '' : 's'}` : null,
-    typeof stay.bathrooms === 'number' && stay.bathrooms > 0 ? `${stay.bathrooms} bath${stay.bathrooms === 1 ? '' : 's'}` : null,
-    typeof stay.capacity === 'number' && stay.capacity > 0 ? `${stay.capacity} guests` : null,
-  ].filter(Boolean).join(' · ');
-  
+
   return (
     <article className="pin-property-card">
       <Link href={href} className="pin-property-card-link" aria-label={`View ${stay.title} in ${location}`}>
@@ -36,11 +33,10 @@ export function PinPropertyCard({
         </div>
         <div className="pin-property-summary">
           <h3 className="pin-property-summary-title">{stay.title}</h3>
-          <p className="pin-property-summary-meta">
-            <span>{location}</span>
-            {facts ? <span> · {facts}</span> : null}
+          <div className="pin-property-summary-meta">
+            <span className="pin-property-summary-location">{location}</span>
             <span className="pin-property-summary-price"><StayNightlyPrice guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)} /></span>
-          </p>
+          </div>
         </div>
       </Link>
     </article>
