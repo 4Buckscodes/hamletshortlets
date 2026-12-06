@@ -908,6 +908,8 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
       </Link>
     </article>
   );
+}
+
 function sanitisePrice(value: string) {
   return value.replace(/[^\d]/g, '').slice(0, 10);
 }
