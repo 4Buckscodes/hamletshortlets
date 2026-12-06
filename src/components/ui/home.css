@@ -113,6 +113,9 @@
 .hp-stays > .hl-card:first-child .hl-photo { aspect-ratio: 16 / 10; }
 @media (max-width: 1023px) { .hp-stays { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hp-stays > .hl-card:first-child { grid-column: 1 / -1; } }
 @media (max-width: 640px) { .hp-stays { grid-template-columns: 1fr; } }
+.hp-more-stays { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: clamp(32px, 5vw, 56px); text-align: center; }
+.hp-more-stays p { margin: 0; color: var(--hm-muted); font-size: 15px; }
+.hp-more-stays .hm-btn, .hp-more-stays button { min-width: 190px; justify-content: center; }
 .hp-empty { display: flex; max-width: 640px; flex-direction: column; gap: 14px; padding-block: 28px; border-top: 1px solid var(--hm-text); }
 .hp-empty-title { margin: 0; font-family: var(--hm-serif); font-size: 26px; font-weight: 450; }
 
