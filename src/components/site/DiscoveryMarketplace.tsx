@@ -22,7 +22,6 @@ import {
 import {
   ISLAND_AND_LEKKI_AREAS,
   MAINLAND_AREAS,
-  isMainlandArea,
 } from '@/lib/areas';
 import {
   ACCOMMODATION_TYPE_OPTIONS,
@@ -32,7 +31,6 @@ import {
   DISCOVERY_SORT_OPTIONS,
   buildDiscoverySearchParams,
   filterAndSortApprovedStays,
-  formatAccommodationLabel,
   getActiveFilterBadges,
   validatePriceRange,
   validateStayDates,
@@ -47,7 +45,7 @@ import {
   FocusedDrawer,
   StepperCounter,
 } from '@/components/forms/ProgressiveFormPrimitives';
-import { Button, Card, Chip, ChipRow, SectionHeader, StayCard, StayGrid } from '@/components/ui';
+import { Button, Card, Chip, ChipRow, SectionHeader, StayGrid } from '@/components/ui';
 import SearchCard from '@/components/pinui/SearchCard';
 import DateRangeField from '@/components/pinui/DateRangeField';
 import ClothSelect from '@/components/pinui/ClothSelect';
