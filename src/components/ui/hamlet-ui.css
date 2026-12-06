@@ -1089,3 +1089,42 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
 .hm-strip-search .hm-search-compact-row{grid-column:2 / 5}
 .hm-strip-search .hm-search-field .psearch__body{z-index:90}
 @media(max-width:760px){.hm-strip-search{gap:9px}.hm-search-compact-row{gap:6px}.hm-search-compact-row .hm-search-field{padding:7px 5px}.hm-search-compact-row .hamlet-calendar-field__label,.hm-search-compact-row .hm-field-label{font-size:10px}.hm-search-compact-row .hamlet-calendar-field__trigger,.hm-search-compact-row .cloth-select__trigger{padding-inline:4px}.hm-search-compact-row .hamlet-calendar-field__trigger span,.hm-search-compact-row .cloth-select__trigger span{font-size:11px}}
+
+
+/* HAMLET single-field date range picker and refined booking form. */
+.hamlet-date-range{position:relative;width:100%;min-width:0;z-index:8}
+.hamlet-date-range__label{display:block;margin:0 0 8px;color:var(--hm-text);font-size:14px;font-weight:650}
+.hamlet-date-range__trigger{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 14px;border:1px solid var(--hm-line);border-radius:14px;background:var(--hm-surface);color:var(--hm-text);text-align:left}
+.hamlet-date-range__trigger>svg:first-child{flex:none;color:var(--hm-accent)}
+.hamlet-date-range__trigger>svg:last-child{flex:none;margin-left:auto;color:var(--hm-muted)}
+.hamlet-date-range__values{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;flex:1;min-width:0}
+.hamlet-date-range__values span{display:grid;gap:3px;min-width:0}
+.hamlet-date-range__values small{color:var(--hm-muted);font-size:11px;font-weight:600}
+.hamlet-date-range__values b{overflow:hidden;font-size:14px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
+.hamlet-date-range__values i{color:var(--hm-muted);font-style:normal}
+.hamlet-date-range__popover{position:absolute;top:calc(100% + 9px);left:0;z-index:100;width:min(390px,calc(100vw - 44px));padding:16px;border:1px solid var(--hm-line);border-radius:18px;background:var(--hm-surface);box-shadow:0 22px 55px -24px rgba(10,20,35,.35)}
+.hamlet-date-range__instructions{margin-bottom:12px;color:var(--hm-accent);font-size:12px;font-weight:700}
+.hamlet-date-range__popover header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.hamlet-date-range__popover header b{font-size:15px}
+.hamlet-date-range__popover header button{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:var(--hm-page);color:var(--hm-text)}
+.hamlet-date-range__popover header button:disabled{opacity:.35}
+.hamlet-date-range__week,.hamlet-date-range__grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.hamlet-date-range__week{margin-bottom:6px;color:var(--hm-muted);font-size:10px;font-weight:700}
+.hamlet-date-range__grid{row-gap:4px}
+.hamlet-date-range__grid>span,.hamlet-date-range__grid>button{display:grid;place-items:center;min-width:0;height:40px}
+.hamlet-date-range__grid>button{border:0;border-radius:0;background:transparent;color:var(--hm-text);font:inherit;font-size:13px}
+.hamlet-date-range__grid>button[data-range]{background:color-mix(in srgb,var(--hm-accent) 13%,transparent);color:var(--hm-text)}
+.hamlet-date-range__grid>button[data-start],.hamlet-date-range__grid>button[data-end]{border-radius:50%;background:var(--hm-accent);color:white;font-weight:750}
+.hamlet-date-range__grid>button:disabled{opacity:.25;cursor:not-allowed}
+.hamlet-date-range__popover footer{display:flex;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--hm-line)}
+.hamlet-date-range__popover footer button{padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--hm-text);font:inherit;font-size:13px;font-weight:650}
+.hamlet-date-range__popover footer .hamlet-date-range__done{background:var(--hm-ink);color:white}
+.hm-booking-date-range{display:grid;gap:4px}
+.hm-booking-date-summary{margin:0;color:var(--hm-muted);font-size:12px}
+.hm-booking-form{gap:18px}
+.hm-booking-form .hm-field-label{margin-bottom:7px;font-size:13px;font-weight:650}
+.hm-booking-form .hm-input{min-height:50px;border-radius:12px;background:var(--hm-surface);font-size:15px}
+.hm-booking-form textarea.hm-input{min-height:104px;padding:13px 14px;line-height:1.5}
+.hm-booking-form .hm-booking-breakdown{gap:12px;padding:17px;border:1px solid var(--hm-line-soft);border-radius:14px}
+.hm-booking-form>.hm-btn{min-height:54px;border-radius:13px;font-size:15px;font-weight:700}
+@media(max-width:480px){.hamlet-date-range__trigger{min-height:64px;padding:10px}.hamlet-date-range__values{gap:7px}.hamlet-date-range__values b{font-size:12px}.hamlet-date-range__popover{left:50%;transform:translateX(-50%);width:min(370px,calc(100vw - 28px));padding:13px}.hamlet-date-range__grid>span,.hamlet-date-range__grid>button{height:38px}}
