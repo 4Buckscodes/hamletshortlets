@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { PublicStayRecord } from '@/lib/next-supabase';
 import { stayPath } from '@/lib/stayRoutes';
 import { StayNightlyPrice } from '@/components/site/SiteShell';
+import { BedDouble, Bath, Users } from 'lucide-react';
 
 export function PinPropertyCard({
   stay,
@@ -19,6 +20,11 @@ export function PinPropertyCard({
   const locationParts = rawLocation.split(',').map(part => part.trim()).filter(Boolean);
   const location = (locationParts.find(part => /maryland|lekki|ikate|ikoyi|yaba|ikeja|ajah|gbagada|victoria island|shomolu|surulere|magodo/i.test(part)) || locationParts[0] || 'Lagos').replace(/^Mende\\s+/i, '');
   const href = `${stayPath(stay)}${querySuffix}`;
+  const facts = [
+    typeof stay.bedrooms === 'number' && stay.bedrooms > 0 ? { label: `Bed: ${stay.bedrooms}`, icon: BedDouble } : null,
+    typeof stay.bathrooms === 'number' && stay.bathrooms > 0 ? { label: `Baths: ${stay.bathrooms}`, icon: Bath } : null,
+    typeof stay.capacity === 'number' && stay.capacity > 0 ? { label: `Guests: ${stay.capacity}`, icon: Users } : null,
+  ].filter((item): item is {label:string;icon:typeof BedDouble} => item !== null);
 
 
   return (
@@ -28,17 +34,22 @@ export function PinPropertyCard({
           {image ? (
             <img className="pin-property-cover" src={image} alt={`${stay.title} in ${location}`} loading="lazy" decoding="async" />
           ) : (
-            <span className="pin-property-empty">Property photos coming soon</span>
+            <span className="pin-property-empty">Property photo coming soon</span>
           )}
-        </div>
-        <div className="pin-property-summary">
-          <h3 className="pin-property-summary-title">{stay.title}</h3>
-          <div className="pin-property-summary-meta">
-            <span className="pin-property-summary-location">{location}</span>
-            <span className="pin-property-summary-price"><StayNightlyPrice guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)} /></span>
+          <span className="pin-property-status">HAMLET stay</span>
+          <div className="pin-property-overlay">
+            <div className="pin-property-title-price">
+              <h3>{stay.title}</h3>
+              <span className="pin-property-price"><StayNightlyPrice guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)} /></span>
+            </div>
+            <p className="pin-property-address">{location}</p>
+            <div className="pin-property-divider" />
+            <div className="pin-property-facts">
+              {facts.map(({label,icon:Icon}) => <span key={label}><Icon size={15} strokeWidth={1.7}/>{label}</span>)}
+            </div>
           </div>
         </div>
       </Link>
     </article>
-  );
+  );;
 }
