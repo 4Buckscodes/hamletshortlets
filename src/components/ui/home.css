@@ -108,11 +108,8 @@
 @media (max-width: 760px) { .hp-head { flex-direction: column; align-items: flex-start; gap: 14px; } }
 
 /* Live stays: the newest listing leads, the rest follow in a plain grid. */
-.hp-stays { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 4vw, 56px) clamp(20px, 2.4vw, 36px); }
-.hp-stays > .hl-card:first-child { grid-column: span 2; }
-.hp-stays > .hl-card:first-child .hl-photo { aspect-ratio: 16 / 10; }
-@media (max-width: 1023px) { .hp-stays { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hp-stays > .hl-card:first-child { grid-column: 1 / -1; } }
-@media (max-width: 640px) { .hp-stays { grid-template-columns: 1fr; } }
+.hp-stays { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 36px); align-items: stretch; }
+@media (max-width: 640px) { .hp-stays { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
 @media (max-width: 760px) { .hp-section { padding-block: 68px; } .hp-search { padding-block: 48px; } .hp-hero-grid { gap: 36px; padding-block: 44px 60px; } }
 .hp-more-stays { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: clamp(32px, 5vw, 56px); text-align: center; }
 .hp-more-stays p { margin: 0; color: var(--hm-muted); font-size: 15px; }
