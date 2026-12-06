@@ -39,15 +39,11 @@ describe('PinPropertyCard', () => {
     expect(html).toContain('href="/stays/ocean-view-apartment"');
   });
 
-  it('directs guests to the detail page for the full gallery when only a cover photo is supplied', () => {
-    const html = render(
-      <PinPropertyCard
-        stay={{ ...stay, image_urls: ['/images/prop/exterior-1.jpg'] }}
-        photoCount={8}
-      />,
-    );
-    expect(html).toContain('View all 8 photos');
-    expect(html).toContain('View all 8 photos of Ocean-view 2-bed apartment in Lekki Phase 1');
+  it('keeps the preview to one cover image and links guests to the full gallery on the detail page', () => {
+    const html = render(<PinPropertyCard stay={{ ...stay, image_urls: ['/images/prop/exterior-1.jpg'] }} />);
+    expect(html).toContain('href="/stays/ocean-view-apartment"');
+    expect(html).toContain('View Ocean-view 2-bed apartment in Lekki Phase 1');
+    expect(html).not.toContain('View all 8 photos');
     expect(html).not.toContain('Next property photo');
   });
 
@@ -68,12 +64,11 @@ describe('PinPropertyCard', () => {
     expect(html).toContain('Verified by HAMLET');
   });
 
-  it('offers accessible gallery controls when more than one photo is available', () => {
-    const html = render(<PinPropertyCard stay={stay} photoCount={2} />);
-    expect(html).toContain('Previous property photo');
-    expect(html).toContain('Next property photo');
-    expect(html).toContain('Show photo 1');
-    expect(html).toContain('Show photo 2');
+  it('does not render photo navigation controls in the preview card', () => {
+    const html = render(<PinPropertyCard stay={stay} />);
+    expect(html).not.toContain('Previous property photo');
+    expect(html).not.toContain('Next property photo');
+    expect(html).not.toContain('Show photo 1');
   });
 
   it('does not invent unavailable property specifications', () => {
