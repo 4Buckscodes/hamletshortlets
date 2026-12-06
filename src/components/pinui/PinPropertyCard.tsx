@@ -18,7 +18,7 @@ export function PinPropertyCard({
 }) {
   const image = (stay.image_urls ?? []).map(url => url.trim()).find(Boolean) ?? '';
   const trust = getStayTrustStatus(stay);
-  const location = (stay.area || '').trim() || 'Location pending';
+  const location = (stay.public_address || stay.area || '').trim() || 'Location pending';
   const href = `${stayPath(stay)}${querySuffix}`;
 
   return (
@@ -33,13 +33,10 @@ export function PinPropertyCard({
           )}
         </Link>
         <span className="pin-property-shade" aria-hidden="true" />
-        <span className="pin-property-trust">
-          {trust.verified ? <BadgeCheck size={14} aria-hidden="true" /> : <CheckCircle2 size={14} aria-hidden="true" />}
-          {trust.badge}
-        </span>
         <div className="pin-property-overlay">
           <h3>{stay.title}</h3>
           <p className="pin-property-location">{location}</p>
+          <span className="pin-property-trust">{trust.verified ? <BadgeCheck size={13} aria-hidden="true" /> : <CheckCircle2 size={13} aria-hidden="true" />}{trust.badge}</span>
           <div className="pin-property-facts">
             {typeof stay.bedrooms === 'number' && stay.bedrooms > 0 ? <span><BedDouble size={15} /> {stay.bedrooms} {stay.bedrooms === 1 ? 'bed' : 'beds'}</span> : null}
             {typeof stay.bathrooms === 'number' && stay.bathrooms > 0 ? <span><Bath size={15} /> {stay.bathrooms} {stay.bathrooms === 1 ? 'bath' : 'baths'}</span> : null}
