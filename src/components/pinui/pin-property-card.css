@@ -89,3 +89,21 @@
 .pin-property-card-link .pin-property-overlay{pointer-events:none}
 .pin-property-card-link .pin-property-reserve{pointer-events:none}
 @media(max-width:640px){.pin-property-media,.pin-property-card-link .pin-property-media{min-height:390px;aspect-ratio:4/5;border-radius:16px}.pin-property-overlay,.pin-property-card-link .pin-property-overlay{padding:26px 14px 15px}.pin-property-overlay h3{font-size:21px;line-height:1.12}.pin-property-location{font-size:12px}.pin-property-facts{gap:6px 10px;margin-top:10px;font-size:11px}.pin-property-footer,.pin-property-card-link .pin-property-footer{flex-direction:row;align-items:center;gap:8px;margin-top:13px}.pin-property-price{min-height:42px;padding:6px 11px}.pin-property-price .hm-money{font-size:16px!important}.pin-property-reserve,.pin-property-card-link .pin-property-reserve{width:auto;min-height:42px;flex:1;padding-inline:10px;font-size:12px}.pin-property-booking-note{font-size:9px}}
+
+/* Homepage two-up listing previews: compact cards, including narrow mobile screens. */
+.hp-stays>.pin-property-card:first-child,.hp-stays>.pin-property-card:first-child .pin-property-media{grid-column:auto;aspect-ratio:4/5;min-height:0}
+.hp-stays .pin-property-media,.hp-stays .pin-property-card-link .pin-property-media{min-height:0;aspect-ratio:4/5;border-radius:14px}
+.hp-stays .pin-property-overlay,.hp-stays .pin-property-card-link .pin-property-overlay{padding:18px 13px 13px}
+.hp-stays .pin-property-overlay h3{font-size:clamp(17px,1.7vw,23px);line-height:1.12}
+.hp-stays .pin-property-location{font-size:11px;margin-top:5px}
+.hp-stays .pin-property-trust{font-size:9px;padding:4px 7px;margin-top:7px}
+.hp-stays .pin-property-facts,.hp-stays .pin-property-card-link .pin-property-facts{gap:5px 9px;margin-top:9px;font-size:10px}
+.hp-stays .pin-property-facts svg{width:12px;height:12px}
+.hp-stays .pin-property-footer,.hp-stays .pin-property-card-link .pin-property-footer{gap:7px;margin-top:10px;flex-direction:column;align-items:stretch}
+.hp-stays .pin-property-price{min-height:0;padding:6px 9px;align-items:flex-start}
+.hp-stays .pin-property-price .hm-money{font-size:15px!important}
+.hp-stays .pin-property-price>span>span,.hp-stays .pin-property-price .hm-naira-ref{font-size:9px}
+.hp-stays .pin-property-reserve,.hp-stays .pin-property-card-link .pin-property-reserve{width:100%;min-height:36px;padding-inline:8px;font-size:11px;gap:5px}
+.hp-stays .pin-property-reserve svg{width:13px;height:13px}
+.hp-stays .pin-property-booking-note{display:none}
+@media(max-width:640px){.hp-stays .pin-property-overlay,.hp-stays .pin-property-card-link .pin-property-overlay{padding:15px 10px 10px}.hp-stays .pin-property-overlay h3{font-size:16px}.hp-stays .pin-property-location{font-size:10px}.hp-stays .pin-property-trust{font-size:8px;padding:3px 6px}.hp-stays .pin-property-facts,.hp-stays .pin-property-card-link .pin-property-facts{font-size:9px;gap:4px 7px}.hp-stays .pin-property-price .hm-money{font-size:13px!important}.hp-stays .pin-property-reserve,.hp-stays .pin-property-card-link .pin-property-reserve{font-size:10px;min-height:34px}}
