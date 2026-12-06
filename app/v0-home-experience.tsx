@@ -4,32 +4,23 @@ import Link from 'next/link';
 import { Search, ShieldCheck } from 'lucide-react';
 import { FocusedDrawer } from '@/components/forms/ProgressiveFormPrimitives';
 import type { PublicStayRecord } from '@/lib/next-supabase';
-import { StayListingCard } from '@/components/site/SiteShell';
+// StayListingCard remains available for legacy routes; the homepage now uses the Pin UI-inspired card.
+import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
 import { RayPropStayCard, type RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
 import { LAGOS_AREAS } from '@/lib/areas';
-import { DateInput } from '@/components/ui/DateInput';
+import SearchCard from '@/components/pinui/SearchCard';
+import DateRangeField from '@/components/pinui/DateRangeField';
+import ClothSelect from '@/components/pinui/ClothSelect';
 import { lagosIsoDateOffset } from '@/lib/pricing';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { m } from '@/components/ui/motion';
 
-function addDaysIso(iso: string, days: number) {
-  const date = new Date(`${iso}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
-
 const destinations = [
   { name: 'Island energy', area: 'Lekki, Ikoyi, Victoria Island', image: '/images/prop/penthouse.jpg', href: '/stays?side=island', note: 'Waterfront towers, restaurants and the business district close by.' },
   { name: 'Mainland rhythm', area: 'Yaba, Ikeja, Surulere', image: '/images/prop/duplex.jpg', href: '/stays?area=Lagos+Mainland', note: 'Lively streets, easy access to the airport and the city\'s culture.' },
   { name: 'A little hideaway', area: 'Find your own corner of Lagos', image: '/images/prop/bed-1.jpg', href: '/stays', note: 'Browse everything that is live and pick what suits the trip.' },
-];
-
-const promises = [
-  { title: 'Clear details before you request', body: 'Review the listing information, amenities and location before sending a request.' },
-  { title: 'Prices with fees included', body: 'Our service fee is already in the nightly price. Cleaning and the refundable deposit are shown separately before you request.' },
-  { title: 'Nothing to pay until accepted', body: 'Request first. Pay only once the partner says yes.' },
 ];
 
 const EASE = [0.2, 0.7, 0.2, 1] as const;
@@ -80,7 +71,7 @@ function useHeroDepth(root: React.RefObject<HTMLElement | null>) {
   }, [root]);
 }
 
-export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { featuredStays: { stay: PublicStayRecord; photoCount: number }[]; rayPropStays?: RayPropListingSummary[] }) {
+export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { featuredStays: { stay: PublicStayRecord }[]; rayPropStays?: RayPropListingSummary[] }) {
   const featured = featuredStays;
   const today = lagosIsoDateOffset(0);
   const [checkIn, setCheckIn] = useState('');
@@ -94,10 +85,11 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   const pillDates = checkIn && checkOut ? `${shortDate(checkIn)} – ${shortDate(checkOut)}` : 'Add dates';
   const searchForm = (variant: 'inline' | 'sheet') => (
     <form action="/stays" method="get" className={`hp-search-form hp-search-form-${variant}`} role="search" aria-label="Search Lagos shortlets">
-      <label className="hp-field hp-field-wide"><span>Destination</span><input name="area" type="text" list={`hamlet-destinations-${variant}`} placeholder="Lekki, Ikoyi, Yaba…" aria-label="Enter a Lagos area" value={area} onChange={event => setArea(event.target.value)} autoComplete="off" /><datalist id={`hamlet-destinations-${variant}`}>{LAGOS_AREAS.map(name => <option key={name} value={name} />)}</datalist></label>
-      <label className="hp-field"><span>Check in</span><DateInput name="checkIn" aria-label="Check-in date" min={today} defaultValue={checkIn} onChange={event => { setCheckIn(event.target.value); setCheckOut(''); }} /></label>
-      <label className="hp-field"><span>Check out</span><DateInput key={checkIn || 'none'} name="checkOut" aria-label="Check-out date" min={checkIn ? addDaysIso(checkIn, 1) : addDaysIso(today, 1)} max={checkIn ? addDaysIso(checkIn, 60) : undefined} defaultValue={checkOut} onChange={event => setCheckOut(event.target.value)} /></label>
-      <label className="hp-field"><span>Guests</span><select name="guests" value={guests} onChange={event => setGuests(event.target.value)} aria-label="Number of guests">{[1,2,3,4,5,6,7,8,9,10].map(count => <option key={count} value={count}>{count} {count===1?'guest':'guests'}</option>)}</select></label>
+      <div className="hp-field hp-field-wide"><span>Destination</span><SearchCard theme="light" corner={18} rows={4} value={area} onChange={setArea} suggestions={LAGOS_AREAS} placeholder="Lekki, Ikoyi, Yaba…" /><input type="hidden" name="area" value={area} /></div>
+      <div className="hp-search-dates-guests">
+        <div className="hp-search-range"><DateRangeField start={checkIn} end={checkOut} minDate={today} onChange={(start,end) => { setCheckIn(start); setCheckOut(end); }} /><input type="hidden" name="checkIn" value={checkIn} /><input type="hidden" name="checkOut" value={checkOut} /></div>
+        <div className="hp-field"><span>Guests</span><ClothSelect name="guests" value={guests} onChange={setGuests} options={[1,2,3,4,5,6,7,8,9,10]} /></div>
+      </div>
       <Button type="submit" className="hp-search-submit">Find my stay</Button>
     </form>
   );
@@ -146,12 +138,16 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
           <div className="hp-head"><div><p className="hp-note">{featured.length || rayPropStays.length ? 'Real places, live listings' : 'Stays to explore'}</p><h2 className="hp-h2" id="live-title">Find somewhere that feels right.</h2></div><Link className="hm-link" href="/stays">View all stays</Link></div>
           {featured.length > 0 || rayPropStays.length > 0 ? (
             <div className="hp-stays">
-              {featured.map(({ stay, photoCount }) => <StayListingCard key={stay.id} stay={stay} photoCount={photoCount} />)}
-              {rayPropStays.slice(0, 6).map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />)}
+              {featured.map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />)}
+              {rayPropStays.slice(0, 8).map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />)}
             </div>
           ) : (
             <div className="hp-empty" data-hamlet-reveal><p className="hp-empty-title">New stays are on their way.</p><p className="hm-body">Browse by area to see what is currently available.</p><div className="hm-chip-row">{['Victoria Island','Lekki Phase 1','Ikoyi','Yaba','Ikeja GRA'].map(name => <Chip key={name} href={`/stays?area=${encodeURIComponent(name)}`}>{name}</Chip>)}</div></div>
           )}
+          <div className="hp-more-stays">
+            <p>Still looking? There are more places to discover.</p>
+            <Button href="/stays">Explore all stays <span aria-hidden="true">→</span></Button>
+          </div>
         </div>
       </section>
 
@@ -177,18 +173,6 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
         </div>
       </section>
 
-      <section className="hp-section hp-belief" aria-labelledby="belief-title">
-        <div className="hp-shell hp-belief-grid">
-          <div>
-            <h2 className="hp-h2" id="belief-title">Good stays. Zero guesswork.</h2>
-            <p className="hm-body">We put the real details up front, so you can spend less time second-guessing and more time getting excited about the trip.</p>
-            <div className="hp-actions"><Button href="/stays">Find a stay</Button><Link href="/how-it-works" className="hm-link">Here&apos;s how we make it easier</Link></div>
-          </div>
-          <dl className="hp-promises">
-            {promises.map(item => <div key={item.title} data-hamlet-reveal><dt>{item.title}</dt><dd>{item.body}</dd></div>)}
-          </dl>
-        </div>
-      </section>
     </div>
   );
 }

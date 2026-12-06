@@ -44,6 +44,9 @@ import {
   StepperCounter,
 } from '@/components/forms/ProgressiveFormPrimitives';
 import { Button, Card, Chip, ChipRow, SectionHeader, StayCard, StayGrid } from '@/components/ui';
+import SearchCard from '@/components/pinui/SearchCard';
+import DateRangeField from '@/components/pinui/DateRangeField';
+import ClothSelect from '@/components/pinui/ClothSelect';
 import { GuestInterestPanel } from './GuestInterestPanel';
 import { StayNightlyPrice } from './SiteShell';
 
@@ -444,36 +447,14 @@ export function DiscoveryMarketplace({
             </span>
           </button>
           <div className="hm-search hm-strip-search">
-            <label className="hm-search-field">
+            <div className="hm-search-field hm-pin-search-field">
               <span>Destination</span>
-              <select value={filters.area} onChange={e => updateFilters({ area: e.target.value, side: 'all' })} aria-label="Destination">
-                <AreaOptions />
-              </select>
-            </label>
-            <label className="hm-search-field">
-              <span>Check in</span>
-              <span className="hm-date-wrap" data-empty={filters.checkIn ? 'false' : 'true'}>
-                <input type="date" min={todayIso} value={filters.checkIn} onChange={e => updateFilters({ checkIn: e.target.value })} aria-label="Check-in date" />
-                <span className="hm-date-ph" aria-hidden="true">Add date</span>
-              </span>
-            </label>
-            <label className="hm-search-field">
-              <span>Check out</span>
-              <span className="hm-date-wrap" data-empty={filters.checkOut ? 'false' : 'true'}>
-                <input type="date" min={filters.checkIn || todayIso} value={filters.checkOut} onChange={e => updateFilters({ checkOut: e.target.value })} aria-label="Check-out date" />
-                <span className="hm-date-ph" aria-hidden="true">Add date</span>
-              </span>
-            </label>
-            <label className="hm-search-field">
-              <span>Guests</span>
-              <select value={String(filters.guests || 1)} onChange={e => updateFilters({ guests: Number(e.target.value) || 1 })} aria-label="Guests">
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20].map(count => (
-                  <option key={count} value={count}>
-                    {count} {count === 1 ? 'guest' : 'guests'}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <SearchCard theme="light" corner={16} rows={4} value={filters.area} onChange={area => updateFilters({ area, side: 'all' })} suggestions={DISCOVERY_NEIGHBOURHOODS.map(item => item.name)} placeholder="Search Lagos areas" />
+            </div>
+            <div className="hm-search-dates-guests">
+              <div className="hm-search-range"><DateRangeField start={filters.checkIn} end={filters.checkOut} minDate={todayIso} onChange={(checkIn,checkOut) => updateFilters({ checkIn, checkOut })} /></div>
+              <div className="hm-search-field"><span className="hm-field-label">Guests</span><ClothSelect value={filters.guests || 1} onChange={value => updateFilters({ guests: Number(value) || 1 })} options={[1,2,3,4,5,6,7,8,9,10,12,15,20]} /></div>
+            </div>
             <a
               href="#places-worth-staying-in"
               className="hm-btn hm-btn-primary"
@@ -880,32 +861,40 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
   const guestNightlyNgn = providerBaseNightlyNgn !== null
     ? Math.round(providerBaseNightlyNgn * (1 + HAMLET_DOMESTIC_MARKUP_RATE))
     : null;
-  const location = [stay.neighborhood, stay.city, stay.state].filter(Boolean).join(', ');
+  const location = (stay.neighborhood || stay.city || 'Lagos').trim();
   const listingId = stay.id || stay.unique_listing_id || '';
   const detailParams = new URLSearchParams();
   if (areaFilter) detailParams.set('area', areaFilter);
   if (bedroomFilter > 0) detailParams.set('bedrooms', String(bedroomFilter));
   if (stay.state) detailParams.set('state', stay.state);
   if (stay.city) detailParams.set('city', stay.city);
-  // Dates and guests chosen in the filters carry over to the stay page, like for HAMLET's own stays.
-  new URLSearchParams(tripParams.replace(/^\?/, '')).forEach((value, key) => detailParams.set(key, value));
+  new URLSearchParams(tripParams.replace(/^\\?/, '')).forEach((value, key) => detailParams.set(key, value));
   const detailHref = listingId
     ? `/stays/${encodeURIComponent(listingId)}${detailParams.size ? `?${detailParams.toString()}` : ''}`
     : '/stays';
 
+
   return (
-    <StayCard
-      href={detailHref}
-      imageSrc={image}
-      imageAlt={`${stay.title || 'Shortlet apartment'} in ${location || 'Nigeria'}`}
-      tag={location || 'Available stay'}
-      title={stay.title || 'Shortlet apartment'}
-      meta={[`${stay.bedrooms ?? '—'} bedrooms`, `${stay.bathrooms ?? '—'} bathrooms`, typeof stay.max_guests === 'number' ? `up to ${stay.max_guests} guests` : null].filter(Boolean).join(' · ')}
-      price={guestNightlyNgn !== null
-        ? <StayNightlyPrice guestNightlyNgn={guestNightlyNgn} withFeesNote />
-        : 'Price on request'}
-      priceSuffix=""
-    />
+    <article className="pin-property-card">
+      <Link href={detailHref} className="pin-property-card-link" aria-label={`View ${stay.title || 'shortlet apartment'} in ${location || 'Nigeria'}`}>
+        <div className="pin-property-media">
+          {image ? (
+            <img className="pin-property-cover" src={image} alt={`${stay.title || 'Shortlet apartment'} in ${location || 'Nigeria'}`} loading="lazy" decoding="async" />
+          ) : (
+            <span className="pin-property-empty">Property photos coming soon</span>
+          )}
+        </div>
+        <div className="pin-property-summary">
+          <h3 className="pin-property-summary-title">{stay.title || 'Shortlet apartment'}</h3>
+          <div className="pin-property-summary-meta">
+            <span className="pin-property-summary-location">{location || 'Lagos'}</span>
+            <span className="pin-property-summary-price">{guestNightlyNgn !== null
+              ? <StayNightlyPrice guestNightlyNgn={guestNightlyNgn} />
+              : 'Price on request'}</span>
+          </div>
+        </div>
+      </Link>
+    </article>
   );
 }
 

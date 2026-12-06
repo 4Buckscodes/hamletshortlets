@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { SiteHeader, SiteFooter, StayListingCard } from '@/components/site/SiteShell';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
+import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
 import { RayPropStayCard } from '@/components/site/DiscoveryMarketplace';
 import { getRayPropPublicListings } from '@/lib/rayprop-public';
 import { getPublicSupabase } from '@/lib/supabase-public';
@@ -59,7 +60,6 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
     description: `Shortlets in ${guide.name}, Lagos (${guide.subareas.replaceAll(' · ', ', ')}). ${guide.summary} Request a stay and pay only once the partner accepts.`.slice(0, 300),
     pathname: `/lagos/${guide.slug}`,
   });
-  // A page with no live stay yet is useful to visitors but too thin to ask search engines to index.
   const partnerStays = await getRayPropPublicListings({ city: guide.searchArea });
   return stays.length > 0 || partnerStays.length > 0 ? meta : { ...meta, robots: { index: false, follow: true } };
 }
@@ -125,7 +125,7 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
             </div>
             {stays.length > 0 || partnerStays.length > 0 ? (
               <div className="hp-stays">
-                {stays.map(stay => <StayListingCard key={stay.id} stay={stay} />)}
+                {stays.map(stay => <PinPropertyCard key={stay.id} stay={stay} />)}
                 {partnerStays.map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `listing-${index}`} stay={stay} areaFilter={guide.searchArea} />)}
               </div>
             ) : (

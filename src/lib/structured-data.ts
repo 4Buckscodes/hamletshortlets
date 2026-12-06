@@ -26,6 +26,7 @@ export const HAMLET_VERIFIED_CONTACT_EMAIL = 'hello@hamlet.rest';
 export const HAMLET_VERIFIED_SOCIAL_PROFILES: readonly string[] = [
   'https://www.instagram.com/hamletrest/',
   'https://www.tiktok.com/@hamlet.rest',
+  'https://x.com/hamlet_rest',
 ];
 
 export const HAMLET_BUSINESS_DESCRIPTION =

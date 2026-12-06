@@ -1,0 +1,394 @@
+/* Pin UI-inspired HAMLET property showcase card. Scoped to the new card only. */
+.pin-property-card { min-width: 0; }
+.pin-property-media { position: relative; min-height: 440px; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--hm-r-media); background: var(--hm-sand, #eae8e1); color: #fff; isolation: isolate; }
+.pin-property-image-link { position: absolute; inset: 0; display: block; }
+.pin-property-image-link img { display: block; width: 100%; height: 100%; object-fit: cover; filter: none; transition: transform 700ms cubic-bezier(.2,.72,.25,1); }
+.pin-property-card:hover .pin-property-image-link img { transform: scale(1.035); }
+.pin-property-empty { display: grid; width: 100%; height: 100%; place-items: center; color: var(--hm-muted); }
+.pin-property-shade { position: absolute; inset: 25% 0 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 0%, rgba(7,18,14,.12) 22%, rgba(7,18,14,.82) 100%); }
+.pin-property-trust { position: absolute; z-index: 2; top: 16px; left: 16px; display: inline-flex; align-items: center; gap: 7px; max-width: calc(100% - 32px); padding: 8px 12px; border: 1px solid rgba(255,255,255,.38); border-radius: 999px; background: rgba(8,24,18,.56); color: #fff; font-size: 12px; font-weight: 700; backdrop-filter: blur(12px); }
+.pin-property-gallery-controls { position: absolute; z-index: 3; top: 50%; left: 12px; right: 12px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; transform: translateY(-50%); }
+.pin-property-gallery-controls button { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid rgba(255,255,255,.45); border-radius: 50%; background: rgba(8,24,18,.42); color: #fff; cursor: pointer; pointer-events: auto; backdrop-filter: blur(10px); }
+.pin-property-gallery-controls span { padding: 5px 9px; border-radius: 999px; background: rgba(8,24,18,.46); color: #fff; font-size: 11px; font-weight: 700; backdrop-filter: blur(10px); }
+.pin-property-dots { position: absolute; z-index: 3; right: 0; bottom: 224px; left: 0; display: flex; justify-content: center; gap: 7px; pointer-events: none; }
+.pin-property-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.55); pointer-events: auto; cursor: pointer; }
+.pin-property-dots button[aria-current="true"] { width: 19px; border-radius: 99px; background: #fff; }
+.pin-property-photo-count { position: absolute; z-index: 3; right: 16px; top: 16px; padding: 7px 10px; border-radius: 999px; background: rgba(8,24,18,.55); color: #fff; font-size: 11px; font-weight: 700; }
+.pin-property-overlay { position: absolute; z-index: 2; right: 0; bottom: 0; left: 0; padding: 54px 22px 22px; }
+.pin-property-location { margin: 0 0 7px; color: rgba(255,255,255,.78); font-size: 13px; font-weight: 650; letter-spacing: .02em; }
+.pin-property-overlay h3 { margin: 0; color: #fff; font-family: var(--hm-serif); font-size: clamp(25px, 2.6vw, 34px); font-weight: 450; line-height: 1.12; text-wrap: balance; }
+.pin-property-facts { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 15px; color: rgba(255,255,255,.9); font-size: 13px; }
+.pin-property-facts span { display: inline-flex; align-items: center; gap: 6px; }
+.pin-property-facts svg { flex: none; }
+.pin-property-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
+.pin-property-price { min-width: 0; color: #fff; }
+.pin-property-price .hm-money { color: #fff !important; font-size: 20px; }
+.pin-property-price > span > span { color: rgba(255,255,255,.78) !important; }
+.pin-property-price .hm-naira-ref { color: rgba(255,255,255,.7); }
+.pin-property-reserve { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 0 19px; border-radius: 999px; background: #fff; color: #10271d; font-size: 14px; font-weight: 750; white-space: nowrap; transition: transform .2s ease, background .2s ease; }
+.pin-property-reserve:hover { transform: translateY(-2px); background: #f3eddf; }
+.pin-property-booking-note { margin: 12px 0 0; color: rgba(255,255,255,.76); font-size: 11px; line-height: 1.4; }
+.hp-stays > .pin-property-card:first-child { grid-column: span 2; }
+.hp-stays > .pin-property-card:first-child .pin-property-media { aspect-ratio: 16 / 10; min-height: 460px; }
+@media (max-width: 1023px) { .hp-stays > .pin-property-card:first-child { grid-column: 1 / -1; } .hp-stays > .pin-property-card:first-child .pin-property-media { aspect-ratio: 16 / 10; min-height: 420px; } }
+@media (max-width: 640px) {
+  .pin-property-media { min-height: 400px; aspect-ratio: 4 / 5; }
+  .pin-property-overlay { padding: 46px 17px 18px; }
+  .pin-property-overlay h3 { font-size: 27px; }
+  .pin-property-facts { gap: 8px 13px; font-size: 12px; }
+  .pin-property-footer { align-items: stretch; flex-direction: column; }
+  .pin-property-reserve { width: 100%; }
+  .pin-property-dots { bottom: 255px; }
+  .hp-stays > .pin-property-card:first-child { grid-column: auto; }
+  .hp-stays > .pin-property-card:first-child .pin-property-media { aspect-ratio: 4 / 5; min-height: 400px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin-property-image-link img, .pin-property-reserve { transition: none; }
+}
+
+/* Shared card surface for StayCard-based discovery/provider results. */
+.pin-property-card-link { display: block; color: inherit; text-decoration: none; }
+.pin-property-cover { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 700ms cubic-bezier(.2,.72,.25,1); }
+.pin-property-card-link:hover .pin-property-cover { transform: scale(1.035); }
+.pin-property-card-link .pin-property-trust { text-decoration: none; }
+.pin-property-card-link .pin-property-overlay { pointer-events: none; }
+.pin-property-card-link .pin-property-reserve { pointer-events: none; }
+.pin-property-card-link .pin-property-price > span { color: rgba(255,255,255,.78); font-size: 11px; font-weight: 500; }
+.pin-property-card-link .pin-property-facts { line-height: 1.45; }
+.pin-property-card-link:focus-visible { outline: 3px solid var(--hm-gold-ink, #b99a59); outline-offset: 4px; border-radius: var(--hm-r-media); }
+@media (max-width: 640px) {
+  .pin-property-card-link .pin-property-media { min-height: 400px; }
+  .pin-property-card-link .pin-property-overlay { padding: 42px 17px 18px; }
+  .pin-property-card-link .pin-property-footer { align-items: stretch; flex-direction: column; }
+  .pin-property-card-link .pin-property-reserve { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin-property-card-link .pin-property-cover { transition: none; }
+}
+
+/* Compact, touch-friendly gallery dots; arrows remain the only large controls. */
+.pin-property-gallery-controls .pin-property-gallery-dot{width:9px;height:9px;min-width:9px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.62);box-shadow:0 1px 4px rgba(0,0,0,.22)}
+.pin-property-gallery-controls .pin-property-gallery-dot[aria-pressed="true"]{width:20px;background:#fff}
+@media(max-width:640px){.pin-property-gallery-controls{left:10px;right:10px}.pin-property-gallery-controls>button:not(.pin-property-gallery-dot){width:36px;height:36px}.pin-property-gallery-controls .pin-property-gallery-dot{width:7px;height:7px;min-width:7px}.pin-property-gallery-controls .pin-property-gallery-dot[aria-pressed="true"]{width:17px}}
+
+/* HAMLET card refresh — compact decision-first preview inspired by the supplied reference. */
+.pin-property-media{min-height:420px;aspect-ratio:4/5;border-radius:18px}
+.pin-property-shade{inset:38% 0 0;background:linear-gradient(180deg,rgba(7,18,14,0) 0%,rgba(7,18,14,.18) 18%,rgba(7,18,14,.84) 100%)}
+.pin-property-overlay{padding:34px 18px 18px}
+.pin-property-overlay h3{max-width:22ch;font-size:clamp(21px,2.15vw,29px);line-height:1.12;letter-spacing:-.018em}
+.pin-property-location{display:block;max-width:100%;margin:7px 0 0;color:rgba(255,255,255,.78);font-size:13px;font-weight:500;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pin-property-trust{position:static;display:inline-flex;width:max-content;max-width:100%;margin-top:9px;padding:5px 9px;border:1px solid rgba(255,255,255,.28);background:rgba(8,24,18,.42);font-size:10px;line-height:1.2}
+.pin-property-facts{gap:7px 14px;margin-top:12px;font-size:12px;line-height:1.3}
+.pin-property-footer{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;margin-top:15px}
+.pin-property-price{display:flex;min-height:44px;min-width:0;flex:0 1 auto;flex-direction:column;justify-content:center;padding:7px 13px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.2);backdrop-filter:blur(9px);color:#fff}
+.pin-property-price .hm-money{font-size:18px!important;line-height:1.1}
+.pin-property-price>span>span,.pin-property-price .hm-naira-ref{font-size:10px;color:rgba(255,255,255,.78)!important}
+.pin-property-reserve{min-height:44px;flex:1;padding-inline:13px;border-radius:999px;font-size:13px;font-weight:700}
+.pin-property-booking-note{margin-top:9px;font-size:10px;line-height:1.35}
+.pin-property-gallery-controls,.pin-property-photo-count{display:none!important}
+.pin-property-card-link .pin-property-overlay{pointer-events:none}
+.pin-property-card-link .pin-property-reserve{pointer-events:none}
+@media(max-width:640px){.pin-property-media,.pin-property-card-link .pin-property-media{min-height:390px;aspect-ratio:4/5;border-radius:16px}.pin-property-overlay,.pin-property-card-link .pin-property-overlay{padding:26px 14px 15px}.pin-property-overlay h3{font-size:21px;line-height:1.12}.pin-property-location{font-size:12px}.pin-property-facts{gap:6px 10px;margin-top:10px;font-size:11px}.pin-property-footer,.pin-property-card-link .pin-property-footer{flex-direction:row;align-items:center;gap:8px;margin-top:13px}.pin-property-price{min-height:42px;padding:6px 11px}.pin-property-price .hm-money{font-size:16px!important}.pin-property-reserve,.pin-property-card-link .pin-property-reserve{width:auto;min-height:42px;flex:1;padding-inline:10px;font-size:12px}.pin-property-booking-note{font-size:9px}}
+
+/* Homepage two-up listing previews: compact cards, including narrow mobile screens. */
+.hp-stays>.pin-property-card:first-child,.hp-stays>.pin-property-card:first-child .pin-property-media{grid-column:auto;aspect-ratio:4/5;min-height:0}
+.hp-stays .pin-property-media,.hp-stays .pin-property-card-link .pin-property-media{min-height:0;aspect-ratio:4/5;border-radius:14px}
+.hp-stays .pin-property-overlay,.hp-stays .pin-property-card-link .pin-property-overlay{padding:18px 13px 13px}
+.hp-stays .pin-property-overlay h3{font-size:clamp(17px,1.7vw,23px);line-height:1.12}
+.hp-stays .pin-property-location{font-size:11px;margin-top:5px}
+.hp-stays .pin-property-trust{font-size:9px;padding:4px 7px;margin-top:7px}
+.hp-stays .pin-property-facts,.hp-stays .pin-property-card-link .pin-property-facts{gap:5px 9px;margin-top:9px;font-size:10px}
+.hp-stays .pin-property-facts svg{width:12px;height:12px}
+.hp-stays .pin-property-footer,.hp-stays .pin-property-card-link .pin-property-footer{gap:7px;margin-top:10px;flex-direction:column;align-items:stretch}
+.hp-stays .pin-property-price{min-height:0;padding:6px 9px;align-items:flex-start}
+.hp-stays .pin-property-price .hm-money{font-size:15px!important}
+.hp-stays .pin-property-price>span>span,.hp-stays .pin-property-price .hm-naira-ref{font-size:9px}
+.hp-stays .pin-property-reserve,.hp-stays .pin-property-card-link .pin-property-reserve{width:100%;min-height:36px;padding-inline:8px;font-size:11px;gap:5px}
+.hp-stays .pin-property-reserve svg{width:13px;height:13px}
+.hp-stays .pin-property-booking-note{display:none}
+@media(max-width:640px){.hp-stays .pin-property-overlay,.hp-stays .pin-property-card-link .pin-property-overlay{padding:15px 10px 10px}.hp-stays .pin-property-overlay h3{font-size:16px}.hp-stays .pin-property-location{font-size:10px}.hp-stays .pin-property-trust{font-size:8px;padding:3px 6px}.hp-stays .pin-property-facts,.hp-stays .pin-property-card-link .pin-property-facts{font-size:9px;gap:4px 7px}.hp-stays .pin-property-price .hm-money{font-size:13px!important}.hp-stays .pin-property-reserve,.hp-stays .pin-property-card-link .pin-property-reserve{font-size:10px;min-height:34px}}
+
+
+/* Homepage listing cards: image-led, compact information only; booking happens on the stay page. */
+.hp-stays .pin-property-overlay,
+.hp-stays .pin-property-card-link .pin-property-overlay {
+  padding: 14px 12px 13px;
+  gap: 0;
+}
+.hp-stays .pin-property-overlay h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 19ch;
+  font-size: clamp(15px, 1.35vw, 19px);
+  line-height: 1.12;
+  letter-spacing: -.015em;
+}
+.hp-stays .pin-property-location {
+  margin-top: 4px;
+  font-size: 10px;
+  line-height: 1.25;
+}
+.hp-stays .pin-property-trust {
+  margin-top: 6px;
+  padding: 3px 6px;
+  font-size: 8px;
+}
+.hp-stays .pin-property-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  margin-top: 7px;
+  font-size: 9px;
+  line-height: 1.2;
+}
+.hp-stays .pin-property-footer {
+  display: block;
+  margin-top: 7px;
+}
+.hp-stays .pin-property-price {
+  display: block;
+  width: fit-content;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.hp-stays .pin-property-price .hm-money {
+  font-size: 17px !important;
+  line-height: 1.15;
+  color: #fff;
+}
+.hp-stays .pin-property-price > span > span,
+.hp-stays .pin-property-price .hm-naira-ref {
+  font-size: 9px;
+  color: rgba(255,255,255,.82) !important;
+}
+.hp-stays .pin-property-reserve,
+.hp-stays .pin-property-booking-note {
+  display: none !important;
+}
+@media(max-width:640px) {
+  .hp-stays .pin-property-overlay,
+  .hp-stays .pin-property-card-link .pin-property-overlay { padding: 12px 10px 11px; }
+  .hp-stays .pin-property-overlay h3 { font-size: 15px; line-height: 1.12; }
+  .hp-stays .pin-property-location { font-size: 9px; }
+  .hp-stays .pin-property-trust { margin-top: 5px; font-size: 7px; }
+  .hp-stays .pin-property-facts { margin-top: 6px; font-size: 8px; gap: 3px 6px; }
+  .hp-stays .pin-property-price .hm-money { font-size: 16px !important; }
+}
+
+
+/* Homepage cards: photo first, then a maximum two-line property summary. */
+.hp-stays .pin-property-card-link { display:block; color:inherit; text-decoration:none; }
+.hp-stays .pin-property-media,
+.hp-stays .pin-property-card-link .pin-property-media {
+  position:relative;
+  width:100%;
+  min-height:0;
+  aspect-ratio:4/3;
+  overflow:hidden;
+  border-radius:14px;
+  background:#e9e6df;
+}
+.hp-stays .pin-property-cover,
+.hp-stays .pin-property-card-link .pin-property-cover {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:transform .45s ease;
+}
+.hp-stays .pin-property-card-link:hover .pin-property-cover { transform:scale(1.025); }
+.hp-stays .pin-property-summary { padding:8px 2px 0; }
+.hp-stays .pin-property-summary-title {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:1;
+  overflow:hidden;
+  margin:0;
+  color:var(--hm-ink,#14213d);
+  font-size:14px;
+  font-weight:650;
+  line-height:1.25;
+}
+.hp-stays .pin-property-summary-meta {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:1;
+  overflow:hidden;
+  margin:3px 0 0;
+  color:var(--hm-muted,#687080);
+  font-size:10px;
+  line-height:1.35;
+  white-space:normal;
+}
+.hp-stays .pin-property-summary-price { color:var(--hm-ink,#14213d); font-weight:700; }
+.hp-stays .pin-property-summary-price .hm-money { font-size:12px!important; color:inherit; }
+.hp-stays .pin-property-summary-price>span>span { font-size:9px; color:inherit!important; }
+.hp-stays .pin-property-card-link:focus-visible { outline:2px solid var(--hm-gold-ink,#b99a59); outline-offset:4px; border-radius:14px; }
+@media(max-width:640px) {
+  .hp-stays .pin-property-media,.hp-stays .pin-property-card-link .pin-property-media { aspect-ratio:4/3; border-radius:12px; }
+  .hp-stays .pin-property-summary { padding-top:7px; }
+  .hp-stays .pin-property-summary-title { font-size:13px; }
+  .hp-stays .pin-property-summary-meta { font-size:9px; }
+  .hp-stays .pin-property-summary-price .hm-money { font-size:11px!important; }
+}
+
+
+/* Final homepage override: all inventory sources share identical image-first dimensions. */
+.hp-stays > .pin-property-card,
+.hp-stays > .pin-property-card:first-child { grid-column:auto!important; min-width:0; }
+.hp-stays .pin-property-media,
+.hp-stays .pin-property-card-link .pin-property-media {
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:4/3!important;
+  border-radius:13px;
+}
+.hp-stays .pin-property-cover,
+.hp-stays .pin-property-card-link .pin-property-cover {
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+.hp-stays .pin-property-summary { padding:8px 2px 0!important; }
+.hp-stays .pin-property-summary-title {
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:1!important;
+  overflow:hidden!important;
+  margin:0!important;
+  font-family:inherit!important;
+  font-size:14px!important;
+  line-height:1.25!important;
+  font-weight:650!important;
+  color:var(--hm-ink,#14213d)!important;
+}
+.hp-stays .pin-property-summary-meta {
+  display:block!important;
+  margin:3px 0 0!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+  font-size:10px!important;
+  line-height:1.35!important;
+  color:var(--hm-muted,#687080)!important;
+}
+.hp-stays .pin-property-summary-price { color:var(--hm-ink,#14213d)!important; font-weight:700!important; }
+.hp-stays .pin-property-summary-price .hm-money { color:inherit!important; font-size:12px!important; }
+.hp-stays .pin-property-summary-price > span > span { color:inherit!important; font-size:9px!important; }
+@media(max-width:640px) {
+  .hp-stays .pin-property-media,
+  .hp-stays .pin-property-card-link .pin-property-media { aspect-ratio:4/3!important; }
+  .hp-stays .pin-property-summary { padding-top:7px!important; }
+  .hp-stays .pin-property-summary-title { font-size:13px!important; }
+  .hp-stays .pin-property-summary-meta { font-size:9px!important; }
+  .hp-stays .pin-property-summary-price .hm-money { font-size:11px!important; }
+}
+
+
+/* Homepage preview correction: stable two-column grid, concise title, location and visible price. */
+.hp-stays {
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  align-items:start!important;
+  column-gap:clamp(12px,2.5vw,24px)!important;
+  row-gap:24px!important;
+}
+.hp-stays > .pin-property-card,
+.hp-stays > .pin-property-card:first-child {
+  position:relative!important;
+  grid-column:auto!important;
+  grid-row:auto!important;
+  width:100%!important;
+  min-width:0!important;
+  align-self:start!important;
+}
+.hp-stays .pin-property-media,
+.hp-stays .pin-property-card-link .pin-property-media {
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:4/3!important;
+  overflow:hidden!important;
+  border-radius:13px!important;
+}
+.hp-stays .pin-property-summary {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:8px 2px 0!important;
+}
+.hp-stays .pin-property-summary-title {
+  display:block!important;
+  width:100%!important;
+  overflow:hidden!important;
+  margin:0!important;
+  font-family:inherit!important;
+  font-size:14px!important;
+  font-weight:650!important;
+  line-height:1.25!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+  color:var(--hm-ink,#14213d)!important;
+}
+.hp-stays .pin-property-summary-meta {
+  display:flex!important;
+  align-items:baseline!important;
+  justify-content:space-between!important;
+  gap:6px!important;
+  width:100%!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  margin:4px 0 0!important;
+  white-space:nowrap!important;
+  font-size:11px!important;
+  line-height:1.3!important;
+  color:var(--hm-muted,#687080)!important;
+}
+.hp-stays .pin-property-summary-location {
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+}
+.hp-stays .pin-property-summary-price {
+  display:block!important;
+  flex:0 0 auto!important;
+  margin-left:auto!important;
+  white-space:nowrap!important;
+  color:var(--hm-ink,#14213d)!important;
+  font-weight:750!important;
+}
+.hp-stays .pin-property-summary-price .hm-money {
+  color:inherit!important;
+  font-size:14px!important;
+  line-height:1.2!important;
+}
+.hp-stays .pin-property-summary-price > span > span {
+  color:var(--hm-muted,#687080)!important;
+  font-size:9px!important;
+}
+.hp-stays .pin-property-summary-price .hm-naira-ref { display:none!important; }
+@media(max-width:640px) {
+  .hp-stays { grid-template-columns:repeat(2,minmax(0,1fr))!important; column-gap:12px!important; row-gap:20px!important; }
+  .hp-stays > .pin-property-card,
+  .hp-stays > .pin-property-card:first-child { grid-column:auto!important; grid-row:auto!important; }
+  .hp-stays .pin-property-summary-title { font-size:13px!important; }
+  .hp-stays .pin-property-summary-meta { gap:4px!important; font-size:10px!important; }
+  .hp-stays .pin-property-summary-price .hm-money { font-size:13px!important; }
+  .hp-stays .pin-property-summary-price > span > span { font-size:8px!important; }
+}

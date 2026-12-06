@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui';
 import { lagosIsoDateOffset } from '@/lib/pricing';
+import DateRangeField from '@/components/pinui/DateRangeField';
 
 export function PartnerAvailabilityCheck({ listingId }: { listingId: string }) {
   const today = useMemo(() => lagosIsoDateOffset(0), []);
@@ -48,16 +49,7 @@ export function PartnerAvailabilityCheck({ listingId }: { listingId: string }) {
         <h2 id="partner-availability-title" className="hm-h3">Check availability</h2>
         <p className="hm-meta">Availability is checked before a booking is confirmed.</p>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-        <label className="hm-field">
-          <span className="hm-field-label">Check-in</span>
-          <input className="hm-input" type="date" min={today} value={checkIn} onChange={e => { setCheckIn(e.target.value); setResult(null); }} />
-        </label>
-        <label className="hm-field">
-          <span className="hm-field-label">Check-out</span>
-          <input className="hm-input" type="date" min={checkIn || today} value={checkOut} onChange={e => { setCheckOut(e.target.value); setResult(null); }} />
-        </label>
-      </div>
+      <DateRangeField start={checkIn} end={checkOut} minDate={today} onChange={(start,end) => { setCheckIn(start); setCheckOut(end); setResult(null); }} />
       <Button block disabled={!checkIn || !checkOut || checkOut <= checkIn || checking} onClick={() => void check()}>
         {checking ? 'Checking dates…' : 'Check these dates'}
       </Button>

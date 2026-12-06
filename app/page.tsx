@@ -41,7 +41,7 @@ export default async function HomePage() {
       .select(PUBLIC_VIEW_SELECT)
       .eq('status', 'approved')
       .order('created_at', { ascending: false })
-      .limit(36);
+      .limit(48);
     if (!error) {
       approvedStays = prioritiseIkateProperties(
         (data ?? []).map(row => toPublicStayRecord(row as Record<string, unknown>)),
@@ -53,11 +53,10 @@ export default async function HomePage() {
 
   const pageSchema = buildHomepageSchema({ approvedStays });
 
-  // The homepage shows six stays as cover photos only; the full gallery lives on each stay's page.
-  // Send each card its cover (plus two fallbacks in case one fails to load) and the gallery size.
-  const featuredStays = approvedStays.slice(0, 6).map(stay => {
-    const photos = (stay.image_urls ?? []).map(url => url.trim()).filter(Boolean);
-    return { stay: { ...stay, image_urls: photos.slice(0, 3) }, photoCount: photos.length };
+  // The homepage shows eight cover-only HAMLET stays; full galleries load on the detail pages.
+  const featuredStays = approvedStays.slice(0, 8).map(stay => {
+    const cover = (stay.image_urls ?? []).map(url => url.trim()).find(Boolean);
+    return { stay: { ...stay, image_urls: cover ? [cover] : [] } };
   });
 
   return (

@@ -10,7 +10,7 @@
 
 /* Hero: words first, one photograph. */
 .hp-hero { border-bottom: 1px solid var(--hm-line); background: var(--hm-page); }
-.hp-hero-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: clamp(32px, 6vw, 96px); padding-block: clamp(28px, 5vh, 72px); }
+.hp-hero-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: clamp(40px, 7vw, 112px); padding-block: clamp(48px, 7vh, 92px); }
 .hp-hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
 .hp-hero-copy h1 { margin: 0; font-family: var(--hm-serif); font-size: clamp(46px, 6.2vw, 88px); font-weight: 400; letter-spacing: -0.03em; line-height: 0.98; text-wrap: balance; }
 .hp-lede { margin: 0; max-width: 44ch; color: var(--hm-muted); font-size: 18px; line-height: 1.6; }
@@ -63,7 +63,7 @@
 }
 
 /* Search: one flat bar on laptops, one small pill on phones. */
-.hp-search { border-bottom: 1px solid var(--hm-line); padding-block: clamp(36px, 5vw, 64px); }
+.hp-search { border-bottom: 1px solid var(--hm-line); padding-block: clamp(52px, 7vw, 84px); }
 .hp-search .hp-h2 { margin-bottom: 22px; }
 .hp-search-form-inline { display: grid; grid-template-columns: 1.5fr 1fr 1fr 0.8fr auto; align-items: stretch; border: 1px solid var(--hm-field-line); border-radius: var(--hm-r-card); background: var(--hm-surface); }
 .hp-field { display: flex; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; padding: 12px 20px; border-left: 1px solid var(--hm-line); transition: background-color var(--hm-t-micro) var(--hm-ease-soft); }
@@ -100,7 +100,7 @@
 }
 
 /* Sections */
-.hp-section { padding-block: clamp(56px, 8vw, 112px); }
+.hp-section { padding-block: clamp(76px, 9vw, 136px); }
 .hp-section-ruled { border-top: 1px solid var(--hm-line); }
 .hp-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: clamp(28px, 4vw, 48px); }
 .hp-head > div { display: flex; flex-direction: column; gap: 12px; }
@@ -108,11 +108,12 @@
 @media (max-width: 760px) { .hp-head { flex-direction: column; align-items: flex-start; gap: 14px; } }
 
 /* Live stays: the newest listing leads, the rest follow in a plain grid. */
-.hp-stays { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 4vw, 56px) clamp(20px, 2.4vw, 36px); }
-.hp-stays > .hl-card:first-child { grid-column: span 2; }
-.hp-stays > .hl-card:first-child .hl-photo { aspect-ratio: 16 / 10; }
-@media (max-width: 1023px) { .hp-stays { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hp-stays > .hl-card:first-child { grid-column: 1 / -1; } }
-@media (max-width: 640px) { .hp-stays { grid-template-columns: 1fr; } }
+.hp-stays { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 36px); align-items: stretch; }
+@media (max-width: 640px) { .hp-stays { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+@media (max-width: 760px) { .hp-section { padding-block: 68px; } .hp-search { padding-block: 48px; } .hp-hero-grid { gap: 36px; padding-block: 44px 60px; } }
+.hp-more-stays { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: clamp(32px, 5vw, 56px); text-align: center; }
+.hp-more-stays p { margin: 0; color: var(--hm-muted); font-size: 15px; }
+.hp-more-stays .hm-btn, .hp-more-stays button { min-width: 190px; justify-content: center; }
 .hp-empty { display: flex; max-width: 640px; flex-direction: column; gap: 14px; padding-block: 28px; border-top: 1px solid var(--hm-text); }
 .hp-empty-title { margin: 0; font-family: var(--hm-serif); font-size: 26px; font-weight: 450; }
 
@@ -187,3 +188,31 @@
 .hp-partner-cta span { color: var(--hm-text); font-weight: 700; text-decoration: underline; text-decoration-color: var(--hm-gold); text-underline-offset: 4px; }
 .hp-partner-cta:hover span { color: var(--hm-accent); }
 @media (max-width: 760px) { .hp-partner-cta { min-height: 44px; margin-top: -10px; font-size: 13px; } }
+
+
+/* Compact three-control date/guest row shared by the homepage inline search and mobile sheet. */
+.hp-search-compact-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}
+.hp-search-compact-row .hp-field{min-width:0;padding:9px 8px;border:1px solid var(--hm-field-line);border-radius:12px;background:var(--hm-surface)}
+.hp-search-compact-row .hamlet-calendar-field__label{margin-bottom:4px;font-size:11px}
+.hp-search-compact-row .hamlet-calendar-field__trigger,.hp-search-compact-row .cloth-select__trigger{min-height:42px;gap:5px;padding-inline:7px;border:0;background:transparent}
+.hp-search-compact-row .hamlet-calendar-field__trigger span,.hp-search-compact-row .cloth-select__trigger span{font-size:12px}
+.hp-search-compact-row .hamlet-calendar-field__trigger svg,.hp-search-compact-row .cloth-select__trigger svg{width:15px;height:15px}
+.hp-search-form-inline .hp-search-compact-row{grid-column:2 / 5;align-self:stretch}
+.hp-search-form-inline .hp-search-compact-row .hp-field{border-left:0}
+.hp-search-form-sheet .hp-search-compact-row{margin-top:2px}
+.hp-search-form-sheet .hp-field-wide{position:relative;z-index:15}
+.hp-search-form-sheet .hp-search-compact-row .hp-field{padding:8px 6px}
+@media(max-width:420px){.hp-search-compact-row{gap:6px}.hp-search-compact-row .hp-field{padding-inline:5px}.hp-search-compact-row .hamlet-calendar-field__label{font-size:10px}.hp-search-compact-row .hamlet-calendar-field__trigger,.hp-search-compact-row .cloth-select__trigger{padding-inline:4px}.hp-search-compact-row .hamlet-calendar-field__trigger span,.hp-search-compact-row .cloth-select__trigger span{font-size:11px}}
+
+
+/* Shared date range and guest controls in homepage search. */
+.hp-search-dates-guests{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(110px,1fr);gap:10px;align-items:end;min-width:0}
+.hp-search-range{min-width:0}
+.hp-search-range .hamlet-date-range__label{font-size:11px;margin-bottom:5px}
+.hp-search-range .hamlet-date-range__trigger{min-height:56px}
+.hp-search-dates-guests>.hp-field{min-width:0}
+.hp-search-dates-guests>.hp-field>span{display:block;margin-bottom:5px;font-size:11px}
+.hp-search-dates-guests .cloth-select__trigger{min-height:56px}
+.hp-search-form-inline .hp-search-dates-guests{grid-column:2 / 5}
+.hp-search-form-sheet .hp-search-dates-guests{margin-top:0}
+@media(max-width:420px){.hp-search-dates-guests{grid-template-columns:minmax(0,1.55fr) minmax(100px,1fr);gap:7px}.hp-search-range .hamlet-date-range__values{gap:5px}.hp-search-range .hamlet-date-range__values b{font-size:11px}.hp-search-range .hamlet-date-range__trigger{padding-inline:8px}}
