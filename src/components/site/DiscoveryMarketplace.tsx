@@ -1,6 +1,7 @@
 'use client';
 
 import { stayPath } from '@/lib/stayRoutes';
+import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -937,28 +938,6 @@ function AreaOptions() {
 }
 
 /** One stay in the results grid, built on the kit StayCard with the listing's real photo, trust badge and all-in price. */
-function StayResultCard({ stay, querySuffix, index }: { stay: PublicStayRecord; querySuffix: string; index: number }) {
-  const images = useMemo(() => (stay.image_urls ?? []).map(url => url.trim()).filter(Boolean), [stay.image_urls]);
-  const [failed, setFailed] = useState(0);
-  const photo = images[failed] ?? '';
-  const area = (stay.area || '').trim();
-  const corridor = area ? (isMainlandArea(area) ? 'Mainland' : 'Island') : null;
-  const locationText = area || 'Location pending';
-  const capacity = typeof stay.capacity === 'number' && stay.capacity > 0 ? ` · up to ${stay.capacity} ${stay.capacity === 1 ? 'guest' : 'guests'}` : '';
-
-  return (
-    <StayCard
-      href={`${stayPath(stay)}${querySuffix}`}
-      imageSrc={photo}
-      imageAlt={`${stay.title} in ${locationText}`}
-      onImageError={() => setFailed(count => count + 1)}
-      tag={area || corridor || 'Lagos'}
-      title={stay.title}
-      meta={`${formatAccommodationLabel(stay.property_type, stay.bedrooms)}${capacity}`}
-      price={<StayNightlyPrice guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)} withFeesNote />}
-      priceSuffix=""
-      revealIndex={index}
-      priority={index === 0}
-    />
-  );
+function StayResultCard({ stay, querySuffix }: { stay: PublicStayRecord; querySuffix: string; index: number }) {
+  return <PinPropertyCard stay={stay} querySuffix={querySuffix} />;
 }
