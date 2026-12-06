@@ -46,7 +46,7 @@ export function PinPropertyCard({
         {hasGallery ? (
           <div className="pin-property-gallery-controls" aria-label="Property photo gallery">
             <button type="button" aria-label="Previous property photo" onClick={() => setActivePhoto(current => (current - 1 + photos.length) % photos.length)}><ArrowLeft size={14} aria-hidden="true" /></button>
-            {photos.map((photo, index) => <button key={`${photo}-${index}`} type="button" aria-label={`Show photo ${index + 1}`} aria-pressed={activePhoto === index} onClick={() => setActivePhoto(index)} />)}
+            {photos.map((photo, index) => <button key={`${photo}-${index}`} type="button" className="pin-property-gallery-dot" aria-label={`Show photo ${index + 1}`} aria-pressed={activePhoto === index} onClick={() => setActivePhoto(index)} />)}
             <button type="button" aria-label="Next property photo" onClick={() => setActivePhoto(current => (current + 1) % photos.length)}><ArrowRight size={14} aria-hidden="true" /></button>
           </div>
         ) : null}
