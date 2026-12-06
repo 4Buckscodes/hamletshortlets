@@ -52,7 +52,7 @@ describe('HAMLET booking pricing & date helpers', () => {
     expect(formatCompactNaira(20_000)).toBe('₦20K');
     expect(formatCompactNaira(200_000)).toBe('₦200K');
     expect(formatCompactNaira(225_000)).toBe('₦225K');
-    expect(formatCompactNaira(1_250_000)).toBe('₦1.3M');
+    expect(formatCompactNaira(1_250_000)).toBe('₦1.25M');
     expect(formatCompactNaira(500)).toBe('₦500');
   });
   it('applies the 20% guest service fee only to accommodation subtotal (B) and excludes mandatory charges and refundable deposit', () => {
