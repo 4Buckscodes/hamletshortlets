@@ -1,6 +1,5 @@
 'use client';
 
-import { stayPath } from '@/lib/stayRoutes';
 import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
