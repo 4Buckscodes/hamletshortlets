@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, BadgeCheck, CheckCircle2, BedDouble, Bath, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BadgeCheck, CheckCircle2, BedDouble, Bath, Users } from 'lucide-react';
+import { useState } from 'react';
 import type { PublicStayRecord } from '@/lib/next-supabase';
 import { getStayTrustStatus } from '@/lib/discovery';
 import { stayPath } from '@/lib/stayRoutes';
@@ -16,8 +17,11 @@ export function PinPropertyCard({
   photoCount?: number;
   querySuffix?: string;
 }) {
-  const image = (stay.image_urls ?? []).map(url => url.trim()).find(Boolean) ?? '';
-  const totalPhotos = Math.max(photoCount ?? 0, stay.image_urls?.length ?? 0);
+  const photos = (stay.image_urls ?? []).map(url => url.trim()).filter(Boolean);
+  const [activePhoto, setActivePhoto] = useState(0);
+  const image = photos[activePhoto] ?? photos[0] ?? '';
+  const totalPhotos = Math.max(photoCount ?? 0, photos.length);
+  const hasGallery = photos.length > 1;
   const trust = getStayTrustStatus(stay);
   const location = (stay.area || '').trim() || 'Location pending';
   const href = `${stayPath(stay)}${querySuffix}`;
@@ -25,7 +29,8 @@ export function PinPropertyCard({
   return (
     <article className="pin-property-card">
       <div className="pin-property-media">
-        <Link href={href} className="pin-property-image-link" aria-label={totalPhotos > 1 ? `View ${stay.title} and its ${totalPhotos} photos in ${location}` : `View ${stay.title} in ${location}`}>
+        <Link href={href} className="pin-property-image-link" aria-label={totalPhotos > 1 ? `View all ${totalPhotos} photos of ${stay.title} in ${location}` : `View ${stay.title} in ${location}`}>
+          {totalPhotos > 1 ? <span className="sr-only">View all {totalPhotos} photos</span> : null}
           {image ? (
             <img src={image} alt={`${stay.title} in ${location}`} loading="lazy" decoding="async" />
           ) : (
@@ -38,6 +43,13 @@ export function PinPropertyCard({
           {trust.badge}
         </span>
         {totalPhotos > 1 ? <span className="pin-property-photo-count">{totalPhotos} photos</span> : null}
+        {hasGallery ? (
+          <div className="pin-property-gallery-controls" aria-label="Property photo gallery">
+            <button type="button" aria-label="Previous property photo" onClick={() => setActivePhoto(current => (current - 1 + photos.length) % photos.length)}><ArrowLeft size={14} aria-hidden="true" /></button>
+            {photos.map((photo, index) => <button key={`${photo}-${index}`} type="button" aria-label={`Show photo ${index + 1}`} aria-pressed={activePhoto === index} onClick={() => setActivePhoto(index)} />)}
+            <button type="button" aria-label="Next property photo" onClick={() => setActivePhoto(current => (current + 1) % photos.length)}><ArrowRight size={14} aria-hidden="true" /></button>
+          </div>
+        ) : null}
         <div className="pin-property-overlay">
           <p className="pin-property-location">{location}</p>
           <h3>{stay.title}</h3>
