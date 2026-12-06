@@ -23,12 +23,6 @@ const destinations = [
   { name: 'A little hideaway', area: 'Find your own corner of Lagos', image: '/images/prop/bed-1.jpg', href: '/stays', note: 'Browse everything that is live and pick what suits the trip.' },
 ];
 
-const promises = [
-  { title: 'Clear details before you request', body: 'Review the listing information, amenities and location before sending a request.' },
-  { title: 'Prices with fees included', body: 'Our service fee is already in the nightly price. Cleaning and the refundable deposit are shown separately before you request.' },
-  { title: 'Nothing to pay until accepted', body: 'Request first. Pay only once the partner says yes.' },
-];
-
 const EASE = [0.2, 0.7, 0.2, 1] as const;
 const HERO_HEADLINE = 'Find your place to belong.';
 
