@@ -138,8 +138,9 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
           <div className="hp-head"><div><p className="hp-note">{featured.length || rayPropStays.length ? 'Real places, live listings' : 'Stays to explore'}</p><h2 className="hp-h2" id="live-title">Find somewhere that feels right.</h2></div><Link className="hm-link" href="/stays">View all stays</Link></div>
           {featured.length > 0 || rayPropStays.length > 0 ? (
             <div className="hp-stays">
-              {featured.map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />)}
+              {featured.slice(0, 8).map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />)}
               {rayPropStays.slice(0, 8).map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />)}
+              {featured.slice(8, 16 - Math.min(rayPropStays.length, 8)).map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />)}
             </div>
           ) : (
             <div className="hp-empty" data-hamlet-reveal><p className="hp-empty-title">New stays are on their way.</p><p className="hm-body">Browse by area to see what is currently available.</p><div className="hm-chip-row">{['Victoria Island','Lekki Phase 1','Ikoyi','Yaba','Ikeja GRA'].map(name => <Chip key={name} href={`/stays?area=${encodeURIComponent(name)}`}>{name}</Chip>)}</div></div>
