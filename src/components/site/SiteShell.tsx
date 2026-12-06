@@ -49,7 +49,7 @@ import {
   type PublicStayRecord,
 } from '@/lib/next-supabase';
 import type { ExchangeRateConfig } from '@/lib/types';
-import { formatNaira } from '@/lib/pricing';
+import { formatCompactNaira, formatNaira } from '@/lib/pricing';
 import { stayPath } from '@/lib/stayRoutes';
 
 interface SessionSummary {
@@ -807,7 +807,7 @@ export function StayNightlyPrice({
   return (
     <span className={className}>
       <strong className="hm-money text-lg font-extrabold text-ink-900">
-        {formatPrice(domesticNightly, { roundWhole: true })}
+        {currency === 'NGN' ? formatCompactNaira(domesticNightly) : formatPrice(domesticNightly, { roundWhole: true })}
       </strong>{' '}
       <span className="text-xs font-medium text-ink-500">
         / night{withFeesNote ? ' · fees included' : ''}
