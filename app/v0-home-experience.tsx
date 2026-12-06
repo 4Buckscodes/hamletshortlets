@@ -144,7 +144,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
           <div className="hp-head"><div><p className="hp-note">{featured.length || rayPropStays.length ? 'Real places, live listings' : 'Stays to explore'}</p><h2 className="hp-h2" id="live-title">Find somewhere that feels right.</h2></div><Link className="hm-link" href="/stays">View all stays</Link></div>
           {featured.length > 0 || rayPropStays.length > 0 ? (
             <div className="hp-stays">
-              {featured.map(({ stay, photoCount }) => <PinPropertyCard key={stay.id} stay={stay} photoCount={photoCount} />)}
+              {featured.map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />)}
               {rayPropStays.slice(0, 6).map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />)}
             </div>
           ) : (
