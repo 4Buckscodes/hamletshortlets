@@ -45,7 +45,7 @@ import {
 } from '@/components/forms/ProgressiveFormPrimitives';
 import { Button, Card, Chip, ChipRow, SectionHeader, StayCard, StayGrid } from '@/components/ui';
 import SearchCard from '@/components/pinui/SearchCard';
-import CalendarField from '@/components/pinui/CalendarField';
+import DateRangeField from '@/components/pinui/DateRangeField';
 import ClothSelect from '@/components/pinui/ClothSelect';
 import { GuestInterestPanel } from './GuestInterestPanel';
 import { StayNightlyPrice } from './SiteShell';
@@ -458,9 +458,8 @@ export function DiscoveryMarketplace({
               <span>Destination</span>
               <SearchCard theme="light" corner={16} rows={4} value={filters.area} onChange={area => updateFilters({ area, side: 'all' })} suggestions={DISCOVERY_NEIGHBOURHOODS.map(item => item.name)} placeholder="Search Lagos areas" />
             </div>
-            <div className="hm-search-compact-row">
-              <div className="hm-search-field"><CalendarField label="Check in" value={filters.checkIn} minDate={todayIso} onChange={date => updateFilters({ checkIn: `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`, checkOut: '' })} /></div>
-              <div className="hm-search-field"><CalendarField label="Check out" value={filters.checkOut} minDate={filters.checkIn ? hamletAddIsoDays(filters.checkIn, 1) : hamletAddIsoDays(todayIso, 1)} onChange={date => updateFilters({ checkOut: `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}` })} /></div>
+            <div className="hm-search-dates-guests">
+              <div className="hm-search-range"><DateRangeField start={filters.checkIn} end={filters.checkOut} minDate={todayIso} onChange={(checkIn,checkOut) => updateFilters({ checkIn, checkOut })} /></div>
               <div className="hm-search-field"><span className="hm-field-label">Guests</span><ClothSelect value={filters.guests || 1} onChange={value => updateFilters({ guests: Number(value) || 1 })} options={[1,2,3,4,5,6,7,8,9,10,12,15,20]} /></div>
             </div>
             <a
