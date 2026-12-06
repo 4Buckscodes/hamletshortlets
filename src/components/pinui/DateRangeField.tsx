@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 
 type Props = {
@@ -50,12 +51,15 @@ export default function DateRangeField({ start, end, minDate, onChange }: Props)
       </span>
       <ChevronDown size={18} aria-hidden="true"/>
     </button>
-    {open && <div className="hamlet-date-range__popover" role="dialog" aria-label="Choose check-in and check-out dates">
+    {open && typeof document !== 'undefined' ? createPortal(<>
+      <button type="button" className="hamlet-date-range__backdrop" aria-label="Close calendar" onClick={() => setOpen(false)} />
+      <div className="hamlet-date-range__popover" role="dialog" aria-label="Choose check-in and check-out dates">
       <div className="hamlet-date-range__instructions">{choosingEnd ? 'Now choose your check-out date' : 'Choose your check-in date'}</div>
       <header><button type="button" aria-label="Previous month" onClick={()=>setMonth(m=>new Date(m.getFullYear(),m.getMonth()-1,1))} disabled={month.getFullYear()===today.getFullYear()&&month.getMonth()===today.getMonth()}><ChevronLeft size={19}/></button><b>{month.toLocaleDateString('en-NG',{month:'long',year:'numeric'})}</b><button type="button" aria-label="Next month" onClick={()=>setMonth(m=>new Date(m.getFullYear(),m.getMonth()+1,1))}><ChevronRight size={19}/></button></header>
       <div className="hamlet-date-range__week">{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=><span key={d}>{d}</span>)}</div>
       <div className="hamlet-date-range__grid">{days.map((day,index)=>day===null?<span key={`blank-${index}`}/>:<button key={day} type="button" disabled={iso(new Date(month.getFullYear(),month.getMonth(),day))<minDate || (choosingEnd && Boolean(start) && iso(new Date(month.getFullYear(),month.getMonth(),day))<=start)} data-start={start===iso(new Date(month.getFullYear(),month.getMonth(),day))||undefined} data-end={end===iso(new Date(month.getFullYear(),month.getMonth(),day))||undefined} data-range={inRange(day)||undefined} onClick={()=>selectDay(day)}>{day}</button>)}</div>
       <footer><button type="button" onClick={()=>{onChange('','');setChoosingEnd(false)}}>Clear dates</button><button type="button" className="hamlet-date-range__done" onClick={()=>setOpen(false)}>{start&&end?'Done':'Close'}</button></footer>
-    </div>}
+      </div>
+    </>, document.body) : null}
   </div>;
 }
