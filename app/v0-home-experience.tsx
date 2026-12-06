@@ -77,7 +77,6 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   const firstRayProp = rayPropStays.slice(0, 8);
   const remainingSlots = Math.max(0, 16 - firstFeatured.length - firstRayProp.length);
   const extraFeatured = featured.slice(8, 8 + remainingSlots);
-  const extraRayProp = rayPropStays.slice(8, 8 + Math.max(0, remainingSlots - extraFeatured.length));
   const today = lagosIsoDateOffset(0);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
