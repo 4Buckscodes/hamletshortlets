@@ -179,18 +179,6 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
         </div>
       </section>
 
-      <section className="hp-section hp-belief" aria-labelledby="belief-title">
-        <div className="hp-shell hp-belief-grid">
-          <div>
-            <h2 className="hp-h2" id="belief-title">Good stays. Zero guesswork.</h2>
-            <p className="hm-body">We put the real details up front, so you can spend less time second-guessing and more time getting excited about the trip.</p>
-            <div className="hp-actions"><Button href="/stays">Find a stay</Button><Link href="/how-it-works" className="hm-link">Here&apos;s how we make it easier</Link></div>
-          </div>
-          <dl className="hp-promises">
-            {promises.map(item => <div key={item.title} data-hamlet-reveal><dt>{item.title}</dt><dd>{item.body}</dd></div>)}
-          </dl>
-        </div>
-      </section>
     </div>
   );
 }
