@@ -10,7 +10,6 @@ import { StayNightlyPrice } from '@/components/site/SiteShell';
 export function PinPropertyCard({
   stay,
   querySuffix = '',
-  photoCount: _photoCount,
 }: {
   stay: PublicStayRecord;
   querySuffix?: string;
