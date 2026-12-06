@@ -1128,3 +1128,17 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
 .hm-booking-form .hm-booking-breakdown{gap:12px;padding:17px;border:1px solid var(--hm-line-soft);border-radius:14px}
 .hm-booking-form>.hm-btn{min-height:54px;border-radius:13px;font-size:15px;font-weight:700}
 @media(max-width:480px){.hamlet-date-range__trigger{min-height:64px;padding:10px}.hamlet-date-range__values{gap:7px}.hamlet-date-range__values b{font-size:12px}.hamlet-date-range__popover{left:50%;transform:translateX(-50%);width:min(370px,calc(100vw - 28px));padding:13px}.hamlet-date-range__grid>span,.hamlet-date-range__grid>button{height:38px}}
+
+
+/* Shared date-range selector in discovery, partner and legacy search forms. */
+.hm-search-dates-guests{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(110px,1fr);gap:9px;align-items:end;min-width:0}
+.hm-search-range{min-width:0}
+.hm-search-range .hamlet-date-range__label{margin-bottom:5px;font-size:11px}
+.hm-search-range .hamlet-date-range__trigger{min-height:54px}
+.hm-search-dates-guests .hm-search-field{min-width:0}
+.hm-search-dates-guests .hm-field-label{display:block;margin-bottom:5px;font-size:11px}
+.hm-search-dates-guests .cloth-select__trigger{min-height:54px}
+.hm-search-range-field{min-width:0}
+.hm-search-range-field .hamlet-date-range__label{margin-bottom:5px;font-size:11px}
+.hm-search-range-field .hamlet-date-range__trigger{min-height:52px}
+@media(max-width:760px){.hm-search-dates-guests{grid-template-columns:minmax(0,1.6fr) minmax(100px,1fr);gap:7px}.hm-search-range .hamlet-date-range__values{gap:6px}.hm-search-range .hamlet-date-range__values b{font-size:12px}}
