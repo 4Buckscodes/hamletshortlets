@@ -6,6 +6,9 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  BedDouble,
+  Bath,
+  Users,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
