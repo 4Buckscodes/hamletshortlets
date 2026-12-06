@@ -869,25 +869,38 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
   if (bedroomFilter > 0) detailParams.set('bedrooms', String(bedroomFilter));
   if (stay.state) detailParams.set('state', stay.state);
   if (stay.city) detailParams.set('city', stay.city);
-  // Dates and guests chosen in the filters carry over to the stay page, like for HAMLET's own stays.
-  new URLSearchParams(tripParams.replace(/^\?/, '')).forEach((value, key) => detailParams.set(key, value));
+  new URLSearchParams(tripParams.replace(/^\\?/, '')).forEach((value, key) => detailParams.set(key, value));
   const detailHref = listingId
     ? `/stays/${encodeURIComponent(listingId)}${detailParams.size ? `?${detailParams.toString()}` : ''}`
     : '/stays';
+  const facts = [
+    typeof stay.bedrooms === 'number' ? `${stay.bedrooms} bed${stay.bedrooms === 1 ? '' : 's'}` : null,
+    typeof stay.bathrooms === 'number' ? `${stay.bathrooms} bath${stay.bathrooms === 1 ? '' : 's'}` : null,
+    typeof stay.max_guests === 'number' ? `${stay.max_guests} guests` : null,
+  ].filter(Boolean).join(' · ');
 
   return (
-    <StayCard
-      href={detailHref}
-      imageSrc={image}
-      imageAlt={`${stay.title || 'Shortlet apartment'} in ${location || 'Nigeria'}`}
-      tag={location || 'Available stay'}
-      title={stay.title || 'Shortlet apartment'}
-      meta={[`${stay.bedrooms ?? '—'} bedrooms`, `${stay.bathrooms ?? '—'} bathrooms`, typeof stay.max_guests === 'number' ? `up to ${stay.max_guests} guests` : null].filter(Boolean).join(' · ')}
-      price={guestNightlyNgn !== null
-        ? <StayNightlyPrice guestNightlyNgn={guestNightlyNgn} withFeesNote />
-        : 'Price on request'}
-      priceSuffix=""
-    />
+    <article className="pin-property-card">
+      <Link href={detailHref} className="pin-property-card-link" aria-label={`View ${stay.title || 'shortlet apartment'} in ${location || 'Nigeria'}`}>
+        <div className="pin-property-media">
+          {image ? (
+            <img className="pin-property-cover" src={image} alt={`${stay.title || 'Shortlet apartment'} in ${location || 'Nigeria'}`} loading="lazy" decoding="async" />
+          ) : (
+            <span className="pin-property-empty">Property photos coming soon</span>
+          )}
+        </div>
+        <div className="pin-property-summary">
+          <h3 className="pin-property-summary-title">{stay.title || 'Shortlet apartment'}</h3>
+          <p className="pin-property-summary-meta">
+            <span>{location || 'Location pending'}</span>
+            {facts ? <span> · {facts}</span> : null}
+            <span className="pin-property-summary-price">{guestNightlyNgn !== null
+              ? <StayNightlyPrice guestNightlyNgn={guestNightlyNgn} />
+              : 'Price on request'}</span>
+          </p>
+        </div>
+      </Link>
+    </article>
   );
 }
 
