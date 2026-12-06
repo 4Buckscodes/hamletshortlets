@@ -53,8 +53,8 @@ export default async function HomePage() {
 
   const pageSchema = buildHomepageSchema({ approvedStays });
 
-  // The homepage shows eight cover-only HAMLET stays; full galleries load on the detail pages.
-  const featuredStays = approvedStays.slice(0, 8).map(stay => {
+  // Prepare up to sixteen cover-only HAMLET stays; the homepage balances these with up to eight RayProp listings.
+  const featuredStays = approvedStays.slice(0, 16).map(stay => {
     const cover = (stay.image_urls ?? []).map(url => url.trim()).find(Boolean);
     return { stay: { ...stay, image_urls: cover ? [cover] : [] } };
   });
