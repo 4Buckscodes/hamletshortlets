@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { BedDouble, Bath, Users } from 'lucide-react';
 import type { PublicStayRecord } from '@/lib/next-supabase';
 import { stayPath } from '@/lib/stayRoutes';
 import { StayNightlyPrice } from '@/components/site/SiteShell';
@@ -45,5 +44,5 @@ export function PinPropertyCard({
         </div>
       </Link>
     </article>
-  );;
+  );
 }
