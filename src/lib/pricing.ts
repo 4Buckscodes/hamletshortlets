@@ -864,11 +864,11 @@ export function formatNaira(n: number): string {
 export function formatCompactNaira(n: number): string {
   if (!Number.isFinite(n) || n <= 0) return '₦0';
   const abs = Math.abs(n);
-  const compact = (value: number) =>
-    new Intl.NumberFormat('en-NG', { maximumFractionDigits: 1, minimumFractionDigits: 0 }).format(value);
+  const compact = (value: number, maximumFractionDigits = 1) =>
+    new Intl.NumberFormat('en-NG', { maximumFractionDigits, minimumFractionDigits: 0 }).format(value);
   if (abs >= 1_000_000) {
     const value = Math.round((n / 1_000_000) * 10) / 10;
-    return `₦${compact(value)}M`;
+    return `₦${compact(value, 2)}M`;
   }
   if (abs >= 1_000) {
     const value = Math.round((n / 1_000) * 10) / 10;
