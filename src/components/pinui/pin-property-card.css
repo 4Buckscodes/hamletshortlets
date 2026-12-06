@@ -65,3 +65,8 @@
 @media (prefers-reduced-motion: reduce) {
   .pin-property-card-link .pin-property-cover { transition: none; }
 }
+
+/* Compact, touch-friendly gallery dots; arrows remain the only large controls. */
+.pin-property-gallery-controls .pin-property-gallery-dot{width:9px;height:9px;min-width:9px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.62);box-shadow:0 1px 4px rgba(0,0,0,.22)}
+.pin-property-gallery-controls .pin-property-gallery-dot[aria-pressed="true"]{width:20px;background:#fff}
+@media(max-width:640px){.pin-property-gallery-controls{left:10px;right:10px}.pin-property-gallery-controls>button:not(.pin-property-gallery-dot){width:36px;height:36px}.pin-property-gallery-controls .pin-property-gallery-dot{width:7px;height:7px;min-width:7px}.pin-property-gallery-controls .pin-property-gallery-dot[aria-pressed="true"]{width:17px}}
