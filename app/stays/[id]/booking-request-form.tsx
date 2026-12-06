@@ -34,12 +34,6 @@ function formatDay(iso: string) {
     : date.toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 }
 
-function addDays(iso: string, days: number) {
-  const date = new Date(`${iso}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
-
 export default function BookingRequestForm({
   propertyId,
   propertyTitle,
