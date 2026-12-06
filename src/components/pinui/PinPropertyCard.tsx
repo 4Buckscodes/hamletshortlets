@@ -9,11 +9,9 @@ import { StayNightlyPrice } from '@/components/site/SiteShell';
 
 export function PinPropertyCard({
   stay,
-  photoCount,
   querySuffix = '',
 }: {
   stay: PublicStayRecord;
-  photoCount?: number;
   querySuffix?: string;
 }) {
   const image = (stay.image_urls ?? []).map(url => url.trim()).find(Boolean) ?? '';
