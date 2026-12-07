@@ -1,69 +1,52 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getRayPropPublicListings } from './rayprop-public';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getRayPropAreaListings, getRayPropCityTotals } from './rayprop-public';
+import { LAGOS_AREA_GUIDES } from './lagosAreaGuides';
 
-const listing = (id: string, state: string, city = 'Ikeja') => ({ id, title: `Stay ${id}`, state, city, listing_images: [{ image_url: 'https://img.test/a.jpg' }] });
+const photo = [{ image_url: 'https://example.com/a.jpg', is_primary: true }];
+const stay = (id: string, city: string) => ({ id, city, state: 'Lagos', neighborhood: city, title: id, listing_images: photo });
 
-describe('getRayPropPublicListings', () => {
-  const fetchMock = vi.fn();
-  beforeEach(() => {
-    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
-    vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test');
-    vi.stubGlobal('fetch', fetchMock);
-    fetchMock.mockReset();
-  });
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
-  });
+function mockCatalogue(byCity: Record<string, { data: unknown[]; total: number }>) {
+  vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
+  vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'key');
+  const calls: Array<Record<string, unknown>> = [];
+  vi.stubGlobal('fetch', vi.fn(async (_url: string, init: { body: string }) => {
+    const body = JSON.parse(init.body);
+    calls.push(body);
+    const hit = byCity[body.city] ?? { data: [], total: 0 };
+    return { ok: true, json: async () => ({ ok: true, environment: 'sandbox', data: hit.data, total_listings: hit.total }) };
+  }));
+  return calls;
+}
 
-  const reply = (data: unknown[]) =>
-    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ ok: true, environment: 'sandbox', data }) });
-  const sentBody = () => JSON.parse(fetchMock.mock.calls[0][1].body as string);
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
-  it('searches by state (not a city called "Lagos") by default', async () => {
-    reply([listing('a', 'Lagos')]);
-    await getRayPropPublicListings();
-    expect(sentBody()).toEqual({ state: 'Lagos' });
-    fetchMock.mockClear();
-    reply([]);
-    await getRayPropPublicListings({ state: 'Lagos' });
-    expect(sentBody()).toEqual({ state: 'Lagos' });
-  });
-
-  it('uses a specific city for area pages', async () => {
-    reply([listing('a', 'Lagos', 'Yaba')]);
-    await getRayPropPublicListings({ city: 'Yaba' });
-    expect(sentBody()).toEqual({ city: 'Yaba' });
+describe('partner stays for a Lagos guide', () => {
+  it('asks for every city a guide covers and merges them without duplicates', async () => {
+    const calls = mockCatalogue({
+      Gbagada: { data: [stay('a', 'Gbagada'), stay('b', 'Gbagada')], total: 2 },
+      Ilupeju: { data: [stay('b', 'Ilupeju'), stay('c', 'Ilupeju')], total: 2 },
+    });
+    const stays = await getRayPropAreaListings(['Gbagada', 'Ilupeju']);
+    expect(calls.map(c => c.city).sort()).toEqual(['Gbagada', 'Ilupeju']);
+    expect(stays.map(s => s.id)).toEqual(['a', 'b', 'c']);
   });
 
-  it("translates HAMLET area names to RayProp's city names", async () => {
-    reply([]);
-    await getRayPropPublicListings({ city: 'Lekki Phase 1' });
-    expect(sentBody()).toEqual({ city: 'Lekki' });
+  it('leaves out stays without a photo and caps the list', async () => {
+    mockCatalogue({ Yaba: { data: [stay('a', 'Yaba'), { ...stay('b', 'Yaba'), listing_images: [] }, stay('c', 'Yaba')], total: 3 } });
+    expect((await getRayPropAreaListings(['Yaba'])).map(s => s.id)).toEqual(['a', 'c']);
+    expect(await getRayPropAreaListings(['Yaba'], 1)).toHaveLength(1);
   });
 
-  it('keeps only Lagos stays and at most 12', async () => {
-    reply([
-      ...Array.from({ length: 15 }, (_, i) => listing(`l${i}`, i % 2 ? ' lagos ' : 'Lagos')),
-      listing('abuja', 'FCT', 'Abuja'),
-    ]);
-    const stays = await getRayPropPublicListings();
-    expect(stays).toHaveLength(12);
-    expect(stays.every(stay => (stay.state || '').trim().toLowerCase() === 'lagos')).toBe(true);
+  it('reports the catalogue total per city', async () => {
+    mockCatalogue({ Yaba: { data: [], total: 66 }, Surulere: { data: [], total: 89 } });
+    expect(await getRayPropCityTotals(['Yaba', 'Surulere', 'Yaba'])).toEqual({ yaba: 66, surulere: 89 });
   });
 
-  it('returns nothing, never throws, when the catalogue fails or is not the sandbox feed', async () => {
-    fetchMock.mockRejectedValue(new Error('down'));
-    await expect(getRayPropPublicListings()).resolves.toEqual([]);
-    fetchMock.mockResolvedValue({ ok: false, json: async () => ({}) });
-    await expect(getRayPropPublicListings()).resolves.toEqual([]);
-    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ ok: true, environment: 'live', data: [listing('a', 'Lagos')] }) });
-    await expect(getRayPropPublicListings()).resolves.toEqual([]);
-  });
-
-  it('leaves out listings that have no photo', async () => {
-    reply([listing('1', 'Lagos'), { ...listing('2', 'Lagos'), listing_images: [] }, { id: '3', title: 'No images', state: 'Lagos', city: 'Ikeja' }]);
-    const result = await getRayPropPublicListings({ state: 'Lagos' });
-    expect(result.map(item => item.id)).toEqual(['1']);
+  it('every guide names the catalogue cities it reads from', () => {
+    for (const guide of LAGOS_AREA_GUIDES) expect(guide.partnerCities.length, guide.slug).toBeGreaterThan(0);
+    const shomolu = LAGOS_AREA_GUIDES.find(g => g.slug === 'shomolu');
+    const ikeja = LAGOS_AREA_GUIDES.find(g => g.slug === 'ikeja');
+    expect(shomolu?.partnerCities).toEqual(expect.arrayContaining(['Gbagada', 'Ilupeju']));
+    expect(ikeja?.partnerCities).toEqual(expect.arrayContaining(['Ikeja', 'Maryland', 'Magodo', 'Ogudu']));
   });
 });

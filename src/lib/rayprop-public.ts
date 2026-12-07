@@ -45,3 +45,56 @@ export async function getRayPropPublicListings(
     return [];
   }
 }
+
+
+async function postCatalogue(body: Record<string, unknown>): Promise<{ data: RayPropListingSummary[]; total: number } | null> {
+  const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!baseUrl || !publishableKey) return null;
+  try {
+    const response = await fetch(`${baseUrl}/functions/v1/rayprop-public-listings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: publishableKey, Authorization: `Bearer ${publishableKey}` },
+      body: JSON.stringify(body),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) return null;
+    const payload = await response.json();
+    if (!payload?.ok || payload?.environment !== 'sandbox' || !Array.isArray(payload.data)) return null;
+    return { data: payload.data as RayPropListingSummary[], total: Number(payload.total_listings) || 0 };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Partner stays for one Lagos guide. The catalogue files listings under city names (Gbagada, Ikeja,
+ * Maryland...), so a guide that covers several of them asks for each and merges the answers.
+ * Listings without a photo are left out, as everywhere else.
+ */
+export async function getRayPropAreaListings(cities: readonly string[], limit = 36): Promise<RayPropListingSummary[]> {
+  const perCity = Math.min(100, Math.max(limit, 24));
+  const answers = await Promise.all(cities.map(city => postCatalogue({ city, limit: perCity })));
+  const seen = new Set<string>();
+  const merged: RayPropListingSummary[] = [];
+  for (const answer of answers) {
+    for (const stay of answer?.data ?? []) {
+      if ((stay.state || '').trim().toLowerCase() !== 'lagos' || !hasProviderStayPhoto(stay)) continue;
+      const key = stay.id || stay.unique_listing_id || '';
+      if (key && seen.has(key)) continue;
+      if (key) seen.add(key);
+      merged.push(stay);
+    }
+  }
+  return merged.slice(0, limit);
+}
+
+/** How many partner stays the catalogue holds for each city, for the guide's listing counts. */
+export async function getRayPropCityTotals(cities: readonly string[]): Promise<Record<string, number>> {
+  const unique = [...new Set(cities)];
+  const answers = await Promise.all(unique.map(city => postCatalogue({ city, limit: 1 })));
+  const totals: Record<string, number> = {};
+  unique.forEach((city, index) => { totals[city.toLowerCase()] = answers[index]?.total ?? 0; });
+  return totals;
+}
