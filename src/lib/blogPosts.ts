@@ -29,6 +29,56 @@ export interface BlogPost {
 
 export const BLOG_POSTS: readonly BlogPost[] = [
   {
+    slug: 'shortlets-in-victoria-island-lagos-guide',
+    title: 'Shortlets in Victoria Island, Lagos: A Guide for Business Trips',
+    description:
+      'Booking a shortlet in Victoria Island? A guide to the Lagos Island business district, from Adeola Odeku to Saka Tinubu, with tips for choosing a verified apartment.',
+    category: 'Lagos areas',
+    datePublished: '2026-12-07',
+    readingMinutes: 4,
+    body: [
+      {
+        type: 'p',
+        text: 'Victoria Island is the part of Lagos Island known for business districts, conferences, embassies and city dining. If your trip is built around meetings or events, a shortlet here puts you close to where the work happens.',
+      },
+      { type: 'h2', text: 'What the Victoria Island area covers' },
+      {
+        type: 'ul',
+        items: ['Adeola Odeku', 'Ahmadu Bello', 'Saka Tinubu'],
+      },
+      { type: 'h2', text: 'Who a Victoria Island shortlet suits' },
+      {
+        type: 'ul',
+        items: [
+          'Business travellers with meetings in the district.',
+          'Conference and event attendees.',
+          'Visitors who want restaurants and city dining close by.',
+        ],
+      },
+      { type: 'h2', text: 'What to check before you book' },
+      {
+        type: 'ul',
+        items: [
+          'Backup power: 24/7 estate supply, an inverter or a generator should be listed in the amenities.',
+          'Wi-Fi and air conditioning, if you plan to work from the apartment.',
+          'The verification status and house rules, including the guest limit.',
+          'The full price. The nightly rate includes our 20% service fee, while cleaning and the refundable caution deposit are shown separately.',
+        ],
+      },
+      { type: 'h2', text: 'Nearby areas to compare' },
+      {
+        type: 'p',
+        text: 'If Victoria Island does not have the right shortlet for your dates, compare Ikoyi for quiet residential apartments and penthouses, or Lekki for serviced apartments near dining, retail and waterfront venues.',
+      },
+    ],
+    related: [
+      { label: 'Shortlets in Victoria Island', href: '/lagos/victoria-island' },
+      { label: 'Browse Victoria Island shortlets', href: '/stays?area=Victoria+Island' },
+      { label: 'Shortlets in Ikoyi', href: '/lagos/ikoyi' },
+      { label: 'Business travel tips', href: '/blog/what-to-look-for-in-a-lagos-shortlet-for-business-travel' },
+    ],
+  },
+  {
     slug: 'shortlets-in-lekki-lagos-guide',
     title: 'Shortlets in Lekki, Lagos: Phase 1, Oniru and Ikate Guide',
     description:
@@ -79,6 +129,56 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     ],
   },
   {
+    slug: 'shortlets-in-ikoyi-banana-island-lagos-guide',
+    title: 'Shortlets in Ikoyi and Banana Island, Lagos: A Quiet Base',
+    description:
+      'Looking for a quiet shortlet in Lagos? A guide to Ikoyi and Banana Island: residential apartments and penthouses with controlled estate access, and what to check.',
+    category: 'Lagos areas',
+    datePublished: '2026-12-05',
+    readingMinutes: 4,
+    body: [
+      {
+        type: 'p',
+        text: 'Ikoyi and Banana Island are the quieter side of Lagos Island. The shortlets here are mostly residential apartments and penthouses with controlled estate access, which suits guests who want calm and privacy between busy days.',
+      },
+      { type: 'h2', text: 'What the Ikoyi area covers' },
+      {
+        type: 'ul',
+        items: ['Old Ikoyi', 'Awolowo Road', 'Banana Island'],
+      },
+      { type: 'h2', text: 'Who an Ikoyi shortlet suits' },
+      {
+        type: 'ul',
+        items: [
+          'Guests who want a quiet residential setting.',
+          'Travellers who prefer controlled estate access.',
+          'Visitors who want an apartment or penthouse rather than a hotel room.',
+        ],
+      },
+      { type: 'h2', text: 'What to check before you book' },
+      {
+        type: 'ul',
+        items: [
+          'Security amenities and the house rules, including rules for visitors.',
+          'Backup power and Wi-Fi in the amenities list.',
+          'The verification status of the shortlet.',
+          'The full price: cleaning and the refundable caution deposit are itemised separately from the nightly rate.',
+        ],
+      },
+      { type: 'h2', text: 'Nearby areas to compare' },
+      {
+        type: 'p',
+        text: 'Victoria Island is next door if you want business districts and city dining, and Lekki is close if you prefer serviced apartments near retail and waterfront venues.',
+      },
+    ],
+    related: [
+      { label: 'Shortlets in Ikoyi and Banana Island', href: '/lagos/ikoyi' },
+      { label: 'Browse Ikoyi shortlets', href: '/stays?area=Ikoyi' },
+      { label: 'Shortlets in Victoria Island', href: '/lagos/victoria-island' },
+      { label: 'Verification and safety', href: '/safety' },
+    ],
+  },
+  {
     slug: 'shortlets-in-yaba-lagos-guide',
     title: 'Shortlets in Yaba, Lagos: A Guide for Tech and Campus Visits',
     description:
@@ -125,6 +225,106 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     ],
   },
   {
+    slug: 'shortlets-in-ajah-lagos-guide',
+    title: 'Shortlets in Ajah, Lagos: Space for Families and Longer Stays',
+    description:
+      'Planning a family trip or a longer stay? A guide to shortlets in Ajah, Lagos, from Chevron to Sangotedo, with spacious duplexes and apartments and tips for booking.',
+    category: 'Lagos areas',
+    datePublished: '2026-12-02',
+    readingMinutes: 4,
+    body: [
+      {
+        type: 'p',
+        text: 'Ajah is the part of Lagos Island to look at when you need more room. Its shortlets include spacious duplexes and apartments suited to families and extended stays.',
+      },
+      { type: 'h2', text: 'What the Ajah area covers' },
+      {
+        type: 'ul',
+        items: ['Chevron', 'Orchid Road', 'Sangotedo'],
+      },
+      { type: 'h2', text: 'Who an Ajah shortlet suits' },
+      {
+        type: 'ul',
+        items: [
+          'Families who need more bedrooms and space.',
+          'Guests staying a week or longer.',
+          'Groups travelling together, within the stated guest limit.',
+        ],
+      },
+      { type: 'h2', text: 'What to check before you book' },
+      {
+        type: 'ul',
+        items: [
+          'The number of bedrooms and bathrooms against your group size. Each shortlet states a guest limit.',
+          'A kitchen and workspace, if you will be staying for a while.',
+          'Backup power: look for 24/7 estate supply, an inverter or a generator.',
+          'The full price, including the cleaning charge and the refundable caution deposit.',
+        ],
+      },
+      { type: 'h2', text: 'Nearby areas to compare' },
+      {
+        type: 'p',
+        text: 'Lekki is the neighbouring area to compare, with serviced apartments near dining, retail and waterfront venues.',
+      },
+    ],
+    related: [
+      { label: 'Shortlets in Ajah', href: '/lagos/ajah' },
+      { label: 'Browse Ajah shortlets', href: '/stays?area=Ajah' },
+      { label: 'Shortlets in Lekki', href: '/lagos/lekki' },
+      { label: 'Shortlet fees and deposits', href: '/blog/shortlet-fees-and-caution-deposits-in-lagos' },
+    ],
+  },
+  {
+    slug: 'shortlets-in-surulere-lagos-guide',
+    title: 'Shortlets in Surulere, Lagos: A Central Mainland Base',
+    description:
+      'A guide to shortlets in Surulere, Lagos: tree-lined avenues, creative studios and central Mainland and Island links, plus what to check before you book.',
+    category: 'Lagos areas',
+    datePublished: '2026-12-01',
+    readingMinutes: 4,
+    body: [
+      {
+        type: 'p',
+        text: 'Surulere sits at the centre of the Lagos Mainland. It is known for tree-lined avenues and creative studios, and it has central links between the Mainland and the Island, which makes it a handy base for exploring the city.',
+      },
+      { type: 'h2', text: 'What the Surulere area covers' },
+      {
+        type: 'ul',
+        items: ['Bode Thomas', 'Adeniran Ogunsanya', 'Eric Moore'],
+      },
+      { type: 'h2', text: 'Who a Surulere shortlet suits' },
+      {
+        type: 'ul',
+        items: [
+          'Guests who want a central Mainland location.',
+          'Visitors interested in the area’s creative studios.',
+          'Travellers who will move between the Mainland and the Island during their trip.',
+        ],
+      },
+      { type: 'h2', text: 'What to check before you book' },
+      {
+        type: 'ul',
+        items: [
+          'Backup power and Wi-Fi in the amenities list.',
+          'The verification status and house rules.',
+          'Whether the shortlet suits your group, since each has a guest limit.',
+          'The full price, including cleaning and the refundable caution deposit.',
+        ],
+      },
+      { type: 'h2', text: 'Nearby areas to compare' },
+      {
+        type: 'p',
+        text: 'Yaba is close by if your trip involves tech hubs or campuses, and Shomolu offers central Ikorodu Road and Gbagada expressway access.',
+      },
+    ],
+    related: [
+      { label: 'Shortlets in Surulere', href: '/lagos/surulere' },
+      { label: 'Browse Surulere shortlets', href: '/stays?area=Surulere' },
+      { label: 'Shortlets in Yaba', href: '/lagos/yaba' },
+      { label: 'How HAMLET works', href: '/how-it-works' },
+    ],
+  },
+  {
     slug: 'shortlets-near-lagos-airport-ikeja-guide',
     title: 'Shortlets Near the Airport: Staying in Ikeja, Lagos',
     description:
@@ -167,6 +367,56 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       { label: 'Browse Ikeja shortlets', href: '/stays?area=Ikeja+GRA' },
       { label: 'Shortlets in Shomolu', href: '/lagos/shomolu' },
       { label: 'Verification and safety', href: '/safety' },
+    ],
+  },
+  {
+    slug: 'shortlets-in-shomolu-gbagada-ilupeju-lagos-guide',
+    title: 'Shortlets in Shomolu, Gbagada and Ilupeju, Lagos: A Guide',
+    description:
+      'A guide to shortlets in Shomolu, Gbagada and Ilupeju on the Lagos Mainland, with central Ikorodu Road and Gbagada expressway access across the city.',
+    category: 'Lagos areas',
+    datePublished: '2026-11-29',
+    readingMinutes: 4,
+    body: [
+      {
+        type: 'p',
+        text: 'Shomolu, Gbagada and Ilupeju sit in the middle of the Lagos Mainland, with central access to Ikorodu Road and the Gbagada expressway. That makes them a practical base if you are moving across the city during your trip.',
+      },
+      { type: 'h2', text: 'What the Shomolu area covers' },
+      {
+        type: 'ul',
+        items: ['Palmgrove', 'Onipanu', 'Gbagada', 'Ilupeju'],
+      },
+      { type: 'h2', text: 'Who a shortlet here suits' },
+      {
+        type: 'ul',
+        items: [
+          'Guests who want a central Mainland base with road access across Lagos.',
+          'Business visitors with meetings in different parts of the Mainland.',
+          'Travellers who prefer a residential area away from the busiest districts.',
+        ],
+      },
+      { type: 'h2', text: 'What to check before you book' },
+      {
+        type: 'ul',
+        items: [
+          'Backup power: 24/7 estate supply, an inverter or a generator should be listed.',
+          'Wi-Fi and air conditioning in the amenities.',
+          'The verification status and the house rules.',
+          'The full price, with cleaning and the refundable caution deposit shown separately.',
+        ],
+      },
+      { type: 'h2', text: 'Nearby areas to compare' },
+      {
+        type: 'p',
+        text: 'Yaba is a short hop away for tech hubs and campuses, and Ikeja is the area to look at if you want to be convenient to Murtala Muhammed Airport and the corporate offices.',
+      },
+    ],
+    related: [
+      { label: 'Shortlets in Shomolu', href: '/lagos/shomolu' },
+      { label: 'Browse Shomolu shortlets', href: '/stays?area=Shomolu' },
+      { label: 'Shortlets in Ikeja', href: '/lagos/ikeja' },
+      { label: 'Island vs Mainland guide', href: '/blog/lagos-island-vs-mainland-shortlets' },
     ],
   },
   {
