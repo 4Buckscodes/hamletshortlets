@@ -10,9 +10,10 @@ html[data-hm-dark="on"][data-theme="dark"]{--hm-glass-bg:rgba(17,27,46,.68);--hm
   body .hm-price-panel,
   body .cloth-select__menu,
   body .psearch__panel{background:var(--hm-glass-bg-strong);border-color:var(--hm-glass-line);box-shadow:var(--hm-glass-shadow);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
-  body .hamlet-date-range__backdrop{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  body .hamlet-date-range__backdrop{-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 }
 @media (prefers-reduced-transparency:reduce){
   body .hm-header{background:var(--hm-band);-webkit-backdrop-filter:none;backdrop-filter:none}
   body .hamlet-date-range__popover,body .hm-price-panel,body .cloth-select__menu,body .psearch__panel{background:var(--hm-surface);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+html[data-hm-dark="on"][data-theme="dark"] body .hamlet-date-range__popover footer .hamlet-date-range__done{color:#0b1322}
