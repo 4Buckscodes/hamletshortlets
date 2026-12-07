@@ -12,6 +12,7 @@ const MAX_CHIPS = 8;
 /** Places the catalogue spells in several ways that belong under one sub-area name. */
 const SUBAREA_ALIASES: ReadonlyArray<{ match: RegExp; name: string }> = [
   { match: /maryland/i, name: 'Maryland' }, // "Mende Maryland", "Maryland Estate"... are all Maryland
+  { match: /magodo/i, name: 'Magodo' }, // "Magodo Phase 2" etc. are all Magodo
 ];
 
 /** Single-spaced, with known alternative spellings folded into the one name people use. */

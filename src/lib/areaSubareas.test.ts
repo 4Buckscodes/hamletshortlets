@@ -29,6 +29,11 @@ describe('sub-area chips', () => {
     expect(buildSubareaChips(names)).toHaveLength(8);
   });
 
+  it('puts Magodo Phase 2 under Magodo', () => {
+    expect(canonicalSubarea('Magodo Phase 2')).toBe('Magodo');
+    expect(subareaKey('Magodo Phase 1')).toBe('magodo');
+  });
+
   it('puts everything Maryland under Maryland', () => {
     expect(canonicalSubarea('Mende Maryland')).toBe('Maryland');
     expect(canonicalSubarea('maryland')).toBe('Maryland');
