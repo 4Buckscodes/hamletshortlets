@@ -14,7 +14,6 @@ import ClothSelect from '@/components/pinui/ClothSelect';
 import { lagosIsoDateOffset } from '@/lib/pricing';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/Button';
-import { Chip } from '@/components/ui/Chip';
 import { m } from '@/components/ui/motion';
 import { shuffle } from '@/lib/shuffle';
 import { HomeAreaRail } from '@/components/site/HomeAreaRail';
@@ -134,7 +133,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
               {staysWithLinks}
             </div>
           ) : (
-            <div className="hp-empty" data-hamlet-reveal><p className="hp-empty-title">New shortlets are on their way.</p><p className="hm-body">Browse by area to see what is currently available.</p><div className="hm-chip-row">{['Victoria Island','Lekki Phase 1','Ikoyi','Yaba','Ikeja GRA'].map(name => <Chip key={name} href={`/stays?area=${encodeURIComponent(name)}`}>{name}</Chip>)}</div></div>
+            <div className="hp-empty" data-hamlet-reveal><p className="hp-empty-title">New shortlets are on their way.</p><p className="hm-body">Pick an area above to see what is currently available.</p></div>
           )}
           <div className="hp-more-stays" data-hamlet-reveal>
             <p>Still looking? There are more places to discover.</p>

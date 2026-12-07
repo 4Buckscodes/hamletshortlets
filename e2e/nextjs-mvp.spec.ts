@@ -47,7 +47,7 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
 
       await page.goto('/stays');
       await expect(
-        page.getByRole('heading', { level: 1, name: /Find a stay/i }),
+        page.getByRole('heading', { level: 1, name: /Find a shortlet/i }),
       ).toBeVisible();
       const staysOverflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth + 1,
@@ -135,7 +135,7 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
     await expect(page.getByRole('heading', { level: 1, name: /Find your\s*place to\s*belong/i })).toBeVisible();
     // The Lagos area tiles sit under the search, and the stays follow without an extra title.
     await expect(
-      page.getByRole('region', { name: 'Browse stays by Lagos area' }).getByRole('link', { name: /All Lagos/i }),
+      page.getByRole('region', { name: 'Browse shortlets by Lagos area' }).getByRole('link', { name: /All Lagos/i }),
     ).toBeVisible();
 
     const neighbourhoods = page.getByRole('region', { name: 'Lagos neighbourhoods' });
@@ -169,7 +169,7 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
 
     await page.goto('/stays');
     await expect(
-      page.getByRole('heading', { level: 1, name: /Find a stay/i }),
+      page.getByRole('heading', { level: 1, name: /Find a shortlet/i }),
     ).toBeVisible();
     await expect(page.getByText(/Illustrative concept/i)).toHaveCount(0);
     await expect(page.getByText(/Lagos showcase concepts/i)).toHaveCount(0);
@@ -237,19 +237,19 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
     await expect(
       mobilePage.getByRole('heading', { level: 1, name: /Find your\s*place to\s*belong/i }),
     ).toBeVisible();
-    const mobileSearchRegion = mobilePage.getByRole('region', { name: 'Search for a stay' });
+    const mobileSearchRegion = mobilePage.getByRole('region', { name: 'Search for a shortlet' });
     await expect(mobileSearchRegion).toBeVisible();
     await expect(mobileSearchRegion.getByRole('heading', { name: 'Where to?' })).toBeVisible();
     // On phones the search is one small pill that pops up the form in a sheet.
-    await mobileSearchRegion.getByRole('button', { name: /Search Lagos stays/i }).click();
-    const mobileSearchSheet = mobilePage.getByRole('dialog', { name: 'Find a stay' });
+    await mobileSearchRegion.getByRole('button', { name: /Search Lagos shortlets/i }).click();
+    const mobileSearchSheet = mobilePage.getByRole('dialog', { name: 'Find a shortlet' });
     await expect(mobileSearchSheet).toBeVisible();
     const mobileSearchForm = mobileSearchSheet.getByRole('search', {
       name: /Search Lagos shortlets/i,
     });
     await expect(mobileSearchForm).toBeVisible();
     await expect(mobileSearchForm.getByLabel('Enter a Lagos area')).toBeVisible();
-    await expect(mobileSearchForm.getByRole('button', { name: /Find my stay/i })).toBeVisible();
+    await expect(mobileSearchForm.getByRole('button', { name: /Find my shortlet/i })).toBeVisible();
     await mobilePage.keyboard.press('Escape');
     await expect(mobileSearchSheet).toBeHidden();
 
@@ -263,7 +263,7 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
     const mobileDrawer = mobilePage.getByRole('navigation', { name: 'Mobile navigation' });
     await expect(mobileDrawer).toBeVisible();
     await expect(mobileDrawer.getByRole('button', { name: /Ask Horatio/i })).toBeVisible();
-    await expect(mobileDrawer.getByRole('link', { name: 'Explore stays' })).toBeVisible();
+    await expect(mobileDrawer.getByRole('link', { name: 'Explore shortlets' })).toBeVisible();
     await expect(mobileDrawer.getByRole('link', { name: 'Lagos guide' })).toBeVisible();
     await expect(mobileDrawer.getByRole('link', { name: 'Partner with us' })).toBeVisible();
     await expect(mobileDrawer.getByRole('link', { name: 'Create guest account' })).toBeVisible();
@@ -279,15 +279,15 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
     await expect(exploreToggle).toHaveAttribute('aria-expanded', 'true');
     await expect(
       mobilePage.locator('#footer-accordion-explore').getByRole('link', {
-        name: /All Lagos stays/i,
+        name: /All Lagos shortlets/i,
       }),
     ).toBeVisible();
 
     // Homepage search submits the chosen area to /stays
-    await mobileSearchRegion.getByRole('button', { name: /Search Lagos stays/i }).click();
-    const searchSheet = mobilePage.getByRole('dialog', { name: 'Find a stay' });
+    await mobileSearchRegion.getByRole('button', { name: /Search Lagos shortlets/i }).click();
+    const searchSheet = mobilePage.getByRole('dialog', { name: 'Find a shortlet' });
     await searchSheet.getByLabel('Enter a Lagos area').fill('Yaba');
-    await searchSheet.getByRole('button', { name: /Find my stay/i }).click();
+    await searchSheet.getByRole('button', { name: /Find my shortlet/i }).click();
     await expect(mobilePage).toHaveURL(/\/stays\?area=Yaba/);
 
     await mobileCtx.close();
@@ -381,9 +381,9 @@ test('completes the destination, date and guest search journey on mobile and des
     await page.goto('/');
 
     if (width < 761) {
-      const region = page.getByRole('region', { name: 'Search for a stay' });
-      await region.getByRole('button', { name: /Search Lagos stays/i }).click();
-      await expect(page.getByRole('dialog', { name: 'Find a stay' })).toBeVisible();
+      const region = page.getByRole('region', { name: 'Search for a shortlet' });
+      await region.getByRole('button', { name: /Search Lagos shortlets/i }).click();
+      await expect(page.getByRole('dialog', { name: 'Find a shortlet' })).toBeVisible();
     }
 
     const form = page.getByRole('search', { name: /Search Lagos shortlets/i });
@@ -411,7 +411,7 @@ test('completes the destination, date and guest search journey on mobile and des
 
     await form.locator('.cloth-select__trigger').click();
     await form.getByRole('option', { name: '3 guests' }).click();
-    await form.getByRole('button', { name: /Find my stay/i }).click();
+    await form.getByRole('button', { name: /Find my shortlet/i }).click();
 
     await expect(page).toHaveURL(/\/stays\?/);
     const url = new URL(page.url());
