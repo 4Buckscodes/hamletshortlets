@@ -191,7 +191,7 @@ export function buildPropertyStructuredData(
           {
             '@type': 'ListItem',
             position: 2,
-            name: 'Explore Lagos Stays',
+            name: 'Explore Lagos Shortlets',
             item: `${HAMLET_SITE_URL}/stays`,
           },
           {

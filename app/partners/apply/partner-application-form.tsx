@@ -459,7 +459,7 @@ export default function PartnerApplicationForm() {
           Your workspace is ready.
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-600">
-          Open your workspace to submit Lagos stays, confirm booking requests, manage calendars or track referral earnings.
+          Open your workspace to submit Lagos shortlets, confirm booking requests, manage calendars or track referral earnings.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link

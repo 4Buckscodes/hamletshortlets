@@ -13,7 +13,7 @@ export interface PageBandMedia {
 }
 
 export interface PageBandProps {
-  /** Small caps kicker, e.g. "01 / Explore Lagos stays" or "Partner workspace". */
+  /** Small caps kicker, e.g. "01 / Explore Lagos shortlets" or "Partner workspace". */
   kicker: ReactNode;
   /** Heavy statement line(s). */
   title: ReactNode;

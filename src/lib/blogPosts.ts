@@ -73,7 +73,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     ],
     related: [
       { label: 'Shortlets in Lekki', href: '/lagos/lekki' },
-      { label: 'Browse Lekki stays', href: '/stays?area=Lekki+Phase+1' },
+      { label: 'Browse Lekki shortlets', href: '/stays?area=Lekki+Phase+1' },
       { label: 'Shortlets in Victoria Island', href: '/lagos/victoria-island' },
       { label: 'Shortlets in Ajah', href: '/lagos/ajah' },
     ],
@@ -119,7 +119,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     ],
     related: [
       { label: 'Shortlets in Yaba', href: '/lagos/yaba' },
-      { label: 'Browse Yaba stays', href: '/stays?area=Yaba' },
+      { label: 'Browse Yaba shortlets', href: '/stays?area=Yaba' },
       { label: 'Shortlets in Surulere', href: '/lagos/surulere' },
       { label: 'How HAMLET works', href: '/how-it-works' },
     ],
@@ -164,7 +164,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     ],
     related: [
       { label: 'Shortlets in Ikeja', href: '/lagos/ikeja' },
-      { label: 'Browse Ikeja stays', href: '/stays?area=Ikeja+GRA' },
+      { label: 'Browse Ikeja shortlets', href: '/stays?area=Ikeja+GRA' },
       { label: 'Shortlets in Shomolu', href: '/lagos/shomolu' },
       { label: 'Verification and safety', href: '/safety' },
     ],
@@ -217,7 +217,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       { label: 'Full booking FAQs', href: '/faqs' },
       { label: 'How HAMLET works', href: '/how-it-works' },
       { label: 'Legal, privacy and cancellations', href: '/legal' },
-      { label: 'Browse verified stays', href: '/stays' },
+      { label: 'Browse verified shortlets', href: '/stays' },
     ],
   },
   {
@@ -273,7 +273,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       },
     ],
     related: [
-      { label: 'Browse verified stays', href: '/stays' },
+      { label: 'Browse verified shortlets', href: '/stays' },
       { label: 'How HAMLET works', href: '/how-it-works' },
       { label: 'Explore Lagos areas', href: '/lagos' },
       { label: 'Booking FAQs', href: '/faqs' },
@@ -324,7 +324,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     ],
     related: [
       { label: 'Lagos neighbourhood guide', href: '/lagos' },
-      { label: 'Browse verified stays', href: '/stays' },
+      { label: 'Browse verified shortlets', href: '/stays' },
       { label: 'Shortlets in Yaba', href: '/lagos/yaba' },
       { label: 'Shortlets in Victoria Island', href: '/lagos/victoria-island' },
     ],
@@ -379,7 +379,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     related: [
       { label: 'How HAMLET works', href: '/how-it-works' },
       { label: 'Booking FAQs', href: '/faqs' },
-      { label: 'Browse verified stays', href: '/stays' },
+      { label: 'Browse verified shortlets', href: '/stays' },
     ],
   },
   {
@@ -424,7 +424,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     related: [
       { label: 'Shortlets in Victoria Island', href: '/lagos/victoria-island' },
       { label: 'Shortlets in Ikeja', href: '/lagos/ikeja' },
-      { label: 'Browse verified stays', href: '/stays' },
+      { label: 'Browse verified shortlets', href: '/stays' },
       { label: 'Verification and safety', href: '/safety' },
     ],
   },

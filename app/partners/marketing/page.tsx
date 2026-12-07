@@ -453,7 +453,7 @@ function PartnerMarketingContent() {
               Share & Marketing Studio
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-ink-600">
-              Share verified Lagos stays on WhatsApp with one tap, generate branded flyers and scannable QR codes, and keep attribution through booking settlement.
+              Share verified Lagos shortlets on WhatsApp with one tap, generate branded flyers and scannable QR codes, and keep attribution through booking settlement.
             </p>
           </div>
           {(role === 'partner' || role === 'admin') && (

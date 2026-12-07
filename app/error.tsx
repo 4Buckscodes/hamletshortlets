@@ -26,7 +26,7 @@ export default function GlobalRouteError({
               Try again
             </button>
             <Link href="/stays" className="hm-btn hm-btn-ghost">
-              Explore stays
+              Explore shortlets
             </Link>
           </div>
         </div>

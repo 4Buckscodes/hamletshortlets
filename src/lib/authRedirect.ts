@@ -69,7 +69,7 @@ export function sanitizeGuestRedirect(raw: string | null | undefined): string | 
 /**
  * Resolves where to navigate after Guest Sign Up (Legacy & Next.js):
  * - If the guest came from a particular property (e.g. `/stays/prop-1?...`), `/partners/apply`, or valid guest route, go there.
- * - Otherwise default to `/stays` (Explore stays).
+ * - Otherwise default to `/stays` (Explore shortlets).
  */
 export function resolvePostSignUpRedirect(redirectParam: string | null | undefined): string {
   return sanitizeGuestRedirect(redirectParam) ?? '/stays';

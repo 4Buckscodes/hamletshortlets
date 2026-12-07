@@ -16,7 +16,7 @@ export default function NotFound() {
           <p className="hm-body">This page or listing is unavailable.</p>
           <div className="hm-band-actions">
             <Link href="/stays" className="hm-btn hm-btn-lime">
-              Explore Lagos stays
+              Explore Lagos shortlets
             </Link>
             <Link href="/" className="hm-btn hm-btn-ghost">
               Back to homepage

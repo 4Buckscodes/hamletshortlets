@@ -96,8 +96,8 @@ function buildHoratioReply(rawQuery: string, currency: DisplayCurrency): Omit<Ho
     return {
       text: 'Lagos Mainland covers Yaba, Surulere, Shomolu, Gbagada, Maryland, and Ikeja GRA. Lagos Island & Lekki covers Victoria Island, Ikoyi, Lekki Phase 1, Ikate, Oniru, and Ajah.',
       links: [
-        { label: 'Lagos Mainland stays', href: '/stays?area=Lagos+Mainland' },
-        { label: 'Lagos Island stays', href: '/stays?side=island' },
+        { label: 'Lagos Mainland shortlets', href: '/stays?area=Lagos+Mainland' },
+        { label: 'Lagos Island shortlets', href: '/stays?side=island' },
         { label: 'Lagos guide', href: '/lagos' },
       ],
     };
@@ -107,7 +107,7 @@ function buildHoratioReply(rawQuery: string, currency: DisplayCurrency): Omit<Ho
     return {
       text: `Prices display in ${currency}. NGN stay rates include our 20% guest service fee upfront. USD, GBP and EUR quotes include a single 10% FX buffer and settle in NGN via Paystack. Caution deposits are itemised separately without markup.`,
       links: [
-        { label: 'Explore stays', href: '/stays' },
+        { label: 'Explore shortlets', href: '/stays' },
         { label: 'Pricing & legal terms', href: '/legal' },
       ],
     };
@@ -136,7 +136,7 @@ function buildHoratioReply(rawQuery: string, currency: DisplayCurrency): Omit<Ho
   return {
     text: 'Ask about Lagos neighbourhoods, property verification, pricing, the 2-hour payment window, or listing a property.',
     links: [
-      { label: 'Explore stays', href: '/stays' },
+      { label: 'Explore shortlets', href: '/stays' },
       { label: 'Verification & safety', href: '/safety' },
       { label: 'FAQs', href: '/faqs' },
     ],
@@ -216,7 +216,7 @@ function NextHoratioDrawer({
             <div>
               <h2 className="font-display text-lg font-bold text-white">Horatio</h2>
               <p className="text-[11px] font-medium text-ink-300">
-                Stays, pricing &amp; booking guide
+                Shortlets, pricing &amp; booking guide
               </p>
             </div>
           </div>
@@ -283,7 +283,7 @@ function NextHoratioDrawer({
             type="text"
             value={input}
             onChange={e => setInput(e.target.value)}
-            placeholder="Ask Horatio about Lagos stays…"
+            placeholder="Ask Horatio about Lagos shortlets…"
             aria-label="Ask Horatio a question"
             className="min-h-[44px] flex-1 rounded-full border border-ink-200 bg-paper/60 px-4 text-xs font-semibold text-ink-900 placeholder-ink-400 focus:border-ink-900 focus:outline-none"
           />
@@ -375,7 +375,7 @@ export function NextCurrencySwitcher(_props?: {
 }
 
 const PRIMARY_NAV = [
-  { href: '/stays', label: 'Explore stays' },
+  { href: '/stays', label: 'Explore shortlets' },
   { href: '/lagos', label: 'Lagos guide' },
   { href: '/blog', label: 'Blog' },
   { href: '/how-it-works', label: 'How it works' },
@@ -519,7 +519,7 @@ export function SiteHeader() {
         : 'My account';
 
   const mobileGuestNav = [
-    { href: '/stays', label: 'Explore stays' },
+    { href: '/stays', label: 'Explore shortlets' },
     { href: '/lagos', label: 'Lagos guide' },
     { href: '/blog', label: 'Blog' },
     { href: '/how-it-works', label: 'How it works' },
@@ -682,7 +682,7 @@ const FOOTER_LINK_GROUPS = [
     id: 'explore',
     title: 'Explore Lagos',
     links: [
-      { href: '/stays', label: 'All Lagos stays' },
+      { href: '/stays', label: 'All Lagos shortlets' },
       { href: '/stays?area=Lagos+Mainland', label: 'Lagos Mainland (Yaba, Shomolu, Surulere)' },
       { href: '/stays?area=Victoria+Island', label: 'Victoria Island & Ikoyi' },
       { href: '/stays?area=Lekki+Phase+1', label: 'Lekki Phase 1, Ikate & Oniru' },

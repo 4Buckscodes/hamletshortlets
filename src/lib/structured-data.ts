@@ -416,7 +416,7 @@ export function buildPropertyListingPageSchema(params?: {
   const breadcrumb = buildBreadcrumbListNode(
     [
       { name: 'Home', path: '/' },
-      { name: 'Explore Lagos Stays', path: '/stays' },
+      { name: 'Explore Lagos Shortlets', path: '/stays' },
     ],
     '/stays',
   );
@@ -583,7 +583,7 @@ export function buildPropertyDetailSchema({
   const breadcrumb = buildBreadcrumbListNode(
     [
       { name: 'Home', path: '/' },
-      { name: 'Explore Lagos Stays', path: '/stays' },
+      { name: 'Explore Lagos Shortlets', path: '/stays' },
       { name: cleanTitle, path: relativePath },
     ],
     relativePath,

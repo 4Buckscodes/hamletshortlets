@@ -172,7 +172,7 @@ function HoratioDrawer({
           if (myBookings.length === 0) {
             return {
               text: 'You do not have any recorded bookings on this guest account yet. Browse approved Lagos homes to send a booking request — zero payment is taken until the host confirms availability.',
-              links: [{ label: 'Explore Lagos stays', to: '/stays' }],
+              links: [{ label: 'Explore Lagos shortlets', to: '/stays' }],
             };
           }
           const awaiting = myBookings.filter(b => b.status === 'awaiting_payment').length;
@@ -354,7 +354,7 @@ function HoratioDrawer({
       ? [
           'Show operations queues',
           'How do pricing & caution deposits work?',
-          'Show approved Lagos Mainland stays',
+          'Show approved Lagos Mainland shortlets',
         ]
       : isPartner
         ? [

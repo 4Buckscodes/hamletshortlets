@@ -14,7 +14,6 @@ import ClothSelect from '@/components/pinui/ClothSelect';
 import { lagosIsoDateOffset } from '@/lib/pricing';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/Button';
-import { Chip } from '@/components/ui/Chip';
 import { m } from '@/components/ui/motion';
 import { shuffle } from '@/lib/shuffle';
 import { HomeAreaRail } from '@/components/site/HomeAreaRail';
@@ -72,7 +71,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
         <div className="hp-search-range"><DateRangeField start={checkIn} end={checkOut} minDate={today} onChange={(start,end) => { setCheckIn(start); setCheckOut(end); }} /><input type="hidden" name="checkIn" value={checkIn} /><input type="hidden" name="checkOut" value={checkOut} /></div>
         <div className="hp-field"><span>Guests</span><ClothSelect name="guests" value={guests} onChange={setGuests} options={[1,2,3,4,5,6,7,8,9,10]} /></div>
       </div>
-      <Button type="submit" className="hp-search-submit">Find my stay</Button>
+      <Button type="submit" className="hp-search-submit">Find my shortlet</Button>
     </form>
   );
   // A plain text link to a ready-made search sits between the stays, after every row (every two on phones).
@@ -112,33 +111,33 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
         </div>
       </section>
 
-      <section className="hp-search" id="find-your-stay" aria-label="Search for a stay">
+      <section className="hp-search" id="find-your-stay" aria-label="Search for a shortlet">
         <div className="hp-shell">
           <h2 className="hp-h2">Where to?</h2>
-          <button type="button" className="hp-pill" onClick={() => setSearchOpen(true)} aria-haspopup="dialog" aria-label="Search Lagos stays: choose area, dates and guests">
+          <button type="button" className="hp-pill" onClick={() => setSearchOpen(true)} aria-haspopup="dialog" aria-label="Search Lagos shortlets: choose area, dates and guests">
             <span className="hp-pill-text"><b>{area.trim() || 'Anywhere in Lagos'}</b><span>{pillDates} · {guests} {guests === '1' ? 'guest' : 'guests'}</span></span>
             <span className="hp-pill-icon" aria-hidden="true"><Search size={18} /></span>
           </button>
           {searchForm('inline')}
           <HomeAreaRail />
         </div>
-        <FocusedDrawer open={searchOpen} onClose={() => setSearchOpen(false)} title="Find a stay" subtitle="Where, when and how many">
+        <FocusedDrawer open={searchOpen} onClose={() => setSearchOpen(false)} title="Find a shortlet" subtitle="Where, when and how many">
           {searchForm('sheet')}
         </FocusedDrawer>
       </section>
 
-      <section className="hp-section hp-listings" aria-label="Available stays">
+      <section className="hp-section hp-listings" aria-label="Available shortlets">
         <div className="hp-shell">
           {featured.length > 0 || rayPropStays.length > 0 ? (
             <div className="hp-stays">
               {staysWithLinks}
             </div>
           ) : (
-            <div className="hp-empty" data-hamlet-reveal><p className="hp-empty-title">New stays are on their way.</p><p className="hm-body">Browse by area to see what is currently available.</p><div className="hm-chip-row">{['Victoria Island','Lekki Phase 1','Ikoyi','Yaba','Ikeja GRA'].map(name => <Chip key={name} href={`/stays?area=${encodeURIComponent(name)}`}>{name}</Chip>)}</div></div>
+            <div className="hp-empty" data-hamlet-reveal><p className="hp-empty-title">New shortlets are on their way.</p><p className="hm-body">Pick an area above to see what is currently available.</p></div>
           )}
           <div className="hp-more-stays" data-hamlet-reveal>
             <p>Still looking? There are more places to discover.</p>
-            <Button href="/stays">Explore all stays <span aria-hidden="true">→</span></Button>
+            <Button href="/stays">Explore all shortlets <span aria-hidden="true">→</span></Button>
           </div>
         </div>
       </section>
@@ -170,7 +169,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
           <div>
             <h2 className="hp-h2" id="belief-title">Good stays. Zero guesswork.</h2>
             <p className="hm-body">We put the real details up front, so you can spend less time second-guessing and more time getting excited about the trip.</p>
-            <div className="hp-actions"><Button href="/stays">Find a stay</Button><Link href="/how-it-works" className="hm-link">Here&apos;s how we make it easier</Link></div>
+            <div className="hp-actions"><Button href="/stays">Find a shortlet</Button><Link href="/how-it-works" className="hm-link">Here&apos;s how we make it easier</Link></div>
           </div>
           <dl className="hp-promises">
             {promises.map(item => <div key={item.title} data-hamlet-reveal><dt>{item.title}</dt><dd>{item.body}</dd></div>)}

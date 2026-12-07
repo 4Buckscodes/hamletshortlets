@@ -120,7 +120,7 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
         <section className="hm-band hm-band-arrive" aria-labelledby="stay-title">
           <div className="hm-shell hm-band-inner hm-detail-band">
             <Link href="/stays" className="hm-detail-back">
-              <ArrowLeft size={16} aria-hidden="true" /> All stays
+              <ArrowLeft size={16} aria-hidden="true" /> All shortlets
             </Link>
             <div className="hm-band-row">
               <div className="hm-band-copy">
@@ -357,7 +357,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
         <section className="hm-band hm-band-arrive" aria-labelledby="stay-title">
           <div className="hm-shell hm-band-inner hm-detail-band">
             <Link href="/stays" className="hm-detail-back">
-              <ArrowLeft size={16} aria-hidden="true" /> All Lagos stays · {place}
+              <ArrowLeft size={16} aria-hidden="true" /> All Lagos shortlets · {place}
             </Link>
             <div className="hm-band-row">
               <div className="hm-band-copy">

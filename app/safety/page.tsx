@@ -145,7 +145,7 @@ export default function SafetyPage() {
             </div>
             <div className="flex flex-col items-start gap-3 sm:items-end">
               <Link href="/stays" className="hm-btn hm-btn-lime">
-                Find a verified stay <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Find a verified shortlet <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </Link>
               <Link href="/account/issues" className="hm-link" style={{ color: 'var(--hm-on-band)' }}>
                 <LifeBuoy className="h-4 w-4 shrink-0" aria-hidden="true" /> Already booked? Report an issue
