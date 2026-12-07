@@ -328,3 +328,18 @@ html[data-theme="dark"] .hp-rail .hm-rail-item:not(.hm-rail-item-all) { border-c
   .hp-rail .hm-rail-item-all small { display: none; }
   .hp-rail-wrap .hp-rail { padding-block: 6px 20px; margin-bottom: -8px; }
 }
+
+/* Featured searches: one slim row of quick links under the area tiles, swiped sideways on phones. */
+.hp-featured { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.hp-featured > * { flex: none; }
+.hp-rail-wrap + .hp-featured { margin-top: 0; }
+@media (max-width: 760px) {
+  .hp-featured { flex-wrap: nowrap; overflow-x: auto; margin-inline: -18px; padding: 2px 18px; scrollbar-width: none; scroll-padding-inline: 18px; }
+  .hp-featured::-webkit-scrollbar { display: none; }
+}
+.hp-featured .hm-chip { min-height: 36px; padding-block: 6px; font-size: 14px; }
+.hp-rail-wrap:has(+ .hp-featured) { margin-bottom: 14px; }
+@media (max-width: 760px) {
+  .hp-featured .hm-chip { min-height: 34px; padding-inline: 14px; font-size: 13.5px; }
+  .hp-rail-wrap:has(+ .hp-featured) { margin-bottom: 8px; }
+}

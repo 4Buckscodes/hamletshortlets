@@ -18,6 +18,7 @@ import { Chip } from '@/components/ui/Chip';
 import { m } from '@/components/ui/motion';
 import { shuffle } from '@/lib/shuffle';
 import { HomeAreaRail } from '@/components/site/HomeAreaRail';
+import { HomeFeaturedLinks } from '@/components/site/HomeFeaturedLinks';
 
 const destinations = [
   { name: 'Island energy', area: 'Lekki, Ikoyi, Victoria Island', image: '/images/prop/penthouse.jpg', href: '/stays?side=island', note: 'Waterfront towers, restaurants and the business district close by.' },
@@ -79,6 +80,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
           </button>
           {searchForm('inline')}
           <HomeAreaRail />
+          <HomeFeaturedLinks />
         </div>
         <FocusedDrawer open={searchOpen} onClose={() => setSearchOpen(false)} title="Find a stay" subtitle="Where, when and how many">
           {searchForm('sheet')}

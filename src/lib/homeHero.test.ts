@@ -33,6 +33,14 @@ describe('homepage top: search first, stays straight after', () => {
     expect(home).toContain('shuffle(featuredStays)');
   });
 
+  it('offers featured quick links that only use filters the stays page already understands', () => {
+    expect(home).toContain('<HomeFeaturedLinks />');
+    const links = readFileSync(resolve(process.cwd(), 'src/components/site/HomeFeaturedLinks.tsx'), 'utf8');
+    for (const query of ['checkIn=', 'sort=newest', 'type=3_plus_bed', 'maxPrice=100000', 'type=studio', 'side=island', 'side=mainland']) {
+      expect(links).toContain(query);
+    }
+  });
+
   it('keeps the search button inside its fields (no hover scale poking past the edges)', () => {
     expect(css).toMatch(/\.hp-search-submit \{ transform: none !important; \}/);
   });
