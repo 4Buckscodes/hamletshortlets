@@ -391,19 +391,22 @@ test('completes the destination, date and guest search journey on mobile and des
     await area.fill('Yaba');
     await form.getByRole('option', { name: /Yaba/i }).click();
 
+    // One date-range control: pick check-in, then check-out. The calendar opens in a dialog on the page.
     const todayDay = await page.evaluate(() => new Date().getDate());
-    const targetDay = todayDay <= 20 ? 20 : 20;
-    const checkInField = form.locator('.hamlet-calendar-field').nth(0);
-    await checkInField.getByRole('button').click();
-    const checkInDialog = form.getByRole('dialog', { name: 'Choose check in date' });
-    if (todayDay > targetDay) await checkInDialog.getByRole('button', { name: 'Next month' }).click();
-    await checkInDialog.getByRole('button', { name: String(targetDay), exact: true }).click();
-
-    const checkOutField = form.locator('.hamlet-calendar-field').nth(1);
-    await checkOutField.getByRole('button').click();
-    const checkOutDialog = form.getByRole('dialog', { name: 'Choose check out date' });
-    if (todayDay > targetDay) await checkOutDialog.getByRole('button', { name: 'Next month' }).click();
-    await checkOutDialog.getByRole('button', { name: '22', exact: true }).click();
+    const checkInDay = 20;
+    await form.locator('.hamlet-date-range__trigger').click();
+    const calendar = page.getByRole('dialog', { name: 'Choose check-in and check-out dates' });
+    await expect(calendar).toBeVisible();
+    await expect(calendar.getByText('Choose your check-in date')).toBeVisible();
+    // After the 20th the 20th is in the past, so use next month (check-in and check-out stay in it).
+    if (todayDay >= checkInDay) await calendar.getByRole('button', { name: 'Next month' }).click();
+    await calendar.getByRole('button', { name: String(checkInDay), exact: true }).click();
+    await expect(calendar.getByText('Now choose your check-out date')).toBeVisible();
+    await calendar.getByRole('button', { name: '22', exact: true }).click();
+    // Choosing the check-out date closes the calendar and shows both dates on the control.
+    await expect(calendar).toBeHidden();
+    await expect(form.locator('.hamlet-date-range__trigger')).toContainText(/20 .* 2026|20 .* 2027/);
+    await expect(form.locator('.hamlet-date-range__trigger')).toContainText(/22 .* 20\d\d/);
 
     await form.locator('.cloth-select__trigger').click();
     await form.getByRole('option', { name: '3 guests' }).click();
