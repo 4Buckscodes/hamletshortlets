@@ -65,9 +65,9 @@
 }
 .pin-property-title-price {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
   min-width: 0;
 }
 .pin-property-title-price h3 {
@@ -80,8 +80,13 @@
   font-size: clamp(17px,1.45vw,21px);
   font-weight: 650;
   line-height: 1.2;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  /* Show up to two lines of the title instead of cutting it at a few letters. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .pin-property-price {
   flex: 0 0 auto;
@@ -133,26 +138,26 @@
   outline-offset: 4px;
   border-radius: 18px;
 }
-.hp-stays {
+body .hp-stays {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
   align-items: stretch;
   gap: 28px 22px;
 }
-.hm-stay-grid {
+body .hm-stay-grid {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
   gap: 30px 22px;
 }
-/* Four columns on wide screens. Declared after the base rules so it wins, before the tablet and phone rules. */
+/* `body` raises specificity so these win whatever order the CSS files load in. Four columns on wide screens. Declared after the base rules so it wins, before the tablet and phone rules. */
 @media(min-width:1440px) {
-  .hp-stays,.hm-stay-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 30px 24px; }
+  body .hp-stays, body .hm-stay-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 30px 24px; }
 }
 @media(max-width:1024px) {
-  .hp-stays,.hm-stay-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 16px; }
+  body .hp-stays, body .hm-stay-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 16px; }
 }
 @media(max-width:640px) {
-  .hp-stays,.hm-stay-grid {
+  body .hp-stays, body .hm-stay-grid {
     grid-template-columns: minmax(0,1fr);
     gap: 22px;
   }
