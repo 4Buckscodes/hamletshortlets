@@ -89,7 +89,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
     rowCards += 1;
     const link = links[(index + 1) / every - 1];
     if ((index + 1) % every === 0 && index + 1 < cards.length && link) {
-      staysWithLinks.push(<p className="hp-stays-link" key={`link-${link.label}`}><Link href={link.href}>{link.label} <span aria-hidden="true">→</span></Link></p>);
+      staysWithLinks.push(<p className="hp-stays-link" data-hamlet-reveal key={`link-${link.label}`}><Link href={link.href}>{link.label} <span aria-hidden="true">→</span></Link></p>);
       rowCards = 0;
     }
   });
@@ -135,7 +135,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
           ) : (
             <div className="hp-empty" data-hamlet-reveal><p className="hp-empty-title">New stays are on their way.</p><p className="hm-body">Browse by area to see what is currently available.</p><div className="hm-chip-row">{['Victoria Island','Lekki Phase 1','Ikoyi','Yaba','Ikeja GRA'].map(name => <Chip key={name} href={`/stays?area=${encodeURIComponent(name)}`}>{name}</Chip>)}</div></div>
           )}
-          <div className="hp-more-stays">
+          <div className="hp-more-stays" data-hamlet-reveal>
             <p>Still looking? There are more places to discover.</p>
             <Button href="/stays">Explore all stays <span aria-hidden="true">→</span></Button>
           </div>

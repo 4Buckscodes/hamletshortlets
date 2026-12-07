@@ -894,7 +894,7 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
   if (broken) return null;
 
   return (
-    <article className="pin-property-card">
+    <article className="pin-property-card" data-hamlet-reveal>
       <Link href={detailHref} className="pin-property-card-link" aria-label={`View ${stay.title || 'shortlet apartment'} in ${location || 'Nigeria'}`}>
         <div className="pin-property-media">
           {image ? (
