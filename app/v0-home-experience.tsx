@@ -73,8 +73,6 @@ function useHeroDepth(root: React.RefObject<HTMLElement | null>) {
 
 export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { featuredStays: { stay: PublicStayRecord }[]; rayPropStays?: RayPropListingSummary[] }) {
   const featured = featuredStays;
-  const firstFeatured = featured.slice(0, 8);
-  const firstRayProp = rayPropStays.slice(0, 8);
   const today = lagosIsoDateOffset(0);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
