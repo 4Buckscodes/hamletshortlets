@@ -23,6 +23,12 @@ const destinations = [
   { name: 'A little hideaway', area: 'Find your own corner of Lagos', image: '/images/prop/bed-1.jpg', href: '/stays', note: 'Browse everything that is live and pick what suits the trip.' },
 ];
 
+const promises = [
+  { title: 'Clear details before you request', body: 'Review the listing information, amenities and location before sending a request.' },
+  { title: 'Prices with fees included', body: 'Our service fee is already in the nightly price. Cleaning and the refundable deposit are shown separately before you request.' },
+  { title: 'Nothing to pay until accepted', body: 'Request first. Pay only once the partner says yes.' },
+];
+
 const EASE = [0.2, 0.7, 0.2, 1] as const;
 const HERO_HEADLINE = 'Find your place to belong.';
 
@@ -174,6 +180,18 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
         </div>
       </section>
 
+      <section className="hp-section hp-belief" aria-labelledby="belief-title">
+        <div className="hp-shell hp-belief-grid">
+          <div>
+            <h2 className="hp-h2" id="belief-title">Good stays. Zero guesswork.</h2>
+            <p className="hm-body">We put the real details up front, so you can spend less time second-guessing and more time getting excited about the trip.</p>
+            <div className="hp-actions"><Button href="/stays">Find a stay</Button><Link href="/how-it-works" className="hm-link">Here&apos;s how we make it easier</Link></div>
+          </div>
+          <dl className="hp-promises">
+            {promises.map(item => <div key={item.title} data-hamlet-reveal><dt>{item.title}</dt><dd>{item.body}</dd></div>)}
+          </dl>
+        </div>
+      </section>
     </div>
   );
 }
