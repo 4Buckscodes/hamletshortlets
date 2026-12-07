@@ -34,7 +34,7 @@ describe('PinPropertyCard', () => {
     expect(html).toContain('Baths: 2');
     expect(html).toContain('Guests: 4');
     expect(html).toContain('Approved listing');
-    expect(html).toContain('fees included');
+    expect(html).not.toContain('fees included');
     expect(html).toContain('href="/stays/ocean-view-apartment"');
   });
 
@@ -89,11 +89,12 @@ describe('PinPropertyCard', () => {
     expect(partial).not.toContain('HAMLET stay');
   });
 
-  it('shows the real price and the fees-included disclosure', () => {
+  it('shows only the real price; the notes live on the stay page', () => {
     const html = render(<PinPropertyCard stay={{ ...stay, guest_nightly_ngn: 1_249_000 }} />);
     // A price that cannot be shortened exactly is shown in full, never rounded.
     expect(html).toContain('₦1,249,000');
-    expect(html).toContain('fees included');
+    expect(html).not.toContain('fees included');
+    expect(html).not.toContain('/ night');
   });
 
   it('removes the "Mende" prefix from area names', () => {

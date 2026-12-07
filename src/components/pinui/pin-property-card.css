@@ -65,11 +65,13 @@
 }
 .pin-property-title-price {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: flex-start;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 12px;
   min-width: 0;
 }
+.pin-property-heading { flex: 1 1 auto; min-width: 0; }
 .pin-property-title-price h3 {
   flex: 1 1 auto;
   min-width: 0;
@@ -90,16 +92,18 @@
 }
 .pin-property-price {
   flex: 0 0 auto;
-  min-width: max-content;
   color: #fff;
   font-size: 18px;
   font-weight: 750;
   line-height: 1.2;
-  white-space: nowrap;
+  text-align: right;
 }
+/* Price on its own line, then one short note line each ("/ night · fees included", naira), right-aligned. */
+.pin-property-price > span { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.pin-property-price > span > span { white-space: nowrap; }
 .pin-property-price .hm-money { color: #fff !important; font-size: inherit !important; }
 .pin-property-price > span > span,
-.pin-property-price .hm-naira-ref { color: rgba(255,255,255,.78) !important; font-size: 10px !important; font-weight: 500; }
+.pin-property-price .hm-naira-ref { color: rgba(255,255,255,.78) !important; font-size: 12px !important; font-weight: 500; }
 .pin-property-address {
   margin: 7px 0 0;
   overflow: hidden;
