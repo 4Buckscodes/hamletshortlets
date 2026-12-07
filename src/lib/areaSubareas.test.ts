@@ -4,11 +4,11 @@ import { buildSubareaChips, canonicalSubarea, subareaKey } from './areaSubareas'
 describe('sub-area chips', () => {
   it('merges spellings, orders by count and keeps the commonest spelling', () => {
     const names = [
-      ...Array(5).fill('Lekki Phase 1'), ...Array(2).fill('Lekki phase 1'),
+      ...Array(5).fill('Oniru Estate'), ...Array(2).fill('Oniru estate'),
       ...Array(4).fill('Ikate'), ...Array(3).fill('Oniru'),
     ];
     expect(buildSubareaChips(names)).toEqual([
-      { key: 'lekki phase 1', label: 'Lekki Phase 1', count: 7 },
+      { key: 'oniru estate', label: 'Oniru Estate', count: 7 },
       { key: 'ikate', label: 'Ikate', count: 4 },
       { key: 'oniru', label: 'Oniru', count: 3 },
     ]);
@@ -27,6 +27,12 @@ describe('sub-area chips', () => {
   it('caps the number of chips', () => {
     const names = Array.from({ length: 12 }, (_, i) => Array(3).fill(`Area ${i}`)).flat();
     expect(buildSubareaChips(names)).toHaveLength(8);
+  });
+
+  it('puts Lekki Phase 1 under Lekki', () => {
+    expect(canonicalSubarea('Lekki Phase 1')).toBe('Lekki');
+    expect(subareaKey('lekki phase1')).toBe('lekki');
+    expect(canonicalSubarea('Lekki Phase 2')).toBe('Lekki Phase 2');
   });
 
   it('puts Magodo Phase 2 under Magodo', () => {
@@ -48,6 +54,6 @@ describe('sub-area chips', () => {
   });
 
   it('normalises keys', () => {
-    expect(subareaKey('  Lekki   Phase 1 ')).toBe('lekki phase 1');
+    expect(subareaKey('  Oniru   Estate ')).toBe('oniru estate');
   });
 });
