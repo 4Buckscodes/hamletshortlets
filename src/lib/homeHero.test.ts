@@ -33,9 +33,11 @@ describe('homepage top: search first, stays straight after', () => {
     expect(home).toContain('shuffle(featuredStays)');
   });
 
-  it('offers featured quick links that only use filters the stays page already understands', () => {
-    expect(home).toContain('<HomeFeaturedLinks />');
-    const links = readFileSync(resolve(process.cwd(), 'src/components/site/HomeFeaturedLinks.tsx'), 'utf8');
+  it('offers featured quick links between the stays that only use filters the stays page already understands', () => {
+    // They sit between the stays as plain text links, not as a row of buttons above them.
+    expect(home).toContain('hp-stays-link');
+    expect(home).not.toContain('HomeFeaturedLinks');
+    const links = readFileSync(resolve(process.cwd(), 'src/lib/featuredLinks.ts'), 'utf8');
     for (const query of ['checkIn=', 'sort=newest', 'type=3_plus_bed', 'maxPrice=100000', 'type=studio', 'side=island', 'side=mainland']) {
       expect(links).toContain(query);
     }

@@ -12,13 +12,13 @@ import SearchCard from '@/components/pinui/SearchCard';
 import DateRangeField from '@/components/pinui/DateRangeField';
 import ClothSelect from '@/components/pinui/ClothSelect';
 import { lagosIsoDateOffset } from '@/lib/pricing';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { m } from '@/components/ui/motion';
 import { shuffle } from '@/lib/shuffle';
 import { HomeAreaRail } from '@/components/site/HomeAreaRail';
-import { HomeFeaturedLinks } from '@/components/site/HomeFeaturedLinks';
+import { getFeaturedLinks } from '@/lib/featuredLinks';
 
 const destinations = [
   { name: 'Island energy', area: 'Lekki, Ikoyi, Victoria Island', image: '/images/prop/penthouse.jpg', href: '/stays?side=island', note: 'Waterfront towers, restaurants and the business district close by.' },
@@ -34,6 +34,16 @@ const promises = [
 
 const EASE = [0.2, 0.7, 0.2, 1] as const;
 const HERO_HEADLINE = 'Find your place to belong.';
+
+/** How many columns the stays grid has at the current width (matches the card grid CSS). */
+function gridColumns(): number {
+  const width = window.innerWidth;
+  return width >= 1440 ? 4 : width >= 1025 ? 3 : width >= 641 ? 2 : 1;
+}
+function watchGridColumns(onChange: () => void) {
+  window.addEventListener('resize', onChange);
+  return () => window.removeEventListener('resize', onChange);
+}
 
 export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { featuredStays: { stay: PublicStayRecord }[]; rayPropStays?: RayPropListingSummary[] }) {
   const today = lagosIsoDateOffset(0);
@@ -62,6 +72,23 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
       <Button type="submit" className="hp-search-submit">Find my stay</Button>
     </form>
   );
+  // A plain text link to a ready-made search sits between the stays, after every row (every two on phones).
+  const columns = useSyncExternalStore(watchGridColumns, gridColumns, () => 3);
+  const links = getFeaturedLinks();
+  const cards = [
+    ...featured.slice(0, 8).map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />),
+    ...rayPicks.map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />),
+    ...featured.slice(8, 16 - rayPicks.length).map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />),
+  ];
+  const every = columns >= 3 ? columns : 2;
+  const staysWithLinks: React.ReactNode[] = [];
+  cards.forEach((card, index) => {
+    staysWithLinks.push(card);
+    const link = links[(index + 1) / every - 1];
+    if ((index + 1) % every === 0 && index + 1 < cards.length && link) {
+      staysWithLinks.push(<p className="hp-stays-link" key={`link-${link.label}`}><Link href={link.href}>{link.label} <span aria-hidden="true">→</span></Link></p>);
+    }
+  });
   return (
     <div className="hp">
       <section className="hp-hero hp-hero-compact" aria-labelledby="home-title">
@@ -80,7 +107,6 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
           </button>
           {searchForm('inline')}
           <HomeAreaRail />
-          <HomeFeaturedLinks />
         </div>
         <FocusedDrawer open={searchOpen} onClose={() => setSearchOpen(false)} title="Find a stay" subtitle="Where, when and how many">
           {searchForm('sheet')}
@@ -91,9 +117,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
         <div className="hp-shell">
           {featured.length > 0 || rayPropStays.length > 0 ? (
             <div className="hp-stays">
-              {featured.slice(0, 8).map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />)}
-              {rayPicks.map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />)}
-              {featured.slice(8, 16 - rayPicks.length).map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />)}
+              {staysWithLinks}
             </div>
           ) : (
             <div className="hp-empty" data-hamlet-reveal><p className="hp-empty-title">New stays are on their way.</p><p className="hm-body">Browse by area to see what is currently available.</p><div className="hm-chip-row">{['Victoria Island','Lekki Phase 1','Ikoyi','Yaba','Ikeja GRA'].map(name => <Chip key={name} href={`/stays?area=${encodeURIComponent(name)}`}>{name}</Chip>)}</div></div>
