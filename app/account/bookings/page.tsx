@@ -32,6 +32,7 @@ type Booking = {
   id: string;
   reference: string;
   property_id: string;
+  requiresConfirmation?: boolean;
   check_in: string;
   check_out: string;
   guest_count: number;
@@ -46,6 +47,19 @@ type Booking = {
   quote_expires_at?: string | null;
   created_at: string;
   properties?: { title?: string; area?: string; image_urls?: string[] | null } | null;
+};
+
+type ExternalBookingRequestRow = {
+  id: string;
+  reference: string;
+  property_title: string | null;
+  location_label: string | null;
+  guest_id: string;
+  check_in: string;
+  check_out: string;
+  guest_count: number;
+  status: string;
+  created_at: string;
 };
 
 type BookingFilter = 'all' | 'upcoming' | 'requests' | 'past' | 'cancelled';
@@ -141,7 +155,10 @@ export default function GuestBookingsPage() {
     deployed: boolean;
     ready: boolean;
     summary?: string;
-    steps?: Array<{ title?: string; instruction?: string }>;
+    details?: Array<{ label: string; text: string }>;
+    steps?: Array<{ heading?: string; instruction?: string }>;
+    codes?: Array<{ label: string; value: string }>;
+    codesUnlockAt?: string | null;
   } | null>(null);
 
   // Post-stay feedback drawer state
@@ -168,18 +185,39 @@ export default function GuestBookingsPage() {
       () => undefined,
     );
 
-    const { data, error: queryError } = await db
+    const [{ data, error: queryError }, { data: providerData, error: providerError }] = await Promise.all([
+      db
       .from('bookings')
       .select(
         'id,reference,property_id,check_in,check_out,guest_count,guest_total,refundable_deposit,status,payment_deadline,payment_extension_status,payment_reference,quote_currency,quoted_guest_total,quote_expires_at,created_at',
       )
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false }),
+      db.from('external_booking_requests')
+        .select('id,reference,property_title,location_label,guest_id,check_in,check_out,guest_count,status,created_at')
+        .order('created_at', { ascending: false }),
+    ]);
 
     if (queryError) {
       setError('We could not load your booking requests. Please refresh and try again.');
     } else {
       const summaries = await loadBookingPropertySummaries(db);
-      setItems(withPropertySummaries((data || []) as unknown as Booking[], summaries) as unknown as Booking[]);
+      const hamletItems = withPropertySummaries((data || []) as unknown as Booking[], summaries) as unknown as Booking[];
+      const providerRows = providerError ? [] : (providerData ?? []) as ExternalBookingRequestRow[];
+      const providerItems: Booking[] = providerRows.map(row => ({
+        id: row.id,
+        reference: row.reference,
+        property_id: '',
+        requiresConfirmation: true,
+        check_in: row.check_in,
+        check_out: row.check_out,
+        guest_count: row.guest_count,
+        guest_total: 0,
+        refundable_deposit: 0,
+        status: row.status,
+        created_at: row.created_at,
+        properties: { title: row.property_title || 'HAMLET stay', area: row.location_label || '', image_urls: [] },
+      }));
+      setItems([...hamletItems, ...providerItems].sort((a, b) => b.created_at.localeCompare(a.created_at)));
       setError('');
     }
     setLoading(false);
@@ -208,13 +246,19 @@ export default function GuestBookingsPage() {
     setNotice('');
     setBusyId(booking.id);
     try {
-      const { error: rpcError } = await db.rpc('transition_booking', {
-        target_booking_id: booking.id,
-        next_status: 'cancelled',
-        transition_note: 'Cancelled by guest from account bookings.',
-      });
+      const { error: rpcError } = booking.requiresConfirmation
+        ? await db.rpc('transition_external_booking_request', {
+            target_request_id: booking.id,
+            next_status: 'cancelled',
+            transition_note: 'Cancelled by guest from account bookings.',
+          })
+        : await db.rpc('transition_booking', {
+            target_booking_id: booking.id,
+            next_status: 'cancelled',
+            transition_note: 'Cancelled by guest from account bookings.',
+          });
       if (rpcError) throw new Error(rpcError.message);
-      void triggerBookingNotificationDispatchBestEffort(db, booking.id);
+      if (!booking.requiresConfirmation) void triggerBookingNotificationDispatchBestEffort(db, booking.id);
       setNotice(`Booking request ${booking.reference} has been cancelled.`);
       await load();
     } catch (caught) {
@@ -339,17 +383,63 @@ export default function GuestBookingsPage() {
       });
       return;
     }
+    // Shape returned by get_guest_booking_wayfinder (see migration 20261024180000).
     const payload = (data || {}) as {
-      available?: boolean;
-      guide?: { arrival_summary?: string };
-      steps?: Array<{ title?: string; instruction?: string }>;
+      guide_available?: boolean;
+      guide?: {
+        guest_introduction?: string | null;
+        entrance_instructions?: string | null;
+        security_desk_instructions?: string | null;
+        building_instructions?: string | null;
+        route_to_door?: string | null;
+        parking_or_dropoff_instructions?: string | null;
+        checkin_instructions?: string | null;
+        steps?: Array<{ heading?: string; instruction?: string }>;
+      } | null;
+      has_sensitive_codes?: boolean;
+      codes_unlocked?: boolean;
+      codes_unlock_at?: string | null;
+      secrets?: {
+        gate_access_code?: string | null;
+        building_access_code?: string | null;
+        lockbox_or_smartlock_code?: string | null;
+        wifi_network_name?: string | null;
+        wifi_password?: string | null;
+      } | null;
     };
+    const guide = payload.guide ?? null;
+    const detailFields: Array<[string, string | null | undefined]> = [
+      ['Getting in', guide?.entrance_instructions],
+      ['Security desk', guide?.security_desk_instructions],
+      ['The building', guide?.building_instructions],
+      ['To your door', guide?.route_to_door],
+      ['Parking and drop-off', guide?.parking_or_dropoff_instructions],
+      ['Check-in', guide?.checkin_instructions],
+    ];
+    // Access codes are shown only when the server says they are unlocked for this booking window.
+    const codesVisible = Boolean(payload.has_sensitive_codes && payload.codes_unlocked && payload.secrets);
+    const secrets = codesVisible ? payload.secrets : null;
+    const codeFields: Array<[string, string | null | undefined]> = [
+      ['Gate code', secrets?.gate_access_code],
+      ['Building code', secrets?.building_access_code],
+      ['Lockbox or smart-lock code', secrets?.lockbox_or_smartlock_code],
+      ['Wi-Fi network', secrets?.wifi_network_name],
+      ['Wi-Fi password', secrets?.wifi_password],
+    ];
     setWayfinderState({
       loading: false,
       deployed: true,
-      ready: Boolean(payload.available),
-      summary: payload.guide?.arrival_summary,
-      steps: payload.steps || [],
+      ready: Boolean(payload.guide_available),
+      summary: guide?.guest_introduction ?? undefined,
+      details: detailFields
+        .filter((f): f is [string, string] => Boolean(f[1]?.trim()))
+        .map(([label, text]) => ({ label, text })),
+      steps: guide?.steps ?? [],
+      codes: codeFields
+        .filter((f): f is [string, string] => Boolean(f[1]?.trim()))
+        .map(([label, value]) => ({ label, value })),
+      codesUnlockAt:
+        payload.has_sensitive_codes && !payload.codes_unlocked ? payload.codes_unlock_at ?? null : null,
     });
   }
 
@@ -484,6 +574,9 @@ export default function GuestBookingsPage() {
                     {nightsLabel(b.check_in, b.check_out)} · {b.guest_count} {b.guest_count === 1 ? 'guest' : 'guests'}
                   </p>
                 <div className="hm-booking-item-facts">
+                  {b.requiresConfirmation ? (
+                    <span>Final price: <strong className="text-ink-900">To be confirmed by HAMLET before payment</strong></span>
+                  ) : <>
                   <span>
                     Stay total:{' '}
                     <strong className="font-mono text-ink-900">
@@ -507,6 +600,7 @@ export default function GuestBookingsPage() {
                   <span>
                     Charged in naira: <strong className="text-ink-900">{formatNaira(Number(b.guest_total || 0))}</strong>
                   </span>
+                  </>}
                   {Number(b.refundable_deposit) > 0 && (
                     <span>
                       Refundable caution deposit:{' '}
@@ -539,7 +633,7 @@ export default function GuestBookingsPage() {
                 </div>
 
                 <div className="hm-booking-item-actions">
-                  {b.status === 'awaiting_payment' && (
+                  {!b.requiresConfirmation && b.status === 'awaiting_payment' && (
                     <button
                       type="button"
                       disabled={busyId === b.id || paymentWindowClosed(b.payment_deadline, nowMs)}
@@ -551,7 +645,7 @@ export default function GuestBookingsPage() {
                     </button>
                   )}
 
-                  {b.status === 'awaiting_payment' &&
+                  {!b.requiresConfirmation && b.status === 'awaiting_payment' &&
                     !b.payment_extension_status &&
                     !paymentWindowClosed(b.payment_deadline, nowMs) && (
                       <button
@@ -564,7 +658,7 @@ export default function GuestBookingsPage() {
                       </button>
                     )}
 
-                  {b.status === 'confirmed' && (
+                  {!b.requiresConfirmation && b.status === 'confirmed' && (
                     <button
                       type="button"
                       onClick={() => void openWayfinder(b)}
@@ -575,7 +669,7 @@ export default function GuestBookingsPage() {
                     </button>
                   )}
 
-                  {b.status === 'completed' && (
+                  {!b.requiresConfirmation && b.status === 'completed' && (
                     <button
                       type="button"
                       onClick={() => {
@@ -600,12 +694,12 @@ export default function GuestBookingsPage() {
                     </button>
                   )}
 
-                  <Link
+                  {!b.requiresConfirmation && <Link
                     href={`/account/issues?bookingId=${encodeURIComponent(b.id)}`}
                     className="hm-btn hm-btn-ghost min-h-[46px]"
                   >
                     Report an issue
-                  </Link>
+                  </Link>}
                 </div>
               </article>
             ))}
@@ -658,15 +752,41 @@ export default function GuestBookingsPage() {
                   {wayfinderState.summary}
                 </p>
               )}
+              {wayfinderState.details && wayfinderState.details.length > 0 && (
+                <dl className="space-y-2 text-sm text-ink-700">
+                  {wayfinderState.details.map(item => (
+                    <div key={item.label}>
+                      <dt className="font-bold text-ink-900">{item.label}</dt>
+                      <dd className="m-0">{item.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
               {wayfinderState.steps && wayfinderState.steps.length > 0 && (
                 <ol className="space-y-2.5 pl-5 text-sm text-ink-700">
                   {wayfinderState.steps.map((st, idx) => (
                     <li key={idx}>
-                      <strong>{st.title || `Step ${idx + 1}`}:</strong>{' '}
+                      <strong>{st.heading || `Step ${idx + 1}`}:</strong>{' '}
                       {st.instruction || ''}
                     </li>
                   ))}
                 </ol>
+              )}
+              {wayfinderState.codes && wayfinderState.codes.length > 0 && (
+                <dl className="space-y-1.5 rounded-2xl border border-ink-200 bg-paper p-4 text-sm text-ink-700">
+                  {wayfinderState.codes.map(item => (
+                    <div key={item.label} className="flex justify-between gap-4">
+                      <dt className="font-bold text-ink-900">{item.label}</dt>
+                      <dd className="m-0 font-mono">{item.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {wayfinderState.codesUnlockAt && (
+                <p className="m-0 text-xs text-ink-600">
+                  Access codes unlock shortly before check-in
+                  {' '}({new Date(wayfinderState.codesUnlockAt).toLocaleString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' })}).
+                </p>
               )}
             </div>
           )}

@@ -1,0 +1,110 @@
+import { hasProviderStayPhoto } from '@/lib/stayPhotos';
+import type { RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
+
+/** HAMLET area names that RayProp spells differently as a "city". */
+const RAYPROP_CITY_FOR_AREA: Record<string, string> = { 'Lekki Phase 1': 'Lekki' };
+
+/** Read-only RayProp sandbox catalogue. Partner inventory is never written into HAMLET property tables. */
+export async function getRayPropPublicListings(
+  filters: { state?: string; city?: string; neighborhood?: string } = {},
+  limit = 12,
+): Promise<RayPropListingSummary[]> {
+  const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!baseUrl || !publishableKey) return [];
+
+  try {
+    const response = await fetch(`${baseUrl}/functions/v1/rayprop-public-listings`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: publishableKey,
+        Authorization: `Bearer ${publishableKey}`,
+      },
+      // RayProp "city" values are neighbourhoods (Yaba, Ikeja, Maryland...), so a city called
+      // "Lagos" matches nothing. Search the whole state unless a specific city is asked for.
+      body: JSON.stringify(
+        filters.city
+          ? { city: RAYPROP_CITY_FOR_AREA[filters.city] ?? filters.city, neighborhood: filters.neighborhood || undefined }
+          : { state: filters.state || 'Lagos', neighborhood: filters.neighborhood || undefined },
+      ),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) return [];
+    const payload = await response.json();
+    if (!payload?.ok || payload?.environment !== 'sandbox' || !Array.isArray(payload.data)) return [];
+    // HAMLET launches in Lagos only; a state search can still return other states' stays.
+    const lagosOnly = (payload.data as RayPropListingSummary[]).filter(
+      stay => (stay.state || '').trim().toLowerCase() === 'lagos',
+    );
+    // A listing with no photo is not shown.
+    return lagosOnly.filter(hasProviderStayPhoto).slice(0, limit);
+  } catch {
+    // A partner catalogue outage must never take HAMLET-owned inventory offline.
+    return [];
+  }
+}
+
+
+async function postCatalogue(body: Record<string, unknown>): Promise<{ data: RayPropListingSummary[]; total: number; hasMore: boolean } | null> {
+  const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!baseUrl || !publishableKey) return null;
+  try {
+    const response = await fetch(`${baseUrl}/functions/v1/rayprop-public-listings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: publishableKey, Authorization: `Bearer ${publishableKey}` },
+      body: JSON.stringify(body),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) return null;
+    const payload = await response.json();
+    if (!payload?.ok || payload?.environment !== 'sandbox' || !Array.isArray(payload.data)) return null;
+    return { data: payload.data as RayPropListingSummary[], total: Number(payload.total_listings) || 0, hasMore: payload.has_more === true };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Partner stays for one Lagos guide. The catalogue files listings under city names (Gbagada, Ikeja,
+ * Maryland...), so a guide that covers several of them asks for each and merges the answers.
+ * Listings without a photo are left out, as everywhere else.
+ */
+export async function getRayPropAreaListings(cities: readonly string[], limit = 400): Promise<RayPropListingSummary[]> {
+  // The catalogue answers up to 100 listings a page, so a busy city (Ikeja, Lekki) is read page by page.
+  const readCity = async (city: string): Promise<RayPropListingSummary[]> => {
+    const rows: RayPropListingSummary[] = [];
+    for (let page = 1; page <= 6; page += 1) {
+      const answer = await postCatalogue({ city, limit: 100, page });
+      if (!answer) break;
+      rows.push(...answer.data);
+      if (!answer.hasMore) break;
+    }
+    return rows;
+  };
+  const answers = await Promise.all(cities.map(readCity));
+  const seen = new Set<string>();
+  const merged: RayPropListingSummary[] = [];
+  for (const rows of answers) {
+    for (const stay of rows) {
+      if ((stay.state || '').trim().toLowerCase() !== 'lagos' || !hasProviderStayPhoto(stay)) continue;
+      const key = stay.id || stay.unique_listing_id || '';
+      if (key && seen.has(key)) continue;
+      if (key) seen.add(key);
+      merged.push(stay);
+    }
+  }
+  return merged.slice(0, limit);
+}
+
+/** How many partner stays the catalogue holds for each city, for the guide's listing counts. */
+export async function getRayPropCityTotals(cities: readonly string[]): Promise<Record<string, number>> {
+  const unique = [...new Set(cities)];
+  const answers = await Promise.all(unique.map(city => postCatalogue({ city, limit: 1 })));
+  const totals: Record<string, number> = {};
+  unique.forEach((city, index) => { totals[city.toLowerCase()] = answers[index]?.total ?? 0; });
+  return totals;
+}

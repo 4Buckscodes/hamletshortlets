@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { calculateHybridCommercial } from './hybrid-commercial';
 import { renderLlmFull, renderLlmMain } from './llm-discovery';
 import {
   APPROVED_OWNER_SERVICES_POLICY_COPY,
@@ -14,6 +15,8 @@ import {
   DEFAULT_PROPERTY_MEDIA_POLICY,
   estimatePaystackLocalFee,
   guestFacingNightlyNgn,
+  formatCompactNaira,
+  formatNaira,
   HAMLET_DOMESTIC_MARKUP_RATE,
   HAMLET_GUEST_SERVICE_FEE_RATE,
   nightsBetween,
@@ -45,6 +48,31 @@ function collectActiveFiles(dir: string, acc: string[] = []): string[] {
 }
 
 describe('HAMLET booking pricing & date helpers', () => {
+  it('formats guest-facing Naira prices compactly without changing their underlying values', () => {
+    expect(formatCompactNaira(10_000)).toBe('₦10K');
+    expect(formatCompactNaira(20_000)).toBe('₦20K');
+    expect(formatCompactNaira(200_000)).toBe('₦200K');
+    expect(formatCompactNaira(225_000)).toBe('₦225K');
+    expect(formatCompactNaira(1_250_000)).toBe('₦1.25M');
+    expect(formatCompactNaira(500)).toBe('₦500');
+  });
+
+  it('never shortens a price to a different amount', () => {
+    // Prices that cannot be written exactly in short form are shown in full.
+    expect(formatCompactNaira(1_249_000)).toBe(formatNaira(1_249_000));
+    expect(formatCompactNaira(104_550)).toBe(formatNaira(104_550));
+    expect(formatCompactNaira(60_000.4)).toBe(formatNaira(60_000.4));
+    // Every shortened price reads back as the exact amount.
+    const toNumber = (text: string) => {
+      const m = /^₦([\d.]+)(K|M)$/.exec(text);
+      return m ? Math.round(Number(m[1]) * (m[2] === 'M' ? 1_000_000 : 1_000)) : null;
+    };
+    for (const n of [1_000, 12_300, 99_900, 100_000, 234_000, 999_900, 1_000_000, 1_240_000, 2_500_000, 15_000_000]) {
+      expect(toNumber(formatCompactNaira(n))).toBe(n);
+    }
+    expect(formatCompactNaira(Number.NaN)).toBe('₦0');
+    expect(formatCompactNaira(-5)).toBe('₦0');
+  });
   it('applies the 20% guest service fee only to accommodation subtotal (B) and excludes mandatory charges and refundable deposit', () => {
     const breakdown = calculateGuestPricing({
       accommodationSubtotal: 450_000,
@@ -419,5 +447,78 @@ describe('Paystack local processing fee estimate', () => {
     expect(estimatePaystackLocalFee(0).estimatedFeeNgn).toBe(0);
     expect(estimatePaystackLocalFee(-100).estimatedFeeNgn).toBe(0);
     expect(estimatePaystackLocalFee(Number.NaN).estimatedFeeNgn).toBe(0);
+  });
+});
+
+
+describe('HAMLET hybrid commercial preview parity', () => {
+  it('matches SQL quote allocation for a standard closer and a distinct active direct referrer', () => {
+    const quote = calculateHybridCommercial({
+      ownerAccommodationNgn: 200_000,
+      mandatoryChargesNgn: 20_000,
+      refundableCautionDepositNgn: 80_000,
+      closingAgentId: 'closing-agent',
+      directReferrerId: 'direct-referrer',
+      eligibleDirectReferrer: true,
+    });
+
+    expect(quote.guestServiceFeeNgn).toBe(40_000);
+    expect(quote.guestStayTotalNgn).toBe(260_000);
+    expect(quote.guestPayableTotalNgn).toBe(340_000);
+    expect(quote.standardClosingAgentCommissionNgn).toBe(20_000);
+    expect(quote.directReferrerRewardNgn).toBe(5_000);
+    expect(quote.paymentReserveBudgetNgn).toBe(5_000);
+    expect(quote.hamletAllocationBeforeActualProcessingNgn).toBe(10_000);
+    expect(quote.ownerAccommodationProceedsNgn).toBe(200_000);
+  });
+
+  it('does not create a direct-referrer reward without a validated closing agent, matching the SQL booking trigger', () => {
+    const quote = calculateHybridCommercial({
+      ownerAccommodationNgn: 200_000,
+      directReferrerId: 'direct-referrer',
+      eligibleDirectReferrer: true,
+    });
+
+    expect(quote.standardClosingAgentCommissionNgn).toBe(0);
+    expect(quote.directReferrerRewardNgn).toBe(0);
+    expect(quote.paymentReserveBudgetNgn).toBe(5_000);
+    expect(quote.hamletAllocationBeforeActualProcessingNgn).toBe(35_000);
+  });
+
+  it('replaces the same agent standard closing allocation with an accepted owner-funded deal without stacking', () => {
+    const quote = calculateHybridCommercial({
+      ownerAccommodationNgn: 200_000,
+      closingAgentId: 'closing-agent',
+      eligibleDirectReferrer: true,
+      directReferrerId: 'direct-referrer',
+      ownerAgentDeal: {
+        id: 'accepted-deal',
+        agentId: 'closing-agent',
+        status: 'accepted',
+        commissionType: 'percentage',
+        commissionBps: 3_000,
+      },
+    });
+
+    expect(quote.ownerAgentCommissionNgn).toBe(60_000);
+    expect(quote.standardClosingAgentCommissionNgn).toBe(0);
+    expect(quote.directReferrerRewardNgn).toBe(5_000);
+    expect(quote.ownerAccommodationProceedsNgn).toBe(140_000);
+    expect(quote.guestServiceFeeNgn).toBe(40_000);
+  });
+
+  it('keeps the refundable caution deposit outside all commercial allocations', () => {
+    const withoutDeposit = calculateHybridCommercial({ ownerAccommodationNgn: 200_000 });
+    const withDeposit = calculateHybridCommercial({
+      ownerAccommodationNgn: 200_000,
+      refundableCautionDepositNgn: 80_000,
+    });
+
+    expect(withDeposit.guestPayableTotalNgn - withoutDeposit.guestPayableTotalNgn).toBe(80_000);
+    expect(withDeposit.guestServiceFeeNgn).toBe(withoutDeposit.guestServiceFeeNgn);
+    expect(withDeposit.hamletAllocationBeforeActualProcessingNgn).toBe(
+      withoutDeposit.hamletAllocationBeforeActualProcessingNgn,
+    );
+    expect(withDeposit.ownerTotalProceedsNgn).toBe(withoutDeposit.ownerTotalProceedsNgn);
   });
 });

@@ -15,7 +15,7 @@ function futureIsoDate(daysAhead: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-describe('Next.js MVP Hardening — Overlap RPC Parity, Draft Listings & RLS Isolation', () => {
+describe('Next.js MVP Hardening — Public Availability, Draft Listings & RLS Isolation', () => {
   let db: PGlite;
 
   beforeAll(async () => {
@@ -30,7 +30,17 @@ describe('Next.js MVP Hardening — Overlap RPC Parity, Draft Listings & RLS Iso
     await db.close();
   });
 
-  it('keeps has_booking_overlap aligned with get_unavailable_property_ids across inquiries, 2-hour holds, expired holds and calendar blocks', async () => {
+  // The public availability list guests see (no separate overlap helper exists).
+  const unavailableIds = (checkIn: string, checkOut: string) =>
+    asAnon(db, async tx => {
+      const res = await tx.query<{ id: string }>(
+        `select public.get_unavailable_property_ids($1::date, $2::date) as id`,
+        [checkIn, checkOut],
+      );
+      return res.rows.map(r => r.id);
+    });
+
+  it('keeps get_unavailable_property_ids correct across inquiries, 2-hour holds, expired holds and calendar blocks', async () => {
     const admin = await createTestUser(db, {
       email: 'admin-overlap@hamlet.test',
       fullName: 'Overlap Admin',
@@ -155,15 +165,8 @@ describe('Next.js MVP Hardening — Overlap RPC Parity, Draft Listings & RLS Iso
       return res.rows[0].id;
     });
 
-    // 1. Unaccepted inquiry must NOT lock calendar overlap
-    const overlapWhileRequested = await asAnon(db, async tx => {
-      const res = await tx.query<{ overlap: boolean }>(
-        `select public.has_booking_overlap($1, $2::date, $3::date) as overlap`,
-        [draftId, checkIn, checkOut],
-      );
-      return res.rows[0].overlap;
-    });
-    expect(overlapWhileRequested).toBe(false);
+    // 1. Unaccepted inquiry must NOT lock the calendar
+    expect(await unavailableIds(checkIn, checkOut)).not.toContain(draftId);
 
     // 2. Partner accepts -> status becomes awaiting_payment (active 2-hour hold) -> MUST block overlap
     await asUser(db, partner, async tx => {
@@ -173,23 +176,7 @@ describe('Next.js MVP Hardening — Overlap RPC Parity, Draft Listings & RLS Iso
       );
     });
 
-    const overlapWhileActiveHold = await asAnon(db, async tx => {
-      const [boolRes, listRes] = await Promise.all([
-        tx.query<{ overlap: boolean }>(
-          `select public.has_booking_overlap($1, $2::date, $3::date) as overlap`,
-          [draftId, checkIn, checkOut],
-        ),
-        tx.query<{ id: string }>(
-          `select public.get_unavailable_property_ids($1::date, $2::date) as id`,
-          [checkIn, checkOut],
-        ),
-      ]);
-      return {
-        boolOverlap: boolRes.rows[0].overlap,
-        inList: listRes.rows.map(r => r.id).includes(draftId),
-      };
-    });
-    expect(overlapWhileActiveHold).toEqual({ boolOverlap: true, inList: true });
+    expect(await unavailableIds(checkIn, checkOut)).toContain(draftId);
 
     // 3. Backdate payment_deadline into the past -> expired hold must NOT block overlap
     await asServiceRole(db, async tx => {
@@ -199,16 +186,9 @@ describe('Next.js MVP Hardening — Overlap RPC Parity, Draft Listings & RLS Iso
       );
     });
 
-    const overlapAfterDeadlinePassed = await asAnon(db, async tx => {
-      const res = await tx.query<{ overlap: boolean }>(
-        `select public.has_booking_overlap($1, $2::date, $3::date) as overlap`,
-        [draftId, checkIn, checkOut],
-      );
-      return res.rows[0].overlap;
-    });
-    expect(overlapAfterDeadlinePassed).toBe(false);
+    expect(await unavailableIds(checkIn, checkOut)).not.toContain(draftId);
 
-    // 4. Partner manual calendar block MUST block has_booking_overlap
+    // 4. Partner manual calendar block MUST make the dates unavailable
     const blockStart = futureIsoDate(30);
     const blockEnd = futureIsoDate(33);
     await asUser(db, partner, async tx => {
@@ -218,13 +198,6 @@ describe('Next.js MVP Hardening — Overlap RPC Parity, Draft Listings & RLS Iso
       );
     });
 
-    const overlapOnManualBlock = await asAnon(db, async tx => {
-      const res = await tx.query<{ overlap: boolean }>(
-        `select public.has_booking_overlap($1, $2::date, $3::date) as overlap`,
-        [draftId, blockStart, blockEnd],
-      );
-      return res.rows[0].overlap;
-    });
-    expect(overlapOnManualBlock).toBe(true);
+    expect(await unavailableIds(blockStart, blockEnd)).toContain(draftId);
   });
 });

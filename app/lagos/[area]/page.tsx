@@ -3,7 +3,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { SiteHeader, SiteFooter, StayListingCard } from '@/components/site/SiteShell';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
+import type { RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
+import { AreaStayList } from '@/components/site/AreaStayList';
+import { getRayPropAreaListings } from '@/lib/rayprop-public';
 import { getPublicSupabase } from '@/lib/supabase-public';
 import { stayPath } from '@/lib/stayRoutes';
 import {
@@ -47,6 +50,30 @@ const loadAreaStays = cache(async (slug: string): Promise<PublicStayRecord[]> =>
     .filter(stay => stayMatchesAreaGuide(stay, guide));
 });
 
+/** Only what a card shows travels to the browser, so a long list stays light. */
+function toCardListing(stay: RayPropListingSummary): RayPropListingSummary {
+  return {
+    id: stay.id,
+    unique_listing_id: stay.unique_listing_id,
+    title: stay.title,
+    city: stay.city,
+    state: stay.state,
+    neighborhood: stay.neighborhood,
+    property_category: stay.property_category,
+    bedrooms: stay.bedrooms,
+    bathrooms: stay.bathrooms,
+    max_guests: stay.max_guests,
+    price_per_night: stay.price_per_night,
+    currency: stay.currency,
+    listing_images: stay.listing_images?.slice(0, 3),
+  };
+}
+
+const loadPartnerStays = cache(async (slug: string) => {
+  const guide = getLagosAreaGuide(slug);
+  return guide ? (await getRayPropAreaListings(guide.partnerCities)).map(toCardListing) : [];
+});
+
 export async function generateMetadata({ params }: { params: Promise<{ area: string }> }): Promise<Metadata> {
   const { area } = await params;
   const guide = getLagosAreaGuide(area);
@@ -54,11 +81,11 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
   const stays = await loadAreaStays(area);
   const meta = buildPublicPageMetadata({
     title: `Shortlets in ${guide.name}, Lagos`,
-    description: `Verified shortlets in ${guide.name}, Lagos (${guide.subareas.replaceAll(' · ', ', ')}). ${guide.summary} Request a stay and pay only once the partner accepts.`.slice(0, 300),
+    description: `Shortlets in ${guide.name}, Lagos (${guide.subareas.replaceAll(' · ', ', ')}). ${guide.summary} Request a stay and pay only once the partner accepts.`.slice(0, 300),
     pathname: `/lagos/${guide.slug}`,
   });
-  // A page with no live stay yet is useful to visitors but too thin to ask search engines to index.
-  return stays.length > 0 ? meta : { ...meta, robots: { index: false, follow: true } };
+  const partnerStays = await loadPartnerStays(area);
+  return stays.length > 0 || partnerStays.length > 0 ? meta : { ...meta, robots: { index: false, follow: true } };
 }
 
 function AreaSchema(guide: LagosAreaGuide, stays: PublicStayRecord[]) {
@@ -75,7 +102,7 @@ function AreaSchema(guide: LagosAreaGuide, stays: PublicStayRecord[]) {
     graph.push({
       '@type': 'ItemList',
       '@id': `${buildNextCanonicalUrl(pathname)}#stays`,
-      name: `Verified shortlets in ${guide.name}`,
+      name: `Shortlets in ${guide.name}`,
       numberOfItems: stays.length,
       itemListElement: stays.slice(0, 20).map((stay, index) => ({
         '@type': 'ListItem',
@@ -93,6 +120,8 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
   const guide = getLagosAreaGuide(area);
   if (!guide) notFound();
   const stays = await loadAreaStays(area);
+  const partnerStays = await loadPartnerStays(area);
+  const listingTotal = stays.length + partnerStays.length;
   const nearby = guide.nearby.map(getLagosAreaGuide).filter((g): g is LagosAreaGuide => Boolean(g));
   const searchHref = `/stays?area=${encodeURIComponent(guide.searchArea)}`;
 
@@ -114,19 +143,17 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
           <section aria-labelledby="area-stays">
             <div className="hp-head">
               <div>
-                <p className="hp-note">{stays.length > 0 ? `${stays.length} verified ${stays.length === 1 ? 'stay' : 'stays'} live now` : 'Verified stays'}</p>
+                <p className="hp-note">{listingTotal} {listingTotal === 1 ? 'listing' : 'listings'} in this catalogue</p>
                 <h2 className="hp-h2" id="area-stays">Where you can stay in {guide.name}</h2>
               </div>
               <Link className="hm-link" href={searchHref}>Search {guide.name} with dates</Link>
             </div>
-            {stays.length > 0 ? (
-              <div className="hp-stays">
-                {stays.map(stay => <StayListingCard key={stay.id} stay={stay} />)}
-              </div>
+            {stays.length > 0 || partnerStays.length > 0 ? (
+              <AreaStayList stays={stays} partnerStays={partnerStays} areaFilter={guide.searchArea} />
             ) : (
               <div className="hp-empty">
-                <p className="hp-empty-title">No verified stays in {guide.name} yet.</p>
-                <p className="hm-body">Every listing passes HAMLET&apos;s checks before it appears. See what is live across Lagos, or try a neighbouring area.</p>
+                <p className="hp-empty-title">No stays in {guide.name} are available in the current catalogue yet.</p>
+                <p className="hm-body">Explore what is currently available across Lagos, or try a neighbouring area.</p>
                 <div className="hm-chip-row">
                   <Link className="hm-chip" href="/stays">All Lagos stays</Link>
                   {nearby.map(item => <Link key={item.slug} className="hm-chip" href={`/lagos/${item.slug}`}>{item.name}</Link>)}

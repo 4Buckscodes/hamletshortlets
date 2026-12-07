@@ -175,6 +175,14 @@ export default function PartnerStartDashboard() {
               <p className="hm-body" style={{ maxWidth: 560 }}>
                 For property owners, authorised managers, multi-property operators and closing agents. Your workspace opens as soon as you create your partner account.
               </p>
+              <div className="flex flex-wrap items-center gap-3" style={{ marginTop: 20 }}>
+                <Link href={signUpHref} className="hm-btn hm-btn-primary">
+                  Create partner account <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                <Link href={signUpHref.replace('mode=signup', 'mode=signin')} className="hm-link">
+                  Already a partner? Sign in
+                </Link>
+              </div>
             </div>
           </section>
           <div className="hm-shell hm-section-tight space-y-10">

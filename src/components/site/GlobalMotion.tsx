@@ -9,32 +9,33 @@ const REVEAL_SELECTOR = '[data-hamlet-reveal]';
 /**
  * The one scroll-triggered motion on the site: content below the fold settles in with a short
  * fade and a small rise, in batches so a row of stays arrives together. Content that is already
- * on screen is never hidden, and nothing moves for visitors who ask for reduced motion.
+ * on screen is never hidden, and visitors who ask for reduced motion get a fade only.
  * The hero photo also moves a few pixels slower than the page inside its frame.
  */
 export function GlobalMotion() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    const seen = new WeakSet<Element>();
     const mm = gsap.matchMedia();
 
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
+    // Visitors who ask for reduced motion (many phones do by default, or when saving battery) still get a soft fade, with no movement.
+    const build = (rise: number) => () => {
+      const seen = new WeakSet<Element>();
       const arm = (scope: ParentNode) => {
         const fresh = Array.from(scope.querySelectorAll<HTMLElement>(REVEAL_SELECTOR)).filter(node => !seen.has(node));
         const below = fresh.filter(node => node.getBoundingClientRect().top > window.innerHeight * 0.92);
         fresh.forEach(node => seen.add(node));
         if (!below.length) return;
-        gsap.set(below, { opacity: 0, y: 14 });
+        gsap.set(below, rise ? { opacity: 0, y: rise } : { opacity: 0 });
         ScrollTrigger.batch(below, {
           start: 'top 92%',
           once: true,
-          onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', stagger: 0.07, overwrite: true, clearProps: "transform,opacity" }),
+          onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, duration: rise ? 0.4 : 0.5, ease: 'power2.out', stagger: 0.07, overwrite: true, clearProps: "transform,opacity" }),
         });
       };
 
       arm(document);
 
-      const parallax = document.querySelector<HTMLElement>('[data-hero-parallax]');
+      const parallax = rise ? document.querySelector<HTMLElement>('[data-hero-parallax]') : null;
       const heroImg = parallax?.querySelector('img');
       if (parallax && heroImg && window.matchMedia('(min-width: 901px)').matches) {
         gsap.fromTo(
@@ -56,7 +57,9 @@ export function GlobalMotion() {
         mutations.disconnect();
         document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach(node => gsap.set(node, { clearProps: 'all' }));
       };
-    });
+    };
+    mm.add('(prefers-reduced-motion: no-preference)', build(14));
+    mm.add('(prefers-reduced-motion: reduce)', build(0));
 
     return () => mm.revert();
   }, []);

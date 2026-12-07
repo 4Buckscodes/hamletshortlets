@@ -1,0 +1,38 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
+const cardCss = read('src/components/pinui/pin-property-card.css');
+const homeCss = read('src/components/ui/home.css');
+const layout = read('app/layout.tsx');
+
+/** The mobile-card specification: portrait 3:4, 14px each side, one per row; 3 columns, 4 on wide screens. */
+describe('property card layout specification', () => {
+  it('uses a portrait 3:4 image', () => {
+    expect(cardCss).toMatch(/\.pin-property-media\s*\{[^}]*aspect-ratio:\s*3 \/ 4/);
+  });
+
+  it('shows one card per row on phones with 14px on each side', () => {
+    const phone = cardCss.slice(cardCss.indexOf('@media(max-width:640px)'));
+    expect(phone).toMatch(/body \.hp-stays, body \.hm-stay-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,1fr\)/);
+    expect(homeCss).toMatch(/\.hp-stays \.pin-property-card\s*\{[^}]*width:\s*calc\(100% - 28px\)[^}]*margin-inline:\s*auto/);
+  });
+
+  it('uses three columns on desktop and four on wide screens, for the homepage and the results grid', () => {
+    expect(cardCss).toMatch(/\.hp-stays\s*\{[^}]*repeat\(3,minmax\(0,1fr\)\)/);
+    expect(cardCss).toMatch(/\.hm-stay-grid\s*\{[^}]*repeat\(3,minmax\(0,1fr\)\)/);
+    const wide = cardCss.match(/@media\(min-width:1440px\)\s*\{([^}]*\{[^}]*\})\s*\}/)?.[1] ?? '';
+    expect(wide).toContain('body .hp-stays, body .hm-stay-grid');
+    expect(wide).toContain('repeat(4,minmax(0,1fr))');
+    // `body` in front of the selectors beats the older grid rules in hamlet-ui.css and home.css, whatever order the browser loads them in.
+    // The wide-screen rule must come after the base rules, or the base rule would win.
+    expect(cardCss.indexOf('@media(min-width:1440px)')).toBeGreaterThan(cardCss.indexOf('body .hm-stay-grid {'));
+  });
+
+  it('loads the card styles after the homepage styles so they win ties', () => {
+    expect(layout.indexOf("'@/components/pinui/pin-property-card.css'")).toBeGreaterThan(
+      layout.indexOf("'@/components/ui/home.css'"),
+    );
+  });
+});

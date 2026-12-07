@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import DateRangeField from '@/components/pinui/DateRangeField';
 import { ArrowRight, Search } from 'lucide-react';
 import { LAGOS_AREAS } from '@/lib/areas';
 import { cx } from './cx';
@@ -26,6 +27,8 @@ function formatShortDate(value?: string) {
  */
 export function SearchBar({ action = '/stays', defaults = {}, submitLabel = 'Find my stay', className }: { action?: string; defaults?: SearchBarValues; submitLabel?: string; className?: string }) {
   const [open, setOpen] = useState(false);
+  const [checkIn, setCheckIn] = useState(defaults.checkIn ?? '');
+  const [checkOut, setCheckOut] = useState(defaults.checkOut ?? '');
   const listId = useId();
   const dates = defaults.checkIn && defaults.checkOut ? `${formatShortDate(defaults.checkIn)} – ${formatShortDate(defaults.checkOut)}` : 'Add dates';
   const guests = defaults.guests ?? 2;
@@ -53,14 +56,11 @@ export function SearchBar({ action = '/stays', defaults = {}, submitLabel = 'Fin
             ))}
           </datalist>
         </label>
-        <label className="hm-search-field">
-          <span>Check in</span>
-          <input name="checkIn" type="date" defaultValue={defaults.checkIn} />
-        </label>
-        <label className="hm-search-field">
-          <span>Check out</span>
-          <input name="checkOut" type="date" defaultValue={defaults.checkOut} />
-        </label>
+        <div className="hm-search-field hm-search-range-field">
+          <DateRangeField start={checkIn} end={checkOut} minDate={new Date().toISOString().slice(0,10)} onChange={(start,end)=>{setCheckIn(start);setCheckOut(end);}} />
+          <input type="hidden" name="checkIn" value={checkIn} />
+          <input type="hidden" name="checkOut" value={checkOut} />
+        </div>
         <label className="hm-search-field">
           <span>Guests</span>
           <select name="guests" defaultValue={String(guests)}>

@@ -3,11 +3,17 @@ import { Suspense } from 'react';
 import './globals.css';
 import '@/components/ui/hamlet-ui.css';
 import '@/components/ui/home.css';
+import '@/components/pinui/pin-property-card.css';
+import '@/components/ui/home-search.css';
+import '@/components/ui/glass.css';
+import '@/components/ui/depth.css';
+import '@/components/ui/loading.css';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SiteProviders } from '@/components/site/SiteShell';
 import ReferralAttributionCapture from '@/components/site/ReferralAttributionCapture';
 import { MotionProvider } from '@/components/ui/motion';
 import { GlobalMotion } from '@/components/site/GlobalMotion';
+import { RouteProgress } from '@/components/site/RouteProgress';
 import { ThemeScript } from '@/components/ui/ThemeScript';
 import {
   buildGlobalStructuredDataGraph,
@@ -85,6 +91,7 @@ export default function RootLayout({
             <ReferralAttributionCapture />
           </Suspense>
           <GlobalMotion />
+          <RouteProgress />
           <MotionProvider>{children}</MotionProvider>
         </SiteProviders>
       </body>

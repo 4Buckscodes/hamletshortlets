@@ -262,6 +262,13 @@ export interface Booking {
   settlementTotalNgn?: number;
   quoteExpiresAt?: string | null;
   pricingRulesVersion?: string;
+  ownerAgentDealId?: string | null;
+  ownerAgentDealAgentId?: string | null;
+  ownerAgentDealCommissionType?: 'percentage' | 'fixed' | null;
+  ownerAgentDealCommissionRateBps?: number | null;
+  ownerAgentDealFixedAmountNgn?: number | null;
+  ownerAgentDealCommissionNgn?: number;
+  ownerAgentDealAcceptedAt?: string | null;
   // ── 5 independent attribution roles (§4.3) ──
   propertyIntroducerId?: string | null;
   propertyManagerId?: string | null;
@@ -416,6 +423,7 @@ export type LedgerType =
   | 'provider_charge'
   | 'international_buffer'
   | 'partner_commission'
+  | 'owner_agent_deal_commission'
   | 'deposit_hold'
   | 'caution_refund'
   | 'caution_deduction'

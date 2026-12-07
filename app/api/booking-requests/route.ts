@@ -9,6 +9,8 @@ export const runtime = 'nodejs';
 
 type RequestBody = {
   propertyId?: string;
+  propertyTitle?: string;
+  locationLabel?: string;
   checkIn?: string;
   checkOut?: string;
   guests?: number;
@@ -63,6 +65,8 @@ export async function POST(request: Request) {
   }
 
   const propertyId = body.propertyId?.trim();
+  const propertyTitle = typeof body.propertyTitle === 'string' ? body.propertyTitle.trim().slice(0, 180) : '';
+  const locationLabel = typeof body.locationLabel === 'string' ? body.locationLabel.trim().slice(0, 180) : '';
   const checkIn = body.checkIn;
   const checkOut = body.checkOut;
   const guests = Number(body.guests);
@@ -132,7 +136,68 @@ export async function POST(request: Request) {
     .eq('id', propertyId)
     .eq('status', 'approved')
     .maybeSingle();
-  if (propertyError || !property) {
+
+  if (propertyError) {
+    return errorResponse('We could not load this stay. Please try again.', 503);
+  }
+
+  // Provider-backed (API) stays follow the same guest journey. They are recorded only by the
+  // external-booking-request function, which checks the guest and the listing server-side; this
+  // route no longer writes them to the database itself.
+  if (!property) {
+    if (!/^[A-Za-z0-9_-]{1,80}$/.test(propertyId)) {
+      return errorResponse('This stay could not be identified. Refresh the listing and try again.');
+    }
+    if (!propertyTitle) {
+      return errorResponse('Refresh this stay and try sending your request again.');
+    }
+
+    try {
+      const response = await fetch(`${url.replace(/\/$/, '')}/functions/v1/external-booking-request`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: key,
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          listing_id: propertyId,
+          title: propertyTitle,
+          location: locationLabel || null,
+          check_in: checkIn,
+          check_out: checkOut,
+          guests,
+          special_requests: specialRequests || null,
+          visitor_session_key: visitorSessionKey,
+          share_token: shareTokenInput,
+        }),
+        signal: AbortSignal.timeout(25000),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload?.ok) {
+        const status = [400, 401, 403, 409, 429].includes(response.status) ? response.status : 503;
+        return errorResponse(
+          typeof payload?.error === 'string'
+            ? payload.error
+            : 'We could not save your booking request. Please try again.',
+          status,
+        );
+      }
+
+      return NextResponse.json({
+        booking: {
+          id: payload.request_id,
+          reference: payload.reference,
+          status: payload.status,
+        },
+        message: 'Request received. HAMLET will confirm availability and the final price before payment.',
+      }, { status: 201 });
+    } catch {
+      return errorResponse('We could not reach the booking service. Please try again.', 503);
+    }
+  }
+
+  if (!property) {
     return errorResponse('This stay is not currently available to request.', 404);
   }
   const capacity = Number(property.capacity || 0);
@@ -255,7 +320,7 @@ export async function POST(request: Request) {
         quotedGuestTotal: Number(booking.quoted_guest_total),
       },
       message:
-        'Request received. The property partner will review your dates and confirm availability before payment opens.',
+        'Request received. HAMLET will confirm availability and the final price before payment.',
     },
     { status: 201 },
   );

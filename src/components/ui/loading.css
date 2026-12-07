@@ -1,0 +1,7 @@
+/* Page-change progress line + generic loading skeleton. */
+.hm-route-progress{position:fixed;top:0;left:0;right:0;z-index:60;height:3px;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);opacity:0;background:var(--hm-lime)}
+.hm-route-progress[data-state="run"]{opacity:1;transform:scaleX(.82);transition:transform 6s cubic-bezier(.1,.7,.2,1)}
+.hm-route-progress[data-state="done"]{opacity:0;transform:scaleX(1);transition:transform .2s ease-out,opacity .3s ease .2s}
+@media (prefers-reduced-motion:reduce){.hm-route-progress{display:none}}
+.hm-skel{border-radius:10px;background:var(--hm-sand)}
+.hm-skel-band{background:var(--hm-band-raised)}

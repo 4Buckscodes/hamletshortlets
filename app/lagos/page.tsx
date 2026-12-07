@@ -9,31 +9,42 @@ import {
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { getPublicSupabase } from '@/lib/supabase-public';
 import { isMainlandArea } from '@/lib/areas';
+import { getRayPropCityTotals } from '@/lib/rayprop-public';
+import { LAGOS_AREA_GUIDES, stayMatchesAreaGuide } from '@/lib/lagosAreaGuides';
 
 export const revalidate = 300;
 
-/** Live count of verified stays per area, so the guide never sends guests to empty results. */
+/** Live count of stays per guide: HAMLET's own approved stays plus the partner catalogue's. */
 async function loadAreaCounts(): Promise<Record<string, number>> {
   const db = getPublicSupabase();
-  if (!db) return {};
-  const { data } = await db.from('public_properties').select('area').eq('status', 'approved');
-  const counts: Record<string, number> = {};
-  for (const row of (data ?? []) as Array<{ area?: string | null }>) {
-    const key = (row.area || '').trim();
-    if (!key) continue;
-    counts[key.toLowerCase()] = (counts[key.toLowerCase()] || 0) + 1;
-    if (isMainlandArea(key)) counts['lagos mainland'] = (counts['lagos mainland'] || 0) + 1;
+  const [{ data }, cityTotals] = await Promise.all([
+    db ? db.from('public_properties').select('area,public_address,title').eq('status', 'approved') : Promise.resolve({ data: [] }),
+    getRayPropCityTotals(LAGOS_AREA_GUIDES.flatMap(guide => guide.partnerCities)),
+  ]);
+  const own = (data ?? []) as Array<{ area?: string | null; public_address?: string | null; title?: string | null }>;
+  const counts: Record<string, number> = { ...cityTotals };
+  for (const row of own) {
+    const key = (row.area || '').trim().toLowerCase();
+    if (key) counts[key] = (counts[key] || 0) + 1;
+    if (isMainlandArea(row.area || '')) counts['lagos mainland'] = (counts['lagos mainland'] || 0) + 1;
+  }
+  for (const guide of LAGOS_AREA_GUIDES) {
+    const ownCount = own.filter(row => stayMatchesAreaGuide(row, guide)).length;
+    const partnerCount = guide.partnerCities.reduce((sum, city) => sum + (cityTotals[city.toLowerCase()] || 0), 0);
+    counts[`guide:${guide.slug}`] = ownCount + partnerCount;
   }
   return counts;
 }
 
 function stayCount(href: string, counts: Record<string, number>) {
   const area = new URLSearchParams(href.split('?')[1] || '').get('area');
-  return area ? counts[area.toLowerCase()] || 0 : 0;
+  if (area) return counts[area.toLowerCase()] || 0;
+  const slug = href.split('?')[0].split('/').filter(Boolean).at(-1) || '';
+  return counts[`guide:${slug}`] || 0;
 }
 
 function countLabel(count: number) {
-  return count > 0 ? `${count} verified ${count === 1 ? 'stay' : 'stays'}` : 'No stays here yet · see the corridor';
+  return count > 0 ? `${count} ${count === 1 ? 'listing' : 'listings'} available` : 'No current listings · see the corridor';
 }
 
 export const metadata: Metadata = buildPublicPageMetadata({
@@ -190,7 +201,7 @@ export default async function LagosGuidePage() {
               {MAINLAND_GUIDES.map(item => (
                 <Link
                   key={item.name}
-                  href={stayCount(item.href, counts) > 0 ? item.href : '/stays?area=Lagos+Mainland'}
+                  href={item.href}
                   className="group flex flex-col overflow-hidden rounded-3xl border border-ink-100 bg-white transition duration-300 hover:-translate-y-1 hover:border-ink-300"
                 >
                   <div className="relative h-44 overflow-hidden bg-clay">
@@ -246,7 +257,7 @@ export default async function LagosGuidePage() {
               {ISLAND_GUIDES.map(item => (
                 <Link
                   key={item.name}
-                  href={stayCount(item.href, counts) > 0 ? item.href : '/stays?side=island'}
+                  href={item.href}
                   className="group flex flex-col overflow-hidden rounded-3xl border border-ink-100 bg-white transition duration-300 hover:-translate-y-1 hover:border-ink-300"
                 >
                   <div className="relative h-44 overflow-hidden bg-clay">

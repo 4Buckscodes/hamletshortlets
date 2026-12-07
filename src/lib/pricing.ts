@@ -860,6 +860,21 @@ export function formatNaira(n: number): string {
   }).format(Math.round(n));
 }
 
+/**
+ * Compact guest-facing Naira display for property cards (₦234K, ₦1.25M).
+ * It only shortens a price when the short form is exactly the same amount; anything else is shown
+ * in full, so a card can never display a price different from the one the guest will pay.
+ */
+export function formatCompactNaira(n: number): string {
+  if (!Number.isFinite(n) || n <= 0) return '₦0';
+  const whole = Number.isInteger(n);
+  const fmt = (value: number, maximumFractionDigits: number) =>
+    new Intl.NumberFormat('en-NG', { maximumFractionDigits, minimumFractionDigits: 0 }).format(value);
+  if (whole && n >= 1_000_000 && n % 10_000 === 0) return `₦${fmt(n / 1_000_000, 2)}M`;
+  if (whole && n >= 1_000 && n < 1_000_000 && n % 100 === 0) return `₦${fmt(n / 1_000, 1)}K`;
+  return formatNaira(n);
+}
+
 export function formatDate(iso: string): string {
   if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
     return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {

@@ -19,8 +19,8 @@ describe('API role table privileges', () => {
   });
 
   const ANON_READABLE = ['currency_exchange_rates', 'public_properties'];
-  const AUTH_INSERTABLE = ['bookings', 'partner_applications'];
-  const AUTH_UPDATABLE = ['admin_notifications'];
+  const AUTH_INSERTABLE = ['bookings', 'owner_agent_deal_offers', 'partner_applications'];
+  const AUTH_UPDATABLE = ['admin_notifications', 'owner_agent_deal_offers'];
 
   async function privileges(role: 'anon' | 'authenticated' | 'service_role') {
     const { rows } = await db.query<{ relname: string; kind: string; priv: string; granted: boolean }>(
@@ -61,7 +61,12 @@ describe('API role table privileges', () => {
     const rows = (await privileges('authenticated')).filter(r => r.priv === 'SELECT');
     const unreadable = rows.filter(r => !r.granted).map(r => r.relname);
     // Tables with no client reads at all are service-role only by design.
-    expect(unreadable.sort()).toEqual(['customer_email_notifications']);
+    expect(unreadable.sort()).toEqual([
+      'customer_email_notifications',
+      'external_booking_request_sources',
+      'provider_listings',
+      'provider_sync_runs',
+    ]);
   });
 
   it('does not touch service_role', async () => {
@@ -87,8 +92,10 @@ describe('API role table privileges', () => {
   it('is idempotent', async () => {
     const before = JSON.stringify(await privileges('authenticated'));
     const { readFile } = await import('node:fs/promises');
-    const path = new URL('../migrations/20261130203939_tighten_table_privileges.sql', import.meta.url);
-    await db.exec(await readFile(path, 'utf8'));
+    const hardeningPath = new URL('../migrations/20261130203939_tighten_table_privileges.sql', import.meta.url);
+    const restorePath = new URL('../migrations/20261130210000_restore_owner_agent_deal_offer_api_grants.sql', import.meta.url);
+    await db.exec(await readFile(hardeningPath, 'utf8'));
+    await db.exec(await readFile(restorePath, 'utf8'));
     expect(JSON.stringify(await privileges('authenticated'))).toBe(before);
   });
 });

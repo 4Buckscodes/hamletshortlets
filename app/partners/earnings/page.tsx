@@ -11,6 +11,7 @@ type PartnerBookingRow = {
   id: string;
   reference: string;
   accommodation_subtotal: number;
+  owner_agent_deal_commission_ngn?: number | null;
   mandatory_charges: Array<{ label?: string; amount?: number }> | null;
   status: string;
   check_in: string;
@@ -18,12 +19,24 @@ type PartnerBookingRow = {
   properties?: { title?: string } | null;
 };
 
+type DealPayoutRow = {
+  id: string;
+  booking_id: string;
+  amount: number;
+  status: string;
+  payout_status: string | null;
+  record_type: string;
+  description: string;
+  created_at: string;
+  bookings?: { reference?: string; status?: string } | null;
+};
+
 type CommissionRow = {
   id: string;
   booking_id: string;
   booking_reference: string;
   reward_amount_ngn: number;
-  status: string;
+  payout_status: string;
   created_at: string;
 };
 
@@ -35,6 +48,7 @@ export default function PartnerEarningsPage() {
   const [copiedGuest, setCopiedGuest] = useState(false);
   const [bookings, setBookings] = useState<PartnerBookingRow[]>([]);
   const [commissions, setCommissions] = useState<CommissionRow[]>([]);
+  const [dealPayouts, setDealPayouts] = useState<DealPayoutRow[]>([]);
   const [verificationStatus, setVerificationStatus] = useState('not_submitted');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -76,18 +90,24 @@ export default function PartnerEarningsPage() {
       return;
     }
 
-    const [bookingsRes, commRes] = await Promise.all([
+    const [bookingsRes, commRes, dealPayoutRes] = await Promise.all([
       db
         .from('bookings')
         .select(
-          'id,reference,accommodation_subtotal,mandatory_charges,status,check_in,check_out,properties(title)',
+          'id,reference,accommodation_subtotal,owner_agent_deal_commission_ngn,mandatory_charges,status,check_in,check_out,properties(title)',
         )
         .in('status', ['confirmed', 'completed'])
         .order('created_at', { ascending: false }),
       db
         .from('partner_referral_rewards')
-        .select('id,booking_id,booking_reference,reward_amount_ngn,status,created_at')
+        .select('id,booking_id,booking_reference,reward_amount_ngn,payout_status,created_at')
         .eq('referrer_partner_id', user.id)
+        .order('created_at', { ascending: false }),
+      db
+        .from('booking_payment_records')
+        .select('id,booking_id,amount,status,payout_status,record_type,description,created_at,bookings(reference,status)')
+        .eq('beneficiary_user_id', user.id)
+        .in('record_type', ['owner_agent_deal_commission', 'closing_agent_commission', 'partner_commission'])
         .order('created_at', { ascending: false }),
     ]);
 
@@ -96,6 +116,9 @@ export default function PartnerEarningsPage() {
     }
     if (!commRes.error) {
       setCommissions((commRes.data || []) as CommissionRow[]);
+    }
+    if (!dealPayoutRes.error) {
+      setDealPayouts((dealPayoutRes.data || []) as unknown as DealPayoutRow[]);
     }
     setLoading(false);
   }, [db]);
@@ -116,24 +139,34 @@ export default function PartnerEarningsPage() {
   const completedOwnerGross = bookings
     .filter(b => b.status === 'completed')
     .reduce(
-      (sum, b) => sum + Number(b.accommodation_subtotal || 0) + sumCharges(b),
+      (sum, b) => sum + Math.max(0, Number(b.accommodation_subtotal || 0) - Number(b.owner_agent_deal_commission_ngn || 0)) + sumCharges(b),
       0,
     );
 
   const projectedConfirmedOwnerGross = bookings
     .filter(b => b.status === 'confirmed')
     .reduce(
-      (sum, b) => sum + Number(b.accommodation_subtotal || 0) + sumCharges(b),
+      (sum, b) => sum + Math.max(0, Number(b.accommodation_subtotal || 0) - Number(b.owner_agent_deal_commission_ngn || 0)) + sumCharges(b),
       0,
     );
 
   const settledCommissions = commissions
-    .filter(c => c.status === 'paid' || c.status === 'settled')
-    .reduce((sum, c) => sum + Number(c.reward_amount_ngn || 0), 0);
+    .filter(c => c.payout_status === 'paid' || c.payout_status === 'settled')
+    .reduce((sum, c) => sum + Number(c.reward_amount_ngn || 0), 0)
+    + dealPayouts.filter(p => p.payout_status === 'paid' || p.status === 'settled')
+      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
 
+  const activeDealPayouts = dealPayouts.filter(p => !['reversed', 'void'].includes(String(p.payout_status || '').toLowerCase()));
+  const contingentDealPayouts = activeDealPayouts
+    .filter(p => p.record_type === 'owner_agent_deal_commission' && p.bookings?.status !== 'completed')
+    .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const pendingDealPayouts = activeDealPayouts
+    .filter(p => p.bookings?.status === 'completed' && ['pending', 'approved'].includes(String(p.payout_status || 'pending').toLowerCase()))
+    .reduce((sum, p) => sum + Number(p.amount || 0), 0);
   const pendingCommissions = commissions
-    .filter(c => !['paid', 'settled', 'reversed', 'void'].includes(c.status))
-    .reduce((sum, c) => sum + Number(c.reward_amount_ngn || 0), 0);
+    .filter(c => !['paid', 'settled', 'reversed', 'void', 'activated_no_payout', 'withheld'].includes(c.payout_status))
+    .reduce((sum, c) => sum + Number(c.reward_amount_ngn || 0), 0)
+    + pendingDealPayouts;
 
   function copyReferralLink() {
     if (!referralCode) return;
@@ -196,10 +229,11 @@ export default function PartnerEarningsPage() {
           <p className="mt-8 text-sm text-ink-600">Loading ledger…</p>
         ) : (
           <div className="mt-8 space-y-6">
-            <div className="grid gap-3.5 sm:grid-cols-4">
+            <div className={`grid gap-3.5 ${role === 'admin' ? 'sm:grid-cols-2' : 'sm:grid-cols-4'}`}>
+              {role === 'partner' && <>
               <div className="rounded-2xl border border-ink-100 bg-white p-4">
                 <p className="m-0 text-xs font-semibold text-ink-500">
-                  Completed stay owner base (B + cleaning)
+                  Completed managed-property settlement (accommodation + charges)
                 </p>
                 <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-emerald-800">
                   ₦{completedOwnerGross.toLocaleString('en-NG')}
@@ -207,15 +241,16 @@ export default function PartnerEarningsPage() {
               </div>
               <div className="rounded-2xl border border-ink-100 bg-white p-4">
                 <p className="m-0 text-xs font-semibold text-ink-500">
-                  Projected (confirmed stays in progress)
+                  Projected managed-property settlement
                 </p>
                 <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-ink-900">
                   ₦{projectedConfirmedOwnerGross.toLocaleString('en-NG')}
                 </p>
               </div>
+              </>}
               <div className="rounded-2xl border border-ink-100 bg-white p-4">
                 <p className="m-0 text-xs font-semibold text-ink-500">
-                  Pending agent / referral commissions
+                  Pending payout (completed stays)
                 </p>
                 <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-brass-700">
                   ₦{pendingCommissions.toLocaleString('en-NG')}
@@ -230,6 +265,11 @@ export default function PartnerEarningsPage() {
                 </p>
               </div>
             </div>
+            {contingentDealPayouts > 0 && (
+              <p className="m-0 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+                <strong>Awaiting stay completion:</strong> ₦{contingentDealPayouts.toLocaleString('en-NG')} in owner-agent deal commissions is recorded against bookings that have not completed. These amounts are not included in pending payout.
+              </p>
+            )}
 
             {referralCode && (
               <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-ink-200 bg-white p-6">
@@ -262,6 +302,34 @@ export default function PartnerEarningsPage() {
 
             <section className="rounded-3xl border border-ink-100 bg-white p-6">
               <h2 className="serif m-0 text-2xl font-medium text-ink-900">
+                Agent commission ledger ({dealPayouts.length})
+              </h2>
+              {dealPayouts.length > 0 ? (
+                <div className="mt-4 divide-y divide-ink-100 text-xs">
+                  {dealPayouts.map(item => (
+                    <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                      <div>
+                        <strong className="font-mono text-ink-900">{item.bookings?.reference || item.booking_id}</strong>
+                        <p className="m-0 mt-1 text-ink-600">
+                          {item.record_type === 'owner_agent_deal_commission' ? 'Owner-agent deal' :
+                            item.record_type === 'closing_agent_commission' ? 'Standard closing-agent commission' : 'Partner commission'}
+                        </p>
+                        <p className="m-0 text-ink-500">{item.description}</p>
+                      </div>
+                      <div className="text-right">
+                        <strong className="font-mono text-sm text-ink-900">₦{Number(item.amount || 0).toLocaleString('en-NG')}</strong>
+                        <span className="ml-2 rounded-full bg-paper px-2.5 py-0.5 text-[11px] font-bold text-ink-700">
+                          {item.bookings?.status !== 'completed' && item.record_type === 'owner_agent_deal_commission' ? 'awaiting stay completion' : item.payout_status || item.status}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : <p className="mt-3 text-xs text-ink-500">No agent commission allocations recorded yet.</p>}
+            </section>
+
+            <section className="rounded-3xl border border-ink-100 bg-white p-6">
+              <h2 className="serif m-0 text-2xl font-medium text-ink-900">
                 Commission & referral ledger entries ({commissions.length})
               </h2>
               {commissions.length > 0 ? (
@@ -285,7 +353,7 @@ export default function PartnerEarningsPage() {
                           ₦{Number(item.reward_amount_ngn || 0).toLocaleString('en-NG')}
                         </strong>
                         <span className="ml-2 rounded-full bg-paper px-2.5 py-0.5 text-[11px] font-bold text-ink-700">
-                          {item.status}
+                          {item.payout_status}
                         </span>
                       </div>
                     </div>

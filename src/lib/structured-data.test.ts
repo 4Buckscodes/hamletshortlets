@@ -91,6 +91,7 @@ describe('HAMLET Technical SEO & Structured Data Architecture', () => {
     expect(org.sameAs).toEqual([
       'https://www.instagram.com/hamletrest/',
       'https://www.tiktok.com/@hamlet.rest',
+      'https://x.com/hamlet_rest',
     ]);
 
     // Without any confirmed profile there is no sameAs at all

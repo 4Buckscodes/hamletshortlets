@@ -13,6 +13,7 @@ import {
   readVisitorSessionKey,
 } from '@/lib/share-engine';
 import { FocusedDrawer, FormField } from '@/components/forms/ProgressiveFormPrimitives';
+import DateRangeField from '@/components/pinui/DateRangeField';
 
 type Props = {
   propertyId: string;
@@ -22,6 +23,8 @@ type Props = {
   deposit: number;
   capacity: number | null;
   firstAvailableDate?: string | null;
+  priceNeedsConfirmation?: boolean;
+  locationLabel?: string;
 };
 
 function formatDay(iso: string) {
@@ -29,12 +32,6 @@ function formatDay(iso: string) {
   return Number.isNaN(date.getTime())
     ? iso
     : date.toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-}
-
-function addDays(iso: string, days: number) {
-  const date = new Date(`${iso}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
 }
 
 export default function BookingRequestForm({
@@ -45,6 +42,8 @@ export default function BookingRequestForm({
   deposit,
   capacity,
   firstAvailableDate,
+  priceNeedsConfirmation = false,
+  locationLabel,
 }: Props) {
   const db = useMemo(() => getBrowserSupabase(), []);
   const { currency, formatPrice, formatCautionDeposit } = useCurrency();
@@ -121,7 +120,7 @@ export default function BookingRequestForm({
     let active = true;
     const timer = window.setTimeout(async () => {
       setCalendarConflict(null);
-      if (!db || !nights || nights < 1) return;
+      if (!db || priceNeedsConfirmation || !nights || nights < 1) return;
       setCheckingCalendar(true);
       const { data, error: rpcErr } = await db.rpc('get_unavailable_property_ids', {
         requested_check_in: checkIn,
@@ -139,7 +138,7 @@ export default function BookingRequestForm({
       active = false;
       window.clearTimeout(timer);
     };
-  }, [db, propertyId, checkIn, checkOut, nights]);
+  }, [db, propertyId, priceNeedsConfirmation, checkIn, checkOut, nights]);
 
   // This prop is already the guest-facing nightly price (markup included).
   // Do not feed it back through calculateGuestPricing or the markup would be applied twice.
@@ -151,6 +150,11 @@ export default function BookingRequestForm({
 
   function buildIntentReturnUrl() {
     const qs = new URLSearchParams();
+    const currentParams = new URLSearchParams(window.location.search);
+    for (const key of ['state', 'city', 'area', 'bedrooms']) {
+      const value = currentParams.get(key);
+      if (value) qs.set(key, value);
+    }
     if (checkIn) qs.set('checkIn', checkIn);
     if (checkOut) qs.set('checkOut', checkOut);
     qs.set('guests', String(guests));
@@ -225,6 +229,8 @@ export default function BookingRequestForm({
         },
         body: JSON.stringify({
           propertyId,
+          propertyTitle,
+          locationLabel,
           checkIn,
           checkOut,
           guests,
@@ -267,7 +273,7 @@ export default function BookingRequestForm({
   }
 
   const renderFormBody = (variant: 'card' | 'sheet') => {
-    if (domesticNightly === null) {
+    if (domesticNightly === null && !priceNeedsConfirmation) {
       return (
         <div
           role="status"
@@ -326,53 +332,21 @@ export default function BookingRequestForm({
 
     return (
       <form onSubmit={handleStepSubmit} className="hm-booking-form" noValidate>
-        <div className="hm-booking-dates">
-          <FormField label="Check-in">
-            {fieldProps => (
-              <span className="hm-date-wrap" data-empty={checkIn ? 'false' : 'true'}>
-                <input
-                  {...fieldProps}
-                  aria-invalid={dateError || undefined}
-                  aria-describedby={dateError && error ? `booking-error-${variant}` : fieldProps['aria-describedby']}
-                  required
-                  type="date"
-                  min={minCheckIn}
-                  value={checkIn}
-                  onChange={e => {
-                    const next = e.target.value;
-                    setCheckIn(next);
-                    if (next && (!checkOut || checkOut <= next)) setCheckOut(addDays(next, 1));
-                    setError('');
-                    setDateError(false);
-                  }}
-                  className="hm-input"
-                />
-                <span className="hm-date-ph" aria-hidden="true">Add date</span>
-              </span>
-            )}
-          </FormField>
-          <FormField label="Check-out">
-            {fieldProps => (
-              <span className="hm-date-wrap" data-empty={checkOut ? 'false' : 'true'}>
-                <input
-                  {...fieldProps}
-                  aria-invalid={dateError || undefined}
-                  aria-describedby={dateError && error ? `booking-error-${variant}` : fieldProps['aria-describedby']}
-                  required
-                  type="date"
-                  min={checkIn ? addDays(checkIn, 1) : addDays(minCheckIn, 1)}
-                  value={checkOut}
-                  onChange={e => {
-                    setCheckOut(e.target.value);
-                    setError('');
-                    setDateError(false);
-                  }}
-                  className="hm-input"
-                />
-                <span className="hm-date-ph" aria-hidden="true">Add date</span>
-              </span>
-            )}
-          </FormField>
+        <div className="hm-booking-date-range" aria-invalid={dateError || undefined}>
+          <DateRangeField
+            start={checkIn}
+            end={checkOut}
+            minDate={minCheckIn}
+            onChange={(start, end) => {
+              setCheckIn(start);
+              setCheckOut(end);
+              setError('');
+              setDateError(false);
+            }}
+          />
+          <input type="hidden" name="checkIn" value={checkIn} />
+          <input type="hidden" name="checkOut" value={checkOut} />
+          {nights > 0 ? <p className="hm-booking-date-summary">{nights} {nights === 1 ? 'night' : 'nights'} selected</p> : <p className="hm-booking-date-summary">Choose check-in, then check-out</p>}
         </div>
 
         <FormField label="Guests">
@@ -410,7 +384,23 @@ export default function BookingRequestForm({
         )}
 
         {/* Authoritative Price Breakdown (`src/lib/pricing.ts`) */}
-        {domesticNightly !== null && (
+        {priceNeedsConfirmation ? (
+          <div className="hm-booking-breakdown" aria-live="polite">
+            <div className="hm-booking-line">
+              <span>Nightly rate</span>
+              <span className="hm-money">{domesticNightly !== null ? formatPrice(domesticNightly, { roundWhole: true }) : 'Price on request'}</span>
+            </div>
+            {nights > 0 ? (
+              <div className="hm-booking-total">
+                <span>Final stay total</span>
+                <span className="hm-money">Confirmed by HAMLET after your request</span>
+              </div>
+            ) : (
+              <div className="hm-booking-line"><span>Add dates to send a booking request</span></div>
+            )}
+            <p className="hm-meta" style={{ margin: 0 }}>The final quote may include applicable taxes, charges and HAMLET fees. Nothing is charged when you send this request.</p>
+          </div>
+        ) : domesticNightly !== null && (
           <div className="hm-booking-breakdown" aria-live="polite">
             {nights > 0 ? (
               <>
@@ -468,11 +458,13 @@ export default function BookingRequestForm({
           {!busy && <ArrowRight size={16} aria-hidden="true" />}
         </button>
         <p className="hm-field-hint" style={{ margin: 0, textAlign: 'center' }}>
-          {resumed && signedIn
-            ? 'Signed in. Your dates are saved; tap Request to book to send it.'
-            : signedIn === false
-              ? 'You won’t be charged yet. Next, sign in or create a free account; your dates are kept and your request is ready to send.'
-              : 'You won’t be charged yet. The partner reviews your request first.'}
+          {priceNeedsConfirmation
+            ? 'You won’t be charged yet. HAMLET will confirm availability and the final price before payment.'
+            : resumed && signedIn
+              ? 'Signed in. Your dates are saved; tap Request to book to send it.'
+              : signedIn === false
+                ? 'You won’t be charged yet. Next, sign in or create a free account; your dates are kept and your request is ready to send.'
+                : 'You won’t be charged yet. The property partner reviews your request first.'}
         </p>
       </form>
     );
@@ -492,7 +484,7 @@ export default function BookingRequestForm({
               </>
             ) : (
               <span className="hm-meta" style={{ fontWeight: 700 }}>
-                Price unavailable
+                {priceNeedsConfirmation ? 'Price on request' : 'Price unavailable'}
               </span>
             )}
           </p>
@@ -508,15 +500,23 @@ export default function BookingRequestForm({
             <p className="hm-booking-bar-price">
               {domesticNightly === null ? (
                 <span className="hm-meta" style={{ fontWeight: 700 }}>
-                  Price unavailable
+                  {priceNeedsConfirmation ? 'Price on request' : 'Price unavailable'}
                 </span>
               ) : (
                 <>
-                  {nights > 0
-                    ? formatPrice(guestStayTotal)
-                    : formatPrice(domesticNightly, { roundWhole: true })}
+                  {priceNeedsConfirmation
+                    ? domesticNightly !== null
+                      ? formatPrice(domesticNightly, { roundWhole: true })
+                      : 'Price on request'
+                    : nights > 0
+                      ? formatPrice(guestStayTotal)
+                      : formatPrice(domesticNightly as number, { roundWhole: true })}
                   <span className="hm-meta" style={{ display: 'inline', marginLeft: 4 }}>
-                    {nights > 0 ? `total · ${nights} ${nights === 1 ? 'night' : 'nights'}` : '/ night · fees included'}
+                    {priceNeedsConfirmation
+                      ? '/ night · fees included'
+                      : nights > 0
+                        ? `total · ${nights} ${nights === 1 ? 'night' : 'nights'}`
+                        : '/ night · fees included'}
                   </span>
                 </>
               )}
@@ -527,7 +527,7 @@ export default function BookingRequestForm({
           </div>
           <button
             type="button"
-            disabled={domesticNightly === null}
+            disabled={domesticNightly === null && !priceNeedsConfirmation}
             onClick={() => setMobileSheetOpen(true)}
             className="hm-btn hm-btn-primary"
           >

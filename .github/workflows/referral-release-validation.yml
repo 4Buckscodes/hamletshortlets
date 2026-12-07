@@ -22,6 +22,8 @@ on:
       - feat/locked-referrals-and-static-hero
       - fix/pr39-referral-regressions
       - feat/hamlet-v0-design-production-integration
+      - feat/hybrid-commercial-model
+      - feat/ops-reconciliation-evidence
   workflow_dispatch:
 
 permissions:
@@ -52,8 +54,14 @@ jobs:
         run: npm test
       - name: Production build
         run: npm run build
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright Chromium (retry transient Ubuntu package mirror failures)
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install --with-deps chromium && exit 0
+            echo "Playwright system dependency install failed (attempt $attempt/3); retrying in 20 seconds..."
+            sleep 20
+          done
+          exit 1
       - name: Browser end-to-end suite
         run: npm run test:e2e
 

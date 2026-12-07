@@ -50,3 +50,21 @@ verify_jwt = false
 
 [functions.customer-notifications-dispatch]
 verify_jwt = false
+
+[functions.admin-send-email]
+verify_jwt = true
+
+[functions.rayprop-listings]
+verify_jwt = true
+
+[functions.rayprop-public-listings]
+verify_jwt = false
+
+[functions.rayprop-availability]
+verify_jwt = false
+
+[functions.external-booking-request]
+verify_jwt = true
+
+[functions.rayprop-sync]
+verify_jwt = false

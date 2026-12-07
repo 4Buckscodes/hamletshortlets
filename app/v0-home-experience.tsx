@@ -1,23 +1,27 @@
 'use client';
 
 import Link from 'next/link';
-import { Search, ShieldCheck } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { FocusedDrawer } from '@/components/forms/ProgressiveFormPrimitives';
 import type { PublicStayRecord } from '@/lib/next-supabase';
-import { StayListingCard } from '@/components/site/SiteShell';
+// StayListingCard remains available for legacy routes; the homepage now uses the Pin UI-inspired card.
+import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
+import { RayPropStayCard, type RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
 import { LAGOS_AREAS } from '@/lib/areas';
-import { DateInput } from '@/components/ui/DateInput';
+import SearchCard from '@/components/pinui/SearchCard';
+import DateRangeField from '@/components/pinui/DateRangeField';
+import ClothSelect from '@/components/pinui/ClothSelect';
 import { lagosIsoDateOffset } from '@/lib/pricing';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { m } from '@/components/ui/motion';
-
-function addDaysIso(iso: string, days: number) {
-  const date = new Date(`${iso}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
+import { shuffle } from '@/lib/shuffle';
+import { HomeAreaRail } from '@/components/site/HomeAreaRail';
+import { HomeFanMore } from '@/components/site/HomeFanMore';
+import { HeroDepth } from '@/components/site/HeroDepth';
+import { pickFanPhotos } from '@/lib/fanPhotos';
+import { getFeaturedLinks } from '@/lib/featuredLinks';
 
 const destinations = [
   { name: 'Island energy', area: 'Lekki, Ikoyi, Victoria Island', image: '/images/prop/penthouse.jpg', href: '/stays?side=island', note: 'Waterfront towers, restaurants and the business district close by.' },
@@ -26,7 +30,7 @@ const destinations = [
 ];
 
 const promises = [
-  { title: 'Verified before it goes live', body: 'Ownership, the partner\'s identity and the place itself are checked.' },
+  { title: 'Clear details before you request', body: 'Review the listing information, amenities and location before sending a request.' },
   { title: 'Prices with fees included', body: 'Our service fee is already in the nightly price. Cleaning and the refundable deposit are shown separately before you request.' },
   { title: 'Nothing to pay until accepted', body: 'Request first. Pay only once the partner says yes.' },
 ];
@@ -34,93 +38,77 @@ const promises = [
 const EASE = [0.2, 0.7, 0.2, 1] as const;
 const HERO_HEADLINE = 'Find your place to belong.';
 
-/**
- * Hero motion, "golden hour over the lagoon". The entrance (photo opening like a window, headline
- * rising word by word, a pass of warm light, copy fading up) is pure CSS in home.css: it starts at
- * first paint, needs no JavaScript or hydration, never hides the hero image from the browser, and
- * adds no script weight. The only script is a small pointer-depth effect for mouse users, started
- * once the browser is idle so it can never compete with loading.
- */
-function useHeroDepth(root: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const scope = root.current;
-    const art = scope?.querySelector<HTMLElement>('.hp-hero-art');
-    if (!scope || !art) return;
-    const query = '(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) and (min-width: 901px)';
-    const mq = window.matchMedia(query);
-    let frame = 0;
-    let listening = false;
-    const move = (event: PointerEvent) => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const box = scope.getBoundingClientRect();
-        const nx = (event.clientX - box.left) / box.width - 0.5;
-        const ny = (event.clientY - box.top) / box.height - 0.5;
-        art.style.setProperty('--hx', `${(-nx * 18).toFixed(1)}px`);
-        art.style.setProperty('--hy', `${(-ny * 12).toFixed(1)}px`);
-      });
-    };
-    const start = () => {
-      if (!mq.matches || listening) return;
-      listening = true;
-      scope.addEventListener('pointermove', move, { passive: true });
-    };
-    const hasIdle = 'requestIdleCallback' in window;
-    const handle = hasIdle ? window.requestIdleCallback(start) : window.setTimeout(start, 1500);
-    return () => {
-      if (hasIdle) window.cancelIdleCallback(handle);
-      else window.clearTimeout(handle);
-      cancelAnimationFrame(frame);
-      scope.removeEventListener('pointermove', move);
-      art.style.removeProperty('--hx');
-      art.style.removeProperty('--hy');
-    };
-  }, [root]);
+/** How many columns the stays grid has at the current width (matches the card grid CSS). */
+function gridColumns(): number {
+  const width = window.innerWidth;
+  return width >= 1440 ? 4 : width >= 1025 ? 3 : width >= 641 ? 2 : 1;
+}
+function watchGridColumns(onChange: () => void) {
+  window.addEventListener('resize', onChange);
+  return () => window.removeEventListener('resize', onChange);
 }
 
-export function V0HomeExperience({ featuredStays }: { featuredStays: { stay: PublicStayRecord; photoCount: number }[] }) {
-  const featured = featuredStays;
+export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { featuredStays: { stay: PublicStayRecord }[]; rayPropStays?: RayPropListingSummary[] }) {
   const today = lagosIsoDateOffset(0);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [area, setArea] = useState('');
   const [guests, setGuests] = useState('2');
   const [searchOpen, setSearchOpen] = useState(false);
-  const heroRef = useRef<HTMLElement>(null);
-  useHeroDepth(heroRef);
+  // Partner stays come in a bigger pool. Each visitor sees a different eight, so the same ones are not always first.
+  const [featured, setFeatured] = useState(() => featuredStays.slice(0, 16));
+  const [rayPicks, setRayPicks] = useState(() => rayPropStays.slice(0, 8));
+  // Shuffling needs the browser (random), so it runs after the first paint to keep server and browser output identical.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setRayPicks(shuffle(rayPropStays).slice(0, 8)); }, [rayPropStays]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setFeatured(shuffle(featuredStays).slice(0, 16)); }, [featuredStays]);
   const shortDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const pillDates = checkIn && checkOut ? `${shortDate(checkIn)} – ${shortDate(checkOut)}` : 'Add dates';
   const searchForm = (variant: 'inline' | 'sheet') => (
     <form action="/stays" method="get" className={`hp-search-form hp-search-form-${variant}`} role="search" aria-label="Search Lagos shortlets">
-      <label className="hp-field hp-field-wide"><span>Destination</span><input name="area" type="text" list={`hamlet-destinations-${variant}`} placeholder="Lekki, Ikoyi, Yaba…" aria-label="Enter a Lagos area" value={area} onChange={event => setArea(event.target.value)} autoComplete="off" /><datalist id={`hamlet-destinations-${variant}`}>{LAGOS_AREAS.map(name => <option key={name} value={name} />)}</datalist></label>
-      <label className="hp-field"><span>Check in</span><DateInput name="checkIn" aria-label="Check-in date" min={today} defaultValue={checkIn} onChange={event => { setCheckIn(event.target.value); setCheckOut(''); }} /></label>
-      <label className="hp-field"><span>Check out</span><DateInput key={checkIn || 'none'} name="checkOut" aria-label="Check-out date" min={checkIn ? addDaysIso(checkIn, 1) : addDaysIso(today, 1)} max={checkIn ? addDaysIso(checkIn, 60) : undefined} defaultValue={checkOut} onChange={event => setCheckOut(event.target.value)} /></label>
-      <label className="hp-field"><span>Guests</span><select name="guests" value={guests} onChange={event => setGuests(event.target.value)} aria-label="Number of guests">{[1,2,3,4,5,6,7,8,9,10].map(count => <option key={count} value={count}>{count} {count===1?'guest':'guests'}</option>)}</select></label>
+      <div className="hp-field hp-field-wide"><span>Destination</span><SearchCard theme="light" corner={18} rows={4} value={area} onChange={setArea} suggestions={LAGOS_AREAS} placeholder="Lekki, Ikoyi, Yaba…" /><input type="hidden" name="area" value={area} /></div>
+      <div className="hp-search-dates-guests">
+        <div className="hp-search-range"><DateRangeField start={checkIn} end={checkOut} minDate={today} onChange={(start,end) => { setCheckIn(start); setCheckOut(end); }} /><input type="hidden" name="checkIn" value={checkIn} /><input type="hidden" name="checkOut" value={checkOut} /></div>
+        <div className="hp-field"><span>Guests</span><ClothSelect name="guests" value={guests} onChange={setGuests} options={[1,2,3,4,5,6,7,8,9,10]} /></div>
+      </div>
       <Button type="submit" className="hp-search-submit">Find my stay</Button>
     </form>
   );
+  // A plain text link to a ready-made search sits between the stays, after every row (every two on phones).
+  const columns = useSyncExternalStore(watchGridColumns, gridColumns, () => 3);
+  const links = getFeaturedLinks();
+  const cards = [
+    ...featured.slice(0, 8).map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />),
+    ...rayPicks.map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />),
+    ...featured.slice(8, 16 - rayPicks.length).map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />),
+  ];
+  const every = columns >= 3 ? columns : 2;
+  const staysWithLinks: React.ReactNode[] = [];
+  let rowCards = 0;
+  cards.forEach((card, index) => {
+    staysWithLinks.push(card);
+    rowCards += 1;
+    const link = links[(index + 1) / every - 1];
+    if ((index + 1) % every === 0 && index + 1 < cards.length && link) {
+      staysWithLinks.push(<p className="hp-stays-link" data-hamlet-reveal key={`link-${link.label}`}><Link href={link.href}>{link.label} <span aria-hidden="true">→</span></Link></p>);
+      rowCards = 0;
+    }
+  });
+  // Any empty slots left at the end of the last row hold a fanned hand of photos that opens all stays.
+  // On phones (one column) there are no empty slots, so the fan simply closes the list as one full-width tile.
+  const emptySlots = columns === 1 ? 1 : rowCards % columns !== 0 ? columns - (rowCards % columns) : 0;
+  if (emptySlots > 0) {
+    const photos = pickFanPhotos({ own: featuredStays.map(({ stay }) => stay), partner: rayPropStays, partnerShownKeys: rayPicks.map(stay => stay.id || stay.unique_listing_id || '') });
+    staysWithLinks.push(<HomeFanMore key="fan-more" photos={photos} span={emptySlots} />);
+  }
   return (
     <div className="hp">
-      <section className="hp-hero" aria-labelledby="home-title" ref={heroRef}>
-        <div className="hp-shell hp-hero-grid">
-          <div className="hp-hero-copy">
-            <p className="hp-note">Verified shortlets in Lagos</p>
-            <h1 id="home-title">{HERO_HEADLINE.split(' ').map((word, index, all) => (<span key={`${word}-${index}`}><span className="hp-word"><span className="hp-word-in" style={{ '--i': index } as React.CSSProperties}>{word}</span></span>{index < all.length - 1 ? ' ' : null}</span>))}</h1>
-            <p className="hp-lede">Studios and family apartments from Victoria Island to Yaba, with every detail clear before you ask.</p>
-            <div className="hp-actions">
-              <Button href="/stays">Find a stay</Button>
-              <a href="#find-your-stay" className="hm-btn hm-btn-ghost" onClick={event => { if (window.matchMedia('(max-width: 760px)').matches) { event.preventDefault(); setSearchOpen(true); } }}>Search dates</a>
-            </div>
-            <p className="hp-trust"><ShieldCheck size={16} aria-hidden="true" /> Nothing to pay until the partner accepts your request.</p>
-          </div>
-          <figure className="hp-hero-art">
-            <div className="hp-hero-frame" data-hero-parallax>
-              <picture><source type="image/webp" srcSet="/images/hamlet-lagos-hero-760.webp 760w, /images/hamlet-lagos-hero-1280.webp 1280w" sizes="(max-width: 760px) 100vw, 55vw" /><img src="/images/hamlet-lagos-hero-1280.jpg" srcSet="/images/hamlet-lagos-hero-760.jpg 760w, /images/hamlet-lagos-hero-1280.jpg 1280w" sizes="(max-width: 760px) 100vw, 55vw" width={1312} height={816} alt="Living room with a view over the Lagos waterfront" fetchPriority="high" decoding="async" /></picture>
-              <span className="hp-hero-glow" aria-hidden="true" />
-            </div>
-            <figcaption className="hp-hero-caption">Victoria Island, Lagos</figcaption>
-          </figure>
+      <section className="hp-hero hp-hero-compact" aria-labelledby="home-title">
+        <HeroDepth />
+        <div className="hp-shell">
+          <h1 id="home-title">{HERO_HEADLINE}</h1>
+          <p className="hp-sub">Shortlets across Lagos</p>
         </div>
       </section>
 
@@ -132,17 +120,26 @@ export function V0HomeExperience({ featuredStays }: { featuredStays: { stay: Pub
             <span className="hp-pill-icon" aria-hidden="true"><Search size={18} /></span>
           </button>
           {searchForm('inline')}
-          <div className="hp-quick"><span>Popular areas</span>{['Lekki','Victoria Island','Ikoyi','Yaba'].map(name => <Chip key={name} href={`/stays?area=${encodeURIComponent(name)}`}>{name}</Chip>)}</div>
+          <HomeAreaRail />
         </div>
         <FocusedDrawer open={searchOpen} onClose={() => setSearchOpen(false)} title="Find a stay" subtitle="Where, when and how many">
           {searchForm('sheet')}
         </FocusedDrawer>
       </section>
 
-      <section className="hp-section" aria-labelledby="live-title">
+      <section className="hp-section hp-listings" aria-label="Available stays">
         <div className="hp-shell">
-          <div className="hp-head"><div><p className="hp-note">{featured.length ? 'Real places, live listings' : 'Verified stays'}</p><h2 className="hp-h2" id="live-title">Find somewhere that feels right.</h2></div><Link className="hm-link" href="/stays">View all stays</Link></div>
-          {featured.length ? <div className="hp-stays">{featured.map(({ stay, photoCount }) => <StayListingCard key={stay.id} stay={stay} photoCount={photoCount}/>)}</div> : <div className="hp-empty" data-hamlet-reveal><p className="hp-empty-title">New verified stays are on their way.</p><p className="hm-body">Every listing passes HAMLET&apos;s four checks before it appears here. Meanwhile, browse by area and we will show what is live.</p><div className="hm-chip-row">{['Victoria Island','Lekki Phase 1','Ikoyi','Yaba','Ikeja GRA'].map(name => <Chip key={name} href={`/stays?area=${encodeURIComponent(name)}`}>{name}</Chip>)}</div></div>}
+          {featured.length > 0 || rayPropStays.length > 0 ? (
+            <div className="hp-stays">
+              {staysWithLinks}
+            </div>
+          ) : (
+            <div className="hp-empty" data-hamlet-reveal><p className="hp-empty-title">New stays are on their way.</p><p className="hm-body">Browse by area to see what is currently available.</p><div className="hm-chip-row">{['Victoria Island','Lekki Phase 1','Ikoyi','Yaba','Ikeja GRA'].map(name => <Chip key={name} href={`/stays?area=${encodeURIComponent(name)}`}>{name}</Chip>)}</div></div>
+          )}
+          <div className="hp-more-stays" data-hamlet-reveal>
+            <p>Still looking? There are more places to discover.</p>
+            <Button href="/stays">Explore all stays <span aria-hidden="true">→</span></Button>
+          </div>
         </div>
       </section>
 

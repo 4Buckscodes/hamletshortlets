@@ -133,8 +133,9 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
   }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: /Find your\s*place to\s*belong/i })).toBeVisible();
+    // The Lagos area tiles sit under the search, and the stays follow without an extra title.
     await expect(
-      page.getByRole('heading', { level: 2, name: /Find somewhere\s*that feels right/i }),
+      page.getByRole('region', { name: 'Browse stays by Lagos area' }).getByRole('link', { name: /All Lagos/i }),
     ).toBeVisible();
 
     const neighbourhoods = page.getByRole('region', { name: 'Lagos neighbourhoods' });
@@ -340,7 +341,7 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
     expect([401, 503]).toContain(unauthBooking.status());
   });
 
-  test('renders PR #76 /admin/communications cleanly without horizontal overflow and returns 404 for excluded PR #74 /partners/deals route', async ({
+  test('renders PR #76 /admin/communications and the protected owner-agent deal board cleanly', async ({
     page,
   }) => {
     const commRes = await page.goto('/admin/communications');
@@ -351,8 +352,73 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
     );
     expect(commOverflow).toBe(false);
 
-    const excludedPr74Res = await page.goto('/partners/deals');
-    expect(excludedPr74Res?.status()).toBe(404);
-    await expect(page.getByText(/Page not found\./i)).toBeVisible();
+    const dealsRes = await page.goto('/partners/deals');
+    expect(dealsRes?.status()).toBe(200);
+    await expect(page.getByRole('heading', { name: /Owner-agent deals/i })).toBeVisible();
+    // CI intentionally runs without live Supabase credentials. In that mode the
+    // client page must fail closed with its configuration notice rather than
+    // attempting an auth redirect. With a configured backend, unauthenticated
+    // visitors are redirected to sign-in.
+    const unavailableNotice = page.getByRole('alert').filter({ hasText: /not connected to the database/i });
+    if (await unavailableNotice.isVisible().catch(() => false)) {
+      await expect(unavailableNotice).toBeVisible();
+    } else {
+      await page.waitForURL('**/signin?next=/partners/deals');
+      await expect(page.getByRole('heading', { name: /Welcome to HAMLET/i })).toBeVisible();
+    }
   });
+});
+
+
+test('completes the destination, date and guest search journey on mobile and desktop', async ({ browser }) => {
+  for (const width of [390, 1440]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+      locale: 'en-NG',
+      timezoneId: 'Africa/Lagos',
+    });
+    const page = await context.newPage();
+    await page.goto('/');
+
+    if (width < 761) {
+      const region = page.getByRole('region', { name: 'Search for a stay' });
+      await region.getByRole('button', { name: /Search Lagos stays/i }).click();
+      await expect(page.getByRole('dialog', { name: 'Find a stay' })).toBeVisible();
+    }
+
+    const form = page.getByRole('search', { name: /Search Lagos shortlets/i });
+    await expect(form).toBeVisible();
+    const area = form.getByLabel('Enter a Lagos area');
+    await area.fill('Yaba');
+    await form.getByRole('option', { name: /Yaba/i }).click();
+
+    // One date-range control: pick check-in, then check-out. The calendar opens in a dialog on the page.
+    const todayDay = await page.evaluate(() => new Date().getDate());
+    const checkInDay = 20;
+    await form.locator('.hamlet-date-range__trigger').click();
+    const calendar = page.getByRole('dialog', { name: 'Choose check-in and check-out dates' });
+    await expect(calendar).toBeVisible();
+    await expect(calendar.getByText('Choose your check-in date')).toBeVisible();
+    // After the 20th the 20th is in the past, so use next month (check-in and check-out stay in it).
+    if (todayDay >= checkInDay) await calendar.getByRole('button', { name: 'Next month' }).click();
+    await calendar.getByRole('button', { name: String(checkInDay), exact: true }).click();
+    await expect(calendar.getByText('Now choose your check-out date')).toBeVisible();
+    await calendar.getByRole('button', { name: '22', exact: true }).click();
+    // Choosing the check-out date closes the calendar and shows both dates on the control.
+    await expect(calendar).toBeHidden();
+    await expect(form.locator('.hamlet-date-range__trigger')).toContainText(/20 .* 2026|20 .* 2027/);
+    await expect(form.locator('.hamlet-date-range__trigger')).toContainText(/22 .* 20\d\d/);
+
+    await form.locator('.cloth-select__trigger').click();
+    await form.getByRole('option', { name: '3 guests' }).click();
+    await form.getByRole('button', { name: /Find my stay/i }).click();
+
+    await expect(page).toHaveURL(/\/stays\?/);
+    const url = new URL(page.url());
+    expect(url.searchParams.get('area')).toBe('Yaba');
+    expect(url.searchParams.get('checkIn')).toBeTruthy();
+    expect(url.searchParams.get('checkOut')).toBeTruthy();
+    expect(url.searchParams.get('guests')).toBe('3');
+    await context.close();
+  }
 });
