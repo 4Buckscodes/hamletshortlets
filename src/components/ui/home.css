@@ -218,14 +218,19 @@
 @media(max-width:420px){.hp-search-dates-guests{grid-template-columns:minmax(0,1.55fr) minmax(100px,1fr);gap:7px}.hp-search-range .hamlet-date-range__values{gap:5px}.hp-search-range .hamlet-date-range__values b{font-size:11px}.hp-search-range .hamlet-date-range__trigger{padding-inline:8px}}
 
 
-/* Homepage property cards: one full-width listing per row on phones. */
+/* Homepage property cards: portrait format with breathing room on phones. */
 @media (max-width: 640px) {
   .hp-stays {
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;
   }
+  .hp-stays .pin-property-card {
+    width: calc(100% - 28px);
+    margin-inline: auto;
+  }
   .hp-stays .pin-property-media {
-    aspect-ratio: auto;
-    height: clamp(280px, 82vw, 340px);
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
   }
 }
