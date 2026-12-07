@@ -905,10 +905,12 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
           <span className="pin-property-status">HAMLET stay</span>
           <div className="pin-property-overlay">
             <div className="pin-property-title-price">
-              <h3>{stay.title || 'Shortlet apartment'}</h3>
-              <span className="pin-property-price">{guestNightlyNgn !== null ? <StayNightlyPrice guestNightlyNgn={guestNightlyNgn} /> : 'Price on request'}</span>
+              <div className="pin-property-heading">
+                <h3>{stay.title || 'Shortlet apartment'}</h3>
+                <p className="pin-property-address">{location || 'Lagos'}</p>
+              </div>
+              <span className="pin-property-price">{guestNightlyNgn !== null ? <StayNightlyPrice guestNightlyNgn={guestNightlyNgn} compact /> : 'Price on request'}</span>
             </div>
-            <p className="pin-property-address">{location || 'Lagos'}</p>
             <div className="pin-property-divider" />
             <div className="pin-property-facts">
               {facts.map(({label,icon:Icon}) => <span key={label}><Icon size={15} strokeWidth={1.7}/>{label}</span>)}

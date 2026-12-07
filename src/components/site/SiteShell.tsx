@@ -790,9 +790,12 @@ export function StayNightlyPrice({
   guestNightlyNgn,
   className = '',
   withFeesNote = false,
+  compact = false,
 }: {
   guestNightlyNgn: number;
   className?: string;
+  /** Cards: just the amount (and the naira figure underneath when another currency is active), no notes. */
+  compact?: boolean;
   /** Append "· fees included" when the surrounding card does not already say it. */
   withFeesNote?: boolean;
 }) {
@@ -803,6 +806,19 @@ export function StayNightlyPrice({
     return (
       <span className={`text-xs font-semibold text-ink-500 ${className}`}>
         Price unavailable
+      </span>
+    );
+  }
+
+  if (compact) {
+    return (
+      <span className={className}>
+        <strong className="hm-money">
+          {currency === 'NGN' ? formatCompactNaira(domesticNightly) : formatPrice(domesticNightly, { roundWhole: true })}
+        </strong>
+        {currency !== 'NGN' && activeRateIsAvailable ? (
+          <span className="hm-naira-ref">{formatNaira(domesticNightly)}</span>
+        ) : null}
       </span>
     );
   }

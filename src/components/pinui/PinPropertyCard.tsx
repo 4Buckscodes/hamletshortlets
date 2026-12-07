@@ -47,10 +47,12 @@ export function PinPropertyCard({
           <span className="pin-property-status">{trust.badge}</span>
           <div className="pin-property-overlay">
             <div className="pin-property-title-price">
-              <h3>{stay.title}</h3>
-              <span className="pin-property-price"><StayNightlyPrice guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)} withFeesNote /></span>
+              <div className="pin-property-heading">
+                <h3>{stay.title}</h3>
+                <p className="pin-property-address">{location}</p>
+              </div>
+              <span className="pin-property-price"><StayNightlyPrice guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)} compact /></span>
             </div>
-            <p className="pin-property-address">{location}</p>
             <div className="pin-property-divider" />
             <div className="pin-property-facts">
               {facts.map(({label,icon:Icon}) => <span key={label}><Icon size={15} strokeWidth={1.7}/>{label}</span>)}
