@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getRayPropPublicListings } from './rayprop-public';
 
-const listing = (id: string, state: string, city = 'Ikeja') => ({ id, title: `Stay ${id}`, state, city });
+const listing = (id: string, state: string, city = 'Ikeja') => ({ id, title: `Stay ${id}`, state, city, listing_images: [{ image_url: 'https://img.test/a.jpg' }] });
 
 describe('getRayPropPublicListings', () => {
   const fetchMock = vi.fn();
@@ -59,5 +59,11 @@ describe('getRayPropPublicListings', () => {
     await expect(getRayPropPublicListings()).resolves.toEqual([]);
     fetchMock.mockResolvedValue({ ok: true, json: async () => ({ ok: true, environment: 'live', data: [listing('a', 'Lagos')] }) });
     await expect(getRayPropPublicListings()).resolves.toEqual([]);
+  });
+
+  it('leaves out listings that have no photo', async () => {
+    reply([listing('1', 'Lagos'), { ...listing('2', 'Lagos'), listing_images: [] }, { id: '3', title: 'No images', state: 'Lagos', city: 'Ikeja' }]);
+    const result = await getRayPropPublicListings({ state: 'Lagos' });
+    expect(result.map(item => item.id)).toEqual(['1']);
   });
 });

@@ -46,6 +46,9 @@ import {
 } from '@/components/forms/ProgressiveFormPrimitives';
 import { Button, Card, Chip, ChipRow, SectionHeader, StayGrid } from '@/components/ui';
 import SearchCard from '@/components/pinui/SearchCard';
+import { HomeAreaRail } from '@/components/site/HomeAreaRail';
+import { useHideBrokenPhoto } from '@/components/pinui/useHideBrokenPhoto';
+import { hasOwnStayPhoto, hasProviderStayPhoto } from '@/lib/stayPhotos';
 import DateRangeField from '@/components/pinui/DateRangeField';
 import ClothSelect from '@/components/pinui/ClothSelect';
 import { GuestInterestPanel } from './GuestInterestPanel';
@@ -346,7 +349,7 @@ export function DiscoveryMarketplace({
 
   const filteredApproved = useMemo(
     () =>
-      filterAndSortApprovedStays(approvedStays, filters, {
+      filterAndSortApprovedStays(approvedStays.filter(hasOwnStayPhoto), filters, {
         unavailableIds: unavailableSet,
         todayIso,
       }),
@@ -357,7 +360,7 @@ export function DiscoveryMarketplace({
   // Every filter button (side, area, type, bedrooms, guests, price, dates, sort) applies to the
   // provider's stays too, using the stays already loaded, so a filter change costs no extra call.
   const filteredRayPropStays = useMemo(
-    () => filterAndSortProviderStays(providerInventory, filters, { todayIso }),
+    () => filterAndSortProviderStays(providerInventory.filter(hasProviderStayPhoto), filters, { todayIso }),
     [providerInventory, filters, todayIso],
   );
 
@@ -466,9 +469,14 @@ export function DiscoveryMarketplace({
             </a>
           </div>
 
+          {/* Phones and tablets: Lagos area tiles replace the corridor buttons. */}
+          <div className="hm-only-compact hm-strip-area-rail">
+            <HomeAreaRail selected={filters.area} onSelect={area => updateFilters({ area, side: 'all' })} />
+          </div>
+
           <div className="hm-filter-toolbar hm-strip-filters">
             {mode === 'stays' && rayPropStates.length > 0 && (
-              <label className="hm-chip hm-chip-select" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <label className="hm-chip hm-chip-select hm-only-wide" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                 <span className="hm-sr-only">Filter by state</span>
                 <select aria-label="Filter by state" value={filters.state} onChange={e => updateFilters({ state: e.target.value, area: '', side: 'all' })}>
                   <option value="">All states</option>
@@ -484,7 +492,7 @@ export function DiscoveryMarketplace({
                   { id: 'mainland', label: 'Mainland' },
                 ] as const
               ).map(tab => (
-                <Chip key={tab.id} pressed={filters.side === tab.id && !filters.area} onClick={() => updateFilters({ side: tab.id, area: '' })}>
+                <Chip key={tab.id} className="hm-only-wide" pressed={filters.side === tab.id && !filters.area} onClick={() => updateFilters({ side: tab.id, area: '' })}>
                   {tab.label}
                 </Chip>
               ))}
@@ -855,6 +863,7 @@ export function DiscoveryMarketplace({
 }
 
 export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, tripParams = '' }: { stay: RayPropListingSummary; areaFilter?: string; bedroomFilter?: number; tripParams?: string }) {
+  const { broken, photoRef, onPhotoError } = useHideBrokenPhoto();
   const image = stay.listing_images?.find(item => item.is_primary)?.image_url || stay.listing_images?.[0]?.image_url || '';
   const providerBaseNightlyNgn = typeof stay.price_per_night === 'number' && stay.price_per_night > 0
     ? stay.price_per_night / 100
@@ -881,12 +890,15 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
     typeof stay.max_guests === 'number' && stay.max_guests > 0 ? { label: `Guests: ${stay.max_guests}`, icon: Users } : null,
   ].filter((item): item is {label:string;icon:typeof BedDouble} => item !== null);
 
+  // A photo that fails to load hides the whole card.
+  if (broken) return null;
+
   return (
     <article className="pin-property-card">
       <Link href={detailHref} className="pin-property-card-link" aria-label={`View ${stay.title || 'shortlet apartment'} in ${location || 'Nigeria'}`}>
         <div className="pin-property-media">
           {image ? (
-            <img className="pin-property-cover" src={image} alt={`${stay.title || 'Shortlet apartment'} in ${location || 'Nigeria'}`} loading="lazy" decoding="async" />
+            <img ref={photoRef} onError={onPhotoError} className="pin-property-cover" src={image} alt={`${stay.title || 'Shortlet apartment'} in ${location || 'Nigeria'}`} loading="lazy" decoding="async" />
           ) : (
             <span className="pin-property-empty">Property photo coming soon</span>
           )}
