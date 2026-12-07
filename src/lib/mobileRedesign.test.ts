@@ -19,18 +19,22 @@ describe('mobile-first editorial Lagos hospitality redesign', () => {
     expect(homeSource).toContain('aria-label="Search Lagos stays: choose area, dates and guests"');
     expect(homeSource).toContain('title="Find a stay"');
     expect(homeSource).toContain('<Button href="/stays">Find a stay</Button>');
-    expect(homeSource).toContain('/stays?area=${encodeURIComponent(name)}');
-    for (const area of ['Lekki', 'Victoria Island', 'Ikoyi', 'Yaba']) expect(homeSource).toContain(`'${area}'`);
+    // The area shortcuts are photo tiles under the search, one per Lagos area, plus an All Lagos tile.
+    const railSource = readRepoFile('src/components/site/HomeAreaRail.tsx');
+    expect(homeSource).toContain('<HomeAreaRail />');
+    expect(railSource).toContain('/stays?area=${encodeURIComponent(hood.name)}');
+    expect(railSource).toContain('All Lagos');
+    expect(readRepoFile('src/lib/discovery.ts')).toContain("name: 'Victoria Island'");
     expect(homeSource).toContain("href: '/stays?side=island'");
     expect(homeSource).toContain("href: '/stays?area=Lagos+Mainland'");
-    expect(homeSource).toContain('View all stays');
+    expect(homeSource).toContain('Explore all stays');
   });
 
   it('shows live stays and a helpful empty state rather than a blank section', () => {
     const homeSource = readRepoFile('app/v0-home-experience.tsx');
     expect(homeSource).toContain('StayListingCard');
     expect(homeSource).toContain('New stays are on their way.');
-    expect(homeSource).toContain('Nothing to pay until the partner accepts your request.');
+    expect(homeSource).toContain('Nothing to pay until accepted');
   });
 
   it('implements the forest site header, full-screen forest mobile drawer and collapsible forest footer from the UI kit', () => {

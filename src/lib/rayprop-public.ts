@@ -6,6 +6,7 @@ const RAYPROP_CITY_FOR_AREA: Record<string, string> = { 'Lekki Phase 1': 'Lekki'
 /** Read-only RayProp sandbox catalogue. Partner inventory is never written into HAMLET property tables. */
 export async function getRayPropPublicListings(
   filters: { state?: string; city?: string; neighborhood?: string } = {},
+  limit = 12,
 ): Promise<RayPropListingSummary[]> {
   const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -36,7 +37,7 @@ export async function getRayPropPublicListings(
     const lagosOnly = (payload.data as RayPropListingSummary[]).filter(
       stay => (stay.state || '').trim().toLowerCase() === 'lagos',
     );
-    return lagosOnly.slice(0, 12);
+    return lagosOnly.slice(0, limit);
   } catch {
     // A partner catalogue outage must never take HAMLET-owned inventory offline.
     return [];

@@ -7,6 +7,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { PUBLIC_VIEW_SELECT, toPublicStayRecord, type PublicStayRecord } from '@/lib/next-supabase';
 import { prioritiseIkateProperties } from '@/lib/property-priority';
 import { lagosIsoDateOffset } from '@/lib/pricing';
+import { shuffle } from '@/lib/shuffle';
 import {
   buildPropertyListingPageSchema,
   buildPublicPageMetadata,
@@ -59,8 +60,11 @@ export default async function StaysCataloguePage({
     if (error) {
       queryError = true;
     } else {
-      approvedStays = prioritiseIkateProperties(
-        (data ?? []).map(row => toPublicStayRecord(row as Record<string, unknown>)),
+      // New random order on every visit, so the same HAMLET stays are not always first.
+      approvedStays = shuffle(
+        prioritiseIkateProperties(
+          (data ?? []).map(row => toPublicStayRecord(row as Record<string, unknown>)),
+        ),
       );
     }
 
@@ -157,7 +161,8 @@ export default async function StaysCataloguePage({
       })(),
     ]);
     rayPropStates = loadedStates;
-    rayPropStays = loadedListings.data;
+    // New random order on every visit, so the same partner stays are not always first.
+    rayPropStays = shuffle(loadedListings.data);
     rayPropNextPage = loadedListings.nextPage;
     rayPropTotal = loadedListings.total;
   }

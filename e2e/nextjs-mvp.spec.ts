@@ -133,8 +133,9 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
   }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: /Find your\s*place to\s*belong/i })).toBeVisible();
+    // The Lagos area tiles sit under the search, and the stays follow without an extra title.
     await expect(
-      page.getByRole('heading', { level: 2, name: /Find somewhere\s*that feels right/i }),
+      page.getByRole('region', { name: 'Browse stays by Lagos area' }).getByRole('link', { name: /All Lagos/i }),
     ).toBeVisible();
 
     const neighbourhoods = page.getByRole('region', { name: 'Lagos neighbourhoods' });

@@ -49,12 +49,13 @@ export default async function HomePage() {
     }
   }
 
-  const rayPropStays = await getRayPropPublicListings({ state: 'Lagos' });
+  // A pool larger than the eight shown, so the homepage can pick a different set for each visitor.
+  const rayPropStays = await getRayPropPublicListings({ state: 'Lagos' }, 24);
 
   const pageSchema = buildHomepageSchema({ approvedStays });
 
-  // Prepare up to sixteen cover-only HAMLET stays; the homepage balances these with up to eight RayProp listings.
-  const featuredStays = approvedStays.slice(0, 16).map(stay => {
+  // Prepare a pool of up to twenty-four (the page shows sixteen of them in a fresh random order for each visitor); cover-only cover-only HAMLET stays; the homepage balances these with up to eight RayProp listings.
+  const featuredStays = approvedStays.slice(0, 24).map(stay => {
     const cover = (stay.image_urls ?? []).map(url => url.trim()).find(Boolean);
     return { stay: { ...stay, image_urls: cover ? [cover] : [] } };
   });
