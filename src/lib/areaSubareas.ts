@@ -9,9 +9,20 @@ export interface SubareaChip {
 const MIN_LISTINGS = 3;
 const MAX_CHIPS = 8;
 
-/** Lower-cased, single-spaced, so "Lekki phase 1" and "Lekki Phase 1" are one sub-area. */
+/** Places the catalogue spells in several ways that belong under one sub-area name. */
+const SUBAREA_ALIASES: ReadonlyArray<{ match: RegExp; name: string }> = [
+  { match: /maryland/i, name: 'Maryland' }, // "Mende Maryland", "Maryland Estate"... are all Maryland
+];
+
+/** Single-spaced, with known alternative spellings folded into the one name people use. */
+export function canonicalSubarea(name: string | null | undefined): string {
+  const clean = (name ?? '').trim().replace(/\s+/g, ' ');
+  return SUBAREA_ALIASES.find(alias => alias.match.test(clean))?.name ?? clean;
+}
+
+/** Lower-cased canonical name, so "Lekki phase 1" and "Lekki Phase 1" are one sub-area. */
 export function subareaKey(name: string | null | undefined): string {
-  return (name ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+  return canonicalSubarea(name).toLowerCase();
 }
 
 /**
@@ -21,7 +32,7 @@ export function subareaKey(name: string | null | undefined): string {
 export function buildSubareaChips(names: ReadonlyArray<string | null | undefined>): SubareaChip[] {
   const counts = new Map<string, { count: number; labels: Map<string, number> }>();
   for (const raw of names) {
-    const label = (raw ?? '').trim().replace(/\s+/g, ' ');
+    const label = canonicalSubarea(raw);
     const key = subareaKey(label);
     if (!key) continue;
     const entry = counts.get(key) ?? { count: 0, labels: new Map<string, number>() };

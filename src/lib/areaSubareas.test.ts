@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSubareaChips, subareaKey } from './areaSubareas';
+import { buildSubareaChips, canonicalSubarea, subareaKey } from './areaSubareas';
 
 describe('sub-area chips', () => {
   it('merges spellings, orders by count and keeps the commonest spelling', () => {
@@ -27,6 +27,19 @@ describe('sub-area chips', () => {
   it('caps the number of chips', () => {
     const names = Array.from({ length: 12 }, (_, i) => Array(3).fill(`Area ${i}`)).flat();
     expect(buildSubareaChips(names)).toHaveLength(8);
+  });
+
+  it('puts everything Maryland under Maryland', () => {
+    expect(canonicalSubarea('Mende Maryland')).toBe('Maryland');
+    expect(canonicalSubarea('maryland')).toBe('Maryland');
+    expect(subareaKey('Mende Maryland')).toBe(subareaKey('Maryland'));
+    const chips = buildSubareaChips([
+      ...Array(7).fill('Mende Maryland'), ...Array(6).fill('Maryland'), ...Array(4).fill('Ikeja GRA'),
+    ]);
+    expect(chips).toEqual([
+      { key: 'maryland', label: 'Maryland', count: 13 },
+      { key: 'ikeja gra', label: 'Ikeja GRA', count: 4 },
+    ]);
   });
 
   it('normalises keys', () => {
