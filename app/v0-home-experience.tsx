@@ -19,6 +19,7 @@ import { m } from '@/components/ui/motion';
 import { shuffle } from '@/lib/shuffle';
 import { HomeAreaRail } from '@/components/site/HomeAreaRail';
 import { HomeFanMore } from '@/components/site/HomeFanMore';
+import { pickFanPhotos } from '@/lib/fanPhotos';
 import { getFeaturedLinks } from '@/lib/featuredLinks';
 
 const destinations = [
@@ -97,10 +98,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   // On phones (one column) there are no empty slots, so the fan simply closes the list as one full-width tile.
   const emptySlots = columns === 1 ? 1 : rowCards % columns !== 0 ? columns - (rowCards % columns) : 0;
   if (emptySlots > 0) {
-    const shownIds = new Set([...featured.slice(0, 16), ...[]].map(({ stay }) => stay.id));
-    const spare = featuredStays.filter(({ stay }) => !shownIds.has(stay.id)).map(({ stay }) => (stay.image_urls ?? []).map(url => url.trim()).find(Boolean) ?? '');
-    const used = featured.map(({ stay }) => (stay.image_urls ?? []).map(url => url.trim()).find(Boolean) ?? '');
-    const photos = [...spare, ...used].filter(Boolean).slice(0, 5);
+    const photos = pickFanPhotos({ own: featuredStays.map(({ stay }) => stay), partner: rayPropStays, partnerShownKeys: rayPicks.map(stay => stay.id || stay.unique_listing_id || '') });
     staysWithLinks.push(<HomeFanMore key="fan-more" photos={photos} span={emptySlots} />);
   }
   return (

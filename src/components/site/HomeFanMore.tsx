@@ -24,7 +24,7 @@ export function HomeFanMore({ photos, span }: { photos: string[]; span: number }
       <span className="hp-fan-stack" aria-hidden="true">
         {shown.map((src, i) => (
           <span key={`${src}-${i}`} className="hp-fan-card" style={{ '--i': i, '--n': shown.length } as CSSProperties}>
-            <img src={src} alt="" loading="lazy" decoding="async" />
+            <img src={src} alt="" loading="lazy" decoding="async" fetchPriority="low" />
           </span>
         ))}
       </span>
