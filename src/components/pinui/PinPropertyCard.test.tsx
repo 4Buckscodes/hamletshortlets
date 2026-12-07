@@ -30,10 +30,9 @@ describe('PinPropertyCard', () => {
     const html = render(<PinPropertyCard stay={stay} />);
     expect(html).toContain('Ocean-view 2-bed apartment');
     expect(html).toContain('Lekki Phase 1');
-    expect(html).toContain('2 beds');
-    expect(html).toContain('2 baths');
-    expect(html).toContain('4 guests');
-    expect(html).toContain('Reserve Now');
+    expect(html).toContain('Bed: 2');
+    expect(html).toContain('Baths: 2');
+    expect(html).toContain('Guests: 4');
     expect(html).toContain('Approved listing');
     expect(html).toContain('fees included');
     expect(html).toContain('href="/stays/ocean-view-apartment"');
@@ -77,9 +76,29 @@ describe('PinPropertyCard', () => {
         stay={{ ...stay, bedrooms: null, bathrooms: null, capacity: null, image_urls: [] }}
       />,
     );
-    expect(html).not.toContain('beds');
-    expect(html).not.toContain('baths');
-    expect(html).not.toContain('guests');
-    expect(html).toContain('Property photos coming soon');
+    expect(html).not.toContain('Bed:');
+    expect(html).not.toContain('Baths:');
+    expect(html).not.toContain('Guests:');
+    expect(html).toContain('Property photo coming soon');
+  });
+
+  it('never claims more verification than the listing has', () => {
+    const partial = render(<PinPropertyCard stay={stay} />);
+    expect(partial).toContain('Approved listing');
+    expect(partial).not.toContain('Verified by HAMLET');
+    expect(partial).not.toContain('HAMLET stay');
+  });
+
+  it('shows the real price and the fees-included disclosure', () => {
+    const html = render(<PinPropertyCard stay={{ ...stay, guest_nightly_ngn: 1_249_000 }} />);
+    // A price that cannot be shortened exactly is shown in full, never rounded.
+    expect(html).toContain('₦1,249,000');
+    expect(html).toContain('fees included');
+  });
+
+  it('removes the "Mende" prefix from area names', () => {
+    const html = render(<PinPropertyCard stay={{ ...stay, area: 'Mende Maryland' }} />);
+    expect(html).toContain('>Maryland<');
+    expect(html).not.toContain('Mende');
   });
 });

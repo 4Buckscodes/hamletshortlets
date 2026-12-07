@@ -16,6 +16,7 @@ import {
   estimatePaystackLocalFee,
   guestFacingNightlyNgn,
   formatCompactNaira,
+  formatNaira,
   HAMLET_DOMESTIC_MARKUP_RATE,
   HAMLET_GUEST_SERVICE_FEE_RATE,
   nightsBetween,
@@ -54,6 +55,23 @@ describe('HAMLET booking pricing & date helpers', () => {
     expect(formatCompactNaira(225_000)).toBe('₦225K');
     expect(formatCompactNaira(1_250_000)).toBe('₦1.25M');
     expect(formatCompactNaira(500)).toBe('₦500');
+  });
+
+  it('never shortens a price to a different amount', () => {
+    // Prices that cannot be written exactly in short form are shown in full.
+    expect(formatCompactNaira(1_249_000)).toBe(formatNaira(1_249_000));
+    expect(formatCompactNaira(104_550)).toBe(formatNaira(104_550));
+    expect(formatCompactNaira(60_000.4)).toBe(formatNaira(60_000.4));
+    // Every shortened price reads back as the exact amount.
+    const toNumber = (text: string) => {
+      const m = /^₦([\d.]+)(K|M)$/.exec(text);
+      return m ? Math.round(Number(m[1]) * (m[2] === 'M' ? 1_000_000 : 1_000)) : null;
+    };
+    for (const n of [1_000, 12_300, 99_900, 100_000, 234_000, 999_900, 1_000_000, 1_240_000, 2_500_000, 15_000_000]) {
+      expect(toNumber(formatCompactNaira(n))).toBe(n);
+    }
+    expect(formatCompactNaira(Number.NaN)).toBe('₦0');
+    expect(formatCompactNaira(-5)).toBe('₦0');
   });
   it('applies the 20% guest service fee only to accommodation subtotal (B) and excludes mandatory charges and refundable deposit', () => {
     const breakdown = calculateGuestPricing({

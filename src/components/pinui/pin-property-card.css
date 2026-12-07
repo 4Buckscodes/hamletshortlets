@@ -139,13 +139,14 @@
   align-items: stretch;
   gap: 28px 22px;
 }
-@media(min-width:1440px) {
-  .hp-stays { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 30px 24px; }
-}
 .hm-stay-grid {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
   gap: 30px 22px;
+}
+/* Four columns on wide screens. Declared after the base rules so it wins, before the tablet and phone rules. */
+@media(min-width:1440px) {
+  .hp-stays,.hm-stay-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 30px 24px; }
 }
 @media(max-width:1024px) {
   .hp-stays,.hm-stay-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 16px; }

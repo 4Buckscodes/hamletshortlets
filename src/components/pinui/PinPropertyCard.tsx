@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import type { PublicStayRecord } from '@/lib/next-supabase';
+import { getStayTrustStatus } from '@/lib/discovery';
 import { stayPath } from '@/lib/stayRoutes';
 import { StayNightlyPrice } from '@/components/site/SiteShell';
 import { BedDouble, Bath, Users } from 'lucide-react';
@@ -18,8 +19,10 @@ export function PinPropertyCard({
   const image = (stay.image_urls ?? []).map(url => url.trim()).find(Boolean) ?? '';
   const rawLocation = (stay.area || stay.public_address || '').trim();
   const locationParts = rawLocation.split(',').map(part => part.trim()).filter(Boolean);
-  const location = (locationParts.find(part => /maryland|lekki|ikate|ikoyi|yaba|ikeja|ajah|gbagada|victoria island|shomolu|surulere|magodo/i.test(part)) || locationParts[0] || 'Lagos').replace(/^Mende\\s+/i, '');
+  const location = (locationParts.find(part => /maryland|lekki|ikate|ikoyi|yaba|ikeja|ajah|gbagada|victoria island|shomolu|surulere|magodo/i.test(part)) || locationParts[0] || 'Lagos').replace(/^Mende\s+/i, '');
   const href = `${stayPath(stay)}${querySuffix}`;
+  // The label guests see must match the verification actually completed (never a fixed claim).
+  const trust = getStayTrustStatus(stay);
   const facts = [
     typeof stay.bedrooms === 'number' && stay.bedrooms > 0 ? { label: `Bed: ${stay.bedrooms}`, icon: BedDouble } : null,
     typeof stay.bathrooms === 'number' && stay.bathrooms > 0 ? { label: `Baths: ${stay.bathrooms}`, icon: Bath } : null,
@@ -36,11 +39,11 @@ export function PinPropertyCard({
           ) : (
             <span className="pin-property-empty">Property photo coming soon</span>
           )}
-          <span className="pin-property-status">HAMLET stay</span>
+          <span className="pin-property-status">{trust.badge}</span>
           <div className="pin-property-overlay">
             <div className="pin-property-title-price">
               <h3>{stay.title}</h3>
-              <span className="pin-property-price"><StayNightlyPrice guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)} /></span>
+              <span className="pin-property-price"><StayNightlyPrice guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)} withFeesNote /></span>
             </div>
             <p className="pin-property-address">{location}</p>
             <div className="pin-property-divider" />
@@ -51,5 +54,5 @@ export function PinPropertyCard({
         </div>
       </Link>
     </article>
-  );;
+  );
 }
