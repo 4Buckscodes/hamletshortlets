@@ -108,7 +108,7 @@ export default function LegalPage() {
               Trust &amp; safety overview
             </Link>
             <Link href="/stays" className="primary-button">
-              Explore Lagos stays
+              Explore Lagos shortlets
             </Link>
           </div>
         </div>

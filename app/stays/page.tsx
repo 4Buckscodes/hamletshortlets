@@ -184,13 +184,13 @@ export default async function StaysCataloguePage({
           className="hm-band-compact"
           headingId="stays-title"
           live={liveCount > 0}
-          kicker={liveCount > 0 ? `Explore Lagos stays · ${liveCount} live now` : 'Explore Lagos stays'}
-          title="Find a stay"
+          kicker={liveCount > 0 ? `Explore Lagos shortlets · ${liveCount} live now` : 'Explore Lagos shortlets'}
+          title="Find a shortlet"
           accent="that feels like yours."
-          intro="Explore stays across Lagos. Availability and final booking prices are confirmed before you pay."
+          intro="Explore shortlets across Lagos. Availability and final booking prices are confirmed before you pay."
           scrollCue={{
             href: '#places-worth-staying-in',
-            label: liveCount > 0 ? `Scroll to see ${liveCount} ${liveCount === 1 ? 'stay' : 'stays'}` : 'Scroll to explore',
+            label: liveCount > 0 ? `Scroll to see ${liveCount} ${liveCount === 1 ? 'shortlet' : 'shortlets'}` : 'Scroll to explore',
           }}
           media={{
             src: heroSrc || '/images/prop/penthouse.jpg',

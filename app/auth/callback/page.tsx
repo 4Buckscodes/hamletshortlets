@@ -303,7 +303,7 @@ export default function AuthCallbackPage() {
                     Return to sign in <ArrowRight className="h-4 w-4 shrink-0" />
                   </Link>
                   <Link href="/stays" className="hm-btn hm-btn-ghost min-h-[44px] w-full">
-                    Explore Lagos stays
+                    Explore Lagos shortlets
                   </Link>
                 </div>
               </>

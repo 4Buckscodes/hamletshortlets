@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 
 const publicLinks = [
-  { href: '/stays', label: 'Find a stay' },
+  { href: '/stays', label: 'Find a shortlet' },
   { href: '/lagos', label: 'Lagos, locally' },
   { href: '/how-it-works', label: 'How it works' },
   { href: '/faqs', label: 'FAQs' },

@@ -140,7 +140,7 @@ HAMLET's current marketplace focus is Lagos, Nigeria. Public inventory and suppo
 ## 2. Marketplace & Guest Guides
 
 - Home: ${SITE}/
-- Explore stays: ${SITE}/stays
+- Explore shortlets: ${SITE}/stays
 - Approved public listing feed: ${SITE}/llms-stays.txt
 - Lagos neighbourhood guide: ${SITE}/lagos
 - How HAMLET works: ${SITE}/how-it-works

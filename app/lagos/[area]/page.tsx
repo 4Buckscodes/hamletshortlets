@@ -81,7 +81,7 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
   const stays = await loadAreaStays(area);
   const meta = buildPublicPageMetadata({
     title: `Shortlets in ${guide.name}, Lagos`,
-    description: `Shortlets in ${guide.name}, Lagos (${guide.subareas.replaceAll(' · ', ', ')}). ${guide.summary} Request a stay and pay only once the partner accepts.`.slice(0, 300),
+    description: `Shortlets in ${guide.name}, Lagos (${guide.subareas.replaceAll(' · ', ', ')}). ${guide.summary} Request a shortlet and pay only once the partner accepts.`.slice(0, 300),
     pathname: `/lagos/${guide.slug}`,
   });
   const partnerStays = await loadPartnerStays(area);
@@ -152,10 +152,10 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
               <AreaStayList stays={stays} partnerStays={partnerStays} areaFilter={guide.searchArea} />
             ) : (
               <div className="hp-empty">
-                <p className="hp-empty-title">No stays in {guide.name} are available in the current catalogue yet.</p>
+                <p className="hp-empty-title">No shortlets in {guide.name} are available in the current catalogue yet.</p>
                 <p className="hm-body">Explore what is currently available across Lagos, or try a neighbouring area.</p>
                 <div className="hm-chip-row">
-                  <Link className="hm-chip" href="/stays">All Lagos stays</Link>
+                  <Link className="hm-chip" href="/stays">All Lagos shortlets</Link>
                   {nearby.map(item => <Link key={item.slug} className="hm-chip" href={`/lagos/${item.slug}`}>{item.name}</Link>)}
                 </div>
               </div>

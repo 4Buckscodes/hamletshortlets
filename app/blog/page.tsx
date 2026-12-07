@@ -34,7 +34,7 @@ export default function BlogIndexPage() {
           <div className="hm-shell hm-band-inner">
             <p className="hm-label">Blog</p>
             <h1 className="hm-display hm-content-title">
-              Lagos stays, <em>explained.</em>
+              Lagos shortlets, <em>explained.</em>
             </h1>
           </div>
         </section>

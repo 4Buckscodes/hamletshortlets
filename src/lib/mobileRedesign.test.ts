@@ -13,12 +13,12 @@ describe('mobile-first editorial Lagos hospitality redesign', () => {
     expect(homeSource).toContain('Shortlets across Lagos');
   });
 
-  it('keeps the homepage search, area shortcuts and Find a stay entry points working', () => {
+  it('keeps the homepage search, area shortcuts and Find a shortlet entry points working', () => {
     const homeSource = readRepoFile('app/v0-home-experience.tsx');
     expect(homeSource).toContain('Anywhere in Lagos');
-    expect(homeSource).toContain('aria-label="Search Lagos stays: choose area, dates and guests"');
-    expect(homeSource).toContain('title="Find a stay"');
-    expect(homeSource).toContain('<Button href="/stays">Find a stay</Button>');
+    expect(homeSource).toContain('aria-label="Search Lagos shortlets: choose area, dates and guests"');
+    expect(homeSource).toContain('title="Find a shortlet"');
+    expect(homeSource).toContain('<Button href="/stays">Find a shortlet</Button>');
     // The area shortcuts are photo tiles under the search, one per Lagos area, plus an All Lagos tile.
     const railSource = readRepoFile('src/components/site/HomeAreaRail.tsx');
     expect(homeSource).toContain('<HomeAreaRail />');
@@ -27,13 +27,13 @@ describe('mobile-first editorial Lagos hospitality redesign', () => {
     expect(readRepoFile('src/lib/discovery.ts')).toContain("name: 'Victoria Island'");
     expect(homeSource).toContain("href: '/stays?side=island'");
     expect(homeSource).toContain("href: '/stays?area=Lagos+Mainland'");
-    expect(homeSource).toContain('Explore all stays');
+    expect(homeSource).toContain('Explore all shortlets');
   });
 
   it('shows live stays and a helpful empty state rather than a blank section', () => {
     const homeSource = readRepoFile('app/v0-home-experience.tsx');
     expect(homeSource).toContain('StayListingCard');
-    expect(homeSource).toContain('New stays are on their way.');
+    expect(homeSource).toContain('New shortlets are on their way.');
     expect(homeSource).toContain('Nothing to pay until accepted');
   });
 
@@ -54,7 +54,7 @@ describe('mobile-first editorial Lagos hospitality redesign', () => {
     expect(siteShell).toContain('M4 8h16M4 16h16');
     expect(siteShell).toContain('Ask Horatio');
     expect(siteShell).toContain('For guests');
-    expect(siteShell).toContain("{ href: '/stays', label: 'Explore stays' }");
+    expect(siteShell).toContain("{ href: '/stays', label: 'Explore shortlets' }");
     expect(siteShell).toContain("{ href: '/lagos', label: 'Lagos guide' }");
     expect(siteShell).toContain("{ href: '/how-it-works', label: 'How it works' }");
     expect(siteShell).toContain("{ href: '/safety', label: 'Safety' }");

@@ -710,7 +710,7 @@ export default function GuestBookingsPage() {
             <p className="hm-body">When you request a stay it appears here, with its status, payment deadline and arrival guide.</p>
             <div>
               <Link href="/stays" className="hm-btn hm-btn-primary">
-                Explore Lagos stays
+                Explore Lagos shortlets
               </Link>
             </div>
           </div>

@@ -60,7 +60,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'HAMLET.REST — Your stay, sorted.',
-    description: 'Shortlets, with accountability. Verified stays across Lagos.',
+    description: 'Shortlets, with accountability. Verified shortlets across Lagos.',
     images: ['/api/og/default'],
   },
   robots: { index: true, follow: true },

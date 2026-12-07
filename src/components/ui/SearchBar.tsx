@@ -25,7 +25,7 @@ function formatShortDate(value?: string) {
  * Stay search: one row above 1024px, two rows on tablets, and a single summary pill on phones
  * that expands into the full form. Submits GET /stays with the params the stays page reads.
  */
-export function SearchBar({ action = '/stays', defaults = {}, submitLabel = 'Find my stay', className }: { action?: string; defaults?: SearchBarValues; submitLabel?: string; className?: string }) {
+export function SearchBar({ action = '/stays', defaults = {}, submitLabel = 'Find my shortlet', className }: { action?: string; defaults?: SearchBarValues; submitLabel?: string; className?: string }) {
   const [open, setOpen] = useState(false);
   const [checkIn, setCheckIn] = useState(defaults.checkIn ?? '');
   const [checkOut, setCheckOut] = useState(defaults.checkOut ?? '');

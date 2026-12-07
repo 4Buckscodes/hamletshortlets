@@ -361,7 +361,7 @@ export default function AccountIssuesPage() {
                 </p>
                 <div className="mt-5">
                   <Link href="/stays" className="hm-btn hm-btn-primary">
-                    Explore Lagos stays
+                    Explore Lagos shortlets
                   </Link>
                 </div>
               </div>

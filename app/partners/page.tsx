@@ -501,7 +501,7 @@ export default function PartnerDashboardPage() {
                     Add a new listing
                   </Link>
                   <Link href="/partners/marketing" className="secondary-button">
-                    Browse stays to share
+                    Browse shortlets to share
                   </Link>
                 </div>
               </div>

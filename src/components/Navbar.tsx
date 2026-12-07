@@ -47,7 +47,7 @@ export function GuestNavbar() {
   const savedCount = savedIds.filter(id => approvedIdSet.has(id)).length;
 
   const nav = [
-    { to: '/stays', label: 'Explore stays' },
+    { to: '/stays', label: 'Explore shortlets' },
     { to: '/lagos', label: 'Lagos' },
     { to: '/how-it-works', label: 'How it works' },
     { to: '/safety', label: 'Safety' },
@@ -93,8 +93,8 @@ export function GuestNavbar() {
 
           <Link
             to={savedCount > 0 ? '/stays?saved=1' : '/stays'}
-            aria-label={`Saved stays (${savedCount})`}
-            title="Saved stays"
+            aria-label={`Saved shortlets (${savedCount})`}
+            title="Saved shortlets"
             className="hidden items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-[12px] font-bold text-ink-800 transition hover:border-ink-400 sm:inline-flex [&>svg]:shrink-0"
           >
             <Heart
@@ -313,10 +313,10 @@ export function Footer() {
 
           <div className="md:col-span-3">
             <p className="text-[11px] font-extrabold text-brass-400">
-              Lagos stays
+              Lagos shortlets
             </p>
             <ul className="mt-3 space-y-2 text-[13px] font-medium">
-              <li><Link to="/stays" className="transition hover:text-white">All stays</Link></li>
+              <li><Link to="/stays" className="transition hover:text-white">All shortlets</Link></li>
               <li><Link to="/stays?area=Lagos+Mainland" className="transition hover:text-white">Lagos Mainland</Link></li>
               <li><Link to="/stays?area=Victoria+Island" className="transition hover:text-white">Victoria Island & Ikoyi</Link></li>
               <li><Link to="/stays?area=Lekki+Phase+1" className="transition hover:text-white">Lekki & Ajah</Link></li>

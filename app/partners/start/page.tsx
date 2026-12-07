@@ -316,7 +316,7 @@ export default function PartnerStartDashboard() {
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link href="/stays" className="secondary-button">
-                    Explore stays
+                    Explore shortlets
                   </Link>
                 </div>
               </section>
