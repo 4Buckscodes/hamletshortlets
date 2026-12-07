@@ -1,0 +1,19 @@
+/* Site-wide frosted-glass surfaces. Imported last so it layers over the kit.
+   Only floating layers get glass (header, menus, pickers, price panel);
+   forms, tables and flat text cards stay solid for readability. */
+:root{--hm-glass-bg:rgba(250,249,246,.72);--hm-glass-bg-strong:rgba(250,249,246,.86);--hm-glass-line:rgba(255,255,255,.55);--hm-glass-shadow:0 18px 44px -20px rgba(20,35,26,.35),inset 0 1px 0 rgba(255,255,255,.6)}
+html[data-hm-dark="on"][data-theme="dark"]{--hm-glass-bg:rgba(17,27,46,.68);--hm-glass-bg-strong:rgba(17,27,46,.84);--hm-glass-line:rgba(255,255,255,.12);--hm-glass-shadow:0 18px 44px -20px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  body .hm-header{background:color-mix(in srgb,var(--hm-band) 78%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+  body .hamlet-date-range__popover,
+  body .hm-price-panel,
+  body .cloth-select__menu,
+  body .psearch__panel{background:var(--hm-glass-bg-strong);border-color:var(--hm-glass-line);box-shadow:var(--hm-glass-shadow);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+  body .hamlet-date-range__backdrop{-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+}
+@media (prefers-reduced-transparency:reduce){
+  body .hm-header{background:var(--hm-band);-webkit-backdrop-filter:none;backdrop-filter:none}
+  body .hamlet-date-range__popover,body .hm-price-panel,body .cloth-select__menu,body .psearch__panel{background:var(--hm-surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+html[data-hm-dark="on"][data-theme="dark"] body .hamlet-date-range__popover footer .hamlet-date-range__done{color:#0b1322}
