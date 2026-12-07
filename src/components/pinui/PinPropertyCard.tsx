@@ -36,7 +36,7 @@ export function PinPropertyCard({
   if (broken) return null;
 
   return (
-    <article className="pin-property-card">
+    <article className="pin-property-card" data-hamlet-reveal>
       <Link href={href} className="pin-property-card-link" aria-label={`View ${stay.title} in ${location}`}>
         <div className="pin-property-media">
           {image ? (

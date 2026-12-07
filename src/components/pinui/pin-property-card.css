@@ -173,3 +173,10 @@ body .hm-stay-grid {
   .pin-property-facts svg { width: 13px; height: 13px; }
 }
 @media(prefers-reduced-motion:reduce) { .pin-property-cover { transition: none; } }
+
+/* Gentle depth: cards rest on a soft shadow and lift a few pixels on hover. */
+body .pin-property-media { box-shadow: 0 1px 2px rgba(20,35,26,.10), 0 16px 30px -18px rgba(20,35,26,.5); transition: transform .35s cubic-bezier(.2,.72,.25,1), box-shadow .35s cubic-bezier(.2,.72,.25,1); will-change: transform; }
+@media (hover: hover) {
+  body .pin-property-card-link:hover .pin-property-media, body .pin-property-card-link:focus-visible .pin-property-media { transform: translateY(-6px); box-shadow: 0 2px 4px rgba(20,35,26,.10), 0 28px 44px -20px rgba(20,35,26,.55); }
+}
+@media (prefers-reduced-motion: reduce) { body .pin-property-media { transition: none; } body .pin-property-card-link:hover .pin-property-media { transform: none; } }
