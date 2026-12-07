@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { m } from '@/components/ui/motion';
 import { shuffle } from '@/lib/shuffle';
+import { HomeAreaRail } from '@/components/site/HomeAreaRail';
 
 const destinations = [
   { name: 'Island energy', area: 'Lekki, Ikoyi, Victoria Island', image: '/images/prop/penthouse.jpg', href: '/stays?side=island', note: 'Waterfront towers, restaurants and the business district close by.' },
@@ -77,7 +78,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
             <span className="hp-pill-icon" aria-hidden="true"><Search size={18} /></span>
           </button>
           {searchForm('inline')}
-          <div className="hp-quick"><span>Popular areas</span>{['Lekki','Victoria Island','Ikoyi','Yaba'].map(name => <Chip key={name} href={`/stays?area=${encodeURIComponent(name)}`}>{name}</Chip>)}<Link className="hm-link hp-quick-all" href="/stays">View all stays</Link></div>
+          <HomeAreaRail />
         </div>
         <FocusedDrawer open={searchOpen} onClose={() => setSearchOpen(false)} title="Find a stay" subtitle="Where, when and how many">
           {searchForm('sheet')}

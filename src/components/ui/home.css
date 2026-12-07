@@ -255,3 +255,20 @@
   .hp-quick > * { flex: none; }
   .hp-section.hp-listings { padding-block: 14px 56px; }
 }
+
+/* Area tiles under the search: the same rail as the stays page, as links, and shorter on phones. */
+.hp-rail { margin-top: 16px; cursor: grab; }
+.hp-rail:active { cursor: grabbing; }
+.hp-rail .hm-rail-item { text-decoration: none; user-select: none; }
+.hp-rail .hm-rail-item-all { background: var(--hm-text); border-color: var(--hm-text); color: var(--hm-page); }
+.hp-rail .hm-rail-item-all small { color: color-mix(in srgb, var(--hm-page) 85%, transparent); }
+.hp-rail .hm-rail-item-all .hm-rail-item-text span { color: color-mix(in srgb, var(--hm-page) 80%, transparent); }
+@media (max-width: 760px) {
+  .hp-rail { margin-top: 10px; gap: 8px; }
+  .hp-rail .hm-rail-item { width: 188px; min-height: 64px; gap: 10px; padding: 8px; }
+  .hp-rail .hm-rail-item img { width: 46px; height: 46px; border-radius: 8px; }
+  .hp-rail .hm-rail-item-text small { display: none; }
+  .hp-rail .hm-rail-item-text b { font-size: 16px; }
+  .hp-rail .hm-rail-item-all { width: 120px; flex-direction: column; align-items: flex-start; justify-content: center; padding: 10px 12px; }
+  .hp-rail .hm-rail-item-all small { display: block; font-size: 11px; }
+}
