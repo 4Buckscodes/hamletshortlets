@@ -94,7 +94,8 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
     }
   });
   // Any empty slots left at the end of the last row hold a fanned hand of photos that opens all stays.
-  const emptySlots = columns >= 2 && rowCards % columns !== 0 ? columns - (rowCards % columns) : 0;
+  // On phones (one column) there are no empty slots, so the fan simply closes the list as one full-width tile.
+  const emptySlots = columns === 1 ? 1 : rowCards % columns !== 0 ? columns - (rowCards % columns) : 0;
   if (emptySlots > 0) {
     const shownIds = new Set([...featured.slice(0, 16), ...[]].map(({ stay }) => stay.id));
     const spare = featuredStays.filter(({ stay }) => !shownIds.has(stay.id)).map(({ stay }) => (stay.image_urls ?? []).map(url => url.trim()).find(Boolean) ?? '');
