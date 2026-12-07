@@ -34,6 +34,7 @@ export function HomeAreaRail() {
   };
 
   return (
+    <div className="hp-rail-wrap">
     <div
       ref={rail}
       role="region"
@@ -62,6 +63,7 @@ export function HomeAreaRail() {
           </span>
         </Link>
       ))}
+    </div>
     </div>
   );
 }
