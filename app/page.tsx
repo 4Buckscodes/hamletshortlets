@@ -10,6 +10,7 @@ import {
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { V0HomeExperience } from './v0-home-experience';
 import { getRayPropPublicListings } from '@/lib/rayprop-public';
+import { hasOwnStayPhoto, hasProviderStayPhoto } from '@/lib/stayPhotos';
 
 export const revalidate = 60;
 
@@ -43,14 +44,15 @@ export default async function HomePage() {
       .order('created_at', { ascending: false })
       .limit(48);
     if (!error) {
+      // Stays without a photo are not shown.
       approvedStays = prioritiseIkateProperties(
-        (data ?? []).map(row => toPublicStayRecord(row as Record<string, unknown>)),
+        (data ?? []).map(row => toPublicStayRecord(row as Record<string, unknown>)).filter(hasOwnStayPhoto),
       );
     }
   }
 
   // A pool larger than the eight shown, so the homepage can pick a different set for each visitor.
-  const rayPropStays = await getRayPropPublicListings({ state: 'Lagos' }, 24);
+  const rayPropStays = (await getRayPropPublicListings({ state: 'Lagos' }, 24)).filter(hasProviderStayPhoto);
 
   const pageSchema = buildHomepageSchema({ approvedStays });
 

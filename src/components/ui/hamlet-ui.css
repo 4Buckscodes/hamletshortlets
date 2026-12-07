@@ -1147,3 +1147,13 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
 .hamlet-date-range__backdrop{position:fixed;inset:0;z-index:9998;width:100%;height:100%;padding:0;border:0;background:rgba(10,18,32,.34);cursor:default}
 .hamlet-date-range__popover{position:fixed;top:50%;left:50%;z-index:9999;width:min(390px,calc(100vw - 32px));max-height:min(78dvh,620px);overflow-y:auto;overscroll-behavior:contain;transform:translate(-50%,-50%);box-shadow:0 22px 55px -24px rgba(10,20,35,.35)}
 @media(max-width:600px){.hamlet-date-range__popover{top:auto;right:0;bottom:0;left:0;width:100vw;max-height:min(78dvh,640px);padding:20px 20px max(20px,env(safe-area-inset-bottom));border-right:0;border-bottom:0;border-left:0;border-radius:22px 22px 0 0;transform:none}.hamlet-date-range__instructions{font-size:13px}.hamlet-date-range__popover header b{font-size:17px}.hamlet-date-range__grid>span,.hamlet-date-range__grid>button{height:44px}.hamlet-date-range__week{font-size:11px}.hamlet-date-range__grid>button{font-size:15px}}
+.hm-strip-area-rail { display: none; min-width: 0; }
+@media (max-width: 1023px) { .hm-strip-area-rail { display: block; } }
+/* Stays page strip: tighter space around the area tiles. */
+.hm-strip-area-rail .hp-rail-wrap { margin-block: 0; }
+.hm-strip-area-rail .hp-rail-wrap .hp-rail { margin-bottom: -16px; padding-block: 4px 24px; }
+@media (max-width: 760px) {
+  .hm-stays-strip { gap: 6px; }
+  .hm-strip-area-rail .hp-rail-wrap .hp-rail { margin-bottom: -16px; padding-block: 2px 22px; }
+}
+.hm-strip-area-rail .hp-rail-wrap::before, .hm-strip-area-rail .hp-rail-wrap::after { display: none; }

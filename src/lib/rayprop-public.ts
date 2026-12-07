@@ -1,3 +1,4 @@
+import { hasProviderStayPhoto } from '@/lib/stayPhotos';
 import type { RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
 
 /** HAMLET area names that RayProp spells differently as a "city". */
@@ -37,7 +38,8 @@ export async function getRayPropPublicListings(
     const lagosOnly = (payload.data as RayPropListingSummary[]).filter(
       stay => (stay.state || '').trim().toLowerCase() === 'lagos',
     );
-    return lagosOnly.slice(0, limit);
+    // A listing with no photo is not shown.
+    return lagosOnly.filter(hasProviderStayPhoto).slice(0, limit);
   } catch {
     // A partner catalogue outage must never take HAMLET-owned inventory offline.
     return [];

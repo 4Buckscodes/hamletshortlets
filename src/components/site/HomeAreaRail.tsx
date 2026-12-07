@@ -8,7 +8,10 @@ import { DISCOVERY_NEIGHBOURHOODS } from '@/lib/discovery';
  * Lagos areas as photo tiles under the homepage search. Each tile opens the stays page for that area.
  * Touch screens scroll it with a swipe; with a mouse it can be dragged sideways as well.
  */
-export function HomeAreaRail() {
+export function HomeAreaRail({ selected, onSelect }: { selected?: string; onSelect?: (area: string) => void } = {}) {
+  // With onSelect the tiles filter the page they sit on (stays page). Without it they are links (homepage).
+  const filtering = typeof onSelect === 'function';
+  const current = (selected ?? '').trim().toLowerCase();
   const rail = useRef<HTMLDivElement>(null);
   const drag = useRef({ active: false, moved: false, startX: 0, startScroll: 0 });
 
@@ -46,23 +49,46 @@ export function HomeAreaRail() {
       onPointerLeave={endDrag}
       onClickCapture={onClickCapture}
     >
-      <Link href="/stays" className="hm-rail-item hm-rail-item-all" draggable={false}>
+      <Tile
+        filtering={filtering}
+        href="/stays"
+        pressed={!current}
+        onPick={() => onSelect?.('')}
+        className="hm-rail-item hm-rail-item-all"
+      >
         <span className="hm-rail-item-text">
           <b>All Lagos</b>
           <span>Island &amp; Mainland</span>
         </span>
-      </Link>
-      {DISCOVERY_NEIGHBOURHOODS.map(hood => (
-        <Link key={hood.name} href={`/stays?area=${encodeURIComponent(hood.name)}`} className="hm-rail-item" draggable={false}>
-          <img src={hood.image} alt="" loading="lazy" decoding="async" draggable={false} />
-          <span className="hm-rail-item-text">
-            <small>Lagos {hood.corridor}</small>
-            <b>{hood.name}</b>
-            <span>{hood.subtitle}</span>
-          </span>
-        </Link>
-      ))}
+      </Tile>
+      {DISCOVERY_NEIGHBOURHOODS.map(hood => {
+        const isCurrent = current === hood.name.toLowerCase();
+        return (
+          <Tile
+            key={hood.name}
+            filtering={filtering}
+            href={`/stays?area=${encodeURIComponent(hood.name)}`}
+            pressed={isCurrent}
+            onPick={() => onSelect?.(isCurrent ? '' : hood.name)}
+            className="hm-rail-item"
+          >
+            <img src={hood.image} alt="" loading="lazy" decoding="async" draggable={false} />
+            <span className="hm-rail-item-text">
+              <small>Lagos {hood.corridor}</small>
+              <b>{hood.name}</b>
+              <span>{hood.subtitle}</span>
+            </span>
+          </Tile>
+        );
+      })}
     </div>
     </div>
   );
+}
+
+function Tile({ filtering, href, pressed, onPick, className, children }: { filtering: boolean; href: string; pressed: boolean; onPick: () => void; className: string; children: React.ReactNode }) {
+  if (filtering) {
+    return <button type="button" aria-pressed={pressed} onClick={onPick} className={className}>{children}</button>;
+  }
+  return <Link href={href} className={className} draggable={false}>{children}</Link>;
 }
