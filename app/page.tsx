@@ -49,7 +49,8 @@ export default async function HomePage() {
     }
   }
 
-  const rayPropStays = await getRayPropPublicListings({ state: 'Lagos' });
+  // A pool larger than the eight shown, so the homepage can pick a different set for each visitor.
+  const rayPropStays = await getRayPropPublicListings({ state: 'Lagos' }, 24);
 
   const pageSchema = buildHomepageSchema({ approvedStays });
 

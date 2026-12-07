@@ -30,7 +30,7 @@ describe('mobile-first editorial Lagos hospitality redesign', () => {
     const homeSource = readRepoFile('app/v0-home-experience.tsx');
     expect(homeSource).toContain('StayListingCard');
     expect(homeSource).toContain('New stays are on their way.');
-    expect(homeSource).toContain('Nothing to pay until the partner accepts your request.');
+    expect(homeSource).toContain('Nothing to pay until accepted');
   });
 
   it('implements the forest site header, full-screen forest mobile drawer and collapsible forest footer from the UI kit', () => {
