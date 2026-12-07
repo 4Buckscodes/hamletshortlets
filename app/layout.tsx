@@ -5,6 +5,7 @@ import '@/components/ui/hamlet-ui.css';
 import '@/components/ui/home.css';
 import '@/components/pinui/pin-property-card.css';
 import '@/components/ui/home-search.css';
+import '@/components/ui/glass.css';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SiteProviders } from '@/components/site/SiteShell';
 import ReferralAttributionCapture from '@/components/site/ReferralAttributionCapture';

@@ -1118,7 +1118,7 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
 .hamlet-date-range__grid>button:disabled{opacity:.25;cursor:not-allowed}
 .hamlet-date-range__popover footer{display:flex;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--hm-line)}
 .hamlet-date-range__popover footer button{padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--hm-text);font:inherit;font-size:13px;font-weight:650}
-.hamlet-date-range__popover footer .hamlet-date-range__done{background:var(--hm-ink);color:white}
+.hamlet-date-range__popover footer .hamlet-date-range__done{background:var(--hm-lime);color:var(--hm-on-band-solid,#fff)}
 .hm-booking-date-range{display:grid;gap:4px}
 .hm-booking-date-summary{margin:0;color:var(--hm-muted);font-size:12px}
 .hm-booking-form{gap:18px}
@@ -1157,3 +1157,10 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
   .hm-strip-area-rail .hp-rail-wrap .hp-rail { margin-bottom: -16px; padding-block: 2px 22px; }
 }
 .hm-strip-area-rail .hp-rail-wrap::before, .hm-strip-area-rail .hp-rail-wrap::after { display: none; }
+
+/* Stays-page search bar (desktop): three parts (destination, dates+guests, button) fill the whole row. */
+@media (min-width: 1025px) {
+  body .hm-search.hm-strip-search { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr) auto; }
+  body .hm-strip-search .hm-search-dates-guests { padding: 0 14px; align-items: center; }
+  body .hm-strip-search .hm-search-dates-guests .hm-search-field { border-right: 0; padding: 0; }
+}
