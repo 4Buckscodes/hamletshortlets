@@ -29,6 +29,198 @@ export interface BlogPost {
 
 export const BLOG_POSTS: readonly BlogPost[] = [
   {
+    slug: 'shortlets-in-lekki-lagos-guide',
+    title: 'Shortlets in Lekki, Lagos: Phase 1, Oniru and Ikate Guide',
+    description:
+      'Planning a stay in Lekki? A guide to Lekki Phase 1, Oniru and Ikate: serviced apartments near dining, retail and waterfront venues, and how to book a verified shortlet.',
+    category: 'Lagos areas',
+    datePublished: '2026-12-07',
+    readingMinutes: 4,
+    body: [
+      {
+        type: 'p',
+        text: 'Lekki is one of the most popular parts of Lagos Island for short stays. Its serviced apartments sit close to dining, retail and waterfront venues, which makes it an easy base for both work trips and weekends away.',
+      },
+      { type: 'h2', text: 'What the Lekki area covers' },
+      {
+        type: 'ul',
+        items: [
+          'Lekki Phase 1, including Admiralty Way and Freedom Way.',
+          'Oniru, close to waterfront venues.',
+          'Ikate, a neighbourhood within the same area.',
+        ],
+      },
+      { type: 'h2', text: 'Who Lekki suits' },
+      {
+        type: 'p',
+        text: 'Lekki works well if you want serviced apartments with restaurants, shops and venues close by. Because you are on the Island, it is also a practical base if your meetings or events are in Victoria Island or along the Lekki corridor.',
+      },
+      { type: 'h2', text: 'What to check before you book' },
+      {
+        type: 'ul',
+        items: [
+          'Power: look for 24/7 estate supply, an inverter or a generator in the amenities list.',
+          'Wi-Fi and air conditioning, if you plan to work from the apartment.',
+          'The verification status and house rules, including the guest limit.',
+          'The full price: the nightly rate includes the 20% service fee, and cleaning and the refundable caution deposit are shown separately.',
+        ],
+      },
+      { type: 'h2', text: 'Nearby areas to compare' },
+      {
+        type: 'p',
+        text: 'If Lekki does not have the right apartment for your dates, compare Victoria Island for business districts and conferences, or Ajah for larger duplexes and apartments suited to family and extended stays.',
+      },
+    ],
+    related: [
+      { label: 'Shortlets in Lekki', href: '/lagos/lekki' },
+      { label: 'Browse Lekki stays', href: '/stays?area=Lekki+Phase+1' },
+      { label: 'Shortlets in Victoria Island', href: '/lagos/victoria-island' },
+      { label: 'Shortlets in Ajah', href: '/lagos/ajah' },
+    ],
+  },
+  {
+    slug: 'shortlets-in-yaba-lagos-guide',
+    title: 'Shortlets in Yaba, Lagos: A Guide for Tech and Campus Visits',
+    description:
+      'Staying in Yaba? A guide to the Lagos Mainland area known for tech hubs and campuses, with fast Third Mainland Bridge access to the Island and tips for booking.',
+    category: 'Lagos areas',
+    datePublished: '2026-12-03',
+    readingMinutes: 4,
+    body: [
+      {
+        type: 'p',
+        text: 'Yaba is the part of the Lagos Mainland best known for tech hubs and campuses. If your trip involves startups, meetings with developers, or a visit to a university, staying here keeps you close to the action.',
+      },
+      { type: 'h2', text: 'What the Yaba area covers' },
+      {
+        type: 'ul',
+        items: ['Sabo', 'Alagomeji', 'Akoka', 'Ebute Metta'],
+      },
+      { type: 'h2', text: 'Why people stay in Yaba' },
+      {
+        type: 'p',
+        text: 'Yaba combines tech hubs and campuses with fast Third Mainland Bridge access to Lagos Island, so it can work as a base for both Mainland work and the occasional trip to the Island. Neighbouring Surulere and Shomolu give you more options if you want a quieter street or a different price point.',
+      },
+      { type: 'h2', text: 'What to check before you book' },
+      {
+        type: 'ul',
+        items: [
+          'Backup power and Wi-Fi, especially if you will be working from the apartment.',
+          'The listing’s verification status and the house rules.',
+          'Whether the apartment suits your guest count, since each stay has a stated guest limit.',
+          'The full price, including cleaning and the refundable caution deposit, which are shown separately from the nightly rate.',
+        ],
+      },
+      { type: 'h2', text: 'How booking works' },
+      {
+        type: 'p',
+        text: 'You send a request first, and nothing is charged. When the partner confirms your dates, you have 2 hours to pay securely through Paystack from your HAMLET account, and the booking is confirmed once the payment is verified.',
+      },
+    ],
+    related: [
+      { label: 'Shortlets in Yaba', href: '/lagos/yaba' },
+      { label: 'Browse Yaba stays', href: '/stays?area=Yaba' },
+      { label: 'Shortlets in Surulere', href: '/lagos/surulere' },
+      { label: 'How HAMLET works', href: '/how-it-works' },
+    ],
+  },
+  {
+    slug: 'shortlets-near-lagos-airport-ikeja-guide',
+    title: 'Shortlets Near the Airport: Staying in Ikeja, Lagos',
+    description:
+      'A guide to shortlets in Ikeja GRA, Maryland, Ogudu and Magodo: convenient to Murtala Muhammed Airport and corporate offices, with gated GRAs and verified listings.',
+    category: 'Lagos areas',
+    datePublished: '2026-11-30',
+    readingMinutes: 4,
+    body: [
+      {
+        type: 'p',
+        text: 'If you are flying in and out of Lagos, or your meetings are at corporate offices on the northern Mainland, Ikeja is a practical area to stay. It is convenient to Murtala Muhammed Airport, and it includes several gated GRAs.',
+      },
+      { type: 'h2', text: 'What the Ikeja area covers' },
+      {
+        type: 'ul',
+        items: ['Ikeja GRA', 'Maryland', 'Ogudu', 'Magodo'],
+      },
+      { type: 'h2', text: 'Who Ikeja suits' },
+      {
+        type: 'ul',
+        items: [
+          'Travellers with an early or late flight who want to stay close to the airport.',
+          'Business visitors with meetings at corporate offices in the area.',
+          'Guests who prefer a gated GRA setting.',
+        ],
+      },
+      { type: 'h2', text: 'Tips for choosing' },
+      {
+        type: 'p',
+        text: 'Check the amenities list for backup power and Wi-Fi, then read the house rules, including check-in arrangements and the guest limit. The exact address and arrival guide unlock in your HAMLET account once your booking is confirmed, so plan your arrival from the airport once you have them.',
+      },
+      { type: 'h2', text: 'Nearby areas to compare' },
+      {
+        type: 'p',
+        text: 'Shomolu, Gbagada and Ilupeju sit along Ikorodu Road and the Gbagada expressway, and Yaba is a good alternative if your work is in tech or on campuses.',
+      },
+    ],
+    related: [
+      { label: 'Shortlets in Ikeja', href: '/lagos/ikeja' },
+      { label: 'Browse Ikeja stays', href: '/stays?area=Ikeja+GRA' },
+      { label: 'Shortlets in Shomolu', href: '/lagos/shomolu' },
+      { label: 'Verification and safety', href: '/safety' },
+    ],
+  },
+  {
+    slug: 'shortlet-booking-questions-answered',
+    title: 'Shortlet Booking Questions Answered: Payment, Check-in, Refunds',
+    description:
+      'Answers to common shortlet booking questions in Lagos: when you pay, how check-in works, cancellations and refunds, group stays and what to do if something is wrong.',
+    category: 'Booking guide',
+    datePublished: '2026-11-28',
+    readingMinutes: 4,
+    body: [
+      {
+        type: 'p',
+        text: 'Booking a shortlet in a new city raises practical questions. Here are straight answers to the ones we hear most, based on how booking works on HAMLET.',
+      },
+      { type: 'h2', text: 'Am I charged when I send a request?' },
+      {
+        type: 'p',
+        text: 'No. The host confirms your dates first. After that you have 2 hours to pay through Paystack, and your booking is confirmed once the payment is verified. If you need a little longer, you can ask the host once for 30 more minutes from My Bookings.',
+      },
+      { type: 'h2', text: 'Can I pay the owner directly?' },
+      {
+        type: 'p',
+        text: 'No. Pay only through Paystack inside your HAMLET account, so your booking and caution deposit stay protected.',
+      },
+      { type: 'h2', text: 'How does check-in work?' },
+      {
+        type: 'p',
+        text: 'Arrival and check-in details unlock in your HAMLET account once your booking is confirmed.',
+      },
+      { type: 'h2', text: 'Can I cancel and get a refund?' },
+      {
+        type: 'p',
+        text: 'Unpaid requests can be cancelled free of charge. Paid bookings follow the cancellation terms shown on your reservation, so read them before you pay.',
+      },
+      { type: 'h2', text: 'Can I book for a family or a group?' },
+      {
+        type: 'p',
+        text: 'Yes, within the stated guest limit for the stay. Unauthorised parties are not allowed, so check the house rules first.',
+      },
+      { type: 'h2', text: 'What if the apartment is not as described?' },
+      {
+        type: 'p',
+        text: 'Report it straight away from My Account under Report Issue so the HAMLET operations team can follow up. In an emergency, contact local emergency services first.',
+      },
+    ],
+    related: [
+      { label: 'Full booking FAQs', href: '/faqs' },
+      { label: 'How HAMLET works', href: '/how-it-works' },
+      { label: 'Legal, privacy and cancellations', href: '/legal' },
+      { label: 'Browse verified stays', href: '/stays' },
+    ],
+  },
+  {
     slug: 'how-to-book-a-verified-shortlet-in-lagos',
     title: 'How to Book a Verified Shortlet in Lagos: A Step-by-Step Guide',
     description:
