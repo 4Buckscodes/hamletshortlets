@@ -31,3 +31,18 @@ body .hm-booking.hm-card{box-shadow:0 26px 52px -30px rgba(20,30,50,.5),0 3px 10
   body .hm-gallery-thumb:hover{transform:translateY(-3px);box-shadow:0 14px 24px -12px rgba(20,30,50,.5)}
 }
 @media (prefers-reduced-motion:reduce){body .hm-gallery-thumb{transition:none}body .hm-gallery-thumb:hover{transform:none}}
+
+/* Partner workspace: cards, tables and buttons sit slightly above the page. */
+body .hm-workspace :is(.rounded-3xl.border.bg-white,.rounded-3xl.border-ink-100,.card){box-shadow:0 18px 36px -26px rgba(20,30,50,.38),0 2px 6px rgba(20,30,50,.06)}
+body .hm-workspace .hm-table-wrap{border-radius:var(--hm-r-card);box-shadow:0 18px 36px -26px rgba(20,30,50,.34),0 2px 6px rgba(20,30,50,.05)}
+body .hm-workspace .primary-button{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 18px -10px rgba(20,30,50,.55) !important;transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease}
+body .hm-workspace .secondary-button{box-shadow:0 5px 12px -8px rgba(20,30,50,.35);transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease}
+@media (hover:hover){
+  body .hm-workspace .primary-button:hover:not(:disabled){transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 14px 24px -12px rgba(20,30,50,.6) !important}
+  body .hm-workspace .secondary-button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 18px -10px rgba(20,30,50,.4)}
+}
+body .hm-workspace :is(.primary-button,.secondary-button):active:not(:disabled){transform:translateY(0);box-shadow:inset 0 2px 4px rgba(20,30,50,.25) !important}
+@media (prefers-reduced-motion:reduce){
+  body .hm-workspace :is(.primary-button,.secondary-button){transition:none}
+  body .hm-workspace :is(.primary-button,.secondary-button):hover,body .hm-workspace :is(.primary-button,.secondary-button):active{transform:none}
+}
