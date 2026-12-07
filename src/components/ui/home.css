@@ -353,5 +353,7 @@ body .hp-fan { position: relative; display: flex; flex-direction: column; min-he
 .hp-fan-label { position: relative; display: grid; gap: 2px; padding: 14px 20px 22px; background: var(--hm-sand, #eae8e1); text-align: center; }
 .hp-fan-label b { font-family: var(--hm-serif); font-size: 22px; font-weight: 560; }
 .hp-fan-label span { color: var(--hm-muted); font-size: 14px; }
+@container (min-width: 341px) and (max-width: 560px) { .hp-fan-card { --step: 12deg; --w: 46cqw; } .hp-fan[data-open="true"]:hover .hp-fan-card { --step: 16deg; } }
+@media (max-width: 640px) { body .hp-fan { min-height: 330px; margin-top: 4px; } body .hp-fan .hp-fan-stack { min-height: 220px; } }
 @container (max-width: 340px) { .hp-fan-card { --step: 11deg; --w: 56cqw; } .hp-fan[data-open="true"]:hover .hp-fan-card { --step: 15deg; } }
 @media (prefers-reduced-motion: reduce) { .hp-fan-card { --open: 1; transition: none; } }
