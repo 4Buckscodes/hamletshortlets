@@ -38,3 +38,32 @@ body .hp-search { --hp-pill-shadow: 0 22px 50px -26px rgba(20,35,26,.45), 0 2px 
 @media (prefers-reduced-transparency: reduce) {
   body .hp-search-form-inline, body .hp-pill { background: var(--hm-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* ---- Stays page: same floating glass bar as the homepage ---- */
+@media (min-width: 761px) {
+  body .hm-search.hm-strip-search { position: relative; z-index: 30; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 0; padding: 8px; border: 1px solid var(--hm-glass-line, rgba(255,255,255,.6)); border-radius: 28px; background: var(--hm-glass-bg-strong, rgba(250,249,246,.9)); box-shadow: 0 22px 50px -26px rgba(20,35,26,.45), 0 2px 6px -2px rgba(20,35,26,.12); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); overflow: visible; }
+  body .hm-strip-search .hm-pin-search-field { grid-column: 1 / -1; padding: 8px 18px 12px; border: 0; border-radius: 20px; }
+  body .hm-strip-search .hm-search-dates-guests { grid-column: 1; grid-template-columns: minmax(0,1.7fr) minmax(0,1fr); gap: 0; align-items: center; padding: 0 10px; border-top: 1px solid var(--hm-line); }
+  body .hm-strip-search > .hm-btn { grid-column: 2; margin: 8px 6px 0 14px; min-height: 56px; padding-inline: 30px; border-radius: 999px; font-size: 16px; font-weight: 650; box-shadow: 0 12px 24px -14px rgba(14,31,59,.7); }
+  body .hm-strip-search .hm-search-field > span, body .hm-strip-search .hamlet-date-range__label, body .hm-strip-search .hm-field-label { margin: 0 0 4px; color: var(--hm-muted); font-size: 12px; font-weight: 650; letter-spacing: .02em; }
+  body .hm-strip-search .hm-search-range .hamlet-date-range__label { margin-top: 7px; }
+  body .hm-strip-search .psearch { --psearch-card: transparent; --psearch-card-ring: transparent; --psearch-card-shadow: none; }
+  body .hm-strip-search .psearch__bar { min-height: 44px; padding: 0 2px; }
+  body .hm-strip-search .psearch input:focus, body .hm-strip-search .psearch input:focus-visible { outline: 0; box-shadow: none; }
+  body .hm-strip-search .hamlet-date-range__trigger, body .hm-strip-search .cloth-select__trigger { min-height: 52px; border: 0; border-radius: 18px; background: transparent; }
+  body .hm-strip-search .hm-search-dates-guests > .hm-search-field { border: 0; border-left: 1px solid var(--hm-line); border-radius: 0; padding: 8px 12px; background: transparent; }
+  body .hm-strip-search .hm-pin-search-field:hover, body .hm-strip-search .hm-pin-search-field:focus-within, body .hm-strip-search .hamlet-date-range__trigger:hover, body .hm-strip-search .cloth-select__trigger:hover { background: color-mix(in srgb, var(--hm-text) 5%, transparent); }
+}
+@media (min-width: 1025px) {
+  body .hm-search.hm-strip-search { grid-template-columns: minmax(0,1.25fr) minmax(0,1.75fr) auto; border-radius: 999px; padding: 8px 8px 8px 10px; }
+  body .hm-strip-search .hm-pin-search-field { grid-column: 1; padding: 6px 20px; border-radius: 999px; }
+  body .hm-strip-search .hm-search-dates-guests { grid-column: 2; border-top: 0; border-left: 1px solid var(--hm-line); padding-left: 6px; }
+  body .hm-strip-search > .hm-btn { grid-column: 3; margin: 0 0 0 10px; }
+  body .hm-strip-search .hm-search-dates-guests > .hm-search-field { border-radius: 0 999px 999px 0; }
+}
+/* Phone summary pill, same glass as the homepage pill */
+@media (max-width: 760px) {
+  body .hm-stays-strip:not([data-open="true"]) .hm-strip-summary { min-height: 66px; padding: 8px 8px 8px 22px; border: 1px solid var(--hm-glass-line, rgba(255,255,255,.6)); background: var(--hm-glass-bg-strong, rgba(250,249,246,.9)); box-shadow: 0 22px 50px -26px rgba(20,35,26,.45), 0 2px 6px -2px rgba(20,35,26,.12); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
+  body .hm-strip-summary-icon { width: 50px; height: 50px; box-shadow: 0 10px 20px -12px rgba(14,31,59,.7); }
+}
+@media (prefers-reduced-transparency: reduce) { body .hm-search.hm-strip-search, body .hm-strip-summary { background: var(--hm-surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
