@@ -15,7 +15,7 @@ describe('property card layout specification', () => {
 
   it('shows one card per row on phones with 14px on each side', () => {
     const phone = cardCss.slice(cardCss.indexOf('@media(max-width:640px)'));
-    expect(phone).toMatch(/\.hp-stays,\.hm-stay-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,1fr\)/);
+    expect(phone).toMatch(/body \.hp-stays, body \.hm-stay-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,1fr\)/);
     expect(homeCss).toMatch(/\.hp-stays \.pin-property-card\s*\{[^}]*width:\s*calc\(100% - 28px\)[^}]*margin-inline:\s*auto/);
   });
 
@@ -23,10 +23,11 @@ describe('property card layout specification', () => {
     expect(cardCss).toMatch(/\.hp-stays\s*\{[^}]*repeat\(3,minmax\(0,1fr\)\)/);
     expect(cardCss).toMatch(/\.hm-stay-grid\s*\{[^}]*repeat\(3,minmax\(0,1fr\)\)/);
     const wide = cardCss.match(/@media\(min-width:1440px\)\s*\{([^}]*\{[^}]*\})\s*\}/)?.[1] ?? '';
-    expect(wide).toContain('.hp-stays,.hm-stay-grid');
+    expect(wide).toContain('body .hp-stays, body .hm-stay-grid');
     expect(wide).toContain('repeat(4,minmax(0,1fr))');
+    // `body` in front of the selectors beats the older grid rules in hamlet-ui.css and home.css, whatever order the browser loads them in.
     // The wide-screen rule must come after the base rules, or the base rule would win.
-    expect(cardCss.indexOf('@media(min-width:1440px)')).toBeGreaterThan(cardCss.indexOf('.hm-stay-grid {'));
+    expect(cardCss.indexOf('@media(min-width:1440px)')).toBeGreaterThan(cardCss.indexOf('body .hm-stay-grid {'));
   });
 
   it('loads the card styles after the homepage styles so they win ties', () => {
