@@ -18,6 +18,7 @@ import { Chip } from '@/components/ui/Chip';
 import { m } from '@/components/ui/motion';
 import { shuffle } from '@/lib/shuffle';
 import { HomeAreaRail } from '@/components/site/HomeAreaRail';
+import { HomeFanMore } from '@/components/site/HomeFanMore';
 import { getFeaturedLinks } from '@/lib/featuredLinks';
 
 const destinations = [
@@ -82,13 +83,25 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   ];
   const every = columns >= 3 ? columns : 2;
   const staysWithLinks: React.ReactNode[] = [];
+  let rowCards = 0;
   cards.forEach((card, index) => {
     staysWithLinks.push(card);
+    rowCards += 1;
     const link = links[(index + 1) / every - 1];
     if ((index + 1) % every === 0 && index + 1 < cards.length && link) {
       staysWithLinks.push(<p className="hp-stays-link" key={`link-${link.label}`}><Link href={link.href}>{link.label} <span aria-hidden="true">→</span></Link></p>);
+      rowCards = 0;
     }
   });
+  // Any empty slots left at the end of the last row hold a fanned hand of photos that opens all stays.
+  const emptySlots = columns >= 2 && rowCards % columns !== 0 ? columns - (rowCards % columns) : 0;
+  if (emptySlots > 0) {
+    const shownIds = new Set([...featured.slice(0, 16), ...[]].map(({ stay }) => stay.id));
+    const spare = featuredStays.filter(({ stay }) => !shownIds.has(stay.id)).map(({ stay }) => (stay.image_urls ?? []).map(url => url.trim()).find(Boolean) ?? '');
+    const used = featured.map(({ stay }) => (stay.image_urls ?? []).map(url => url.trim()).find(Boolean) ?? '');
+    const photos = [...spare, ...used].filter(Boolean).slice(0, 5);
+    staysWithLinks.push(<HomeFanMore key="fan-more" photos={photos} span={emptySlots} />);
+  }
   return (
     <div className="hp">
       <section className="hp-hero hp-hero-compact" aria-labelledby="home-title">
