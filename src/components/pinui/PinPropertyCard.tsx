@@ -6,6 +6,7 @@ import { getStayTrustStatus } from '@/lib/discovery';
 import { stayPath } from '@/lib/stayRoutes';
 import { StayNightlyPrice } from '@/components/site/SiteShell';
 import { BedDouble, Bath, Users } from 'lucide-react';
+import { useHideBrokenPhoto } from './useHideBrokenPhoto';
 
 export function PinPropertyCard({
   stay,
@@ -16,6 +17,7 @@ export function PinPropertyCard({
   /** @deprecated Preview cards intentionally render a single cover image. */
   photoCount?: number;
 }) {
+  const { broken, photoRef, onPhotoError } = useHideBrokenPhoto();
   const image = (stay.image_urls ?? []).map(url => url.trim()).find(Boolean) ?? '';
   const rawLocation = (stay.area || stay.public_address || '').trim();
   const locationParts = rawLocation.split(',').map(part => part.trim()).filter(Boolean);
@@ -30,12 +32,15 @@ export function PinPropertyCard({
   ].filter((item): item is {label:string;icon:typeof BedDouble} => item !== null);
 
 
+  // A photo that fails to load hides the whole card.
+  if (broken) return null;
+
   return (
     <article className="pin-property-card">
       <Link href={href} className="pin-property-card-link" aria-label={`View ${stay.title} in ${location}`}>
         <div className="pin-property-media">
           {image ? (
-            <img className="pin-property-cover" src={image} alt={`${stay.title} in ${location}`} loading="lazy" decoding="async" />
+            <img ref={photoRef} onError={onPhotoError} className="pin-property-cover" src={image} alt={`${stay.title} in ${location}`} loading="lazy" decoding="async" />
           ) : (
             <span className="pin-property-empty">Property photo coming soon</span>
           )}

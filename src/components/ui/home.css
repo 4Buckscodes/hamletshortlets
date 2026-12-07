@@ -328,3 +328,9 @@ html[data-theme="dark"] .hp-rail .hm-rail-item:not(.hm-rail-item-all) { border-c
   .hp-rail .hm-rail-item-all small { display: none; }
   .hp-rail-wrap .hp-rail { padding-block: 6px 20px; margin-bottom: -8px; }
 }
+
+/* On the stays page the tiles are filter buttons: only the chosen tile is dark. */
+.hp-rail .hm-rail-item-all[aria-pressed="false"] { border-color: rgba(255, 255, 255, 0.75); background: rgba(255, 255, 255, 0.46); color: var(--hm-text); box-shadow: 0 6px 16px rgba(20, 30, 50, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8); }
+.hp-rail .hm-rail-item-all[aria-pressed="false"] .hm-rail-item-text span { color: var(--hm-muted); }
+.hp-rail .hm-rail-item:not(.hm-rail-item-all)[aria-pressed="true"] { border-color: rgba(255, 255, 255, 0.28); background: rgba(18, 31, 60, 0.78); color: #fff; box-shadow: 0 8px 20px rgba(18, 31, 60, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.hp-rail .hm-rail-item:not(.hm-rail-item-all)[aria-pressed="true"] small, .hp-rail .hm-rail-item:not(.hm-rail-item-all)[aria-pressed="true"] .hm-rail-item-text span { color: rgba(255, 255, 255, 0.78); }
