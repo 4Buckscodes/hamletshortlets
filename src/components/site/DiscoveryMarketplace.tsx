@@ -476,7 +476,7 @@ export function DiscoveryMarketplace({
 
           <div className="hm-filter-toolbar hm-strip-filters">
             {mode === 'stays' && rayPropStates.length > 0 && (
-              <label className="hm-chip hm-chip-select" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <label className="hm-chip hm-chip-select hm-only-wide" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                 <span className="hm-sr-only">Filter by state</span>
                 <select aria-label="Filter by state" value={filters.state} onChange={e => updateFilters({ state: e.target.value, area: '', side: 'all' })}>
                   <option value="">All states</option>

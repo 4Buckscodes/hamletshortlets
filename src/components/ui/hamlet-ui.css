@@ -1149,3 +1149,8 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
 @media(max-width:600px){.hamlet-date-range__popover{top:auto;right:0;bottom:0;left:0;width:100vw;max-height:min(78dvh,640px);padding:20px 20px max(20px,env(safe-area-inset-bottom));border-right:0;border-bottom:0;border-left:0;border-radius:22px 22px 0 0;transform:none}.hamlet-date-range__instructions{font-size:13px}.hamlet-date-range__popover header b{font-size:17px}.hamlet-date-range__grid>span,.hamlet-date-range__grid>button{height:44px}.hamlet-date-range__week{font-size:11px}.hamlet-date-range__grid>button{font-size:15px}}
 .hm-strip-area-rail { display: none; min-width: 0; }
 @media (max-width: 1023px) { .hm-strip-area-rail { display: block; } }
+/* Phones, stays page: the glass area tiles and the Filters / Sort buttons are all that is left in the strip.
+   Dates, guests, price and the rest are in the Filters sheet. */
+@media (max-width: 760px) {
+  .hm-stays-strip .hm-strip-summary, .hm-stays-strip .hm-strip-search { display: none !important; }
+}
