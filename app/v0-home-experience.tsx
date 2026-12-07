@@ -19,6 +19,7 @@ import { m } from '@/components/ui/motion';
 import { shuffle } from '@/lib/shuffle';
 import { HomeAreaRail } from '@/components/site/HomeAreaRail';
 import { HomeFanMore } from '@/components/site/HomeFanMore';
+import { HeroDepth } from '@/components/site/HeroDepth';
 import { pickFanPhotos } from '@/lib/fanPhotos';
 import { getFeaturedLinks } from '@/lib/featuredLinks';
 
@@ -104,6 +105,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   return (
     <div className="hp">
       <section className="hp-hero hp-hero-compact" aria-labelledby="home-title">
+        <HeroDepth />
         <div className="hp-shell">
           <h1 id="home-title">{HERO_HEADLINE}</h1>
           <p className="hp-sub">Shortlets across Lagos</p>
