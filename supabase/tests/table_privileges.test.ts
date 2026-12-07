@@ -61,7 +61,12 @@ describe('API role table privileges', () => {
     const rows = (await privileges('authenticated')).filter(r => r.priv === 'SELECT');
     const unreadable = rows.filter(r => !r.granted).map(r => r.relname);
     // Tables with no client reads at all are service-role only by design.
-    expect(unreadable.sort()).toEqual(['customer_email_notifications', 'external_booking_request_sources']);
+    expect(unreadable.sort()).toEqual([
+      'customer_email_notifications',
+      'external_booking_request_sources',
+      'provider_listings',
+      'provider_sync_runs',
+    ]);
   });
 
   it('does not touch service_role', async () => {

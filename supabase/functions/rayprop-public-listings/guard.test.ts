@@ -78,7 +78,10 @@ describe('stripInvisible', () => {
 
 describe('shared guard copies', () => {
   it('stay identical in every function that uses them', () => {
-    const read = (dir: string) => readFileSync(resolve(process.cwd(), `supabase/functions/${dir}/guard.ts`), 'utf8');
-    expect(read('rayprop-availability')).toBe(read('rayprop-public-listings'));
+    const read = (dir: string, file = 'guard.ts') => readFileSync(resolve(process.cwd(), `supabase/functions/${dir}/${file}`), 'utf8');
+    for (const dir of ['rayprop-availability', 'rayprop-sync']) {
+      expect(read(dir)).toBe(read('rayprop-public-listings'));
+    }
+    expect(read('rayprop-sync', 'projection.ts')).toBe(read('rayprop-public-listings', 'projection.ts'));
   });
 });
