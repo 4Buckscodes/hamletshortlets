@@ -48,7 +48,6 @@ export function HomeAreaRail() {
     >
       <Link href="/stays" className="hm-rail-item hm-rail-item-all" draggable={false}>
         <span className="hm-rail-item-text">
-          <small>Every corridor</small>
           <b>All Lagos</b>
           <span>Island &amp; Mainland</span>
         </span>
