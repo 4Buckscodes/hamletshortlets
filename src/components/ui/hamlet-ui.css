@@ -1157,3 +1157,10 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
   .hm-strip-area-rail .hp-rail-wrap .hp-rail { margin-bottom: -16px; padding-block: 2px 22px; }
 }
 .hm-strip-area-rail .hp-rail-wrap::before, .hm-strip-area-rail .hp-rail-wrap::after { display: none; }
+
+/* Stays-page search bar (desktop): three parts (destination, dates+guests, button) fill the whole row. */
+@media (min-width: 1025px) {
+  body .hm-search.hm-strip-search { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr) auto; }
+  body .hm-strip-search .hm-search-dates-guests { padding: 0 14px; align-items: center; }
+  body .hm-strip-search .hm-search-dates-guests .hm-search-field { border-right: 0; padding: 0; }
+}
