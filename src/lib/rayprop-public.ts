@@ -47,7 +47,7 @@ export async function getRayPropPublicListings(
 }
 
 
-async function postCatalogue(body: Record<string, unknown>): Promise<{ data: RayPropListingSummary[]; total: number } | null> {
+async function postCatalogue(body: Record<string, unknown>): Promise<{ data: RayPropListingSummary[]; total: number; hasMore: boolean } | null> {
   const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!baseUrl || !publishableKey) return null;
@@ -62,7 +62,7 @@ async function postCatalogue(body: Record<string, unknown>): Promise<{ data: Ray
     if (!response.ok) return null;
     const payload = await response.json();
     if (!payload?.ok || payload?.environment !== 'sandbox' || !Array.isArray(payload.data)) return null;
-    return { data: payload.data as RayPropListingSummary[], total: Number(payload.total_listings) || 0 };
+    return { data: payload.data as RayPropListingSummary[], total: Number(payload.total_listings) || 0, hasMore: payload.has_more === true };
   } catch {
     return null;
   }
@@ -73,13 +73,23 @@ async function postCatalogue(body: Record<string, unknown>): Promise<{ data: Ray
  * Maryland...), so a guide that covers several of them asks for each and merges the answers.
  * Listings without a photo are left out, as everywhere else.
  */
-export async function getRayPropAreaListings(cities: readonly string[], limit = 36): Promise<RayPropListingSummary[]> {
-  const perCity = Math.min(100, Math.max(limit, 24));
-  const answers = await Promise.all(cities.map(city => postCatalogue({ city, limit: perCity })));
+export async function getRayPropAreaListings(cities: readonly string[], limit = 400): Promise<RayPropListingSummary[]> {
+  // The catalogue answers up to 100 listings a page, so a busy city (Ikeja, Lekki) is read page by page.
+  const readCity = async (city: string): Promise<RayPropListingSummary[]> => {
+    const rows: RayPropListingSummary[] = [];
+    for (let page = 1; page <= 6; page += 1) {
+      const answer = await postCatalogue({ city, limit: 100, page });
+      if (!answer) break;
+      rows.push(...answer.data);
+      if (!answer.hasMore) break;
+    }
+    return rows;
+  };
+  const answers = await Promise.all(cities.map(readCity));
   const seen = new Set<string>();
   const merged: RayPropListingSummary[] = [];
-  for (const answer of answers) {
-    for (const stay of answer?.data ?? []) {
+  for (const rows of answers) {
+    for (const stay of rows) {
       if ((stay.state || '').trim().toLowerCase() !== 'lagos' || !hasProviderStayPhoto(stay)) continue;
       const key = stay.id || stay.unique_listing_id || '';
       if (key && seen.has(key)) continue;

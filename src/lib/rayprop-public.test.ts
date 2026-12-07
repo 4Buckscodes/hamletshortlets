@@ -37,6 +37,21 @@ describe('partner stays for a Lagos guide', () => {
     expect(await getRayPropAreaListings(['Yaba'], 1)).toHaveLength(1);
   });
 
+  it('reads a busy city page by page until the catalogue has no more', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'key');
+    const pages: number[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: { body: string }) => {
+      const body = JSON.parse(init.body);
+      pages.push(body.page);
+      const first = body.page === 1;
+      return { ok: true, json: async () => ({ ok: true, environment: 'sandbox', has_more: first, total_listings: 3, data: first ? [stay('a', 'Ikeja'), stay('b', 'Ikeja')] : [stay('c', 'Ikeja')] }) };
+    }));
+    const stays = await getRayPropAreaListings(['Ikeja']);
+    expect(pages).toEqual([1, 2]);
+    expect(stays.map(s => s.id)).toEqual(['a', 'b', 'c']);
+  });
+
   it('reports the catalogue total per city', async () => {
     mockCatalogue({ Yaba: { data: [], total: 66 }, Surulere: { data: [], total: 89 } });
     expect(await getRayPropCityTotals(['Yaba', 'Surulere', 'Yaba'])).toEqual({ yaba: 66, surulere: 89 });

@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
-import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
-import { RayPropStayCard } from '@/components/site/DiscoveryMarketplace';
-import { getRayPropAreaListings, getRayPropCityTotals } from '@/lib/rayprop-public';
+import type { RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
+import { AreaStayList } from '@/components/site/AreaStayList';
+import { getRayPropAreaListings } from '@/lib/rayprop-public';
 import { getPublicSupabase } from '@/lib/supabase-public';
 import { stayPath } from '@/lib/stayRoutes';
 import {
@@ -50,9 +50,28 @@ const loadAreaStays = cache(async (slug: string): Promise<PublicStayRecord[]> =>
     .filter(stay => stayMatchesAreaGuide(stay, guide));
 });
 
+/** Only what a card shows travels to the browser, so a long list stays light. */
+function toCardListing(stay: RayPropListingSummary): RayPropListingSummary {
+  return {
+    id: stay.id,
+    unique_listing_id: stay.unique_listing_id,
+    title: stay.title,
+    city: stay.city,
+    state: stay.state,
+    neighborhood: stay.neighborhood,
+    property_category: stay.property_category,
+    bedrooms: stay.bedrooms,
+    bathrooms: stay.bathrooms,
+    max_guests: stay.max_guests,
+    price_per_night: stay.price_per_night,
+    currency: stay.currency,
+    listing_images: stay.listing_images?.slice(0, 3),
+  };
+}
+
 const loadPartnerStays = cache(async (slug: string) => {
   const guide = getLagosAreaGuide(slug);
-  return guide ? getRayPropAreaListings(guide.partnerCities) : [];
+  return guide ? (await getRayPropAreaListings(guide.partnerCities)).map(toCardListing) : [];
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ area: string }> }): Promise<Metadata> {
@@ -102,9 +121,7 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
   if (!guide) notFound();
   const stays = await loadAreaStays(area);
   const partnerStays = await loadPartnerStays(area);
-  const cityTotals = await getRayPropCityTotals(guide.partnerCities);
-  const partnerTotal = guide.partnerCities.reduce((sum, city) => sum + (cityTotals[city.toLowerCase()] || 0), 0);
-  const listingTotal = stays.length + Math.max(partnerTotal, partnerStays.length);
+  const listingTotal = stays.length + partnerStays.length;
   const nearby = guide.nearby.map(getLagosAreaGuide).filter((g): g is LagosAreaGuide => Boolean(g));
   const searchHref = `/stays?area=${encodeURIComponent(guide.searchArea)}`;
 
@@ -132,10 +149,7 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
               <Link className="hm-link" href={searchHref}>Search {guide.name} with dates</Link>
             </div>
             {stays.length > 0 || partnerStays.length > 0 ? (
-              <div className="hp-stays">
-                {stays.map(stay => <PinPropertyCard key={stay.id} stay={stay} />)}
-                {partnerStays.map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `listing-${index}`} stay={stay} areaFilter={guide.searchArea} />)}
-              </div>
+              <AreaStayList stays={stays} partnerStays={partnerStays} areaFilter={guide.searchArea} />
             ) : (
               <div className="hp-empty">
                 <p className="hp-empty-title">No stays in {guide.name} are available in the current catalogue yet.</p>
