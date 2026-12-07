@@ -30,6 +30,7 @@ describe('homepage top: search first, stays straight after', () => {
   it('gives each visitor a different set of partner stays instead of always the same first ones', () => {
     expect(home).toContain("from '@/lib/shuffle'");
     expect(home).toContain('shuffle(rayPropStays)');
+    expect(home).toContain('shuffle(featuredStays)');
   });
 
   it('keeps the search button inside its fields (no hover scale poking past the edges)', () => {

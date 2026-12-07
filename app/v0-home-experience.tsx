@@ -34,7 +34,6 @@ const EASE = [0.2, 0.7, 0.2, 1] as const;
 const HERO_HEADLINE = 'Find your place to belong.';
 
 export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { featuredStays: { stay: PublicStayRecord }[]; rayPropStays?: RayPropListingSummary[] }) {
-  const featured = featuredStays;
   const today = lagosIsoDateOffset(0);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
@@ -42,10 +41,13 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   const [guests, setGuests] = useState('2');
   const [searchOpen, setSearchOpen] = useState(false);
   // Partner stays come in a bigger pool. Each visitor sees a different eight, so the same ones are not always first.
+  const [featured, setFeatured] = useState(() => featuredStays.slice(0, 16));
   const [rayPicks, setRayPicks] = useState(() => rayPropStays.slice(0, 8));
   // Shuffling needs the browser (random), so it runs after the first paint to keep server and browser output identical.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setRayPicks(shuffle(rayPropStays).slice(0, 8)); }, [rayPropStays]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setFeatured(shuffle(featuredStays).slice(0, 16)); }, [featuredStays]);
   const shortDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const pillDates = checkIn && checkOut ? `${shortDate(checkIn)} – ${shortDate(checkOut)}` : 'Add dates';
   const searchForm = (variant: 'inline' | 'sheet') => (

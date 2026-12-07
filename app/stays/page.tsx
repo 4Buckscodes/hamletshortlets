@@ -60,8 +60,11 @@ export default async function StaysCataloguePage({
     if (error) {
       queryError = true;
     } else {
-      approvedStays = prioritiseIkateProperties(
-        (data ?? []).map(row => toPublicStayRecord(row as Record<string, unknown>)),
+      // New random order on every visit, so the same HAMLET stays are not always first.
+      approvedStays = shuffle(
+        prioritiseIkateProperties(
+          (data ?? []).map(row => toPublicStayRecord(row as Record<string, unknown>)),
+        ),
       );
     }
 
