@@ -29,10 +29,12 @@ describe('sub-area chips', () => {
     expect(buildSubareaChips(names)).toHaveLength(8);
   });
 
-  it('puts Lekki Phase 1 under Lekki', () => {
+  it('puts Lekki Phase 1 and 2 under Lekki', () => {
     expect(canonicalSubarea('Lekki Phase 1')).toBe('Lekki');
     expect(subareaKey('lekki phase1')).toBe('lekki');
-    expect(canonicalSubarea('Lekki Phase 2')).toBe('Lekki Phase 2');
+    expect(canonicalSubarea('Lekki Phase 2')).toBe('Lekki');
+    expect(subareaKey('Lekki phase 2')).toBe('lekki');
+    expect(canonicalSubarea('Lekki Phase 3')).toBe('Lekki Phase 3');
   });
 
   it('puts Magodo Phase 2 under Magodo', () => {
