@@ -1,11 +1,14 @@
 'use client';
 
-import { stayPath } from '@/lib/stayRoutes';
+import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  BedDouble,
+  Bath,
+  Users,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
@@ -18,7 +21,6 @@ import {
 import {
   ISLAND_AND_LEKKI_AREAS,
   MAINLAND_AREAS,
-  isMainlandArea,
 } from '@/lib/areas';
 import {
   ACCOMMODATION_TYPE_OPTIONS,
@@ -28,7 +30,6 @@ import {
   DISCOVERY_SORT_OPTIONS,
   buildDiscoverySearchParams,
   filterAndSortApprovedStays,
-  formatAccommodationLabel,
   getActiveFilterBadges,
   validatePriceRange,
   validateStayDates,
@@ -43,7 +44,10 @@ import {
   FocusedDrawer,
   StepperCounter,
 } from '@/components/forms/ProgressiveFormPrimitives';
-import { Button, Card, Chip, ChipRow, SectionHeader, StayCard, StayGrid } from '@/components/ui';
+import { Button, Card, Chip, ChipRow, SectionHeader, StayGrid } from '@/components/ui';
+import SearchCard from '@/components/pinui/SearchCard';
+import DateRangeField from '@/components/pinui/DateRangeField';
+import ClothSelect from '@/components/pinui/ClothSelect';
 import { GuestInterestPanel } from './GuestInterestPanel';
 import { StayNightlyPrice } from './SiteShell';
 
@@ -444,36 +448,14 @@ export function DiscoveryMarketplace({
             </span>
           </button>
           <div className="hm-search hm-strip-search">
-            <label className="hm-search-field">
+            <div className="hm-search-field hm-pin-search-field">
               <span>Destination</span>
-              <select value={filters.area} onChange={e => updateFilters({ area: e.target.value, side: 'all' })} aria-label="Destination">
-                <AreaOptions />
-              </select>
-            </label>
-            <label className="hm-search-field">
-              <span>Check in</span>
-              <span className="hm-date-wrap" data-empty={filters.checkIn ? 'false' : 'true'}>
-                <input type="date" min={todayIso} value={filters.checkIn} onChange={e => updateFilters({ checkIn: e.target.value })} aria-label="Check-in date" />
-                <span className="hm-date-ph" aria-hidden="true">Add date</span>
-              </span>
-            </label>
-            <label className="hm-search-field">
-              <span>Check out</span>
-              <span className="hm-date-wrap" data-empty={filters.checkOut ? 'false' : 'true'}>
-                <input type="date" min={filters.checkIn || todayIso} value={filters.checkOut} onChange={e => updateFilters({ checkOut: e.target.value })} aria-label="Check-out date" />
-                <span className="hm-date-ph" aria-hidden="true">Add date</span>
-              </span>
-            </label>
-            <label className="hm-search-field">
-              <span>Guests</span>
-              <select value={String(filters.guests || 1)} onChange={e => updateFilters({ guests: Number(e.target.value) || 1 })} aria-label="Guests">
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20].map(count => (
-                  <option key={count} value={count}>
-                    {count} {count === 1 ? 'guest' : 'guests'}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <SearchCard theme="light" corner={16} rows={4} value={filters.area} onChange={area => updateFilters({ area, side: 'all' })} suggestions={DISCOVERY_NEIGHBOURHOODS.map(item => item.name)} placeholder="Search Lagos areas" />
+            </div>
+            <div className="hm-search-dates-guests">
+              <div className="hm-search-range"><DateRangeField start={filters.checkIn} end={filters.checkOut} minDate={todayIso} onChange={(checkIn,checkOut) => updateFilters({ checkIn, checkOut })} /></div>
+              <div className="hm-search-field"><span className="hm-field-label">Guests</span><ClothSelect value={filters.guests || 1} onChange={value => updateFilters({ guests: Number(value) || 1 })} options={[1,2,3,4,5,6,7,8,9,10,12,15,20]} /></div>
+            </div>
             <a
               href="#places-worth-staying-in"
               className="hm-btn hm-btn-primary"
@@ -880,32 +862,49 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
   const guestNightlyNgn = providerBaseNightlyNgn !== null
     ? Math.round(providerBaseNightlyNgn * (1 + HAMLET_DOMESTIC_MARKUP_RATE))
     : null;
-  const location = [stay.neighborhood, stay.city, stay.state].filter(Boolean).join(', ');
+  const location = (stay.neighborhood || stay.city || 'Lagos').trim();
   const listingId = stay.id || stay.unique_listing_id || '';
   const detailParams = new URLSearchParams();
   if (areaFilter) detailParams.set('area', areaFilter);
   if (bedroomFilter > 0) detailParams.set('bedrooms', String(bedroomFilter));
   if (stay.state) detailParams.set('state', stay.state);
   if (stay.city) detailParams.set('city', stay.city);
-  // Dates and guests chosen in the filters carry over to the stay page, like for HAMLET's own stays.
-  new URLSearchParams(tripParams.replace(/^\?/, '')).forEach((value, key) => detailParams.set(key, value));
+  new URLSearchParams(tripParams.replace(/^\\?/, '')).forEach((value, key) => detailParams.set(key, value));
   const detailHref = listingId
     ? `/stays/${encodeURIComponent(listingId)}${detailParams.size ? `?${detailParams.toString()}` : ''}`
     : '/stays';
 
+
+  const facts = [
+    typeof stay.bedrooms === 'number' && stay.bedrooms > 0 ? { label: `Bed: ${stay.bedrooms}`, icon: BedDouble } : null,
+    typeof stay.bathrooms === 'number' && stay.bathrooms > 0 ? { label: `Baths: ${stay.bathrooms}`, icon: Bath } : null,
+    typeof stay.max_guests === 'number' && stay.max_guests > 0 ? { label: `Guests: ${stay.max_guests}`, icon: Users } : null,
+  ].filter((item): item is {label:string;icon:typeof BedDouble} => item !== null);
+
   return (
-    <StayCard
-      href={detailHref}
-      imageSrc={image}
-      imageAlt={`${stay.title || 'Shortlet apartment'} in ${location || 'Nigeria'}`}
-      tag={location || 'Available stay'}
-      title={stay.title || 'Shortlet apartment'}
-      meta={[`${stay.bedrooms ?? '—'} bedrooms`, `${stay.bathrooms ?? '—'} bathrooms`, typeof stay.max_guests === 'number' ? `up to ${stay.max_guests} guests` : null].filter(Boolean).join(' · ')}
-      price={guestNightlyNgn !== null
-        ? <StayNightlyPrice guestNightlyNgn={guestNightlyNgn} withFeesNote />
-        : 'Price on request'}
-      priceSuffix=""
-    />
+    <article className="pin-property-card">
+      <Link href={detailHref} className="pin-property-card-link" aria-label={`View ${stay.title || 'shortlet apartment'} in ${location || 'Nigeria'}`}>
+        <div className="pin-property-media">
+          {image ? (
+            <img className="pin-property-cover" src={image} alt={`${stay.title || 'Shortlet apartment'} in ${location || 'Nigeria'}`} loading="lazy" decoding="async" />
+          ) : (
+            <span className="pin-property-empty">Property photo coming soon</span>
+          )}
+          <span className="pin-property-status">HAMLET stay</span>
+          <div className="pin-property-overlay">
+            <div className="pin-property-title-price">
+              <h3>{stay.title || 'Shortlet apartment'}</h3>
+              <span className="pin-property-price">{guestNightlyNgn !== null ? <StayNightlyPrice guestNightlyNgn={guestNightlyNgn} /> : 'Price on request'}</span>
+            </div>
+            <p className="pin-property-address">{location || 'Lagos'}</p>
+            <div className="pin-property-divider" />
+            <div className="pin-property-facts">
+              {facts.map(({label,icon:Icon}) => <span key={label}><Icon size={15} strokeWidth={1.7}/>{label}</span>)}
+            </div>
+          </div>
+        </div>
+      </Link>
+    </article>
   );
 }
 
@@ -937,28 +936,6 @@ function AreaOptions() {
 }
 
 /** One stay in the results grid, built on the kit StayCard with the listing's real photo, trust badge and all-in price. */
-function StayResultCard({ stay, querySuffix, index }: { stay: PublicStayRecord; querySuffix: string; index: number }) {
-  const images = useMemo(() => (stay.image_urls ?? []).map(url => url.trim()).filter(Boolean), [stay.image_urls]);
-  const [failed, setFailed] = useState(0);
-  const photo = images[failed] ?? '';
-  const area = (stay.area || '').trim();
-  const corridor = area ? (isMainlandArea(area) ? 'Mainland' : 'Island') : null;
-  const locationText = area || 'Location pending';
-  const capacity = typeof stay.capacity === 'number' && stay.capacity > 0 ? ` · up to ${stay.capacity} ${stay.capacity === 1 ? 'guest' : 'guests'}` : '';
-
-  return (
-    <StayCard
-      href={`${stayPath(stay)}${querySuffix}`}
-      imageSrc={photo}
-      imageAlt={`${stay.title} in ${locationText}`}
-      onImageError={() => setFailed(count => count + 1)}
-      tag={area || corridor || 'Lagos'}
-      title={stay.title}
-      meta={`${formatAccommodationLabel(stay.property_type, stay.bedrooms)}${capacity}`}
-      price={<StayNightlyPrice guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)} withFeesNote />}
-      priceSuffix=""
-      revealIndex={index}
-      priority={index === 0}
-    />
-  );
+function StayResultCard({ stay, querySuffix }: { stay: PublicStayRecord; querySuffix: string; index: number }) {
+  return <PinPropertyCard stay={stay} querySuffix={querySuffix} />;
 }

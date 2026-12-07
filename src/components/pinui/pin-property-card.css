@@ -1,0 +1,170 @@
+/* HAMLET single-image property card — consistent on homepage and stay discovery. */
+.pin-property-card {
+  min-width: 0;
+  height: 100%;
+}
+.pin-property-card-link {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+.pin-property-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 18px;
+  background: #e9e6df;
+  color: #fff;
+}
+.pin-property-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform .55s cubic-bezier(.2,.72,.25,1);
+}
+.pin-property-card-link:hover .pin-property-cover { transform: scale(1.025); }
+.pin-property-empty {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: #687080;
+  background: #e9e6df;
+}
+.pin-property-status {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  left: 16px;
+  padding: 7px 11px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 999px;
+  background: rgba(24,36,36,.62);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 600;
+  backdrop-filter: blur(9px);
+}
+.pin-property-overlay {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 82px 20px 20px;
+  background: linear-gradient(180deg, transparent 0%, rgba(8,19,13,.12) 13%, rgba(8,19,13,.88) 100%);
+}
+.pin-property-title-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.pin-property-title-price h3 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: #fff;
+  font-family: inherit;
+  font-size: clamp(17px,1.45vw,21px);
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pin-property-price {
+  flex: 0 0 auto;
+  min-width: max-content;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.pin-property-price .hm-money { color: #fff !important; font-size: inherit !important; }
+.pin-property-price > span > span,
+.pin-property-price .hm-naira-ref { color: rgba(255,255,255,.78) !important; font-size: 10px !important; font-weight: 500; }
+.pin-property-address {
+  margin: 7px 0 0;
+  overflow: hidden;
+  color: rgba(255,255,255,.78);
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pin-property-divider {
+  height: 1px;
+  margin: 16px 0 13px;
+  background: rgba(255,255,255,.3);
+}
+.pin-property-facts {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  align-items: center;
+  gap: 8px;
+  color: rgba(255,255,255,.82);
+  font-size: 12px;
+  line-height: 1.25;
+}
+.pin-property-facts span {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.pin-property-facts span+span { border-left: 1px solid rgba(255,255,255,.28); }
+.pin-property-facts svg { flex: 0 0 auto; }
+.pin-property-card-link:focus-visible {
+  outline: 3px solid #b99a59;
+  outline-offset: 4px;
+  border-radius: 18px;
+}
+.hp-stays {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  align-items: stretch;
+  gap: 28px 22px;
+}
+.hm-stay-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 30px 22px;
+}
+/* Four columns on wide screens. Declared after the base rules so it wins, before the tablet and phone rules. */
+@media(min-width:1440px) {
+  .hp-stays,.hm-stay-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 30px 24px; }
+}
+@media(max-width:1024px) {
+  .hp-stays,.hm-stay-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 16px; }
+}
+@media(max-width:640px) {
+  .hp-stays,.hm-stay-grid {
+    grid-template-columns: minmax(0,1fr);
+    gap: 22px;
+  }
+  .pin-property-media { border-radius: 16px; aspect-ratio: 3 / 4; }
+  .pin-property-status { top: 13px; left: 13px; font-size: 10px; }
+  .pin-property-overlay { padding: 74px 15px 15px; }
+  .pin-property-title-price h3 { font-size: 18px; }
+  .pin-property-price { font-size: 17px; }
+  .pin-property-address { margin-top: 6px; font-size: 12px; }
+  .pin-property-divider { margin: 13px 0 11px; }
+  .pin-property-facts { gap: 5px; font-size: 11px; }
+  .pin-property-facts span { gap: 4px; }
+  .pin-property-facts svg { width: 13px; height: 13px; }
+}
+@media(prefers-reduced-motion:reduce) { .pin-property-cover { transition: none; } }

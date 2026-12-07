@@ -2,16 +2,27 @@
 
 import { useState, type InputHTMLAttributes } from 'react';
 
-/** Native date input that shows "Add date" (like the design) instead of the browser's mm/dd/yyyy while empty. */
-export function DateInput({ placeholder = 'Add date', defaultValue, onChange, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
-  const [empty, setEmpty] = useState(!defaultValue);
+/**
+ * HAMLET-styled native date control.
+ * Supports controlled and uncontrolled use so desktop search and the mobile drawer
+ * always reflect the same selected dates while preserving native date-picker behaviour.
+ */
+export function DateInput({
+  placeholder = 'Add date',
+  defaultValue,
+  value,
+  onChange,
+  ...rest
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  const [internalValue, setInternalValue] = useState(defaultValue ?? '');
+  const currentValue = value !== undefined ? value : internalValue;
   return (
-    <span className="hm-date-wrap" data-empty={empty ? 'true' : 'false'}>
+    <span className="hm-date-wrap" data-empty={currentValue ? 'false' : 'true'}>
       <input
         type="date"
-        defaultValue={defaultValue}
+        value={currentValue}
         onChange={event => {
-          setEmpty(!event.target.value);
+          if (value === undefined) setInternalValue(event.target.value);
           onChange?.(event);
         }}
         {...rest}

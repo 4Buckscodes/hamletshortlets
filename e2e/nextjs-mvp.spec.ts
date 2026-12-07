@@ -367,3 +367,57 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
     }
   });
 });
+
+
+test('completes the destination, date and guest search journey on mobile and desktop', async ({ browser }) => {
+  for (const width of [390, 1440]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+      locale: 'en-NG',
+      timezoneId: 'Africa/Lagos',
+    });
+    const page = await context.newPage();
+    await page.goto('/');
+
+    if (width < 761) {
+      const region = page.getByRole('region', { name: 'Search for a stay' });
+      await region.getByRole('button', { name: /Search Lagos stays/i }).click();
+      await expect(page.getByRole('dialog', { name: 'Find a stay' })).toBeVisible();
+    }
+
+    const form = page.getByRole('search', { name: /Search Lagos shortlets/i });
+    await expect(form).toBeVisible();
+    const area = form.getByLabel('Enter a Lagos area');
+    await area.fill('Yaba');
+    await form.getByRole('option', { name: /Yaba/i }).click();
+
+    // One date-range control: pick check-in, then check-out. The calendar opens in a dialog on the page.
+    const todayDay = await page.evaluate(() => new Date().getDate());
+    const checkInDay = 20;
+    await form.locator('.hamlet-date-range__trigger').click();
+    const calendar = page.getByRole('dialog', { name: 'Choose check-in and check-out dates' });
+    await expect(calendar).toBeVisible();
+    await expect(calendar.getByText('Choose your check-in date')).toBeVisible();
+    // After the 20th the 20th is in the past, so use next month (check-in and check-out stay in it).
+    if (todayDay >= checkInDay) await calendar.getByRole('button', { name: 'Next month' }).click();
+    await calendar.getByRole('button', { name: String(checkInDay), exact: true }).click();
+    await expect(calendar.getByText('Now choose your check-out date')).toBeVisible();
+    await calendar.getByRole('button', { name: '22', exact: true }).click();
+    // Choosing the check-out date closes the calendar and shows both dates on the control.
+    await expect(calendar).toBeHidden();
+    await expect(form.locator('.hamlet-date-range__trigger')).toContainText(/20 .* 2026|20 .* 2027/);
+    await expect(form.locator('.hamlet-date-range__trigger')).toContainText(/22 .* 20\d\d/);
+
+    await form.locator('.cloth-select__trigger').click();
+    await form.getByRole('option', { name: '3 guests' }).click();
+    await form.getByRole('button', { name: /Find my stay/i }).click();
+
+    await expect(page).toHaveURL(/\/stays\?/);
+    const url = new URL(page.url());
+    expect(url.searchParams.get('area')).toBe('Yaba');
+    expect(url.searchParams.get('checkIn')).toBeTruthy();
+    expect(url.searchParams.get('checkOut')).toBeTruthy();
+    expect(url.searchParams.get('guests')).toBe('3');
+    await context.close();
+  }
+});
