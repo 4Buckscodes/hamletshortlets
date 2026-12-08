@@ -15,7 +15,7 @@ const SHARE_ARTWORK_TRACED_ASSETS = [
 
 // Script policy. Scripts may only come from our own origin (plus Next's inline bootstrap, which a static, CDN-cached
 // site cannot nonce without turning every page dynamic). Other origins are limited to what the site really uses:
-// Supabase (data, storage, functions), YouTube and Vimeo players, and https images (partner photos).
+// Supabase (data, storage, functions), YouTube, Vimeo and Instagram players, and https images (partner photos).
 const SUPABASE_ORIGINS = 'https://*.supabase.co';
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
@@ -25,7 +25,7 @@ const CONTENT_SECURITY_POLICY = [
   "font-src 'self' data:",
   `connect-src 'self' ${SUPABASE_ORIGINS} wss://*.supabase.co`,
   `media-src 'self' blob: ${SUPABASE_ORIGINS}`,
-  'frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com',
+  'frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.instagram.com',
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "frame-ancestors 'none'",
