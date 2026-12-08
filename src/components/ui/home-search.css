@@ -67,3 +67,30 @@ body .hp-search { --hp-pill-shadow: 0 22px 50px -26px rgba(20,35,26,.45), 0 2px 
   body .hm-strip-summary-icon { width: 50px; height: 50px; box-shadow: 0 10px 20px -12px rgba(14,31,59,.7); }
 }
 @media (prefers-reduced-transparency: reduce) { body .hm-search.hm-strip-search, body .hm-strip-summary { background: var(--hm-surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ---- Slimmer search bar, same on the homepage and the stays page ----
+   No small titles above the fields (the placeholder and the Check-in / Check-out words already say it),
+   one control height across all three segments, less padding. Phones keep their own pill and sheet. */
+@media (min-width: 761px) {
+  body .hp-search-form-inline .hp-field > span:not(.psearch__bar),
+  body .hp-search-form-inline .hamlet-date-range__label,
+  body .hm-strip-search .hm-search-field > span:not(.psearch__bar),
+  body .hm-strip-search .hamlet-date-range__label,
+  body .hm-strip-search .hm-field-label {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  body .hp-search-form-inline, body .hm-search.hm-strip-search { padding: 6px; }
+  body .hp-search-form-inline .hp-field-wide, body .hm-strip-search .hm-pin-search-field { display: flex; align-items: center; min-height: 52px; padding: 0 18px; }
+  body .hp-search-form-inline .hp-field-wide > *:not(input), body .hm-strip-search .hm-pin-search-field > *:not(input) { flex: 1 1 auto; min-width: 0; }
+  body .hp-search-form-inline .hp-search-dates-guests, body .hm-strip-search .hm-search-dates-guests { padding-block: 0; align-items: stretch; }
+  body .hp-search-form-inline .hp-search-dates-guests > .hp-field, body .hm-strip-search .hm-search-dates-guests > .hm-search-field { display: flex; align-items: center; min-height: 52px; padding: 0 12px; }
+  body .hp-search-form-inline .hp-search-range, body .hm-strip-search .hm-search-range { display: flex; align-items: center; min-height: 52px; }
+  body .hp-search-form-inline .hamlet-date-range, body .hm-strip-search .hamlet-date-range, body .hp-search-form-inline .cloth-select, body .hm-strip-search .cloth-select { width: 100%; }
+  body .hp-search-form-inline .psearch__bar, body .hm-strip-search .psearch__bar { min-height: 48px; }
+  body .hp-search-form-inline .hamlet-date-range__trigger, body .hm-strip-search .hamlet-date-range__trigger,
+  body .hp-search-form-inline .cloth-select__trigger, body .hm-strip-search .cloth-select__trigger { min-height: 48px; padding-block: 0; }
+  body .hp-search-form-inline .hp-search-submit, body .hm-strip-search > .hm-btn { min-height: 48px; margin: 0 2px 0 10px; padding-inline: 24px; gap: 8px; font-size: 15px; }
+}
+@media (min-width: 761px) and (max-width: 1024px) {
+  body .hp-search-form-inline .hp-search-submit, body .hm-strip-search > .hm-btn { margin: 6px 2px 0 10px; }
+}
