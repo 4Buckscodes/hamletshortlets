@@ -106,7 +106,8 @@ describe('Next.js App Router MVP — Redirect Safety, Live Schema Safety & Progr
     const bookingRoute = readRepoFile('app/api/booking-requests/route.ts');
     const shareCardRoute = readRepoFile('app/api/partner/share/card/route.ts');
     const partnerMarketing = readRepoFile('app/partners/marketing/page.tsx');
-    const artwork = readRepoFile('src/lib/share-artwork.tsx');
+    // The flyer layout (used by the server render and the browser preview) owns the price rule.
+    const artwork = readRepoFile('src/lib/share-card-layout.tsx');
 
     expect(bookingRoute).toContain(".from('public_properties')");
     expect(bookingRoute).not.toContain(".from('properties')");

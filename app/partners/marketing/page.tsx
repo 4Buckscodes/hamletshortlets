@@ -25,6 +25,7 @@ import {
   buildWhatsAppClickToChatUrl,
   buildWhatsAppPropertyShareMessage,
   MARKETING_CARD_FORMATS,
+  resolvePartnerDisplayName,
   MARKETING_CARD_THEMES,
   type MarketingCardFormat,
   type MarketingCardTheme,
@@ -34,6 +35,7 @@ import {
   type QrVariant,
 } from '@/lib/share-engine';
 import { PartnerShareActions } from '@/components/share/PartnerShareActions';
+import { LiveFlyerPreview } from '@/components/share/LiveFlyerPreview';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { FIELD_INPUT_CLASS, FormField } from '@/components/forms/ProgressiveFormPrimitives';
 import { PartnerNav } from '../partner-nav';
@@ -50,6 +52,7 @@ interface ShareablePropertyRow {
   amenities: string[] | null;
   image_urls: string[] | null;
   trust_label: string | null;
+  verification?: Record<string, string> | null;
   allow_partner_sharing: boolean;
   share_token: string | null;
   deal_terms: PartnerDealTerms | null;
@@ -79,7 +82,8 @@ function PartnerMarketingContent() {
   const [cardType, setCardType] = useState<MarketingCardType>('guest');
   const [format, setFormat] = useState<MarketingCardFormat>('portrait');
   const [theme, setTheme] = useState<MarketingCardTheme>('midnight');
-  const [identityMode, setIdentityMode] = useState<PartnerIdentityDisplay>('name');
+  const [identityMode, setIdentityMode] = useState<PartnerIdentityDisplay>('company');
+  const [partnerNames, setPartnerNames] = useState<{ fullName: string; company: string }>({ fullName: '', company: '' });
   const [imageIndex, setImageIndex] = useState(0);
   const [showAmenities, setShowAmenities] = useState(true);
   const [showCapacity, setShowCapacity] = useState(true);
@@ -126,10 +130,11 @@ function PartnerMarketingContent() {
     setAccessToken(session.access_token);
 
     const [{ data: profile }, { data: membership }] = await Promise.all([
-      db.from('profiles').select('role,account_status').eq('id', session.user.id).maybeSingle(),
+      db.from('profiles').select('role,account_status,full_name,company').eq('id', session.user.id).maybeSingle(),
       db.from('partner_network_memberships').select('status').eq('user_id', session.user.id).maybeSingle(),
     ]);
 
+    setPartnerNames({ fullName: String(profile?.full_name || ''), company: String(profile?.company || '') });
     const profileRole = String(profile?.role || 'guest');
     const userRole = profileRole === 'admin' ? 'admin' :
       (profileRole === 'partner' || membership?.status === 'active') && profile?.account_status !== 'suspended' ? 'partner' : 'guest';
@@ -191,6 +196,51 @@ function PartnerMarketingContent() {
     [stays, selectedPropertyId],
   );
 
+  // The anonymous network label only exists for partner briefs; guest flyers fall back to the business name.
+  const effectiveIdentity: PartnerIdentityDisplay =
+    cardType === 'guest' && identityMode === 'network' ? 'company' : identityMode;
+
+  // Everything the on-screen flyer needs, so it redraws instantly when an option changes.
+  const flyerLayout = useMemo(
+    () =>
+      selectedStay
+        ? {
+            stay: {
+              id: selectedStay.id,
+              title: selectedStay.title,
+              area: selectedStay.area,
+              property_type: selectedStay.property_type,
+              bedrooms: selectedStay.bedrooms,
+              bathrooms: selectedStay.bathrooms,
+              capacity: selectedStay.capacity,
+              guest_nightly_ngn: selectedStay.guest_nightly_ngn,
+              amenities: selectedStay.amenities,
+              image_urls: selectedStay.image_urls,
+              status: 'approved',
+              verification: selectedStay.verification ?? null,
+            },
+            cardType,
+            format,
+            theme,
+            showAmenities,
+            showCapacity,
+            partnerDisplayName: resolvePartnerDisplayName({
+              cardType,
+              identity: effectiveIdentity,
+              company: partnerNames.company,
+              fullName: partnerNames.fullName,
+            }),
+            dealTerms: cardType === 'partner' ? selectedStay.deal_terms : null,
+          }
+        : null,
+    [selectedStay, cardType, format, theme, showAmenities, showCapacity, effectiveIdentity, partnerNames],
+  );
+  const flyerPhotoUrl = selectedStay?.image_urls?.[imageIndex] ?? selectedStay?.image_urls?.[0] ?? null;
+  const flyerQrTarget =
+    selectedStay && includeQr
+      ? buildPartnerPropertyTrackingUrl(selectedStay.id, selectedStay.share_token || '')
+      : null;
+
   const availableAreas = useMemo(() => {
     const set = new Set<string>();
     for (const s of stays) {
@@ -230,7 +280,7 @@ function PartnerMarketingContent() {
         cardType,
         format,
         theme,
-        identity: identityMode,
+        identity: effectiveIdentity,
         imageIndex: String(imageIndex),
         showAmenities: showAmenities ? '1' : '0',
         showCapacity: showCapacity ? '1' : '0',
@@ -246,7 +296,7 @@ function PartnerMarketingContent() {
       cardType,
       format,
       theme,
-      identityMode,
+      effectiveIdentity,
       imageIndex,
       showAmenities,
       showCapacity,
@@ -256,6 +306,8 @@ function PartnerMarketingContent() {
 
   // Render live preview whenever studio configuration changes
   useEffect(() => {
+    // Flyers preview instantly in the browser; only the QR images still come from the server.
+    if (studioTab !== 'qr') return;
     const endpoint = buildArtworkEndpoint(false);
     if (!endpoint || !accessToken) return;
 
@@ -276,7 +328,7 @@ function PartnerMarketingContent() {
         if (controller.signal.aborted) return;
 
         const headers: Record<string, string> = {};
-        if (studioTab === 'card' || qrTracked) {
+        if (qrTracked) {
           headers.Authorization = `Bearer ${token}`;
         }
 
@@ -785,28 +837,31 @@ function PartnerMarketingContent() {
                           </label>
                         </div>
 
-                        {cardType === 'partner' && (
-                          <FormField label="Co-branded partner identity">
-                            {fieldProps => (
-                              <select
-                                {...fieldProps}
-                                value={identityMode}
-                                onChange={e =>
-                                  setIdentityMode(
-                                    e.target.value as PartnerIdentityDisplay,
-                                  )
-                                }
-                                className={FIELD_INPUT_CLASS}
-                              >
-                                <option value="name">My full name</option>
-                                <option value="company">My company name</option>
-                                <option value="network">
-                                  HAMLET Partner Network (anonymous)
-                                </option>
-                              </select>
-                            )}
-                          </FormField>
-                        )}
+                        <FormField label="Name on the flyer (shown as “by …”)">
+                          {fieldProps => (
+                            <select
+                              {...fieldProps}
+                              value={effectiveIdentity}
+                              onChange={e =>
+                                setIdentityMode(e.target.value as PartnerIdentityDisplay)
+                              }
+                              className={FIELD_INPUT_CLASS}
+                            >
+                              <option value="company">
+                                {partnerNames.company
+                                  ? `My business: ${partnerNames.company}`
+                                  : 'My business name (add one in Profile)'}
+                              </option>
+                              <option value="name">
+                                {partnerNames.fullName ? `My name: ${partnerNames.fullName}` : 'My name'}
+                              </option>
+                              {cardType === 'partner' && (
+                                <option value="network">HAMLET Partner Network (anonymous)</option>
+                              )}
+                              <option value="none">Don&apos;t show a name</option>
+                            </select>
+                          )}
+                        </FormField>
                       </div>
                     </>
                   ) : (
@@ -937,9 +992,9 @@ function PartnerMarketingContent() {
                 <div className="rounded-3xl border border-ink-100 bg-paper p-4 sm:p-6 lg:col-span-6">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <span className="text-xs font-extrabold text-ink-600">
-                      Live export preview
+                      {studioTab === 'card' ? 'Live preview · updates instantly' : 'Live export preview'}
                     </span>
-                    {previewLoading && (
+                    {previewLoading && studioTab === 'qr' && (
                       <span className="text-xs font-semibold text-brass-700">
                         Rendering…
                       </span>
@@ -947,7 +1002,17 @@ function PartnerMarketingContent() {
                   </div>
 
                   <div className="flex min-h-[280px] items-center justify-center overflow-hidden rounded-2xl border border-ink-200/80 bg-ink-950/5 p-3">
-                    {previewUrl ? (
+                    {studioTab === 'card' ? (
+                      flyerLayout ? (
+                        <LiveFlyerPreview
+                          layout={flyerLayout}
+                          photoUrl={flyerPhotoUrl}
+                          qrTargetUrl={flyerQrTarget}
+                        />
+                      ) : (
+                        <p className="m-0 text-xs text-ink-500">Select a stay to preview artwork.</p>
+                      )
+                    ) : previewUrl ? (
                       <img
                         src={previewUrl}
                         alt={
