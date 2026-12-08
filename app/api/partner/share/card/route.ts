@@ -96,6 +96,8 @@ export async function GET(request: Request) {
     const showCapacity = searchParams.get('showCapacity') !== '0';
     const includeQr = searchParams.get('includeQr') !== '0';
     const download = searchParams.get('download') === '1';
+    // warm=1: build the flyer ahead of time so the next download is quick; nothing is sent back or recorded.
+    const warm = searchParams.get('warm') === '1' && !download;
 
     const [profileRes, membershipRes, stayRes, linkRes] = await Promise.all([
       db
@@ -206,6 +208,7 @@ export async function GET(request: Request) {
         dealTerms: cardType === 'partner' ? linkPayload.deal_terms : null,
       }));
     writeRenderCache(cacheKey, png);
+    if (warm) return new NextResponse(null, { status: 204, headers: { 'Cache-Control': 'private, no-store' } });
 
     const slug = propertyId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'stay';
     const filename = `hamlet-${cardType}-${format}-${theme}-${slug}.png`;

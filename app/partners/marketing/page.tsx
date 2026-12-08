@@ -7,11 +7,8 @@ import {
   Check,
   Copy,
   Download,
-  Image as ImageIcon,
   MessageCircle,
-  QrCode,
   Search,
-  Sparkles,
 } from 'lucide-react';
 import { formatAccommodationLabel, getValidPublicGuestNightlyNgn } from '@/lib/discovery';
 import {
@@ -24,9 +21,7 @@ import {
   buildPropertyCanonicalShareUrl,
   buildWhatsAppClickToChatUrl,
   buildWhatsAppPropertyShareMessage,
-  MARKETING_CARD_FORMATS,
   resolvePartnerDisplayName,
-  MARKETING_CARD_THEMES,
   type MarketingCardFormat,
   type MarketingCardTheme,
   type MarketingCardType,
@@ -35,7 +30,7 @@ import {
   type QrVariant,
 } from '@/lib/share-engine';
 import { PartnerShareActions } from '@/components/share/PartnerShareActions';
-import { LiveFlyerPreview } from '@/components/share/LiveFlyerPreview';
+import { ShareStudio } from '@/components/share/ShareStudio';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { FIELD_INPUT_CLASS, FormField } from '@/components/forms/ProgressiveFormPrimitives';
 import { PartnerNav } from '../partner-nav';
@@ -99,6 +94,7 @@ function PartnerMarketingContent() {
   const [previewError, setPreviewError] = useState('');
   const [previewRetryCount, setPreviewRetryCount] = useState(0);
   const [downloading, setDownloading] = useState(false);
+  const [sending, setSending] = useState(false);
   const [copiedQrLink, setCopiedQrLink] = useState(false);
 
   useEffect(() => {
@@ -370,53 +366,74 @@ function PartnerMarketingContent() {
     };
   }, [buildArtworkEndpoint, accessToken, db, studioTab, qrTracked, previewRetryCount]);
 
-  async function handleDownloadAsset() {
+  /** Fetches the finished PNG from the server (this also records the share action). */
+  async function fetchArtworkBlob(): Promise<{ blob: Blob; filename: string }> {
     const endpoint = buildArtworkEndpoint(true);
-    if (!endpoint || !selectedStay) return;
+    if (!endpoint || !selectedStay) throw new Error('Choose a stay first.');
+    let token = accessToken;
+    if (db) {
+      const { data: sessionRes } = await db.auth.getSession();
+      if (sessionRes.session?.access_token) token = sessionRes.session.access_token;
+    }
+    const headers: Record<string, string> = {};
+    if ((studioTab === 'card' || qrTracked) && token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(endpoint, { headers });
+    if (!res.ok) {
+      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new Error(body.error || 'Could not prepare the image.');
+    }
+    const blob = new Blob([await res.arrayBuffer()], { type: 'image/png' });
+    const slug = selectedStay.id.slice(0, 12);
+    const filename =
+      studioTab === 'qr'
+        ? `hamlet-qr-${qrVariant}-${slug}.png`
+        : `hamlet-${cardType}-${format}-${theme}-${slug}.png`;
+    return { blob, filename };
+  }
 
+  function saveBlobAsFile(blob: Blob, filename: string) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.rel = 'noopener';
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  async function handleDownloadAsset() {
     setDownloading(true);
     setPreviewError('');
     try {
-      let token = accessToken;
-      if (db) {
-        const { data: sessionRes } = await db.auth.getSession();
-        if (sessionRes.session?.access_token) {
-          token = sessionRes.session.access_token;
-        }
-      }
-
-      const headers: Record<string, string> = {};
-      if ((studioTab === 'card' || qrTracked) && token) {
-        headers.Authorization = `Bearer ${token}`;
-      }
-      const res = await fetch(endpoint, { headers });
-      if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(body.error || 'Could not download image.');
-      }
-      const bytes = await res.arrayBuffer();
-      const blob = new Blob([bytes], { type: 'image/png' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.rel = 'noopener';
-      const slug = selectedStay.id.slice(0, 12);
-      a.download =
-        studioTab === 'qr'
-          ? `hamlet-qr-${qrVariant}-${slug}.png`
-          : `hamlet-${cardType}-${format}-${theme}-${slug}.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+      const { blob, filename } = await fetchArtworkBlob();
+      saveBlobAsFile(blob, filename);
     } catch (caught) {
-      setPreviewError(
-        caught instanceof Error ? caught.message : 'Download failed.',
-      );
+      setPreviewError(caught instanceof Error ? caught.message : 'Download failed.');
     } finally {
       setDownloading(false);
     }
   }
+
+  // Warm the server so Download and Send are quick: once the options have stopped changing, ask the
+  // server to build this flyer ahead of time. It sends nothing back and records nothing.
+  useEffect(() => {
+    if (studioTab !== 'card' || !selectedStay || !accessToken) return;
+    const endpoint = buildArtworkEndpoint(false);
+    if (!endpoint) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void fetch(`${endpoint}&warm=1`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        signal: controller.signal,
+      }).catch(() => undefined);
+    }, 1200);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [buildArtworkEndpoint, studioTab, selectedStay, accessToken]);
 
   async function handleCopyQrTargetLink() {
     if (!selectedStay || !db) return;
@@ -493,6 +510,55 @@ function PartnerMarketingContent() {
     }
   }
 
+  /** One tap: send the flyer itself on WhatsApp. Phones share the image with the message; computers save it and open WhatsApp with the message. */
+  async function handleSendFlyer() {
+    if (!selectedStay || !db) return;
+    setSending(true);
+    setPreviewError('');
+    try {
+      await db.rpc('record_partner_share_action', {
+        target_property_id: selectedStay.id,
+        action_type: 'share_initiated',
+        event_metadata: { source: 'marketing_studio', withFlyer: true },
+        client_idempotency_key: null,
+      });
+      const { data, error: rpcErr } = await db.rpc('record_partner_share_action', {
+        target_property_id: selectedStay.id,
+        action_type: 'whatsapp_handoff',
+        event_metadata: { source: 'marketing_studio', withFlyer: true },
+        client_idempotency_key: null,
+      });
+      if (rpcErr || !data) throw new Error(rpcErr?.message || 'Could not create tracking link.');
+      const token = String((data as { share_token?: string }).share_token || '');
+      const origin = typeof window !== 'undefined' ? window.location.origin : 'https://hamlet.rest';
+      const text = buildWhatsAppPropertyShareMessage({
+        title: selectedStay.title,
+        area: selectedStay.area,
+        propertyType: selectedStay.property_type,
+        bedrooms: selectedStay.bedrooms,
+        capacity: selectedStay.capacity,
+        guestNightlyNgn: selectedStay.guest_nightly_ngn,
+        trackingUrl: buildPartnerPropertyTrackingUrl(selectedStay.id, token, origin),
+      });
+      const { blob, filename } = await fetchArtworkBlob();
+      const file = new File([blob], filename, { type: 'image/png' });
+      if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text });
+        return;
+      }
+      saveBlobAsFile(blob, filename);
+      const waUrl = buildWhatsAppClickToChatUrl(text);
+      const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
+      if (!popup) window.location.assign(waUrl);
+    } catch (caught) {
+      // Closing the phone's share sheet is not an error.
+      if (caught instanceof DOMException && caught.name === 'AbortError') return;
+      setPreviewError(caught instanceof Error ? caught.message : 'Could not send the flyer.');
+    } finally {
+      setSending(false);
+    }
+  }
+
   return (
     <div className="hm-page" style={{ display: 'flex', flexDirection: 'column' }}>
       <SiteHeader />
@@ -555,62 +621,72 @@ function PartnerMarketingContent() {
             <section
               id="studio"
               aria-label="Marketing Card Studio and QR Code Generator"
-              className="mt-8 scroll-mt-24 rounded-3xl border border-ink-200 bg-white p-5 shadow-2xs sm:p-7"
+              className="mt-8 scroll-mt-24"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 pb-5">
-                <div className="flex items-center gap-2.5">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink-950 text-brass-400">
-                    <Sparkles className="h-4 w-4 shrink-0" />
-                  </span>
-                  <div>
-                    <h2 className="serif m-0 text-2xl font-medium text-ink-950">
-                      {studioTab === 'card'
-                        ? 'Branded Property Card Studio'
-                        : 'Property QR Code Generator'}
-                    </h2>
-                    <p className="m-0 text-xs text-ink-500">
-                      Accurate HAMLET pricing and tracked attribution baked into every export.
-                    </p>
-                  </div>
-                </div>
-
-                <div
-                  role="tablist"
-                  aria-label="Studio mode"
-                  className="inline-flex rounded-full border border-ink-200 bg-paper p-1"
+              <div
+                role="tablist"
+                aria-label="Studio mode"
+                className="hm-segmented"
+                style={{ maxWidth: 380 }}
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={studioTab === 'card'}
+                  onClick={() => setStudioTab('card')}
                 >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={studioTab === 'card'}
-                    onClick={() => setStudioTab('card')}
-                    className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-bold transition ${
-                      studioTab === 'card'
-                        ? 'bg-ink-950 text-white'
-                        : 'text-ink-700 hover:text-ink-950'
-                    }`}
-                  >
-                    <ImageIcon className="h-3.5 w-3.5 shrink-0" />
-                    <span>Marketing cards</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={studioTab === 'qr'}
-                    onClick={() => setStudioTab('qr')}
-                    className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-bold transition ${
-                      studioTab === 'qr'
-                        ? 'bg-ink-950 text-white'
-                        : 'text-ink-700 hover:text-ink-950'
-                    }`}
-                  >
-                    <QrCode className="h-3.5 w-3.5 shrink-0" />
-                    <span>QR generator</span>
-                  </button>
-                </div>
+                  Flyers
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={studioTab === 'qr'}
+                  onClick={() => setStudioTab('qr')}
+                >
+                  QR codes
+                </button>
               </div>
 
-              <div className="mt-6 grid items-start gap-7 lg:grid-cols-12">
+              {studioTab === 'card' ? (
+                selectedStay && flyerLayout ? (
+                  <ShareStudio
+                    stays={stays}
+                    selected={selectedStay}
+                    onSelectStay={id => {
+                      setSelectedPropertyId(id);
+                      setImageIndex(0);
+                    }}
+                    cardType={cardType}
+                    onCardType={setCardType}
+                    format={format}
+                    onFormat={setFormat}
+                    theme={theme}
+                    onTheme={setTheme}
+                    imageIndex={imageIndex}
+                    onImageIndex={setImageIndex}
+                    showAmenities={showAmenities}
+                    onShowAmenities={setShowAmenities}
+                    showCapacity={showCapacity}
+                    onShowCapacity={setShowCapacity}
+                    includeQr={includeQr}
+                    onIncludeQr={setIncludeQr}
+                    identity={effectiveIdentity}
+                    onIdentity={setIdentityMode}
+                    names={partnerNames}
+                    layout={flyerLayout}
+                    photoUrl={flyerPhotoUrl}
+                    qrTargetUrl={flyerQrTarget}
+                    busy={sending ? 'send' : downloading ? 'download' : null}
+                    message={previewError}
+                    copied={copiedQrLink}
+                    onSend={() => void handleSendFlyer()}
+                    onDownload={() => void handleDownloadAsset()}
+                    onCopy={() => void handleCopyQrTargetLink()}
+                    onLinkOnly={() => void handleStudioWhatsAppShare()}
+                  />
+                ) : null
+              ) : (
+              <div className="mt-6 grid items-start gap-7 rounded-3xl border border-ink-200 bg-white p-5 shadow-2xs sm:p-7 lg:grid-cols-12">
                 {/* Left Controls */}
                 <div className="space-y-5 lg:col-span-6">
                   <FormField label="1. Select approved stay">
@@ -634,239 +710,7 @@ function PartnerMarketingContent() {
                     )}
                   </FormField>
 
-                  {studioTab === 'card' ? (
-                    <>
-                      {/* Card Type */}
-                      <div>
-                        <p className="m-0 mb-2 text-xs font-bold text-ink-900">
-                          2. Card audience
-                        </p>
-                        <div className="grid gap-2.5 sm:grid-cols-2">
-                          <button
-                            type="button"
-                            onClick={() => setCardType('guest')}
-                            className={`cursor-pointer rounded-2xl border p-3.5 text-left transition ${
-                              cardType === 'guest'
-                                ? 'border-ink-950 bg-ink-950 text-white'
-                                : 'border-ink-200 bg-paper/60 text-ink-900 hover:border-ink-500'
-                            }`}
-                          >
-                            <p className="m-0 text-xs font-extrabold">
-                              Guest-facing card
-                            </p>
-                            <p
-                              className={`m-0 mt-1 text-[11px] leading-snug ${
-                                cardType === 'guest'
-                                  ? 'text-white/75'
-                                  : 'text-ink-500'
-                              }`}
-                            >
-                              Clean stay flyer with guest price & tracked booking QR. Zero earnings shown.
-                            </p>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setCardType('partner')}
-                            className={`cursor-pointer rounded-2xl border p-3.5 text-left transition ${
-                              cardType === 'partner'
-                                ? 'border-ink-950 bg-ink-950 text-white'
-                                : 'border-ink-200 bg-paper/60 text-ink-900 hover:border-ink-500'
-                            }`}
-                          >
-                            <p className="m-0 text-xs font-extrabold">
-                              Partner opportunity card
-                            </p>
-                            <p
-                              className={`m-0 mt-1 text-[11px] leading-snug ${
-                                cardType === 'partner'
-                                  ? 'text-white/75'
-                                  : 'text-ink-500'
-                              }`}
-                            >
-                              Includes authorised partner earning opportunity & co-branded attribution.
-                            </p>
-                          </button>
-                        </div>
-
-                        {cardType === 'partner' && selectedStay && (
-                          <p className="m-0 mt-2 rounded-xl border border-brass-300/70 bg-brass-500/10 px-3 py-2 text-[11px] text-ink-800">
-                            {selectedStay.deal_terms?.authorised &&
-                            (selectedStay.deal_terms.estimated_per_night_ngn ?? 0) > 0 ? (
-                              <>
-                                <strong>Authorised opportunity:</strong> Est.{' '}
-                                {formatNaira(
-                                  selectedStay.deal_terms.estimated_per_night_ngn ?? 0,
-                                )}
-                                /night ({selectedStay.deal_terms.basis_label || 'completed stays'}).
-                              </>
-                            ) : (
-                              <>
-                                <strong>Note:</strong> No partner commission rate is active on this stay; the flyer omits earnings rather than inventing figures.
-                              </>
-                            )}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Format */}
-                      <div>
-                        <p className="m-0 mb-2 text-xs font-bold text-ink-900">
-                          3. Export dimensions
-                        </p>
-                        <div className="grid grid-cols-3 gap-2">
-                          {MARKETING_CARD_FORMATS.map(spec => {
-                            const active = format === spec.id;
-                            return (
-                              <button
-                                key={spec.id}
-                                type="button"
-                                onClick={() => setFormat(spec.id)}
-                                className={`cursor-pointer rounded-2xl border px-3 py-2.5 text-left transition ${
-                                  active
-                                    ? 'border-ink-950 bg-ink-950 text-white'
-                                    : 'border-ink-200 bg-white text-ink-900 hover:border-ink-500'
-                                }`}
-                              >
-                                <p className="m-0 text-xs font-extrabold">
-                                  {spec.label}
-                                </p>
-                                <p
-                                  className={`m-0 mt-0.5 font-mono text-[11px] ${
-                                    active ? 'text-brass-400' : 'text-ink-500'
-                                  }`}
-                                >
-                                  {spec.width} × {spec.height}
-                                </p>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Visual Theme */}
-                      <div>
-                        <p className="m-0 mb-2 text-xs font-bold text-ink-900">
-                          4. Visual template
-                        </p>
-                        <div className="grid grid-cols-3 gap-2">
-                          {MARKETING_CARD_THEMES.map(t => {
-                            const active = theme === t.id;
-                            return (
-                              <button
-                                key={t.id}
-                                type="button"
-                                onClick={() => setTheme(t.id)}
-                                className={`cursor-pointer rounded-2xl border px-3 py-2.5 text-left transition ${
-                                  active
-                                    ? 'border-brass-600 bg-brass-500/15 text-ink-950'
-                                    : 'border-ink-200 bg-white text-ink-800 hover:border-ink-500'
-                                }`}
-                              >
-                                <p className="m-0 text-xs font-extrabold">
-                                  {t.label}
-                                </p>
-                                <p className="m-0 mt-0.5 text-[11px] text-ink-500">
-                                  {t.summary}
-                                </p>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Photo Selection (when multiple photos exist) */}
-                      {selectedStay?.image_urls &&
-                        selectedStay.image_urls.length > 1 && (
-                          <div>
-                            <p className="m-0 mb-2 text-xs font-bold text-ink-900">
-                              5. Featured photo ({selectedStay.image_urls.length}{' '}
-                              available)
-                            </p>
-                            <div className="flex flex-wrap gap-2">
-                              {selectedStay.image_urls.slice(0, 6).map((url, idx) => (
-                                <button
-                                  key={`${url}-${idx}`}
-                                  type="button"
-                                  onClick={() => setImageIndex(idx)}
-                                  className={`cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
-                                    imageIndex === idx
-                                      ? 'border-ink-950 bg-ink-950 text-white'
-                                      : 'border-ink-200 bg-white text-ink-700 hover:border-ink-500'
-                                  }`}
-                                >
-                                  Photo {idx + 1}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                      {/* Optional Non-Sensitive Toggles & Partner Identity */}
-                      <div className="space-y-3 rounded-2xl border border-ink-100 bg-paper/70 p-4">
-                        <p className="m-0 text-xs font-bold text-ink-900">
-                          Card details
-                        </p>
-                        <div className="flex flex-wrap gap-4 text-xs font-semibold text-ink-800">
-                          <label className="inline-flex cursor-pointer items-center gap-2">
-                            <input
-                              type="checkbox"
-                              checked={showAmenities}
-                              onChange={e => setShowAmenities(e.target.checked)}
-                              className="h-4 w-4 accent-ink-950"
-                            />
-                            Show amenities
-                          </label>
-                          <label className="inline-flex cursor-pointer items-center gap-2">
-                            <input
-                              type="checkbox"
-                              checked={showCapacity}
-                              onChange={e => setShowCapacity(e.target.checked)}
-                              className="h-4 w-4 accent-ink-950"
-                            />
-                            Show guest capacity
-                          </label>
-                          <label className="inline-flex cursor-pointer items-center gap-2">
-                            <input
-                              type="checkbox"
-                              checked={includeQr}
-                              onChange={e => setIncludeQr(e.target.checked)}
-                              className="h-4 w-4 accent-ink-950"
-                            />
-                            Embed tracked QR
-                          </label>
-                        </div>
-
-                        <FormField label="Name on the flyer (shown as “by …”)">
-                          {fieldProps => (
-                            <select
-                              {...fieldProps}
-                              value={effectiveIdentity}
-                              onChange={e =>
-                                setIdentityMode(e.target.value as PartnerIdentityDisplay)
-                              }
-                              className={FIELD_INPUT_CLASS}
-                            >
-                              <option value="company">
-                                {partnerNames.company
-                                  ? `My business: ${partnerNames.company}`
-                                  : 'My business name (add one in Profile)'}
-                              </option>
-                              <option value="name">
-                                {partnerNames.fullName ? `My name: ${partnerNames.fullName}` : 'My name'}
-                              </option>
-                              {cardType === 'partner' && (
-                                <option value="network">HAMLET Partner Network (anonymous)</option>
-                              )}
-                              <option value="none">Don&apos;t show a name</option>
-                            </select>
-                          )}
-                        </FormField>
-                      </div>
-                    </>
-                  ) : (
-                    /* QR Generator Controls */
-                    <>
+                  <>
                       <div>
                         <p className="m-0 mb-2 text-xs font-bold text-ink-900">
                           2. QR target & attribution
@@ -984,17 +828,16 @@ function PartnerMarketingContent() {
                           </button>
                         </div>
                       </div>
-                    </>
-                  )}
+                  </>
                 </div>
 
                 {/* Right Live Preview & Actions */}
                 <div className="rounded-3xl border border-ink-100 bg-paper p-4 sm:p-6 lg:col-span-6">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <span className="text-xs font-extrabold text-ink-600">
-                      {studioTab === 'card' ? 'Live preview · updates instantly' : 'Live export preview'}
+                      Live export preview
                     </span>
-                    {previewLoading && studioTab === 'qr' && (
+                    {previewLoading && (
                       <span className="text-xs font-semibold text-brass-700">
                         Rendering…
                       </span>
@@ -1002,17 +845,7 @@ function PartnerMarketingContent() {
                   </div>
 
                   <div className="flex min-h-[280px] items-center justify-center overflow-hidden rounded-2xl border border-ink-200/80 bg-ink-950/5 p-3">
-                    {studioTab === 'card' ? (
-                      flyerLayout ? (
-                        <LiveFlyerPreview
-                          layout={flyerLayout}
-                          photoUrl={flyerPhotoUrl}
-                          qrTargetUrl={flyerQrTarget}
-                        />
-                      ) : (
-                        <p className="m-0 text-xs text-ink-500">Select a stay to preview artwork.</p>
-                      )
-                    ) : previewUrl ? (
+                    {previewUrl ? (
                       <img
                         src={previewUrl}
                         alt={
@@ -1101,6 +934,7 @@ function PartnerMarketingContent() {
                   </div>
                 </div>
               </div>
+              )}
             </section>
 
             {/* Shareable Approved Properties Directory */}
