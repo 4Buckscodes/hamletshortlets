@@ -377,6 +377,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
       has_confirmed_conflict: false,
       check_in: '2026-10-26',
       guest_account_status: 'active',
+      guest_identity_status: 'submitted',
     };
 
     // --- 1. paystack-initialize ---
@@ -475,6 +476,28 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
       },
     );
     expect(initSuspended.status).toBe(403);
+
+    // No ID on file (or a rejected one) blocks payment server-side, whatever the client does
+    for (const guest_identity_status of ['none', 'rejected', undefined]) {
+      const initNoId = await handlePaystackInitialize(
+        new Request('https://edge.test/functions/v1/paystack-initialize', {
+          method: 'POST',
+          headers: { authorization: 'Bearer valid-jwt', 'content-type': 'application/json' },
+          body: JSON.stringify({ booking_id: 'bkg-edge-001' }),
+        }),
+        {
+          paystackSecretKey: 'sk_test_valid_secret_key',
+          now: () => new Date('2026-10-23T12:00:00.000Z'),
+          getAuthenticatedUser: async () => ({ id: 'guest-uuid-1', email: 'g@test.com' }),
+          loadBookingSnapshot: async () => ({
+            data: { ...baseSnapshot, guest_identity_status },
+            error: null,
+          }),
+        },
+      );
+      expect(initNoId.status).toBe(403);
+      expect(((await initNoId.json()) as { code: string }).code).toBe('identity_required');
+    }
 
     // Network error in defaultInitializePaystackTransaction -> caught cleanly instead of unhandled rejection
     const origFetch = globalThis.fetch;

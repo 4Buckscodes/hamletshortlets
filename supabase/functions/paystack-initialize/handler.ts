@@ -21,6 +21,8 @@ export interface CheckoutBookingSnapshot {
   has_confirmed_conflict: boolean;
   check_in?: string;
   guest_account_status?: string;
+  /** Latest ID document status for the guest: none | submitted | approved | rejected. */
+  guest_identity_status?: string;
 }
 
 export interface PaystackInitializeGatewayParams {
@@ -247,6 +249,17 @@ export async function handlePaystackInitialize(
   if (booking.guest_account_status && booking.guest_account_status !== 'active') {
     return jsonResponse(
       { ok: false, error: 'Your account is currently suspended. Contact HAMLET operations.' },
+      403,
+    );
+  }
+
+  if (!['submitted', 'approved'].includes(booking.guest_identity_status ?? '')) {
+    return jsonResponse(
+      {
+        ok: false,
+        error: 'Upload a valid ID once before paying. You will not be asked again after that.',
+        code: 'identity_required',
+      },
       403,
     );
   }

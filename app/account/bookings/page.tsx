@@ -62,6 +62,23 @@ type ExternalBookingRequestRow = {
   created_at: string;
 };
 
+type GuestIdType = 'passport' | 'drivers_licence' | 'nin_card' | 'voters_card';
+const GUEST_ID_TYPES: Array<{ id: GuestIdType; label: string }> = [
+  { id: 'passport', label: 'International passport' },
+  { id: 'drivers_licence', label: "Driver's licence" },
+  { id: 'nin_card', label: 'NIN card' },
+  { id: 'voters_card', label: "Voter's card" },
+];
+const GUEST_ID_MAX_BYTES = 5 * 1024 * 1024;
+const GUEST_ID_MIME = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+
+function guestIdFileProblem(file: File | null): string {
+  if (!file) return '';
+  if (!GUEST_ID_MIME.includes(file.type)) return 'Use a JPG, PNG, WebP or PDF file.';
+  if (file.size > GUEST_ID_MAX_BYTES) return 'That file is over 5 MB. Choose a smaller photo.';
+  return '';
+}
+
 type BookingFilter = 'all' | 'upcoming' | 'requests' | 'past' | 'cancelled';
 const BOOKING_FILTERS: Array<{ id: BookingFilter; label: string }> = [
   { id: 'all', label: 'All' },
@@ -165,6 +182,14 @@ export default function GuestBookingsPage() {
   const [feedbackBooking, setFeedbackBooking] = useState<Booking | null>(null);
   const [rating, setRating] = useState(0);
   const [drawerError, setDrawerError] = useState('');
+  const [idBooking, setIdBooking] = useState<Booking | null>(null);
+  const [idDrawerError, setIdDrawerError] = useState('');
+  const [idRejectionNote, setIdRejectionNote] = useState('');
+  const [idType, setIdType] = useState<GuestIdType>('passport');
+  const [idFront, setIdFront] = useState<File | null>(null);
+  const [idBack, setIdBack] = useState<File | null>(null);
+  const [idConsent, setIdConsent] = useState(false);
+  const [idUploading, setIdUploading] = useState(false);
   const [feedbackComment, setFeedbackComment] = useState('');
 
   const load = useCallback(async () => {
@@ -304,6 +329,16 @@ export default function GuestBookingsPage() {
     setNotice('');
     setBusyId(booking.id);
     try {
+      // One ID on file is enough for every booking: ask only when none is stored (or HAMLET rejected it).
+      const { data: idData } = await db.rpc('my_guest_identity_status');
+      const idStatus = (idData as { status?: string; review_note?: string | null } | null) ?? { status: 'none' };
+      if (idStatus.status === 'none' || idStatus.status === 'rejected') {
+        setIdRejectionNote(idStatus.status === 'rejected' ? idStatus.review_note || '' : '');
+        setIdDrawerError('');
+        setIdBooking(booking);
+        setBusyId('');
+        return;
+      }
       // Refresh foreign-currency quote automatically if 30-min FX quote expired
       if (
         booking.quote_currency &&
@@ -359,6 +394,58 @@ export default function GuestBookingsPage() {
       );
     } finally {
       setBusyId('');
+    }
+  }
+
+  async function submitGuestId(event: FormEvent) {
+    event.preventDefault();
+    if (!db || !idBooking) return;
+    const needsBack = idType !== 'passport';
+    const problem =
+      guestIdFileProblem(idFront) ||
+      (needsBack ? guestIdFileProblem(idBack) : '') ||
+      (!idFront ? 'Choose a photo of the front of your ID.' : '') ||
+      (needsBack && !idBack ? 'Choose a photo of the back of your ID.' : '') ||
+      (!idConsent ? 'Please agree so HAMLET can keep your ID for verification.' : '');
+    if (problem) {
+      setIdDrawerError(problem);
+      return;
+    }
+    setIdDrawerError('');
+    setIdUploading(true);
+    try {
+      const { data: userData } = await db.auth.getUser();
+      const userId = userData.user?.id;
+      if (!userId || !idFront) throw new Error('Sign in again to upload your ID.');
+      const stamp = Date.now();
+      const extOf = (f: File) => (f.type === 'application/pdf' ? 'pdf' : f.type === 'image/png' ? 'png' : f.type === 'image/webp' ? 'webp' : 'jpg');
+      const frontPath = `${userId}/${stamp}-front.${extOf(idFront)}`;
+      const up1 = await db.storage.from('guest-ids').upload(frontPath, idFront, { contentType: idFront.type, upsert: false });
+      if (up1.error) throw new Error(up1.error.message);
+      let backPath: string | null = null;
+      if (needsBack && idBack) {
+        backPath = `${userId}/${stamp}-back.${extOf(idBack)}`;
+        const up2 = await db.storage.from('guest-ids').upload(backPath, idBack, { contentType: idBack.type, upsert: false });
+        if (up2.error) throw new Error(up2.error.message);
+      }
+      const { error: rpcError } = await db.rpc('submit_guest_identity', {
+        next_id_type: idType,
+        next_front_path: frontPath,
+        next_back_path: backPath,
+        consent: idConsent,
+      });
+      if (rpcError) throw new Error(rpcError.message);
+      const booking = idBooking;
+      setIdBooking(null);
+      setIdFront(null);
+      setIdBack(null);
+      setIdConsent(false);
+      setNotice('Your ID is saved. You will not be asked again. Taking you to payment…');
+      await startPaystackCheckout(booking);
+    } catch (caught) {
+      setIdDrawerError(caught instanceof Error ? caught.message : 'Could not upload your ID. Try again.');
+    } finally {
+      setIdUploading(false);
     }
   }
 
@@ -790,6 +877,83 @@ export default function GuestBookingsPage() {
               )}
             </div>
           )}
+        </FocusedDrawer>
+
+        {/* One-time ID upload before the first payment */}
+        <FocusedDrawer
+          error={idDrawerError}
+          open={Boolean(idBooking)}
+          title="Verify your ID once"
+          subtitle={idBooking?.reference}
+          onClose={() => (idUploading ? undefined : setIdBooking(null))}
+        >
+          <form onSubmit={submitGuestId} className="space-y-4">
+            <p className="m-0 text-sm leading-relaxed text-ink-700">
+              Hosts need to know who is staying. Upload one valid ID now and you will never be asked again, on this or any future booking. Only HAMLET can see it.
+            </p>
+            {idRejectionNote && (
+              <p className="m-0 rounded-2xl bg-paper p-3 text-sm text-ink-900">
+                Your last upload was not accepted: {idRejectionNote}
+              </p>
+            )}
+            <FormField label="Type of ID">
+              {fieldProps => (
+                <select
+                  {...fieldProps}
+                  value={idType}
+                  onChange={e => {
+                    setIdType(e.target.value as GuestIdType);
+                    setIdBack(null);
+                  }}
+                  className="hm-input"
+                >
+                  {GUEST_ID_TYPES.map(t => (
+                    <option key={t.id} value={t.id}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </FormField>
+            <FormField label="Front of ID" hint="JPG, PNG, WebP or PDF, up to 5 MB">
+              {fieldProps => (
+                <input
+                  {...fieldProps}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,application/pdf"
+                  onChange={e => setIdFront(e.target.files?.[0] ?? null)}
+                  className="hm-input"
+                />
+              )}
+            </FormField>
+            {idType !== 'passport' && (
+              <FormField label="Back of ID" hint="JPG, PNG, WebP or PDF, up to 5 MB">
+                {fieldProps => (
+                  <input
+                    {...fieldProps}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,application/pdf"
+                    onChange={e => setIdBack(e.target.files?.[0] ?? null)}
+                    className="hm-input"
+                  />
+                )}
+              </FormField>
+            )}
+            <label className="flex items-start gap-2 text-sm text-ink-700">
+              <input
+                type="checkbox"
+                checked={idConsent}
+                onChange={e => setIdConsent(e.target.checked)}
+                className="mt-1"
+              />
+              <span>
+                I agree that HAMLET may store this ID to verify my identity and keep stays safe. It is kept private and is never shown to hosts.
+              </span>
+            </label>
+            <button type="submit" disabled={idUploading} className="hm-btn hm-btn-primary min-h-[48px] w-full">
+              {idUploading ? 'Uploading…' : 'Save ID and continue to payment'}
+            </button>
+          </form>
         </FocusedDrawer>
 
         {/* Post-Stay Feedback Drawer */}
