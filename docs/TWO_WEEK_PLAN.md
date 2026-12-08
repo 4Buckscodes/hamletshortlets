@@ -92,4 +92,5 @@ Companion to [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md). Launch target is **
 | First-ever payment flow bugs | Slip past 15 Dec | Test-mode run Wed 9 leaves 5 working days to fix |
 | Fewer verified listings than floor | Launch looks empty | Hold the floor; do not add placeholders |
 | Paystack fund-flow approval | A live charge on an unapproved marketplace model can freeze the account | You called it a non-blocker; confirm you hold Paystack's written approval before the Tue 15 charge |
+| RayProp goes live mid-launch | Hard-coded `sandbox` checks (about 12 files) reject live responses; partner stays are request-only, not payable | Not changed now (founder decision). Set a switch date; do it after 15 Dec unless it is ready and tested before the Mon 14 freeze |
 | Pending migrations (Wayfinder, overlap) | Behaviour differs from repo | Decide Tue 8: apply with approval, or keep gated |
