@@ -9,7 +9,25 @@ export const SHARE_PROPERTY_TOKEN_PREFIX = 'hamlet:share-prop:';
 export type MarketingCardType = 'guest' | 'partner';
 export type MarketingCardFormat = 'social' | 'portrait' | 'story';
 export type MarketingCardTheme = 'midnight' | 'ivory' | 'lagoon';
-export type PartnerIdentityDisplay = 'name' | 'company' | 'network';
+export type PartnerIdentityDisplay = 'name' | 'company' | 'network' | 'none';
+
+/**
+ * The sharer's name printed on a flyer ("Shared by Amaka Homes"). One rule for the browser preview
+ * and the server render so they always agree. The anonymous network label is for partner briefs only.
+ */
+export function resolvePartnerDisplayName(input: {
+  cardType: MarketingCardType;
+  identity: PartnerIdentityDisplay;
+  company?: string | null;
+  fullName?: string | null;
+}): string | null {
+  const company = input.company?.trim() || '';
+  const fullName = input.fullName?.trim() || '';
+  if (input.identity === 'none') return null;
+  if (input.identity === 'company') return company || fullName || null;
+  if (input.identity === 'name') return fullName || company || null;
+  return input.cardType === 'partner' ? 'HAMLET Partner Network' : null;
+}
 export type QrVariant = 'standalone' | 'branded';
 
 export interface MarketingFormatSpec {
