@@ -94,3 +94,13 @@ body .hp-search { --hp-pill-shadow: 0 22px 50px -26px rgba(20,35,26,.45), 0 2px 
 @media (min-width: 761px) and (max-width: 1024px) {
   body .hp-search-form-inline .hp-search-submit, body .hm-strip-search > .hm-btn { margin: 6px 2px 0 10px; }
 }
+
+/* ---- Stays page search on phones (opened from the summary pill): one column, nothing squashed ---- */
+@media (max-width: 760px) {
+  body .hm-search.hm-strip-search { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; overflow: visible; border-radius: 22px; }
+  body .hm-strip-search > * { grid-column: 1; min-width: 0; }
+  body .hm-strip-search .hm-pin-search-field { padding: 0; border: 0; border-radius: 0; background: transparent; }
+  body .hm-strip-search .hm-search-dates-guests { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 0; border: 0; }
+  body .hm-strip-search .hm-search-dates-guests > .hm-search-field, body .hm-strip-search .hm-search-range { padding: 0; border: 0; border-radius: 0; background: transparent; }
+  body .hm-strip-search > .hm-btn { width: 100%; min-height: 52px; margin: 0; border-radius: 999px; font-size: 16px; font-weight: 650; }
+}
