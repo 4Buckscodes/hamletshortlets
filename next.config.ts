@@ -13,6 +13,28 @@ const SHARE_ARTWORK_TRACED_ASSETS = [
   './public/images/prop/living-1.jpg',
 ];
 
+// Script policy. Scripts may only come from our own origin (plus Next's inline bootstrap, which a static, CDN-cached
+// site cannot nonce without turning every page dynamic). Other origins are limited to what the site really uses:
+// Supabase (data, storage, functions), YouTube and Vimeo players, and https images (partner photos).
+const SUPABASE_ORIGINS = 'https://*.supabase.co';
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'production' ? '' : " 'unsafe-eval'"}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  `connect-src 'self' ${SUPABASE_ORIGINS} wss://*.supabase.co`,
+  `media-src 'self' blob: ${SUPABASE_ORIGINS}`,
+  'frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com',
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "form-action 'self'",
+  'upgrade-insecure-requests',
+].join('; ');
+
 // Browser hardening that cannot break the app: no framing, no plugins, no base-tag tricks, forms post only to ourselves,
 // HTTPS only, no MIME sniffing, and a tight referrer and permissions policy.
 const SECURITY_HEADERS = [
@@ -22,7 +44,7 @@ const SECURITY_HEADERS = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self), payment=(), usb=()' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
-  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+  { key: 'Content-Security-Policy', value: CONTENT_SECURITY_POLICY },
 ];
 
 const nextConfig: NextConfig = {
