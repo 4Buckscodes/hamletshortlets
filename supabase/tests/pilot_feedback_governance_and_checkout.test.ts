@@ -569,7 +569,8 @@ describe('HAMLET Release 1 — partner suspension, property corrections, private
                  and c.status = 'confirmed'
                  and c.check_in < b.check_out
                  and c.check_out > b.check_in
-             ) as has_confirmed_conflict
+             ) as has_confirmed_conflict,
+             'submitted' as guest_identity_status
            from public.bookings b
            join public.properties p on p.id = b.property_id
            where b.id = $1`,

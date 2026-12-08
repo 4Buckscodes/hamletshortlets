@@ -724,7 +724,8 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
            b.exchange_rate_ngn_per_unit::float8 as exchange_rate_ngn_per_unit,
            b.quote_expires_at::text as quote_expires_at,
            b.check_in::text as check_in, b.payment_deadline::text as payment_deadline,
-           false as has_confirmed_conflict
+           false as has_confirmed_conflict,
+           'submitted' as guest_identity_status
          from public.bookings b
          join public.properties p on p.id = b.property_id
          where b.id = $1`,

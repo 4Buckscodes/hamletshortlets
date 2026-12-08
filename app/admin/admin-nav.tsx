@@ -11,6 +11,7 @@ const ADMIN_LINKS = [
   { href: '/admin/issues', label: 'Issues', id: 'issues' },
   { href: '/admin/settlements', label: 'Ledger & caution', id: 'settlements' },
   { href: '/admin/accounts', label: 'Accounts', id: 'accounts' },
+  { href: '/admin/guest-ids', label: 'Guest IDs', id: 'guest-ids' },
   { href: '/admin/audit', label: 'Audit log', id: 'audit' },
 ] as const;
 
