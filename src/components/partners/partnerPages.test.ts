@@ -27,3 +27,28 @@ describe('partner Overview and Performance pages', () => {
     }
   });
 });
+
+describe('partner Bookings and Calendar pages', () => {
+  const bookings = read('app/partners/bookings/page.tsx');
+  const calendar = read('app/partners/availability/page.tsx');
+
+  it('bookings keeps every transition and opens on the emailed booking', () => {
+    for (const s of ['Accept & request payment', 'Give 30 more minutes', "I&apos;m checking the dates", 'Record no-show', "get('booking')"]) {
+      expect(bookings).toContain(s);
+    }
+    expect(bookings).toContain('transition_booking');
+    expect(bookings).toContain('decide_payment_extension');
+  });
+
+  it('calendar keeps block/confirm RPCs and shows readiness and past blocks', () => {
+    for (const s of ['add_property_availability_block', 'remove_property_availability_block', 'update_property_availability_settings', 'Calendar confirmed', 'Past blocks']) {
+      expect(calendar).toContain(s);
+    }
+  });
+
+  it('new stylesheets avoid raw hex colours', () => {
+    for (const f of ['bookings.css', 'calendar.css']) {
+      expect(read(`src/components/partners/${f}`)).not.toMatch(/(?<!, )#[0-9a-fA-F]{3,8}\b/);
+    }
+  });
+});
