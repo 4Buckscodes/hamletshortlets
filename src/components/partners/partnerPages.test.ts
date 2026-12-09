@@ -52,3 +52,31 @@ describe('partner Bookings and Calendar pages', () => {
     }
   });
 });
+
+describe('partner Deals, Earnings and Profile pages', () => {
+  const deals = read('app/partners/deals/page.tsx');
+  const earnings = read('app/partners/earnings/page.tsx');
+  const profile = read('app/partners/profile/page.tsx');
+
+  it('deals keeps offer, accept and withdraw behaviour', () => {
+    for (const s of ['owner_agent_deal_offers', 'accept_owner_agent_deal_offer', 'Publish deal offer', 'Withdraw offer', 'Accept deal']) {
+      expect(deals).toContain(s);
+    }
+  });
+
+  it('earnings keeps the ledger sums, hold notice and referral links', () => {
+    for (const s of ['Pending payout', 'Awaiting stay completion', 'Payout verification is not yet complete', 'Copy guest link', 'Copy partner invite']) {
+      expect(earnings).toContain(s);
+    }
+  });
+
+  it('profile shows verification status next to the profile form', () => {
+    for (const s of ['partner_applications', 'Payout verified', 'update_own_profile', 'Save partner profile']) {
+      expect(profile).toContain(s);
+    }
+  });
+
+  it('ledger stylesheet avoids raw hex colours', () => {
+    expect(read('src/components/partners/ledger.css')).not.toMatch(/(?<!, )#[0-9a-fA-F]{3,8}\b/);
+  });
+});
