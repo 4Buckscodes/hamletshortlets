@@ -15,7 +15,7 @@ export const HAMLET_ORGANIZATION_ID = `${HAMLET_CANONICAL_ORIGIN}/#organization`
 export const HAMLET_PARENT_ORGANIZATION_ID = `${HAMLET_CANONICAL_ORIGIN}/#parent-organization`;
 export const HAMLET_WEBSITE_ID = `${HAMLET_CANONICAL_ORIGIN}/#website`;
 export const HAMLET_LOGO_ID = `${HAMLET_CANONICAL_ORIGIN}/#logo`;
-export const HAMLET_LOGO_URL = `${HAMLET_CANONICAL_ORIGIN}/favicon.svg`;
+export const HAMLET_LOGO_URL = `${HAMLET_CANONICAL_ORIGIN}/icons/icon-512.png`;
 export const HAMLET_DEFAULT_SHARE_IMAGE = `${HAMLET_CANONICAL_ORIGIN}/api/og/default`;
 export const HAMLET_VERIFIED_CONTACT_EMAIL = 'hello@hamlet.rest';
 
