@@ -30,11 +30,19 @@ describe('Guest identity documents', () => {
     asUser(db, userId, tx =>
       tx.query(`insert into storage.objects (bucket_id, name) values ('guest-ids', $1)`, [path]),
     );
-  const submit = (userId: string, type: string, front: string, back: string | null, consent = true) =>
+  const submit = (
+    userId: string,
+    type: string,
+    front: string,
+    back: string | null,
+    consent = true,
+    name: string | null = 'Ada Guest',
+    dob: string | null = '1992-04-18',
+  ) =>
     asUser(db, userId, async tx => {
       const { rows } = await tx.query<{ r: { id: string; status: string; already_on_file: boolean } }>(
-        `select public.submit_guest_identity($1, $2, $3, $4) as r`,
-        [type, front, back, consent],
+        `select public.submit_guest_identity($1, $2, $3, $4, $5, $6) as r`,
+        [type, front, back, consent, name, dob],
       );
       return rows[0].r;
     });
@@ -48,6 +56,20 @@ describe('Guest identity documents', () => {
 
   it('starts with no identity on file', async () => {
     expect((await status(guestId)).status).toBe('none');
+  });
+
+  it('needs the full name and a real date of birth, and stores them', async () => {
+    await upload(guestId, `${guestId}/front.jpg`);
+    await expect(submit(guestId, 'passport', `${guestId}/front.jpg`, null, true, 'Ada', '1992-04-18')).rejects.toThrow(/full name/i);
+    await expect(submit(guestId, 'passport', `${guestId}/front.jpg`, null, true, null, '1992-04-18')).rejects.toThrow(/full name/i);
+    await expect(submit(guestId, 'passport', `${guestId}/front.jpg`, null, true, 'Ada Guest', null)).rejects.toThrow(/date of birth/i);
+    await expect(submit(guestId, 'passport', `${guestId}/front.jpg`, null, true, 'Ada Guest', '2999-01-01')).rejects.toThrow(/date of birth/i);
+    await submit(guestId, 'passport', `${guestId}/front.jpg`, null, true, '  Ada Guest ', '1992-04-18');
+    const { rows } = await db.query<{ full_name_on_id: string; date_of_birth: string }>(
+      `select full_name_on_id, date_of_birth::text from public.guest_identity_documents where user_id = $1`,
+      [guestId],
+    );
+    expect(rows[0]).toEqual({ full_name_on_id: 'Ada Guest', date_of_birth: '1992-04-18' });
   });
 
   it('keeps the bucket private', async () => {
