@@ -80,3 +80,11 @@ describe('partner Deals, Earnings and Profile pages', () => {
     expect(read('src/components/partners/ledger.css')).not.toMatch(/(?<!, )#[0-9a-fA-F]{3,8}\b/);
   });
 });
+
+describe('phone and dark-mode pass', () => {
+  it('the logo stems follow a theme token that exists in both themes', () => {
+    expect(read('src/components/Logo.tsx')).toContain('--hm-logo-stem');
+    const css = read('src/components/ui/hamlet-ui.css');
+    expect(css.match(/--hm-logo-stem:/g)?.length).toBe(2);
+  });
+});
