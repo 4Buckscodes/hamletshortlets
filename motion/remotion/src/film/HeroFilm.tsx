@@ -41,7 +41,7 @@ const HUB_I = CITY.reduce((b, c, i) => (Math.hypot(c.x + 3.5, c.z - (CZ + 1.5)) 
 const HUB = CITY[HUB_I];
 const MANAGED = [...CITY.keys()].filter((i) => i !== HUB_I && Math.hypot(CITY[i].x - HUB.x, CITY[i].z - HUB.z) < 3.2).slice(0, 4);
 const PINS: V3[] = [[-3.8, 0.06, SHORE - 0.9], [1.6, 0.06, SHORE - 0.7], [5.2, 0.06, SHORE - 0.9]];
-const BX = 9, DECK = 0.55, PZ = 14, PH = 8; // bridge along z at x = BX, pylon at z = PZ
+const BX = 9, DECK = 0.55, PZ = 12, PH = 8; // bridge along z at x = BX, pylon at z = PZ
 const twinkle = (i: number, t: number) => 0.75 + 0.25 * Math.sin(t * (0.5 + (i % 5) * 0.17) + i * 1.9);
 
 /* Window textures (a few variants, shared): black with warm and cool lit windows */
@@ -90,7 +90,7 @@ const NightTower: React.FC<{ b: B; lit: number; gold?: number; t: number; beacon
   return (
     <group position={[b.x, 0, b.z]}>
       <mesh geometry={geo} material={mats} castShadow receiveShadow />
-      <mesh position={[0, b.h + 0.03, 0]}><boxGeometry args={[b.w * 1.03, 0.06, b.w * 1.03]} /><meshStandardMaterial color="#ffd48a" emissive="#ffc766" emissiveIntensity={0.4 + g * 1.6} toneMapped={false} metalness={0.6} roughness={0.3} /></mesh>
+      <mesh position={[0, b.h + 0.03, 0]}><boxGeometry args={[b.w * 1.03, 0.05, b.w * 1.03]} /><meshStandardMaterial color={g > 0 ? "#ffd48a" : "#1b2333"} emissive="#ffc766" emissiveIntensity={0.02 + g * 1.5} toneMapped={g < 0.5} metalness={0.7} roughness={0.35} /></mesh>
       {beacon && <mesh position={[0, b.h + 0.45, 0]}><cylinderGeometry args={[0.02, 0.02, 0.8, 6]} /><meshStandardMaterial color="#9aa3b5" metalness={0.8} roughness={0.3} /></mesh>}
       {beacon && <mesh position={[0, b.h + 0.88, 0]}><sphereGeometry args={[0.06, 10, 10]} /><meshStandardMaterial color="#ff5a4a" emissive="#ff3b2b" emissiveIntensity={Math.sin(t * 2.4 + b.x) > 0.2 ? 4 : 0.3} toneMapped={false} /></mesh>}
       {window > 0 && <mesh position={[0.12, b.h - 0.75, b.w / 2 + 0.005]}><planeGeometry args={[0.2, 0.22]} /><meshStandardMaterial color="#ffd9a0" emissive="#ffcf8a" emissiveIntensity={4 * window} toneMapped={false} /></mesh>}
@@ -144,7 +144,7 @@ const Bridge: React.FC<{ t: number }> = ({ t }) => (
     {[...Array(9)].map((_, i) => <mesh key={`p${i}`} position={[BX, (DECK + WL) / 2, SHORE + 6 + i * 8]}><boxGeometry args={[0.5, DECK - WL, 0.5]} /><meshStandardMaterial color="#111827" roughness={0.6} /></mesh>)}
     <mesh position={[BX, DECK + PH / 2, PZ]} castShadow><boxGeometry args={[0.45, PH, 0.6]} /><meshStandardMaterial color="#d8d2c4" roughness={0.45} metalness={0.3} /></mesh>
     <mesh position={[BX, DECK + PH + 0.12, PZ]}><sphereGeometry args={[0.12, 12, 12]} /><meshStandardMaterial color="#ff5a4a" emissive="#ff3b2b" emissiveIntensity={Math.sin(t * 3) > 0 ? 4 : 0.4} toneMapped={false} /></mesh>
-    {[...Array(9)].flatMap((_, k) => [-1, 1].map((s) => <Beam key={`${k}${s}`} a={[BX, DECK + PH - 0.3 - k * 0.32, PZ]} b={[BX, DECK + 0.12, PZ + s * (1.3 + k * 1.4)]} />))}
+    {[...Array(9)].flatMap((_, k) => [-1, 1].map((s) => <Beam key={`${k}${s}`} a={[BX, DECK + PH - 0.3 - k * 0.32, PZ]} b={[BX, DECK + 0.12, PZ + s * (1.2 + k * 1.2)]} />))}
   </group>
 );
 
@@ -165,7 +165,7 @@ const City: React.FC<CityProps> = ({ t, on = 1, dim = 0, heroGold = 0, spread = 
       const r = Math.hypot(b.x, b.z - CZ);
       const sw = clamp(on * 1.6 - ((i * 37) % 29) / 29 * 0.6);
       const g = i === HERO_I ? heroGold : spread > 0 ? clamp((spread * 9 - r) / 1.5) : 0;
-      return <NightTower key={i} b={b} t={t} lit={twinkle(i, t) * sw * (i === HERO_I ? 1 : 1 - dim)} gold={g} beacon={b.h > 4.3} window={i === HERO_I ? heroWindow : 0} />;
+      return <NightTower key={i} b={b} t={t} lit={twinkle(i, t) * sw * (i === HERO_I ? 1 : 1 - dim)} gold={g} beacon={b.h > 4.3 && i !== HERO_I} window={i === HERO_I ? heroWindow : 0} />;
     })}
     {SKYLINE.map((b, i) => <NightTower key={`s${i}`} b={b} t={t} lit={0.55 * clamp(on * 1.6 - (i % 7) / 7 * 0.6) * (1 - dim * 0.6)} beacon={b.h > 4.2} />)}
   </group>
@@ -178,7 +178,7 @@ const Lagoon: React.FC<{ children: React.ReactNode; opacity?: number }> = ({ chi
     <group position={[0, 2 * WL, 0]} scale={[1, -1, 1]}>{children}</group>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, WL, 40]}>
       <planeGeometry args={[240, 80]} />
-      <meshStandardMaterial color="#050b18" transparent opacity={opacity} roughness={0.18} metalness={0.6} envMapIntensity={0.25} />
+      <meshBasicMaterial color="#03060d" transparent opacity={opacity} />
     </mesh>
   </>
 );
@@ -212,8 +212,8 @@ const Frame: React.FC<{ tod: number; hz?: number; children: React.ReactNode; ove
 const S0 = () => {
   const t = useSec();
   return (
-    <Frame tod={0.15 + t * 0.06} hz={50}>
-      <Cam pos={[8.3 - t * 0.25, 1.7 + t * 0.12, 36 - t * 1.4]} look={[2.6 - t * 0.2, 2.6, -7]} fov={42} />
+    <Frame tod={0.15 + t * 0.06} hz={50} overlay={<AbsoluteFill style={{ background: "#000", opacity: 1 - seg(t, 0, 1.2, E.inOut) }} />}>
+      <Cam pos={[6.2 - t * 0.15, 1.6 + t * 0.1, 38 - t * 0.8]} look={[4.2 - t * 0.1, 2.6, -7]} fov={44} />
       <Lagoon><City t={t} on={seg(t, 1.4, 3.2, E.inOut)} /><Bridge t={t} /></Lagoon>
     </Frame>
   );
@@ -236,7 +236,8 @@ const S1 = () => {
       {shot === 2 && <Cam pos={[PINS[1][0] + 1.3, 0.75, PINS[1][2] + 3.0 - (t - agentAt) * 0.25]} look={[PINS[1][0], 0.55, PINS[1][2] - 1]} fov={42} />}
       <Lagoon><City t={t} heroWindow={shot >= 1 ? seg(t, ownerAt + 0.3, 0.6) : 0} /><Bridge t={t} /></Lagoon>
       {shot === 0 && <Trail a={A} b={plane} lift={-0.4} p={1} />}
-      <mesh position={plane}><sphereGeometry args={[0.2, 12, 12]} /><meshStandardMaterial color="#fff" emissive="#ffffff" emissiveIntensity={5} toneMapped={false} /></mesh>
+      <mesh position={plane}><sphereGeometry args={[0.24, 12, 12]} /><meshStandardMaterial color="#fff" emissive="#ffffff" emissiveIntensity={5} toneMapped={false} /></mesh>
+      <mesh position={plane}><sphereGeometry args={[0.7, 16, 16]} /><meshBasicMaterial color="#fff4dc" transparent opacity={0.18} toneMapped={false} depthWrite={false} /></mesh>
       <mesh position={[plane[0] - 0.45, plane[1] + 0.05, plane[2]]}><sphereGeometry args={[0.1, 8, 8]} /><meshStandardMaterial color="#ff5a4a" emissive="#ff3b2b" emissiveIntensity={Math.sin(t * 8) > 0 ? 5 : 0} toneMapped={false} /></mesh>
       <PulsePin p={PINS[1]} t={t} />
     </Frame>
@@ -265,7 +266,7 @@ const S3 = () => {
   const ang = 0.5 + t * 0.07, d = 10.5 - t * 0.5;
   return (
     <Frame tod={1} overlay={<><TopShade /><Reveal text="A home they" at={0.05} top={230} size={118} /><Reveal text="can *trust." at={0.5} top={360} size={118} /></>}>
-      <Cam pos={[H.x + Math.sin(ang) * d, H.h + 0.6, H.z + Math.cos(ang) * d]} look={[H.x, H.h * 0.62, H.z]} fov={38} />
+      <Cam pos={[H.x + Math.sin(ang) * d, H.h + 0.6, H.z + Math.cos(ang) * d]} look={[H.x, H.h + 0.2, H.z]} fov={38} />
       <Lagoon><City t={t} dim={0.65} heroGold={seg(t, 0.3, 1.8, E.inOut)} /></Lagoon>
       <pointLight position={[H.x + 1, H.h + 1.2, H.z + 1.5]} intensity={18 * seg(t, 0.3, 1.8)} distance={9} color="#ffd48a" />
     </Frame>
@@ -280,7 +281,7 @@ const S4 = () => {
     <Frame tod={1}>
       <Cam pos={[0.5, 18 - t * 0.5, 12.5]} look={[0, 0, CZ + 1]} fov={44} />
       <Lagoon><City t={t} dim={0.5} heroGold={1} spread={0} /></Lagoon>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[H.x, 0.12, H.z]}><torusGeometry args={[Math.max(0.1, r), 0.06, 8, 160]} /><meshStandardMaterial color="#ffd48a" emissive="#ffc766" emissiveIntensity={3 * (1 - r / 14)} transparent opacity={1 - r / 14} toneMapped={false} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[H.x, 0.12, H.z]}><torusGeometry args={[Math.max(0.1, r), 0.1, 8, 160]} /><meshStandardMaterial color="#ffd48a" emissive="#ffc766" emissiveIntensity={4.5 * (1 - r / 14)} transparent opacity={1 - r / 14} toneMapped={false} /></mesh>
     </Frame>
   );
 };
@@ -331,7 +332,7 @@ const S7 = () => {
   return (
     <Frame tod={1}>
       {shot === 0 && <Cam pos={[H.x + Math.sin(ang) * 7.5, H.h + 1.6, H.z + Math.cos(ang) * 7.5]} look={[H.x, H.h * 0.6, H.z]} fov={38} />}
-      {shot === 1 && <Cam pos={[HUB.x + 5.5, HUB.h + 6.5, HUB.z + 8 - (t - mAt) * 0.4]} look={[HUB.x + 0.6, 1.2, HUB.z]} fov={40} />}
+      {shot === 1 && <Cam pos={[HUB.x + 3.2, HUB.h + 4.2, HUB.z + 7 - (t - mAt) * 0.35]} look={[HUB.x + 0.3, HUB.h + 0.1, HUB.z]} fov={42} />}
       {shot === 2 && <Cam pos={[0.8, 2.6, 9.5 - (t - aAt) * 0.35]} look={[0.4, 1.0, SHORE - 2]} fov={44} />}
       <Lagoon><City t={t} dim={0.45} heroGold={1} /></Lagoon>
       {shot === 0 && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[H.x, H.h + 0.12, H.z]}><torusGeometry args={[H.w * 0.85, 0.04, 8, 64]} /><Gold glow={0.8} /></mesh>}
@@ -351,18 +352,24 @@ const S7 = () => {
 const DoorSet: React.FC<{ open: number; push: number }> = ({ open, push }) => (
   <Studio bg="#04060b" fog={[7, 20]} exposure={0.62}>
     <Cam pos={[0, 1.55, 6.2 - push * 5.6]} look={[0, 1.42, 0]} fov={40} />
-    <mesh position={[0, 1.4, -0.4]}><planeGeometry args={[1.6, 2.8]} /><meshStandardMaterial color="#ffd9a0" emissive="#ffcf8a" emissiveIntensity={3.5 * open} toneMapped={false} /></mesh>
-    <pointLight position={[0, 1.6, 0.6]} intensity={60 * open} distance={10} color="#ffcf8a" />
-    <mesh position={[0, 1.6, -3]}><planeGeometry args={[12, 8]} /><meshStandardMaterial color="#0b0f18" roughness={0.9} /></mesh>
-    {[-0.92, 0.92].map((x) => <mesh key={x} position={[x, 1.45, 0]} castShadow><boxGeometry args={[0.24, 3.1, 0.35]} /><meshStandardMaterial color="#121826" roughness={0.4} metalness={0.5} /></mesh>)}
-    <mesh position={[0, 3.05, 0]}><boxGeometry args={[2.08, 0.22, 0.35]} /><meshStandardMaterial color="#121826" roughness={0.4} metalness={0.5} /></mesh>
-    <group position={[-0.8, 0, 0.05]} rotation={[0, -open * 1.75, 0]}>
-      <mesh position={[0.8, 1.4, 0]} castShadow><boxGeometry args={[1.6, 2.8, 0.08]} /><meshStandardMaterial color={P.ink} roughness={0.35} metalness={0.35} /></mesh>
-      <mesh position={[1.42, 1.35, 0.07]}><sphereGeometry args={[0.06, 16, 16]} /><Gold rough={0.15} /></mesh>
-      <group position={[0.8, 1.95, 0.05]} scale={0.32}><Mark stem="gold" depth={2} /></group>
+    {/* the warm room behind the door, seen only through the doorway */}
+    <mesh position={[0, 1.8, -2.6]}><planeGeometry args={[7, 5]} /><meshStandardMaterial color="#ffd9a0" emissive="#ffcf8a" emissiveIntensity={2.6 * open} toneMapped={false} /></mesh>
+    <pointLight position={[0, 1.7, -1.4]} intensity={70 * open} distance={9} color="#ffcf8a" />
+    {/* the front wall with its doorway */}
+    {[[-3.52, 1.6, 5, 3.2], [3.52, 1.6, 5, 3.2]].map(([x, y, w, h]) => <mesh key={x} position={[x, y * 1.25, -0.1]} receiveShadow><boxGeometry args={[w, h * 1.25, 0.2]} /><meshStandardMaterial color="#0d121c" roughness={0.85} /></mesh>)}
+    <mesh position={[0, 3.6, -0.1]}><boxGeometry args={[2.1, 1.0, 0.2]} /><meshStandardMaterial color="#0d121c" roughness={0.85} /></mesh>
+    {[-0.92, 0.92].map((x) => <mesh key={x} position={[x, 1.55, 0]} castShadow><boxGeometry args={[0.2, 3.1, 0.32]} /><meshStandardMaterial color="#121826" roughness={0.4} metalness={0.5} /></mesh>)}
+    <mesh position={[0, 3.08, 0]}><boxGeometry args={[2.04, 0.2, 0.32]} /><meshStandardMaterial color="#121826" roughness={0.4} metalness={0.5} /></mesh>
+    {/* the door swings in, away from us */}
+    <group position={[-0.82, 0, -0.02]} rotation={[0, open * 1.7, 0]}>
+      <mesh position={[0.82, 1.5, 0]} castShadow><boxGeometry args={[1.64, 3.0, 0.08]} /><meshStandardMaterial color={P.ink} roughness={0.35} metalness={0.35} /></mesh>
+      <mesh position={[1.44, 1.45, 0.07]}><sphereGeometry args={[0.06, 16, 16]} /><Gold rough={0.15} /></mesh>
+      <group position={[0.82, 2.1, 0.05]} scale={0.32}><Mark stem="gold" depth={2} /></group>
     </group>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 2]} receiveShadow><planeGeometry args={[30, 30]} /><meshStandardMaterial color="#0a0e16" roughness={0.35} metalness={0.5} /></mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 1.6]}><planeGeometry args={[1.6, 3.2 * open + 0.001]} /><meshStandardMaterial color="#ffcf8a" emissive="#ffcf8a" emissiveIntensity={0.9 * open} transparent opacity={0.55 * open} toneMapped={false} /></mesh>
+    {/* light spilling out across the floor */}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 1.7]}><planeGeometry args={[1.64, 3.4]} /><meshStandardMaterial color="#ffcf8a" emissive="#ffcf8a" emissiveIntensity={0.9 * open} transparent opacity={0.5 * open} toneMapped={false} /></mesh>
+    <mesh position={[0, 1.5, 0.3]}><planeGeometry args={[1.64, 3.0]} /><meshBasicMaterial color="#ffcf8a" transparent opacity={0.12 * open} toneMapped={false} /></mesh>
   </Studio>
 );
 const S8 = () => {
@@ -390,7 +397,7 @@ const S9 = () => {
   const t = useSec();
   return (
     <Frame tod={1.45 + t * 0.18} hz={52} overlay={<><TopShade /><Reveal text="Lagos," at={0.05} top={230} size={150} /><Reveal text="*verified." at={0.45} top={380} size={150} /></>}>
-      <Cam pos={[7.6 - t * 0.3, 2.2 + t * 0.15, 33 - t * 1.1]} look={[2.2, 2.4, -7]} fov={42} />
+      <Cam pos={[5.8 - t * 0.2, 2.0 + t * 0.15, 34 - t * 0.9]} look={[3.6, 2.8, -7]} fov={44} />
       <Lagoon opacity={0.66}><City t={t} dim={0.15} heroGold={1} spread={seg(t, 0, 2.6, E.inOut)} /><Bridge t={t} /></Lagoon>
     </Frame>
   );

@@ -12,7 +12,7 @@ const chromiumOptions = { gl: process.env.REMOTION_GL || "angle" };
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
 for (const id of ids) {
   const composition = await selectComposition({ serveUrl, id, browserExecutable, chromiumOptions });
-  const frames = T[key[id]].lines.map((l) => Math.round((l.start + l.dur * 0.7) * 30)).concat([composition.durationInFrames - 2]);
+  const frames = process.env.FRAMES ? process.env.FRAMES.split(",").map(Number) : T[key[id]].lines.map((l) => Math.round((l.start + l.dur * 0.7) * 30)).concat([composition.durationInFrames - 2]);
   for (const [i, frame] of frames.entries()) {
     await renderStill({ composition, serveUrl, frame, output: `${out}/${id}-${i + 1}.png`, browserExecutable, chromiumOptions, scale: 0.5 });
   }
