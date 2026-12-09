@@ -10,6 +10,9 @@ import { Still } from "remotion";
 import { Post } from "./social/Posts";
 import { DecemberFlyer } from "./social/December";
 import { CarouselSlide } from "./social/Carousel";
+import { StoryFilm } from "./film/StoryFilm";
+import { MoneyFilm } from "./film/MoneyFilm";
+import { MythsFilm } from "./film/MythsFilm";
 import { Lab } from "./pro/Lab";
 import { OwnerExplainer } from "./explain/OwnerExplainer";
 import { ManagerExplainer } from "./explain/ManagerExplainer";
@@ -51,6 +54,11 @@ export const RemotionRoot: React.FC = () => (
       <Still id="DecFeed" component={DecemberFlyer} width={1080} height={1350} defaultProps={{ format: "feed" as const }} />
       <Still id="DecStory" component={DecemberFlyer} width={1080} height={1920} defaultProps={{ format: "story" as const }} />
       <Still id="DecA4" component={DecemberFlyer} width={1240} height={1754} defaultProps={{ format: "a4" as const }} />
+    </Folder>
+    <Folder name="Films-60s">
+      <Composition id="StoryFilm" component={StoryFilm} {...V} durationInFrames={totalFrames("filmStory")} />
+      <Composition id="MoneyFilm" component={MoneyFilm} {...V} durationInFrames={totalFrames("filmMoney")} />
+      <Composition id="MythsFilm" component={MythsFilm} {...V} durationInFrames={totalFrames("filmMyths")} />
     </Folder>
     <Still id="Carousel" component={CarouselSlide} width={1080} height={1350} defaultProps={{ c: 0, s: 0 }} />
     <Composition id="Lab" component={Lab} {...V} durationInFrames={60} />

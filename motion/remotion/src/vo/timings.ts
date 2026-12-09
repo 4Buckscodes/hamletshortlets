@@ -5091,5 +5091,2093 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
    }
   ],
   "total": 65.37
+ },
+ "filmStory": {
+  "title": "The deposit that disappeared",
+  "lines": [
+   {
+    "text": "Friday night. Ada finds the perfect flat in Lekki.",
+    "file": "vo/filmStory/01.wav",
+    "start": 0.3,
+    "dur": 3.437,
+    "words": [
+     {
+      "w": "Friday",
+      "s": 0.06,
+      "e": 0.46
+     },
+     {
+      "w": "night.",
+      "s": 0.485,
+      "e": 0.985
+     },
+     {
+      "w": "Ada",
+      "s": 1.185,
+      "e": 1.435
+     },
+     {
+      "w": "finds",
+      "s": 1.51,
+      "e": 1.76
+     },
+     {
+      "w": "the",
+      "s": 1.76,
+      "e": 1.835
+     },
+     {
+      "w": "perfect",
+      "s": 1.835,
+      "e": 2.285
+     },
+     {
+      "w": "flat",
+      "s": 2.285,
+      "e": 2.585
+     },
+     {
+      "w": "in",
+      "s": 2.585,
+      "e": 2.76
+     },
+     {
+      "w": "Lekki.",
+      "s": 2.81,
+      "e": 3.287
+     }
+    ]
+   },
+   {
+    "text": "Sea view. Two bedrooms. Just one condition.",
+    "file": "vo/filmStory/02.wav",
+    "start": 4.237,
+    "dur": 3.23,
+    "words": [
+     {
+      "w": "Sea",
+      "s": 0.06,
+      "e": 0.235
+     },
+     {
+      "w": "view.",
+      "s": 0.285,
+      "e": 0.585
+     },
+     {
+      "w": "Two",
+      "s": 0.89,
+      "e": 1.015
+     },
+     {
+      "w": "bedrooms.",
+      "s": 1.065,
+      "e": 1.74
+     },
+     {
+      "w": "Just",
+      "s": 1.865,
+      "e": 2.115
+     },
+     {
+      "w": "one",
+      "s": 2.165,
+      "e": 2.365
+     },
+     {
+      "w": "condition.",
+      "s": 2.415,
+      "e": 3.1
+     }
+    ]
+   },
+   {
+    "text": "Send a deposit to confirm.",
+    "file": "vo/filmStory/03.wav",
+    "start": 7.817,
+    "dur": 1.9,
+    "words": [
+     {
+      "w": "Send",
+      "s": 0.06,
+      "e": 0.235
+     },
+     {
+      "w": "a",
+      "s": 0.235,
+      "e": 0.41
+     },
+     {
+      "w": "deposit",
+      "s": 0.41,
+      "e": 0.91
+     },
+     {
+      "w": "to",
+      "s": 0.96,
+      "e": 1.11
+     },
+     {
+      "w": "confirm.",
+      "s": 1.11,
+      "e": 1.79
+     }
+    ]
+   },
+   {
+    "text": "So she does.",
+    "file": "vo/filmStory/04.wav",
+    "start": 10.317,
+    "dur": 1.096,
+    "words": [
+     {
+      "w": "So",
+      "s": 0.06,
+      "e": 0.21
+     },
+     {
+      "w": "she",
+      "s": 0.26,
+      "e": 0.36
+     },
+     {
+      "w": "does.",
+      "s": 0.41,
+      "e": 1.096
+     }
+    ]
+   },
+   {
+    "text": "Saturday, she arrives with her bags. The gate is locked. The number is switched off.",
+    "file": "vo/filmStory/05.wav",
+    "start": 12.413,
+    "dur": 4.925,
+    "words": [
+     {
+      "w": "Saturday,",
+      "s": 0.06,
+      "e": 0.56
+     },
+     {
+      "w": "she",
+      "s": 0.635,
+      "e": 0.71
+     },
+     {
+      "w": "arrives",
+      "s": 0.76,
+      "e": 1.135
+     },
+     {
+      "w": "with",
+      "s": 1.16,
+      "e": 1.26
+     },
+     {
+      "w": "her",
+      "s": 1.285,
+      "e": 1.36
+     },
+     {
+      "w": "bags.",
+      "s": 1.41,
+      "e": 2.06
+     },
+     {
+      "w": "The",
+      "s": 2.185,
+      "e": 2.26
+     },
+     {
+      "w": "gate",
+      "s": 2.31,
+      "e": 2.66
+     },
+     {
+      "w": "is",
+      "s": 2.66,
+      "e": 2.81
+     },
+     {
+      "w": "locked.",
+      "s": 2.81,
+      "e": 3.51
+     },
+     {
+      "w": "The",
+      "s": 3.51,
+      "e": 3.61
+     },
+     {
+      "w": "number",
+      "s": 3.61,
+      "e": 3.885
+     },
+     {
+      "w": "is",
+      "s": 3.935,
+      "e": 4.01
+     },
+     {
+      "w": "switched",
+      "s": 4.06,
+      "e": 4.335
+     },
+     {
+      "w": "off.",
+      "s": 4.385,
+      "e": 4.755
+     }
+    ]
+   },
+   {
+    "text": "The flat was never his to let.",
+    "file": "vo/filmStory/06.wav",
+    "start": 17.838,
+    "dur": 2.064,
+    "words": [
+     {
+      "w": "The",
+      "s": 0.06,
+      "e": 0.135
+     },
+     {
+      "w": "flat",
+      "s": 0.235,
+      "e": 0.51
+     },
+     {
+      "w": "was",
+      "s": 0.51,
+      "e": 0.71
+     },
+     {
+      "w": "never",
+      "s": 0.71,
+      "e": 1.06
+     },
+     {
+      "w": "his",
+      "s": 1.06,
+      "e": 1.335
+     },
+     {
+      "w": "to",
+      "s": 1.385,
+      "e": 1.46
+     },
+     {
+      "w": "let.",
+      "s": 1.51,
+      "e": 1.964
+     }
+    ]
+   },
+   {
+    "text": "Now, the same Friday. On HAMLET.",
+    "file": "vo/filmStory/07.wav",
+    "start": 21.102,
+    "dur": 2.419,
+    "words": [
+     {
+      "w": "Now,",
+      "s": 0.06,
+      "e": 0.285
+     },
+     {
+      "w": "the",
+      "s": 0.335,
+      "e": 0.41
+     },
+     {
+      "w": "same",
+      "s": 0.46,
+      "e": 0.71
+     },
+     {
+      "w": "Friday.",
+      "s": 0.76,
+      "e": 1.335
+     },
+     {
+      "w": "On",
+      "s": 1.47,
+      "e": 1.62
+     },
+     {
+      "w": "HAMLET.",
+      "s": 1.67,
+      "e": 2.269
+     }
+    ]
+   },
+   {
+    "text": "The flat has already been visited. Who owns it, who can let it, and that the photos are real.",
+    "file": "vo/filmStory/08.wav",
+    "start": 24.021,
+    "dur": 5.641,
+    "words": [
+     {
+      "w": "The",
+      "s": 0.06,
+      "e": 0.135
+     },
+     {
+      "w": "flat",
+      "s": 0.235,
+      "e": 0.535
+     },
+     {
+      "w": "has",
+      "s": 0.585,
+      "e": 0.785
+     },
+     {
+      "w": "already",
+      "s": 0.785,
+      "e": 1.035
+     },
+     {
+      "w": "been",
+      "s": 1.085,
+      "e": 1.235
+     },
+     {
+      "w": "visited.",
+      "s": 1.285,
+      "e": 2.06
+     },
+     {
+      "w": "Who",
+      "s": 2.26,
+      "e": 2.385
+     },
+     {
+      "w": "owns",
+      "s": 2.435,
+      "e": 2.735
+     },
+     {
+      "w": "it,",
+      "s": 2.81,
+      "e": 2.91
+     },
+     {
+      "w": "who",
+      "s": 2.91,
+      "e": 3.21
+     },
+     {
+      "w": "can",
+      "s": 3.21,
+      "e": 3.41
+     },
+     {
+      "w": "let",
+      "s": 3.46,
+      "e": 3.61
+     },
+     {
+      "w": "it,",
+      "s": 3.66,
+      "e": 3.91
+     },
+     {
+      "w": "and",
+      "s": 4.01,
+      "e": 4.085
+     },
+     {
+      "w": "that",
+      "s": 4.11,
+      "e": 4.285
+     },
+     {
+      "w": "the",
+      "s": 4.285,
+      "e": 4.435
+     },
+     {
+      "w": "photos",
+      "s": 4.435,
+      "e": 4.81
+     },
+     {
+      "w": "are",
+      "s": 4.86,
+      "e": 4.96
+     },
+     {
+      "w": "real.",
+      "s": 5.035,
+      "e": 5.491
+     }
+    ]
+   },
+   {
+    "text": "Ada sends a request. Nothing is charged.",
+    "file": "vo/filmStory/09.wav",
+    "start": 30.012,
+    "dur": 2.913,
+    "words": [
+     {
+      "w": "Ada",
+      "s": 0.06,
+      "e": 0.31
+     },
+     {
+      "w": "sends",
+      "s": 0.36,
+      "e": 0.535
+     },
+     {
+      "w": "a",
+      "s": 0.535,
+      "e": 0.685
+     },
+     {
+      "w": "request.",
+      "s": 0.685,
+      "e": 1.585
+     },
+     {
+      "w": "Nothing",
+      "s": 1.585,
+      "e": 1.985
+     },
+     {
+      "w": "is",
+      "s": 1.985,
+      "e": 2.035
+     },
+     {
+      "w": "charged.",
+      "s": 2.085,
+      "e": 2.753
+     }
+    ]
+   },
+   {
+    "text": "The host says yes. She pays inside HAMLET, through Paystack.",
+    "file": "vo/filmStory/10.wav",
+    "start": 33.275,
+    "dur": 3.931,
+    "words": [
+     {
+      "w": "The",
+      "s": 0.06,
+      "e": 0.135
+     },
+     {
+      "w": "host",
+      "s": 0.185,
+      "e": 0.435
+     },
+     {
+      "w": "says",
+      "s": 0.485,
+      "e": 0.685
+     },
+     {
+      "w": "yes.",
+      "s": 0.735,
+      "e": 1.335
+     },
+     {
+      "w": "She",
+      "s": 1.535,
+      "e": 1.61
+     },
+     {
+      "w": "pays",
+      "s": 1.66,
+      "e": 1.935
+     },
+     {
+      "w": "inside",
+      "s": 1.985,
+      "e": 2.31
+     },
+     {
+      "w": "HAMLET,",
+      "s": 2.31,
+      "e": 2.76
+     },
+     {
+      "w": "through",
+      "s": 2.76,
+      "e": 3.06
+     },
+     {
+      "w": "Paystack.",
+      "s": 3.11,
+      "e": 3.781
+     }
+    ]
+   },
+   {
+    "text": "And only then do the address and the gate code appear.",
+    "file": "vo/filmStory/11.wav",
+    "start": 37.556,
+    "dur": 3.06,
+    "words": [
+     {
+      "w": "And",
+      "s": 0.06,
+      "e": 0.135
+     },
+     {
+      "w": "only",
+      "s": 0.185,
+      "e": 0.485
+     },
+     {
+      "w": "then",
+      "s": 0.535,
+      "e": 0.71
+     },
+     {
+      "w": "do",
+      "s": 0.76,
+      "e": 0.86
+     },
+     {
+      "w": "the",
+      "s": 0.885,
+      "e": 0.985
+     },
+     {
+      "w": "address",
+      "s": 1.035,
+      "e": 1.635
+     },
+     {
+      "w": "and",
+      "s": 1.71,
+      "e": 1.785
+     },
+     {
+      "w": "the",
+      "s": 1.81,
+      "e": 1.86
+     },
+     {
+      "w": "gate",
+      "s": 1.91,
+      "e": 2.135
+     },
+     {
+      "w": "code",
+      "s": 2.185,
+      "e": 2.435
+     },
+     {
+      "w": "appear.",
+      "s": 2.46,
+      "e": 2.97
+     }
+    ]
+   },
+   {
+    "text": "Saturday, she arrives. The door opens.",
+    "file": "vo/filmStory/12.wav",
+    "start": 41.217,
+    "dur": 2.64,
+    "words": [
+     {
+      "w": "Saturday,",
+      "s": 0.06,
+      "e": 0.485
+     },
+     {
+      "w": "she",
+      "s": 0.56,
+      "e": 0.635
+     },
+     {
+      "w": "arrives.",
+      "s": 0.685,
+      "e": 1.335
+     },
+     {
+      "w": "The",
+      "s": 1.48,
+      "e": 1.53
+     },
+     {
+      "w": "door",
+      "s": 1.58,
+      "e": 1.83
+     },
+     {
+      "w": "opens.",
+      "s": 1.88,
+      "e": 2.51
+     }
+    ]
+   },
+   {
+    "text": "Book Lagos without the gamble. HAMLET.",
+    "file": "vo/filmStory/13.wav",
+    "start": 44.757,
+    "dur": 2.775,
+    "words": [
+     {
+      "w": "Book",
+      "s": 0.06,
+      "e": 0.26
+     },
+     {
+      "w": "Lagos",
+      "s": 0.31,
+      "e": 0.81
+     },
+     {
+      "w": "without",
+      "s": 0.86,
+      "e": 1.085
+     },
+     {
+      "w": "the",
+      "s": 1.11,
+      "e": 1.16
+     },
+     {
+      "w": "gamble.",
+      "s": 1.21,
+      "e": 1.835
+     },
+     {
+      "w": "HAMLET.",
+      "s": 2.01,
+      "e": 2.625
+     }
+    ]
+   }
+  ],
+  "total": 50.63
+ },
+ "filmMoney": {
+  "title": "Where the money goes",
+  "lines": [
+   {
+    "text": "A guest pays two hundred and forty thousand naira for a stay in Lagos.",
+    "file": "vo/filmMoney/01.wav",
+    "start": 0.3,
+    "dur": 3.922,
+    "words": [
+     {
+      "w": "A",
+      "s": 0.06,
+      "e": 0.26
+     },
+     {
+      "w": "guest",
+      "s": 0.26,
+      "e": 0.485
+     },
+     {
+      "w": "pays",
+      "s": 0.485,
+      "e": 0.835
+     },
+     {
+      "w": "two",
+      "s": 0.835,
+      "e": 1.01
+     },
+     {
+      "w": "hundred",
+      "s": 1.01,
+      "e": 1.335
+     },
+     {
+      "w": "and",
+      "s": 1.36,
+      "e": 1.435
+     },
+     {
+      "w": "forty",
+      "s": 1.51,
+      "e": 1.785
+     },
+     {
+      "w": "thousand",
+      "s": 1.835,
+      "e": 2.185
+     },
+     {
+      "w": "naira",
+      "s": 2.185,
+      "e": 2.485
+     },
+     {
+      "w": "for",
+      "s": 2.485,
+      "e": 2.61
+     },
+     {
+      "w": "a",
+      "s": 2.61,
+      "e": 2.735
+     },
+     {
+      "w": "stay",
+      "s": 2.785,
+      "e": 3.035
+     },
+     {
+      "w": "in",
+      "s": 3.085,
+      "e": 3.21
+     },
+     {
+      "w": "Lagos.",
+      "s": 3.21,
+      "e": 3.742
+     }
+    ]
+   },
+   {
+    "text": "Here's exactly where every naira goes.",
+    "file": "vo/filmMoney/02.wav",
+    "start": 4.822,
+    "dur": 2.578,
+    "words": [
+     {
+      "w": "Here's",
+      "s": 0.06,
+      "e": 0.36
+     },
+     {
+      "w": "exactly",
+      "s": 0.41,
+      "e": 0.935
+     },
+     {
+      "w": "where",
+      "s": 0.985,
+      "e": 1.16
+     },
+     {
+      "w": "every",
+      "s": 1.21,
+      "e": 1.46
+     },
+     {
+      "w": "naira",
+      "s": 1.51,
+      "e": 1.81
+     },
+     {
+      "w": "goes.",
+      "s": 1.86,
+      "e": 2.398
+     }
+    ]
+   },
+   {
+    "text": "Two hundred thousand is the owner's agreed rate.",
+    "file": "vo/filmMoney/03.wav",
+    "start": 8.0,
+    "dur": 3.047,
+    "words": [
+     {
+      "w": "Two",
+      "s": 0.06,
+      "e": 0.21
+     },
+     {
+      "w": "hundred",
+      "s": 0.26,
+      "e": 0.585
+     },
+     {
+      "w": "thousand",
+      "s": 0.635,
+      "e": 1.26
+     },
+     {
+      "w": "is",
+      "s": 1.335,
+      "e": 1.41
+     },
+     {
+      "w": "the",
+      "s": 1.435,
+      "e": 1.535
+     },
+     {
+      "w": "owner's",
+      "s": 1.61,
+      "e": 1.96
+     },
+     {
+      "w": "agreed",
+      "s": 2.01,
+      "e": 2.385
+     },
+     {
+      "w": "rate.",
+      "s": 2.435,
+      "e": 2.867
+     }
+    ]
+   },
+   {
+    "text": "It stays whole. Nothing is taken out of it.",
+    "file": "vo/filmMoney/04.wav",
+    "start": 11.447,
+    "dur": 3.032,
+    "words": [
+     {
+      "w": "It",
+      "s": 0.06,
+      "e": 0.135
+     },
+     {
+      "w": "stays",
+      "s": 0.185,
+      "e": 0.485
+     },
+     {
+      "w": "whole.",
+      "s": 0.535,
+      "e": 0.935
+     },
+     {
+      "w": "Nothing",
+      "s": 1.27,
+      "e": 1.62
+     },
+     {
+      "w": "is",
+      "s": 1.67,
+      "e": 1.77
+     },
+     {
+      "w": "taken",
+      "s": 1.82,
+      "e": 2.145
+     },
+     {
+      "w": "out",
+      "s": 2.195,
+      "e": 2.395
+     },
+     {
+      "w": "of",
+      "s": 2.395,
+      "e": 2.495
+     },
+     {
+      "w": "it.",
+      "s": 2.57,
+      "e": 2.882
+     }
+    ]
+   },
+   {
+    "text": "Forty thousand is HAMLET's guest service fee. Added on top, and already inside the price the guest sees.",
+    "file": "vo/filmMoney/05.wav",
+    "start": 15.179,
+    "dur": 6.241,
+    "words": [
+     {
+      "w": "Forty",
+      "s": 0.06,
+      "e": 0.36
+     },
+     {
+      "w": "thousand",
+      "s": 0.41,
+      "e": 0.885
+     },
+     {
+      "w": "is",
+      "s": 0.935,
+      "e": 1.01
+     },
+     {
+      "w": "HAMLET's",
+      "s": 1.06,
+      "e": 1.435
+     },
+     {
+      "w": "guest",
+      "s": 1.485,
+      "e": 1.66
+     },
+     {
+      "w": "service",
+      "s": 1.71,
+      "e": 2.06
+     },
+     {
+      "w": "fee.",
+      "s": 2.11,
+      "e": 2.76
+     },
+     {
+      "w": "Added",
+      "s": 2.935,
+      "e": 3.185
+     },
+     {
+      "w": "on",
+      "s": 3.21,
+      "e": 3.36
+     },
+     {
+      "w": "top,",
+      "s": 3.41,
+      "e": 3.735
+     },
+     {
+      "w": "and",
+      "s": 3.875,
+      "e": 3.95
+     },
+     {
+      "w": "already",
+      "s": 4.0,
+      "e": 4.3
+     },
+     {
+      "w": "inside",
+      "s": 4.35,
+      "e": 4.725
+     },
+     {
+      "w": "the",
+      "s": 4.75,
+      "e": 4.8
+     },
+     {
+      "w": "price",
+      "s": 4.85,
+      "e": 5.15
+     },
+     {
+      "w": "the",
+      "s": 5.2,
+      "e": 5.25
+     },
+     {
+      "w": "guest",
+      "s": 5.3,
+      "e": 5.525
+     },
+     {
+      "w": "sees.",
+      "s": 5.575,
+      "e": 6.061
+     }
+    ]
+   },
+   {
+    "text": "That fee is what pays the closing agent, any eligible referrer, the payment reserve, and HAMLET.",
+    "file": "vo/filmMoney/06.wav",
+    "start": 21.92,
+    "dur": 5.767,
+    "words": [
+     {
+      "w": "That",
+      "s": 0.06,
+      "e": 0.335
+     },
+     {
+      "w": "fee",
+      "s": 0.335,
+      "e": 0.61
+     },
+     {
+      "w": "is",
+      "s": 0.61,
+      "e": 0.76
+     },
+     {
+      "w": "what",
+      "s": 0.76,
+      "e": 0.985
+     },
+     {
+      "w": "pays",
+      "s": 0.985,
+      "e": 1.26
+     },
+     {
+      "w": "the",
+      "s": 1.31,
+      "e": 1.385
+     },
+     {
+      "w": "closing",
+      "s": 1.385,
+      "e": 1.785
+     },
+     {
+      "w": "agent,",
+      "s": 1.785,
+      "e": 2.66
+     },
+     {
+      "w": "any",
+      "s": 2.66,
+      "e": 2.91
+     },
+     {
+      "w": "eligible",
+      "s": 2.91,
+      "e": 3.435
+     },
+     {
+      "w": "referrer,",
+      "s": 3.435,
+      "e": 4.07
+     },
+     {
+      "w": "the",
+      "s": 4.07,
+      "e": 4.195
+     },
+     {
+      "w": "payment",
+      "s": 4.195,
+      "e": 4.47
+     },
+     {
+      "w": "reserve,",
+      "s": 4.495,
+      "e": 4.92
+     },
+     {
+      "w": "and",
+      "s": 4.97,
+      "e": 5.045
+     },
+     {
+      "w": "HAMLET.",
+      "s": 5.095,
+      "e": 5.587
+     }
+    ]
+   },
+   {
+    "text": "Cleaning, when there is one, sits on its own line.",
+    "file": "vo/filmMoney/07.wav",
+    "start": 28.187,
+    "dur": 2.897,
+    "words": [
+     {
+      "w": "Cleaning,",
+      "s": 0.06,
+      "e": 0.46
+     },
+     {
+      "w": "when",
+      "s": 0.51,
+      "e": 0.635
+     },
+     {
+      "w": "there",
+      "s": 0.685,
+      "e": 0.885
+     },
+     {
+      "w": "is",
+      "s": 0.885,
+      "e": 0.985
+     },
+     {
+      "w": "one,",
+      "s": 0.985,
+      "e": 1.385
+     },
+     {
+      "w": "sits",
+      "s": 1.575,
+      "e": 1.8
+     },
+     {
+      "w": "on",
+      "s": 1.825,
+      "e": 1.9
+     },
+     {
+      "w": "its",
+      "s": 1.925,
+      "e": 2.0
+     },
+     {
+      "w": "own",
+      "s": 2.05,
+      "e": 2.225
+     },
+     {
+      "w": "line.",
+      "s": 2.275,
+      "e": 2.737
+     }
+    ]
+   },
+   {
+    "text": "The caution deposit is held separately, and returned after the check-out inspection.",
+    "file": "vo/filmMoney/08.wav",
+    "start": 31.433,
+    "dur": 4.797,
+    "words": [
+     {
+      "w": "The",
+      "s": 0.06,
+      "e": 0.11
+     },
+     {
+      "w": "caution",
+      "s": 0.16,
+      "e": 0.535
+     },
+     {
+      "w": "deposit",
+      "s": 0.585,
+      "e": 1.035
+     },
+     {
+      "w": "is",
+      "s": 1.085,
+      "e": 1.185
+     },
+     {
+      "w": "held",
+      "s": 1.235,
+      "e": 1.46
+     },
+     {
+      "w": "separately,",
+      "s": 1.535,
+      "e": 2.335
+     },
+     {
+      "w": "and",
+      "s": 2.485,
+      "e": 2.56
+     },
+     {
+      "w": "returned",
+      "s": 2.585,
+      "e": 3.06
+     },
+     {
+      "w": "after",
+      "s": 3.11,
+      "e": 3.31
+     },
+     {
+      "w": "the",
+      "s": 3.335,
+      "e": 3.385
+     },
+     {
+      "w": "check-out",
+      "s": 3.435,
+      "e": 3.91
+     },
+     {
+      "w": "inspection.",
+      "s": 3.935,
+      "e": 4.617
+     }
+    ]
+   },
+   {
+    "text": "Nothing is added at checkout. Nothing is hidden.",
+    "file": "vo/filmMoney/09.wav",
+    "start": 36.83,
+    "dur": 3.184,
+    "words": [
+     {
+      "w": "Nothing",
+      "s": 0.06,
+      "e": 0.41
+     },
+     {
+      "w": "is",
+      "s": 0.46,
+      "e": 0.56
+     },
+     {
+      "w": "added",
+      "s": 0.61,
+      "e": 0.86
+     },
+     {
+      "w": "at",
+      "s": 0.885,
+      "e": 0.935
+     },
+     {
+      "w": "checkout.",
+      "s": 0.985,
+      "e": 1.76
+     },
+     {
+      "w": "Nothing",
+      "s": 2.0,
+      "e": 2.35
+     },
+     {
+      "w": "is",
+      "s": 2.4,
+      "e": 2.5
+     },
+     {
+      "w": "hidden.",
+      "s": 2.55,
+      "e": 3.014
+     }
+    ]
+   },
+   {
+    "text": "One price. Every naira explained. HAMLET.",
+    "file": "vo/filmMoney/10.wav",
+    "start": 40.814,
+    "dur": 3.356,
+    "words": [
+     {
+      "w": "One",
+      "s": 0.06,
+      "e": 0.26
+     },
+     {
+      "w": "price.",
+      "s": 0.31,
+      "e": 0.71
+     },
+     {
+      "w": "Every",
+      "s": 1.02,
+      "e": 1.27
+     },
+     {
+      "w": "naira",
+      "s": 1.32,
+      "e": 1.595
+     },
+     {
+      "w": "explained.",
+      "s": 1.645,
+      "e": 2.245
+     },
+     {
+      "w": "HAMLET.",
+      "s": 2.585,
+      "e": 3.186
+     }
+    ]
+   }
+  ],
+  "total": 47.27
+ },
+ "filmMyths": {
+  "title": "Five myths about Lagos shortlets",
+  "lines": [
+   {
+    "text": "Five things people believe about booking a shortlet in Lagos.",
+    "file": "vo/filmMyths/01.wav",
+    "start": 0.3,
+    "dur": 3.625,
+    "words": [
+     {
+      "w": "Five",
+      "s": 0.06,
+      "e": 0.335
+     },
+     {
+      "w": "things",
+      "s": 0.385,
+      "e": 0.61
+     },
+     {
+      "w": "people",
+      "s": 0.61,
+      "e": 1.01
+     },
+     {
+      "w": "believe",
+      "s": 1.01,
+      "e": 1.435
+     },
+     {
+      "w": "about",
+      "s": 1.435,
+      "e": 1.66
+     },
+     {
+      "w": "booking",
+      "s": 1.66,
+      "e": 1.96
+     },
+     {
+      "w": "a",
+      "s": 1.96,
+      "e": 2.135
+     },
+     {
+      "w": "shortlet",
+      "s": 2.235,
+      "e": 2.66
+     },
+     {
+      "w": "in",
+      "s": 2.71,
+      "e": 2.785
+     },
+     {
+      "w": "Lagos.",
+      "s": 2.835,
+      "e": 3.535
+     }
+    ]
+   },
+   {
+    "text": "Myth one. You have to pay before anything is confirmed.",
+    "file": "vo/filmMyths/02.wav",
+    "start": 4.425,
+    "dur": 3.303,
+    "words": [
+     {
+      "w": "Myth",
+      "s": 0.06,
+      "e": 0.285
+     },
+     {
+      "w": "one.",
+      "s": 0.335,
+      "e": 0.835
+     },
+     {
+      "w": "You",
+      "s": 0.985,
+      "e": 1.06
+     },
+     {
+      "w": "have",
+      "s": 1.11,
+      "e": 1.235
+     },
+     {
+      "w": "to",
+      "s": 1.26,
+      "e": 1.41
+     },
+     {
+      "w": "pay",
+      "s": 1.41,
+      "e": 1.635
+     },
+     {
+      "w": "before",
+      "s": 1.635,
+      "e": 1.91
+     },
+     {
+      "w": "anything",
+      "s": 1.91,
+      "e": 2.26
+     },
+     {
+      "w": "is",
+      "s": 2.31,
+      "e": 2.41
+     },
+     {
+      "w": "confirmed.",
+      "s": 2.46,
+      "e": 3.123
+     }
+    ]
+   },
+   {
+    "text": "Fact. On HAMLET, you send a request first, and pay only once the host says yes.",
+    "file": "vo/filmMyths/03.wav",
+    "start": 7.978,
+    "dur": 5.479,
+    "words": [
+     {
+      "w": "Fact.",
+      "s": 0.06,
+      "e": 0.585
+     },
+     {
+      "w": "On",
+      "s": 0.71,
+      "e": 0.86
+     },
+     {
+      "w": "HAMLET,",
+      "s": 0.91,
+      "e": 1.61
+     },
+     {
+      "w": "you",
+      "s": 1.735,
+      "e": 1.81
+     },
+     {
+      "w": "send",
+      "s": 1.86,
+      "e": 2.01
+     },
+     {
+      "w": "a",
+      "s": 2.01,
+      "e": 2.185
+     },
+     {
+      "w": "request",
+      "s": 2.185,
+      "e": 2.635
+     },
+     {
+      "w": "first,",
+      "s": 2.635,
+      "e": 3.26
+     },
+     {
+      "w": "and",
+      "s": 3.26,
+      "e": 3.41
+     },
+     {
+      "w": "pay",
+      "s": 3.41,
+      "e": 3.66
+     },
+     {
+      "w": "only",
+      "s": 3.66,
+      "e": 3.96
+     },
+     {
+      "w": "once",
+      "s": 3.96,
+      "e": 4.135
+     },
+     {
+      "w": "the",
+      "s": 4.185,
+      "e": 4.235
+     },
+     {
+      "w": "host",
+      "s": 4.285,
+      "e": 4.585
+     },
+     {
+      "w": "says",
+      "s": 4.635,
+      "e": 4.835
+     },
+     {
+      "w": "yes.",
+      "s": 4.885,
+      "e": 5.299
+     }
+    ]
+   },
+   {
+    "text": "Myth two. The photos are never the real flat.",
+    "file": "vo/filmMyths/04.wav",
+    "start": 13.957,
+    "dur": 3.004,
+    "words": [
+     {
+      "w": "Myth",
+      "s": 0.06,
+      "e": 0.285
+     },
+     {
+      "w": "two.",
+      "s": 0.36,
+      "e": 0.86
+     },
+     {
+      "w": "The",
+      "s": 1.01,
+      "e": 1.085
+     },
+     {
+      "w": "photos",
+      "s": 1.16,
+      "e": 1.535
+     },
+     {
+      "w": "are",
+      "s": 1.56,
+      "e": 1.635
+     },
+     {
+      "w": "never",
+      "s": 1.685,
+      "e": 1.91
+     },
+     {
+      "w": "the",
+      "s": 1.935,
+      "e": 2.01
+     },
+     {
+      "w": "real",
+      "s": 2.085,
+      "e": 2.335
+     },
+     {
+      "w": "flat.",
+      "s": 2.41,
+      "e": 2.824
+     }
+    ]
+   },
+   {
+    "text": "Fact. Every listing is visited before it goes live. Photos, backup power and address, checked on site.",
+    "file": "vo/filmMyths/05.wav",
+    "start": 17.211,
+    "dur": 7.189,
+    "words": [
+     {
+      "w": "Fact.",
+      "s": 0.06,
+      "e": 0.535
+     },
+     {
+      "w": "Every",
+      "s": 0.715,
+      "e": 0.965
+     },
+     {
+      "w": "listing",
+      "s": 1.015,
+      "e": 1.365
+     },
+     {
+      "w": "is",
+      "s": 1.415,
+      "e": 1.515
+     },
+     {
+      "w": "visited",
+      "s": 1.565,
+      "e": 1.89
+     },
+     {
+      "w": "before",
+      "s": 1.94,
+      "e": 2.215
+     },
+     {
+      "w": "it",
+      "s": 2.24,
+      "e": 2.29
+     },
+     {
+      "w": "goes",
+      "s": 2.34,
+      "e": 2.64
+     },
+     {
+      "w": "live.",
+      "s": 2.64,
+      "e": 3.415
+     },
+     {
+      "w": "Photos,",
+      "s": 3.64,
+      "e": 4.39
+     },
+     {
+      "w": "backup",
+      "s": 4.515,
+      "e": 4.865
+     },
+     {
+      "w": "power",
+      "s": 4.94,
+      "e": 5.265
+     },
+     {
+      "w": "and",
+      "s": 5.315,
+      "e": 5.39
+     },
+     {
+      "w": "address,",
+      "s": 5.44,
+      "e": 5.99
+     },
+     {
+      "w": "checked",
+      "s": 6.115,
+      "e": 6.365
+     },
+     {
+      "w": "on",
+      "s": 6.39,
+      "e": 6.54
+     },
+     {
+      "w": "site.",
+      "s": 6.615,
+      "e": 7.099
+     }
+    ]
+   },
+   {
+    "text": "Myth three. The real price shows up at checkout.",
+    "file": "vo/filmMyths/06.wav",
+    "start": 24.9,
+    "dur": 2.944,
+    "words": [
+     {
+      "w": "Myth",
+      "s": 0.06,
+      "e": 0.26
+     },
+     {
+      "w": "three.",
+      "s": 0.335,
+      "e": 0.86
+     },
+     {
+      "w": "The",
+      "s": 1.01,
+      "e": 1.06
+     },
+     {
+      "w": "real",
+      "s": 1.11,
+      "e": 1.335
+     },
+     {
+      "w": "price",
+      "s": 1.385,
+      "e": 1.685
+     },
+     {
+      "w": "shows",
+      "s": 1.76,
+      "e": 1.96
+     },
+     {
+      "w": "up",
+      "s": 1.985,
+      "e": 2.085
+     },
+     {
+      "w": "at",
+      "s": 2.11,
+      "e": 2.16
+     },
+     {
+      "w": "checkout.",
+      "s": 2.21,
+      "e": 2.764
+     }
+    ]
+   },
+   {
+    "text": "Fact. The price you see already includes our fee. Nothing is added at checkout.",
+    "file": "vo/filmMyths/07.wav",
+    "start": 28.094,
+    "dur": 5.18,
+    "words": [
+     {
+      "w": "Fact.",
+      "s": 0.06,
+      "e": 0.61
+     },
+     {
+      "w": "The",
+      "s": 0.735,
+      "e": 0.785
+     },
+     {
+      "w": "price",
+      "s": 0.835,
+      "e": 1.11
+     },
+     {
+      "w": "you",
+      "s": 1.16,
+      "e": 1.235
+     },
+     {
+      "w": "see",
+      "s": 1.31,
+      "e": 1.51
+     },
+     {
+      "w": "already",
+      "s": 1.56,
+      "e": 1.86
+     },
+     {
+      "w": "includes",
+      "s": 1.91,
+      "e": 2.36
+     },
+     {
+      "w": "our",
+      "s": 2.385,
+      "e": 2.485
+     },
+     {
+      "w": "fee.",
+      "s": 2.585,
+      "e": 3.21
+     },
+     {
+      "w": "Nothing",
+      "s": 3.435,
+      "e": 3.785
+     },
+     {
+      "w": "is",
+      "s": 3.835,
+      "e": 3.935
+     },
+     {
+      "w": "added",
+      "s": 4.01,
+      "e": 4.285
+     },
+     {
+      "w": "at",
+      "s": 4.31,
+      "e": 4.36
+     },
+     {
+      "w": "checkout.",
+      "s": 4.41,
+      "e": 5.0
+     }
+    ]
+   },
+   {
+    "text": "Myth four. Owners lose a cut to agents.",
+    "file": "vo/filmMyths/08.wav",
+    "start": 33.774,
+    "dur": 2.709,
+    "words": [
+     {
+      "w": "Myth",
+      "s": 0.06,
+      "e": 0.26
+     },
+     {
+      "w": "four.",
+      "s": 0.31,
+      "e": 0.56
+     },
+     {
+      "w": "Owners",
+      "s": 0.56,
+      "e": 1.285
+     },
+     {
+      "w": "lose",
+      "s": 1.285,
+      "e": 1.46
+     },
+     {
+      "w": "a",
+      "s": 1.46,
+      "e": 1.585
+     },
+     {
+      "w": "cut",
+      "s": 1.635,
+      "e": 1.81
+     },
+     {
+      "w": "to",
+      "s": 1.86,
+      "e": 2.035
+     },
+     {
+      "w": "agents.",
+      "s": 2.035,
+      "e": 2.529
+     }
+    ]
+   },
+   {
+    "text": "Fact. Agent commission comes from HAMLET's fee. The owner's rate stays whole.",
+    "file": "vo/filmMyths/09.wav",
+    "start": 36.733,
+    "dur": 4.859,
+    "words": [
+     {
+      "w": "Fact.",
+      "s": 0.06,
+      "e": 0.535
+     },
+     {
+      "w": "Agent",
+      "s": 0.68,
+      "e": 1.005
+     },
+     {
+      "w": "commission",
+      "s": 1.055,
+      "e": 1.48
+     },
+     {
+      "w": "comes",
+      "s": 1.53,
+      "e": 1.73
+     },
+     {
+      "w": "from",
+      "s": 1.755,
+      "e": 1.855
+     },
+     {
+      "w": "HAMLET's",
+      "s": 1.905,
+      "e": 2.305
+     },
+     {
+      "w": "fee.",
+      "s": 2.355,
+      "e": 2.93
+     },
+     {
+      "w": "The",
+      "s": 3.08,
+      "e": 3.18
+     },
+     {
+      "w": "owner's",
+      "s": 3.23,
+      "e": 3.58
+     },
+     {
+      "w": "rate",
+      "s": 3.63,
+      "e": 3.855
+     },
+     {
+      "w": "stays",
+      "s": 3.905,
+      "e": 4.23
+     },
+     {
+      "w": "whole.",
+      "s": 4.28,
+      "e": 4.679
+     }
+    ]
+   },
+   {
+    "text": "Myth five. You'll be lost when you land at night.",
+    "file": "vo/filmMyths/10.wav",
+    "start": 42.091,
+    "dur": 2.837,
+    "words": [
+     {
+      "w": "Myth",
+      "s": 0.06,
+      "e": 0.26
+     },
+     {
+      "w": "five.",
+      "s": 0.31,
+      "e": 0.91
+     },
+     {
+      "w": "You'll",
+      "s": 1.06,
+      "e": 1.135
+     },
+     {
+      "w": "be",
+      "s": 1.135,
+      "e": 1.26
+     },
+     {
+      "w": "lost",
+      "s": 1.31,
+      "e": 1.635
+     },
+     {
+      "w": "when",
+      "s": 1.66,
+      "e": 1.785
+     },
+     {
+      "w": "you",
+      "s": 1.785,
+      "e": 1.935
+     },
+     {
+      "w": "land",
+      "s": 1.935,
+      "e": 2.135
+     },
+     {
+      "w": "at",
+      "s": 2.16,
+      "e": 2.21
+     },
+     {
+      "w": "night.",
+      "s": 2.26,
+      "e": 2.657
+     }
+    ]
+   },
+   {
+    "text": "Fact. Your exact address and arrival guide unlock the moment your stay is confirmed.",
+    "file": "vo/filmMyths/11.wav",
+    "start": 45.178,
+    "dur": 5.927,
+    "words": [
+     {
+      "w": "Fact.",
+      "s": 0.06,
+      "e": 0.71
+     },
+     {
+      "w": "Your",
+      "s": 0.885,
+      "e": 1.01
+     },
+     {
+      "w": "exact",
+      "s": 1.06,
+      "e": 1.51
+     },
+     {
+      "w": "address",
+      "s": 1.56,
+      "e": 2.01
+     },
+     {
+      "w": "and",
+      "s": 2.06,
+      "e": 2.135
+     },
+     {
+      "w": "arrival",
+      "s": 2.16,
+      "e": 2.585
+     },
+     {
+      "w": "guide",
+      "s": 2.635,
+      "e": 3.31
+     },
+     {
+      "w": "unlock",
+      "s": 3.435,
+      "e": 3.785
+     },
+     {
+      "w": "the",
+      "s": 3.835,
+      "e": 3.91
+     },
+     {
+      "w": "moment",
+      "s": 3.985,
+      "e": 4.285
+     },
+     {
+      "w": "your",
+      "s": 4.335,
+      "e": 4.46
+     },
+     {
+      "w": "stay",
+      "s": 4.535,
+      "e": 4.81
+     },
+     {
+      "w": "is",
+      "s": 4.86,
+      "e": 4.96
+     },
+     {
+      "w": "confirmed.",
+      "s": 5.01,
+      "e": 5.747
+     }
+    ]
+   },
+   {
+    "text": "Five myths. One HAMLET. Find your stay at hamlet dot rest.",
+    "file": "vo/filmMyths/12.wav",
+    "start": 51.705,
+    "dur": 4.309,
+    "words": [
+     {
+      "w": "Five",
+      "s": 0.06,
+      "e": 0.385
+     },
+     {
+      "w": "myths.",
+      "s": 0.435,
+      "e": 1.01
+     },
+     {
+      "w": "One",
+      "s": 1.185,
+      "e": 1.385
+     },
+     {
+      "w": "HAMLET.",
+      "s": 1.435,
+      "e": 2.11
+     },
+     {
+      "w": "Find",
+      "s": 2.285,
+      "e": 2.51
+     },
+     {
+      "w": "your",
+      "s": 2.535,
+      "e": 2.61
+     },
+     {
+      "w": "stay",
+      "s": 2.66,
+      "e": 2.885
+     },
+     {
+      "w": "at",
+      "s": 2.91,
+      "e": 2.96
+     },
+     {
+      "w": "hamlet",
+      "s": 3.01,
+      "e": 3.335
+     },
+     {
+      "w": "dot",
+      "s": 3.385,
+      "e": 3.66
+     },
+     {
+      "w": "rest.",
+      "s": 3.71,
+      "e": 4.129
+     }
+    ]
+   }
+  ],
+  "total": 59.11
  }
 };

@@ -1,0 +1,157 @@
+"""Cinematic scores for the three product films, scored to the voice timings. Run: python3 scripts/make-score.py"""
+import json, os, wave, numpy as np
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+s=open(os.path.join(ROOT,'src','vo','timings.ts')).read(); T=json.loads(s[s.index('> = ')+4:s.rindex(';')])
+SR=44100; rng=np.random.default_rng(7)
+mtof=lambda m:440*2**((m-69)/12)
+def tt(d): return np.arange(int(d*SR))/SR
+def lp(x,fc): X=np.fft.rfft(x); f=np.fft.rfftfreq(len(x),1/SR); X*=1/(1+(f/fc)**4); return np.fft.irfft(X,len(x))
+def hp(x,fc): X=np.fft.rfft(x); f=np.fft.rfftfreq(len(x),1/SR); X*=1/(1+(fc/np.maximum(f,1))**4); return np.fft.irfft(X,len(x))
+def write(path,st,peak=0.89):
+    st=st/max(1e-9,np.abs(st).max())*peak
+    with wave.open(path,'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((st.T*32767).astype('<i2').tobytes())
+class Bus:
+    def __init__(s,dur): s.n=int(dur*SR); s.L=np.zeros(s.n); s.R=np.zeros(s.n)
+    def add(s,x,at,pan=0.,g=1.,haas=0.):
+        i=int(at*SR)
+        if i>=s.n or i<0: return
+        x=x[:s.n-i]*g; s.L[i:i+len(x)]+=x*min(1,1-pan); j=min(s.n,i+int(haas*SR)); y=x[:s.n-j]; s.R[j:j+len(y)]+=y*min(1,1+pan)
+    def st(s): return np.stack([s.L,s.R])
+def reverb(st,mix=.25):
+    out=st.copy()
+    for d,g in [(.031,.5),(.047,.42),(.071,.36),(.109,.3),(.157,.24),(.223,.18),(.307,.12),(.401,.08)]:
+        k=int(d*SR); out[0,k:]+=st[1,:-k]*g*mix; out[1,k:]+=st[0,:-k]*g*mix
+    return out
+def piano(m,d=3.0,vel=1.0):
+    t=tt(d); f=mtof(m); x=np.zeros(len(t))
+    for k,(a,dec) in enumerate([(1,2.2),(.45,3.2),(.22,4.4),(.12,6),(.06,8)],1):
+        x+=a*np.sin(2*np.pi*f*k*t*(1+0.0004*k*k))*np.exp(-t*dec*(0.6+0.4*k/3))
+    ham=hp(rng.standard_normal(len(t)),2000)*np.exp(-t*90)*.05
+    return (x+ham)*np.minimum(1,t*400)*vel*.5
+def pad(ch,d,cut=1800,att=1.2):
+    t=tt(d); x=np.zeros(len(t))
+    for m in ch:
+        for det in (-.1,.1): x+=np.sin(2*np.pi*mtof(m)*2**(det/100)*t+rng.uniform(0,6))+.25*np.sin(2*np.pi*2*mtof(m)*t)
+    e=np.ones(len(t)); a=min(len(t)//2,int(att*SR)); e[:a]=np.linspace(0,1,a)**2; r=min(len(t)//2,int(1.5*SR)); e[-r:]*=np.linspace(1,0,r)**2
+    return lp(x,cut)*e/len(ch)
+def sub(m,d,dec=1.2): t=tt(d); return np.sin(2*np.pi*mtof(m)*t)*np.exp(-t*dec)*np.minimum(1,t*200)
+def boom(): t=tt(2.2); return np.tanh(np.sin(2*np.pi*np.cumsum(32+60*np.exp(-t*6))/SR)*np.exp(-t*1.6)*2.2)*.8
+def kick(): t=tt(.4); f=46+100*np.exp(-t*30); return np.tanh(np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t*8)*2)*.7
+def shaker(): t=tt(.08); return hp(rng.standard_normal(len(t)),6500)*np.exp(-t*70)*.35
+def clap():
+    t=tt(.3); x=hp(rng.standard_normal(len(t)),900)*np.exp(-t*20)
+    for d in (.01,.022): k=int(d*SR); x[k:]+=x[:-k]*.5
+    return lp(x,6000)*.5
+def heartbeat(): return sub(31,.5,7)*1.0
+def tick(): t=tt(.04); return np.sin(2*np.pi*3200*t)*np.exp(-t*160)*.3
+def riser(d=1.6):
+    t=tt(d); x=hp(rng.standard_normal(len(t)),1200)*(t/d)**2.4*.6+np.sin(2*np.pi*np.cumsum(150+1500*(t/d)**2)/SR)*(t/d)**2*.2
+    return x*np.minimum(1,(d-t)*40)
+def chord(m0,q): return [m0+i for i in q]
+MAJ9=[0,4,7,11,14]; MIN9=[0,3,7,10,14]; SUS=[0,5,7,12]
+os.makedirs(os.path.join(ROOT,'public','audio'),exist_ok=True)
+
+# ---------- 1. Story ----------
+if 'filmStory' in T:
+    v=T['filmStory']; L=v['lines']; B=Bus(v['total'])
+    A1,dead,rew,win,door,end=L[0]['start'],L[3]['start'],L[6]['start'],L[7]['start'],L[11]['start'],L[12]['start']
+    # act 1: gentle, slightly uneasy piano (A minor add9 / F maj7)
+    seq=[(57,MIN9),(53,MAJ9),(57,MIN9),(52,SUS)]
+    t0=0.0; k=0
+    while t0<dead-0.2:
+        r,q=seq[k%4]
+        for j,n in enumerate(chord(r,q)[:4]): B.add(piano(n+12,3,.8),t0+j*.18,-.2+j*.13,.9)
+        B.add(pad(chord(r-12,q[:3]),2.6,1400),t0,0,.5)
+        t0+=2.4; k+=1
+    B.add(piano(81,3,.6),L[2]['start']+.1,.2,.7)            # a single high note on "Send a deposit"
+    # "So she does": everything drops; one low note
+    B.add(piano(45,4,.9),dead+.05,0,1)
+    # act 2: dread: low drone, heartbeat, dissonant cluster
+    dread_end=rew-0.3
+    B.add(pad([33,34,40],dread_end-L[4]['start']+.5,600,.6),L[4]['start'],0,1.1)
+    hb=L[4]['start']
+    while hb<L[5]['start']+L[5]['dur']: B.add(heartbeat(),hb,0,1.2); B.add(heartbeat(),hb+.24,0,.7); hb+=0.95
+    B.add(boom(),L[5]['start']-.05,0,.9)
+    # rewind: reversed swell into act 3
+    rw=riser(1.0)[::-1]; B.add(rw,rew-1.05,0,.6)
+    # act 3: hopeful major, building (C maj9 / G / Am / F)
+    seq=[(60,MAJ9),(55,MAJ9),(57,MIN9),(53,MAJ9)]
+    t0=rew; k=0
+    while t0<v['total']-1.0:
+        r,q=seq[k%4]; vel=.7+min(.3,(t0-rew)/20)
+        for j,n in enumerate(chord(r,q)):
+            B.add(piano(n+12 if j<3 else n,2.6,vel),t0+j*.15,-.3+j*.15,.85)
+        B.add(pad(chord(r-12,q[:3]),2.6,2200),t0,0,.55)
+        if t0>=win+2:
+            for b in range(4): B.add(kick(),t0+b*.6,0,.35); B.add(shaker(),t0+b*.6+.3,.3,.5)
+        t0+=2.4; k+=1
+    B.add(riser(1.4),door-1.4,0,.45); B.add(boom(),door,0,.5)
+    for j,n in enumerate([72,76,79,84]): B.add(piano(n,4,.9),door+.1+j*.12,0,.9)
+    out=reverb(B.st(),.35); n=out.shape[1]; fo=np.ones(n); f=int(1.6*SR); fo[-f:]=np.linspace(1,0,f)**1.5
+    write(os.path.join(ROOT,'public','audio','filmStory-music.wav'),out*fo)
+
+# ---------- 2. Money ----------
+if 'filmMoney' in T:
+    v=T['filmMoney']; L=v['lines']; B=Bus(v['total'])
+    bpm=92; q=60/bpm/4
+    t=0.0; i=0
+    while t<v['total']-1.2:
+        sec=t
+        if not (L[3]['start']+1.5<sec<L[3]['start']+L[3]['dur']+.6) and not (L[8]['start']<sec<L[8]['start']+L[8]['dur']+.6):
+            B.add(tick(),t,.35 if i%2 else -.35,.9 if i%4==0 else .5)
+        t+=q; i+=1
+    prog=[(50,MIN9),(46,MAJ9),(53,MAJ9),(48,SUS)]
+    t0=0.0; k=0
+    while t0<v['total']-1.2:
+        r,qq=prog[k%4]; B.add(pad(chord(r,qq[:4]),2.8,1600),t0,0,.45); t0+=60/bpm*4; k+=1
+    for idx,m in [(0,50),(2,46),(4,53)]:
+        B.add(boom(),L[idx]['start']-.02,0,.55); B.add(piano(m+24,3,.9),L[idx]['start'],0,.8)
+    for idx in (5,6,7):
+        B.add(piano(74+idx,2.4,.6),L[idx]['start'],.2,.6)
+    B.add(riser(1.2),L[8]['start']-1.2,0,.35)
+    for j,n in enumerate([62,66,69,74,78]): B.add(piano(n,4.5,.9),L[8]['start']+.05+j*.14,0,.9)
+    B.add(pad([50,57,62,66,69],v['total']-L[9]['start'],2400),L[9]['start'],0,.6)
+    out=reverb(B.st(),.3); n=out.shape[1]; fo=np.ones(n); f=int(1.5*SR); fo[-f:]=np.linspace(1,0,f)**1.5
+    write(os.path.join(ROOT,'public','audio','filmMoney-music.wav'),out*fo)
+
+# ---------- 3. Myths ----------
+if 'filmMyths' in T:
+    v=T['filmMyths']; L=v['lines']; dur=v['total']; B=Bus(dur)
+    bpm=100; q=60/bpm/4
+    t=0.0; i=0
+    while t<dur-1.2:
+        s16=i%16
+        if s16 in (0,8): B.add(kick(),t,0,.8)
+        if s16 in (4,12): B.add(clap(),t,0,.45)
+        if s16%2==0: B.add(shaker(),t+(q*.12 if s16%4 else 0),.3,.6)
+        if s16 in (0,3,6,10,13): B.add(sub(38 if (i//16)%2==0 else 41,q*2.5,3),t,0,.45)
+        t+=q; i+=1
+    prog=[(62,MAJ9),(57,MAJ9),(59,MIN9),(55,MAJ9)]
+    t0=0.0; k=0
+    while t0<dur-1.2:
+        r,qq=prog[k%4]
+        for j,n in enumerate(chord(r,qq)[:4]): B.add(piano(n,2.2,.6),t0+j*.08,-.2+j*.12,.6)
+        t0+=60/bpm*4; k+=1
+    full=B.st()
+    filt=np.stack([lp(full[0],650),lp(full[1],650)])*.8
+    x=np.arange(full.shape[1])/SR; w=np.ones(full.shape[1])
+    for mi in (1,3,5,7,9):           # myth lines: muffled
+        a,b=L[mi]['start']-.15,L[mi+1]['start']-.05
+        w=np.where((x>a)&(x<b),0.0,w)
+    sm=np.convolve(w,np.ones(int(.08*SR))/int(.08*SR),'same')
+    out=filt*(1-sm)+full*sm
+    hits=Bus(dur)
+    for fi in (2,4,6,8,10): hits.add(boom(),L[fi]['start']-.03,0,.6); hits.add(piano(86,2.5,.8),L[fi]['start'],.2,.5)
+    hits.add(boom(),L[11]['start'],0,.6)
+    out=reverb(out+hits.st(),.22); n=out.shape[1]; fo=np.ones(n); f=int(1.5*SR); fo[-f:]=np.linspace(1,0,f)**1.5
+    write(os.path.join(ROOT,'public','audio','filmMyths-music.wav'),out*fo)
+
+# ---------- shared film SFX ----------
+def sfx(name,x): write(os.path.join(ROOT,'public','audio',f'sfx-{name}.wav'),np.stack([x,x]),.85)
+t=tt(1.0); n=lp(rng.standard_normal(len(t)),3000)*np.sin(np.pi*t)**2; sfx('rewind',(n*np.sin(2*np.pi*np.cumsum(900-700*t)/SR*0.3+0))[::-1])
+t=tt(1.2); sfx('glass',sum(a*np.sin(2*np.pi*f*t)*np.exp(-t*d) for f,a,d in [(2093,1,3),(4186,.4,5),(6272,.2,7),(3135,.3,4)]))
+sfx('boom',boom())
+t=tt(.6); sfx('page',hp(rng.standard_normal(len(t)),2500)*np.exp(-((t-.12)/.08)**2)*.8+lp(rng.standard_normal(len(t)),800)*np.exp(-t*12)*.3)
+t=tt(.9); sfx('door',lp(rng.standard_normal(len(t)),500)*np.exp(-t*5)*.6+np.sin(2*np.pi*np.cumsum(180-80*t)/SR)*np.exp(-t*6)*.4)
+t=tt(.5); sfx('typewriter',np.concatenate([hp(rng.standard_normal(int(.02*SR)),3000)*np.exp(-np.arange(int(.02*SR))/SR*200)*.7 for _ in range(1)]+[np.zeros(len(t)-int(.02*SR))]))
+print('scores ok')

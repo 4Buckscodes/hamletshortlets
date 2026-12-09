@@ -218,5 +218,192 @@
       "And when you invite other partners, you can earn referral rewards on their completed bookings too.",
       "Share verified stays. Get credited. Join HAMLET as a closing agent."
     ]
+  },
+  "filmStory": {
+    "title": "The deposit that disappeared",
+    "audience": "Guests",
+    "cta": "Find your stay",
+    "voice": "af_heart",
+    "lang": "en-us",
+    "speed": 0.92,
+    "direction": "Warm storyteller. Slow, intimate, tension held in the pauses.",
+    "lines": [
+      {
+        "t": "Friday night. Ada finds the perfect flat in Lekki.",
+        "pause": 0.5
+      },
+      {
+        "t": "Sea view. Two bedrooms. Just one condition.",
+        "pause": 0.35
+      },
+      {
+        "t": "Send a deposit to confirm.",
+        "pause": 0.6,
+        "speed": 0.88
+      },
+      {
+        "t": "So she does.",
+        "pause": 1.0,
+        "speed": 0.85
+      },
+      {
+        "t": "Saturday, she arrives with her bags. The gate is locked. The number is switched off.",
+        "pause": 0.5
+      },
+      {
+        "t": "The flat was never his to let.",
+        "pause": 1.2,
+        "speed": 0.86
+      },
+      {
+        "t": "Now, the same Friday. On HAMLET.",
+        "pause": 0.5
+      },
+      {
+        "t": "The flat has already been visited. Who owns it, who can let it, and that the photos are real.",
+        "pause": 0.35
+      },
+      {
+        "t": "Ada sends a request. Nothing is charged.",
+        "pause": 0.35
+      },
+      {
+        "t": "The host says yes. She pays inside HAMLET, through Paystack.",
+        "pause": 0.35
+      },
+      {
+        "t": "And only then do the address and the gate code appear.",
+        "pause": 0.6
+      },
+      {
+        "t": "Saturday, she arrives. The door opens.",
+        "pause": 0.9,
+        "speed": 0.88
+      },
+      {
+        "t": "Book Lagos without the gamble. HAMLET.",
+        "pause": 0.3,
+        "speed": 0.9
+      }
+    ]
+  },
+  "filmMoney": {
+    "title": "Where the money goes",
+    "audience": "Owners and guests",
+    "cta": "List your property / Find your stay",
+    "voice": "bf_emma",
+    "lang": "en-gb",
+    "speed": 0.93,
+    "direction": "Composed, precise, premium. Numbers land with a beat of silence after them.",
+    "lines": [
+      {
+        "t": "A guest pays two hundred and forty thousand naira for a stay in Lagos.",
+        "pause": 0.6
+      },
+      {
+        "t": "Here's exactly where every naira goes.",
+        "pause": 0.6
+      },
+      {
+        "t": "Two hundred thousand is the owner's agreed rate.",
+        "pause": 0.4
+      },
+      {
+        "t": "It stays whole. Nothing is taken out of it.",
+        "pause": 0.7,
+        "speed": 0.88
+      },
+      {
+        "t": "Forty thousand is HAMLET's guest service fee. Added on top, and already inside the price the guest sees.",
+        "pause": 0.5
+      },
+      {
+        "t": "That fee is what pays the closing agent, any eligible referrer, the payment reserve, and HAMLET.",
+        "pause": 0.5
+      },
+      {
+        "t": "Cleaning, when there is one, sits on its own line.",
+        "pause": 0.35
+      },
+      {
+        "t": "The caution deposit is held separately, and returned after the check-out inspection.",
+        "pause": 0.6
+      },
+      {
+        "t": "Nothing is added at checkout. Nothing is hidden.",
+        "pause": 0.8,
+        "speed": 0.88
+      },
+      {
+        "t": "One price. Every naira explained. HAMLET.",
+        "pause": 0.3,
+        "speed": 0.9
+      }
+    ]
+  },
+  "filmMyths": {
+    "title": "Five myths about Lagos shortlets",
+    "audience": "Guests and owners",
+    "cta": "Find your stay",
+    "voice": "af_bella",
+    "lang": "en-us",
+    "speed": 1.0,
+    "direction": "Bright and punchy. Myths read light and quick; facts land slower and certain.",
+    "lines": [
+      {
+        "t": "Five things people believe about booking a shortlet in Lagos.",
+        "pause": 0.5
+      },
+      {
+        "t": "Myth one. You have to pay before anything is confirmed.",
+        "pause": 0.25
+      },
+      {
+        "t": "Fact. On HAMLET, you send a request first, and pay only once the host says yes.",
+        "pause": 0.5,
+        "speed": 0.95
+      },
+      {
+        "t": "Myth two. The photos are never the real flat.",
+        "pause": 0.25
+      },
+      {
+        "t": "Fact. Every listing is visited before it goes live. Photos, backup power and address, checked on site.",
+        "pause": 0.5,
+        "speed": 0.95
+      },
+      {
+        "t": "Myth three. The real price shows up at checkout.",
+        "pause": 0.25
+      },
+      {
+        "t": "Fact. The price you see already includes our fee. Nothing is added at checkout.",
+        "pause": 0.5,
+        "speed": 0.95
+      },
+      {
+        "t": "Myth four. Owners lose a cut to agents.",
+        "pause": 0.25
+      },
+      {
+        "t": "Fact. Agent commission comes from HAMLET's fee. The owner's rate stays whole.",
+        "pause": 0.5,
+        "speed": 0.95
+      },
+      {
+        "t": "Myth five. You'll be lost when you land at night.",
+        "pause": 0.25
+      },
+      {
+        "t": "Fact. Your exact address and arrival guide unlock the moment your stay is confirmed.",
+        "pause": 0.6,
+        "speed": 0.95
+      },
+      {
+        "t": "Five myths. One HAMLET. Find your stay at hamlet dot rest.",
+        "pause": 0.3,
+        "speed": 0.95
+      }
+    ]
   }
 }
