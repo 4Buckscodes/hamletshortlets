@@ -14,6 +14,8 @@ type IdRow = {
   status: 'submitted' | 'approved' | 'rejected';
   review_note: string | null;
   created_at: string;
+  full_name_on_id: string | null;
+  date_of_birth: string | null;
   guestName?: string;
 };
 
@@ -56,7 +58,7 @@ export default function AdminGuestIdsPage() {
     setAllowed(true);
     const { data, error: loadError } = await db
       .from('guest_identity_documents')
-      .select('id,user_id,id_type,front_path,back_path,status,review_note,created_at')
+      .select('id,user_id,id_type,front_path,back_path,status,review_note,created_at,full_name_on_id,date_of_birth')
       .order('created_at', { ascending: false })
       .limit(200);
     if (loadError) {
@@ -167,6 +169,9 @@ export default function AdminGuestIdsPage() {
                         {ID_LABELS[row.id_type] ?? row.id_type} · {new Date(row.created_at).toLocaleString('en-NG')}
                       </span>
                     </div>
+                    <p className="m-0 text-sm text-ink-700">
+                      On ID: <strong>{row.full_name_on_id || 'not given'}</strong>, born {row.date_of_birth || 'not given'}
+                    </p>
                     <div className="flex flex-wrap gap-2">
                       <button type="button" className="hm-btn hm-btn-ghost min-h-[40px]" onClick={() => void openFile(row.front_path)}>
                         View front

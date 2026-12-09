@@ -189,6 +189,8 @@ export default function GuestBookingsPage() {
   const [idFront, setIdFront] = useState<File | null>(null);
   const [idBack, setIdBack] = useState<File | null>(null);
   const [idConsent, setIdConsent] = useState(false);
+  const [idFullName, setIdFullName] = useState('');
+  const [idDob, setIdDob] = useState('');
   const [idUploading, setIdUploading] = useState(false);
   const [feedbackComment, setFeedbackComment] = useState('');
 
@@ -404,6 +406,8 @@ export default function GuestBookingsPage() {
     const problem =
       guestIdFileProblem(idFront) ||
       (needsBack ? guestIdFileProblem(idBack) : '') ||
+      (idFullName.trim().length < 3 || !/\s/.test(idFullName.trim()) ? 'Enter your full name as it appears on your ID.' : '') ||
+      (!idDob || idDob >= new Date().toISOString().slice(0, 10) || idDob < '1900-01-01' ? 'Enter your date of birth as it appears on your ID.' : '') ||
       (!idFront ? 'Choose a photo of the front of your ID.' : '') ||
       (needsBack && !idBack ? 'Choose a photo of the back of your ID.' : '') ||
       (!idConsent ? 'Please agree so HAMLET can keep your ID for verification.' : '');
@@ -433,6 +437,8 @@ export default function GuestBookingsPage() {
         next_front_path: frontPath,
         next_back_path: backPath,
         consent: idConsent,
+        next_full_name: idFullName.trim(),
+        next_date_of_birth: idDob,
       });
       if (rpcError) throw new Error(rpcError.message);
       const booking = idBooking;
@@ -440,6 +446,8 @@ export default function GuestBookingsPage() {
       setIdFront(null);
       setIdBack(null);
       setIdConsent(false);
+      setIdFullName('');
+      setIdDob('');
       setNotice('Your ID is saved. You will not be asked again. Taking you to payment…');
       await startPaystackCheckout(booking);
     } catch (caught) {
@@ -913,6 +921,33 @@ export default function GuestBookingsPage() {
                     </option>
                   ))}
                 </select>
+              )}
+            </FormField>
+ <FormField label="Full name on ID">
+              {fieldProps => (
+                <input
+                  {...fieldProps}
+                  type="text"
+                  autoComplete="name"
+                  value={idFullName}
+                  onChange={e => setIdFullName(e.target.value)}
+                  placeholder="As written on your ID"
+                  className="hm-input"
+                />
+              )}
+            </FormField>
+            <FormField label="Date of birth">
+              {fieldProps => (
+                <input
+                  {...fieldProps}
+                  type="date"
+                  autoComplete="bday"
+                  value={idDob}
+                  min="1900-01-01"
+                  max={new Date().toISOString().slice(0, 10)}
+                  onChange={e => setIdDob(e.target.value)}
+                  className="hm-input"
+                />
               )}
             </FormField>
             <FormField label="Front of ID" hint="JPG, PNG, WebP or PDF, up to 5 MB">
