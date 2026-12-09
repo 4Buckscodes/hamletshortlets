@@ -215,6 +215,7 @@ export default function PartnerDealsPage() {
                 <label className="block text-xs font-bold text-ink-700">Deal notes / conditions
                   <textarea value={termsNote} onChange={e => setTermsNote(e.target.value)} maxLength={1000} rows={3} placeholder="Explain the scope, conditions and what the agent is expected to do." className="hm-input mt-1" />
                 </label>
+                {!properties.length && <p className="pl-none">Add a listing first. Offers are made for a specific property you manage.</p>}
                 <Button type="submit" block disabled={saving || !properties.length}>{saving ? 'Saving…' : 'Publish deal offer'}</Button>
               </form>
             </Card>

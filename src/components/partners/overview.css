@@ -45,3 +45,8 @@
 .po-step b { display: block; color: var(--hm-text); font-size: 15px; font-weight: 700; }
 .po-step p { margin: 2px 0 0; color: var(--hm-muted); font-size: 13px; }
 .po-step > div { flex: 1; min-width: 0; }
+@media (max-width: 640px) {
+  .po-step { flex-wrap: wrap; }
+  .po-step > div { flex: 1 1 calc(100% - 44px); }
+  .po-step > a { margin-left: 42px; }
+}

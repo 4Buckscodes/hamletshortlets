@@ -243,7 +243,9 @@ export default function PartnerEarningsPage() {
             </StatGrid>
             {contingentDealPayouts > 0 && (
               <p className="hm-notice hm-notice-warn" role="status">
-                <strong>Awaiting stay completion:</strong> ₦{contingentDealPayouts.toLocaleString('en-NG')} in owner-agent deal commissions is recorded against bookings that have not completed. These amounts are not included in pending payout.
+                <span>
+                  <strong>Awaiting stay completion:</strong> ₦{contingentDealPayouts.toLocaleString('en-NG')} in owner-agent deal commissions is recorded against bookings that have not completed. These amounts are not included in pending payout.
+                </span>
               </p>
             )}
 
