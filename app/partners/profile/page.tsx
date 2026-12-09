@@ -4,6 +4,8 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { FormField, FIELD_INPUT_CLASS } from '@/components/forms/ProgressiveFormPrimitives';
+import { Button, Card, StatusPill } from '@/components/ui';
+import '@/components/partners/ledger.css';
 import { PartnerNav } from '../partner-nav';
 
 type AssignmentRow = {
@@ -23,6 +25,7 @@ export default function PartnerProfilePage() {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [company, setCompany] = useState('');
+  const [verificationStatus, setVerificationStatus] = useState('not_submitted');
   const [assignments, setAssignments] = useState<AssignmentRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -42,7 +45,7 @@ export default function PartnerProfilePage() {
       return;
     }
 
-    const [profileRes, membershipRes, assignRes] = await Promise.all([
+    const [profileRes, membershipRes, assignRes, verificationRes] = await Promise.all([
       db
         .from('profiles')
         .select('role,partner_role,referral_code,full_name,phone,company,account_status')
@@ -54,7 +57,10 @@ export default function PartnerProfilePage() {
         .select('property_id,access_role,scope,status,granted_at,properties(title,area,status)')
         .eq('user_id', user.id)
         .order('granted_at', { ascending: false }),
+      db.from('partner_applications').select('status').eq('applicant_id', user.id).order('submitted_at', { ascending: false }).limit(10),
     ]);
+    const verificationRows = (verificationRes.data || []) as Array<{ status: string }>;
+    setVerificationStatus(verificationRows.some(row => row.status === 'approved') ? 'approved' : String(verificationRows[0]?.status || 'not_submitted'));
 
     if (profileRes.data) {
       const profileRole = String(profileRes.data.role || 'guest');
@@ -114,6 +120,9 @@ export default function PartnerProfilePage() {
             <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
               Profile & property assignments
             </h1>
+            <p className="mt-2 max-w-2xl text-sm text-ink-600">
+              The name guests see on your shares, your contact details and verification, and the properties you can act for.
+            </p>
           </div>
           {(role === 'partner' || role === 'admin') && (
             <PartnerNav current="profile" />
@@ -124,15 +133,24 @@ export default function PartnerProfilePage() {
           <p className="mt-8 text-sm text-ink-600">Loading partner profile…</p>
         ) : (
           <div className="mt-8 grid items-start gap-6 lg:grid-cols-12">
-            <section className="rounded-3xl border border-ink-100 bg-white p-6 lg:col-span-5">
-              <span className="rounded-full bg-paper px-3 py-1 text-xs font-bold text-brass-700">
-                {partnerRole}
-              </span>
+            <Card as="section" className="lg:col-span-5">
+              <StatusPill tone="info">{partnerRole}</StatusPill>
               {referralCode && (
                 <p className="m-0 mt-2 text-xs text-ink-500">
                   Referral code: <strong className="font-mono text-ink-900">{referralCode}</strong>
                 </p>
               )}
+
+              <div className="pl-verify-line">
+                <StatusPill tone={verificationStatus === 'approved' ? 'ok' : verificationStatus === 'pending' ? 'info' : 'warn'}>
+                  {verificationStatus === 'approved' ? 'Payout verified' : verificationStatus === 'pending' ? 'Verification under review' : verificationStatus === 'needs_correction' ? 'Verification needs an update' : 'Not yet verified'}
+                </StatusPill>
+                {verificationStatus !== 'approved' && (
+                  <Button href="/partners/apply/form" variant="ghost" size="sm">
+                    {verificationStatus === 'pending' ? 'View verification' : 'Verify before payout'}
+                  </Button>
+                )}
+              </div>
 
               <form onSubmit={savePartnerProfile} className="mt-5 space-y-4">
                 <FormField label="Full name">
@@ -171,32 +189,26 @@ export default function PartnerProfilePage() {
                   )}
                 </FormField>
 
-                {error && <p className="m-0 text-xs font-semibold text-red-700">{error}</p>}
-                {notice && (
-                  <p className="m-0 text-xs font-semibold text-emerald-700">{notice}</p>
-                )}
+                {error && <p role="alert" className="hm-notice hm-notice-bad">{error}</p>}
+                {notice && <p role="status" className="hm-notice hm-notice-ok">{notice}</p>}
 
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="primary-button min-h-[48px] w-full"
-                >
+                <Button type="submit" block disabled={saving}>
                   {saving ? 'Saving…' : 'Save partner profile'}
-                </button>
+                </Button>
               </form>
-            </section>
+            </Card>
 
-            <section className="rounded-3xl border border-ink-100 bg-white p-6 lg:col-span-7">
+            <Card as="section" className="lg:col-span-7">
               <h2 className="serif m-0 text-2xl font-medium text-ink-900">
                 Property assignments ({assignments.length})
               </h2>
 
               {assignments.length > 0 ? (
-                <div className="mt-4 space-y-3">
+                <div className="pl-assign">
                   {assignments.map(a => (
                     <div
                       key={`${a.property_id}-${a.access_role}`}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-ink-100 bg-paper p-4 text-xs"
+                      className="pl-assign-row"
                     >
                       <div>
                         <strong className="text-sm text-ink-900">
@@ -208,18 +220,17 @@ export default function PartnerProfilePage() {
                           {a.scope ? ` · ${a.scope}` : ''}
                         </p>
                       </div>
-                      <span className="rounded-full bg-white px-3 py-1 font-bold text-ink-800">
-                        {a.status}
-                      </span>
+                      <StatusPill tone={a.status === 'active' ? 'ok' : 'neutral'}>{a.status}</StatusPill>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="mt-4 text-xs text-ink-500">
-                  No property assignments yet — submit a property listing to create your first owner/manager assignment.
-                </p>
+                <div className="pl-empty">
+                  <p>No property assignments yet. Submit a listing to create your first owner or manager assignment.</p>
+                  <Button href="/partners/properties/new" size="sm">Add a new listing</Button>
+                </div>
               )}
-            </section>
+            </Card>
           </div>
         )}
       </main>
