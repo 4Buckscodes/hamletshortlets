@@ -14,12 +14,14 @@ export interface StatTileProps {
   suffix?: string;
   /** "band" for the highlighted forest tile, "attention" when it needs action. */
   tone?: 'default' | 'band' | 'attention';
+  /** Small supporting line under the number. */
+  hint?: ReactNode;
   href?: string;
   className?: string;
 }
 
 /** Workspace number tile (partner and admin overviews). */
-export function StatTile({ label, value, prefix = '', suffix = '', tone = 'default', href, className }: StatTileProps) {
+export function StatTile({ label, value, prefix = '', suffix = '', tone = 'default', hint, href, className }: StatTileProps) {
   const numeric = typeof value === 'number' ? value : NaN;
   const { ref, value: shown } = useCountUp<HTMLSpanElement>(numeric);
   const classes = cx('hm-card', 'hm-stat', tone === 'band' && 'hm-card-band hm-stat-band', tone === 'attention' && 'hm-stat-attention', className);
@@ -29,6 +31,7 @@ export function StatTile({ label, value, prefix = '', suffix = '', tone = 'defau
       <span ref={ref} className="hm-num hm-stat-value">
         {typeof value === 'number' ? `${prefix}${shown.toLocaleString('en-NG')}${suffix}` : value}
       </span>
+      {hint ? <p className="hm-stat-hint">{hint}</p> : null}
     </>
   );
   return href ? (
