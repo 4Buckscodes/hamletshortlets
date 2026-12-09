@@ -8988,5 +8988,711 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
    }
   ],
   "total": 53.55
+ },
+ "filmQA": {
+  "title": "You asked, we answered",
+  "lines": [
+   {
+    "text": "You asked. We answered. Four questions we hear about HAMLET.",
+    "file": "vo/filmQA/01.wav",
+    "start": 0.3,
+    "dur": 3.577,
+    "words": [
+     {
+      "w": "You",
+      "s": 0.0,
+      "e": 0.2
+     },
+     {
+      "w": "asked.",
+      "s": 0.18,
+      "e": 0.56
+     },
+     {
+      "w": "We",
+      "s": 0.54,
+      "e": 0.88
+     },
+     {
+      "w": "answered.",
+      "s": 0.86,
+      "e": 1.42
+     },
+     {
+      "w": "Four",
+      "s": 1.4,
+      "e": 1.92
+     },
+     {
+      "w": "questions",
+      "s": 1.9,
+      "e": 2.4
+     },
+     {
+      "w": "we",
+      "s": 2.38,
+      "e": 2.56
+     },
+     {
+      "w": "hear",
+      "s": 2.54,
+      "e": 2.74
+     },
+     {
+      "w": "about",
+      "s": 2.72,
+      "e": 3.02
+     },
+     {
+      "w": "HAMLET.",
+      "s": 3.0,
+      "e": 3.58
+     }
+    ]
+   },
+   {
+    "text": "Is the caution deposit refundable?",
+    "file": "vo/filmQA/02.wav",
+    "start": 4.377,
+    "dur": 1.84,
+    "words": [
+     {
+      "w": "Is",
+      "s": 0.0,
+      "e": 0.14
+     },
+     {
+      "w": "the",
+      "s": 0.12,
+      "e": 0.22
+     },
+     {
+      "w": "caution",
+      "s": 0.2,
+      "e": 0.6
+     },
+     {
+      "w": "deposit",
+      "s": 0.58,
+      "e": 1.12
+     },
+     {
+      "w": "refundable?",
+      "s": 1.1,
+      "e": 1.84
+     }
+    ]
+   },
+   {
+    "text": "Yes. It's itemised before you request, held separately, and returned after the check-out inspection.",
+    "file": "vo/filmQA/03.wav",
+    "start": 6.517,
+    "dur": 6.092,
+    "words": [
+     {
+      "w": "Yes.",
+      "s": 0.0,
+      "e": 0.28
+     },
+     {
+      "w": "It's",
+      "s": 0.26,
+      "e": 0.72
+     },
+     {
+      "w": "itemised",
+      "s": 0.7,
+      "e": 1.24
+     },
+     {
+      "w": "before",
+      "s": 1.22,
+      "e": 1.5
+     },
+     {
+      "w": "you",
+      "s": 1.48,
+      "e": 1.62
+     },
+     {
+      "w": "request,",
+      "s": 1.6,
+      "e": 2.22
+     },
+     {
+      "w": "held",
+      "s": 2.2,
+      "e": 2.6
+     },
+     {
+      "w": "separately,",
+      "s": 2.58,
+      "e": 3.28
+     },
+     {
+      "w": "and",
+      "s": 3.26,
+      "e": 3.76
+     },
+     {
+      "w": "returned",
+      "s": 3.74,
+      "e": 4.3
+     },
+     {
+      "w": "after",
+      "s": 4.28,
+      "e": 4.62
+     },
+     {
+      "w": "the",
+      "s": 4.6,
+      "e": 4.76
+     },
+     {
+      "w": "check-out",
+      "s": 4.74,
+      "e": 5.28
+     },
+     {
+      "w": "inspection.",
+      "s": 5.26,
+      "e": 6.1
+     }
+    ]
+   },
+   {
+    "text": "Why can't I see the exact address before I pay?",
+    "file": "vo/filmQA/04.wav",
+    "start": 13.109,
+    "dur": 2.507,
+    "words": [
+     {
+      "w": "Why",
+      "s": 0.0,
+      "e": 0.12
+     },
+     {
+      "w": "can't",
+      "s": 0.1,
+      "e": 0.36
+     },
+     {
+      "w": "I",
+      "s": 0.34,
+      "e": 0.46
+     },
+     {
+      "w": "see",
+      "s": 0.44,
+      "e": 0.68
+     },
+     {
+      "w": "the",
+      "s": 0.66,
+      "e": 0.8
+     },
+     {
+      "w": "exact",
+      "s": 0.78,
+      "e": 1.2
+     },
+     {
+      "w": "address",
+      "s": 1.18,
+      "e": 1.6
+     },
+     {
+      "w": "before",
+      "s": 1.58,
+      "e": 1.92
+     },
+     {
+      "w": "I",
+      "s": 1.9,
+      "e": 2.04
+     },
+     {
+      "w": "pay?",
+      "s": 2.02,
+      "e": 2.52
+     }
+    ]
+   },
+   {
+    "text": "To protect the home and the host. Your exact address, directions and gate code unlock in your account the moment your stay is confirmed.",
+    "file": "vo/filmQA/05.wav",
+    "start": 15.916,
+    "dur": 8.427,
+    "words": [
+     {
+      "w": "To",
+      "s": 0.0,
+      "e": 0.189
+     },
+     {
+      "w": "protect",
+      "s": 0.189,
+      "e": 0.693
+     },
+     {
+      "w": "the",
+      "s": 0.693,
+      "e": 0.945
+     },
+     {
+      "w": "home",
+      "s": 0.945,
+      "e": 1.26
+     },
+     {
+      "w": "and",
+      "s": 1.26,
+      "e": 1.512
+     },
+     {
+      "w": "the",
+      "s": 1.512,
+      "e": 1.764
+     },
+     {
+      "w": "host.",
+      "s": 1.764,
+      "e": 2.079
+     },
+     {
+      "w": "Your",
+      "s": 2.079,
+      "e": 2.393
+     },
+     {
+      "w": "exact",
+      "s": 2.393,
+      "e": 2.771
+     },
+     {
+      "w": "address,",
+      "s": 2.771,
+      "e": 3.275
+     },
+     {
+      "w": "directions",
+      "s": 3.275,
+      "e": 3.968
+     },
+     {
+      "w": "and",
+      "s": 3.968,
+      "e": 4.22
+     },
+     {
+      "w": "gate",
+      "s": 4.22,
+      "e": 4.535
+     },
+     {
+      "w": "code",
+      "s": 4.535,
+      "e": 4.85
+     },
+     {
+      "w": "unlock",
+      "s": 4.85,
+      "e": 5.291
+     },
+     {
+      "w": "in",
+      "s": 5.291,
+      "e": 5.48
+     },
+     {
+      "w": "your",
+      "s": 5.48,
+      "e": 5.795
+     },
+     {
+      "w": "account",
+      "s": 5.795,
+      "e": 6.299
+     },
+     {
+      "w": "the",
+      "s": 6.299,
+      "e": 6.55
+     },
+     {
+      "w": "moment",
+      "s": 6.55,
+      "e": 6.991
+     },
+     {
+      "w": "your",
+      "s": 6.991,
+      "e": 7.306
+     },
+     {
+      "w": "stay",
+      "s": 7.306,
+      "e": 7.621
+     },
+     {
+      "w": "is",
+      "s": 7.621,
+      "e": 7.81
+     },
+     {
+      "w": "confirmed.",
+      "s": 7.81,
+      "e": 8.44
+     }
+    ]
+   },
+   {
+    "text": "Can I pay in dollars or pounds?",
+    "file": "vo/filmQA/06.wav",
+    "start": 24.843,
+    "dur": 1.689,
+    "words": [
+     {
+      "w": "Can",
+      "s": 0.0,
+      "e": 0.14
+     },
+     {
+      "w": "I",
+      "s": 0.12,
+      "e": 0.26
+     },
+     {
+      "w": "pay",
+      "s": 0.24,
+      "e": 0.48
+     },
+     {
+      "w": "in",
+      "s": 0.46,
+      "e": 0.6
+     },
+     {
+      "w": "dollars",
+      "s": 0.58,
+      "e": 0.96
+     },
+     {
+      "w": "or",
+      "s": 0.94,
+      "e": 1.12
+     },
+     {
+      "w": "pounds?",
+      "s": 1.1,
+      "e": 1.7
+     }
+    ]
+   },
+   {
+    "text": "You can see prices in dollars or pounds while you browse. The charge itself is in naira, through Paystack.",
+    "file": "vo/filmQA/07.wav",
+    "start": 26.832,
+    "dur": 5.911,
+    "words": [
+     {
+      "w": "You",
+      "s": 0.0,
+      "e": 0.228
+     },
+     {
+      "w": "can",
+      "s": 0.228,
+      "e": 0.455
+     },
+     {
+      "w": "see",
+      "s": 0.455,
+      "e": 0.683
+     },
+     {
+      "w": "prices",
+      "s": 0.683,
+      "e": 1.082
+     },
+     {
+      "w": "in",
+      "s": 1.082,
+      "e": 1.252
+     },
+     {
+      "w": "dollars",
+      "s": 1.252,
+      "e": 1.708
+     },
+     {
+      "w": "or",
+      "s": 1.708,
+      "e": 1.878
+     },
+     {
+      "w": "pounds",
+      "s": 1.878,
+      "e": 2.277
+     },
+     {
+      "w": "while",
+      "s": 2.277,
+      "e": 2.618
+     },
+     {
+      "w": "you",
+      "s": 2.618,
+      "e": 2.846
+     },
+     {
+      "w": "browse.",
+      "s": 2.846,
+      "e": 3.245
+     },
+     {
+      "w": "The",
+      "s": 3.245,
+      "e": 3.472
+     },
+     {
+      "w": "charge",
+      "s": 3.472,
+      "e": 3.871
+     },
+     {
+      "w": "itself",
+      "s": 3.871,
+      "e": 4.269
+     },
+     {
+      "w": "is",
+      "s": 4.269,
+      "e": 4.44
+     },
+     {
+      "w": "in",
+      "s": 4.44,
+      "e": 4.611
+     },
+     {
+      "w": "naira,",
+      "s": 4.611,
+      "e": 4.952
+     },
+     {
+      "w": "through",
+      "s": 4.952,
+      "e": 5.408
+     },
+     {
+      "w": "Paystack.",
+      "s": 5.408,
+      "e": 5.92
+     }
+    ]
+   },
+   {
+    "text": "What happens if the host doesn't accept?",
+    "file": "vo/filmQA/08.wav",
+    "start": 33.243,
+    "dur": 2.168,
+    "words": [
+     {
+      "w": "What",
+      "s": 0.0,
+      "e": 0.18
+     },
+     {
+      "w": "happens",
+      "s": 0.16,
+      "e": 0.64
+     },
+     {
+      "w": "if",
+      "s": 0.62,
+      "e": 0.84
+     },
+     {
+      "w": "the",
+      "s": 0.82,
+      "e": 0.98
+     },
+     {
+      "w": "host",
+      "s": 0.96,
+      "e": 1.28
+     },
+     {
+      "w": "doesn't",
+      "s": 1.26,
+      "e": 1.62
+     },
+     {
+      "w": "accept?",
+      "s": 1.6,
+      "e": 2.18
+     }
+    ]
+   },
+   {
+    "text": "Nothing. You haven't paid anything, so you can simply request another stay.",
+    "file": "vo/filmQA/09.wav",
+    "start": 35.71,
+    "dur": 4.209,
+    "words": [
+     {
+      "w": "Nothing.",
+      "s": 0.0,
+      "e": 0.42
+     },
+     {
+      "w": "You",
+      "s": 0.4,
+      "e": 0.74
+     },
+     {
+      "w": "haven't",
+      "s": 0.72,
+      "e": 1.04
+     },
+     {
+      "w": "paid",
+      "s": 1.02,
+      "e": 1.24
+     },
+     {
+      "w": "anything,",
+      "s": 1.22,
+      "e": 1.8
+     },
+     {
+      "w": "so",
+      "s": 1.78,
+      "e": 2.16
+     },
+     {
+      "w": "you",
+      "s": 2.14,
+      "e": 2.36
+     },
+     {
+      "w": "can",
+      "s": 2.34,
+      "e": 2.54
+     },
+     {
+      "w": "simply",
+      "s": 2.52,
+      "e": 2.96
+     },
+     {
+      "w": "request",
+      "s": 2.94,
+      "e": 3.48
+     },
+     {
+      "w": "another",
+      "s": 3.46,
+      "e": 3.84
+     },
+     {
+      "w": "stay.",
+      "s": 3.82,
+      "e": 4.22
+     }
+    ]
+   },
+   {
+    "text": "Got a question? Drop it in the comments. Or find your stay at hamlet dot rest.",
+    "file": "vo/filmQA/10.wav",
+    "start": 40.519,
+    "dur": 4.085,
+    "words": [
+     {
+      "w": "Got",
+      "s": 0.0,
+      "e": 0.216
+     },
+     {
+      "w": "a",
+      "s": 0.216,
+      "e": 0.324
+     },
+     {
+      "w": "question?",
+      "s": 0.324,
+      "e": 0.809
+     },
+     {
+      "w": "Drop",
+      "s": 0.809,
+      "e": 1.079
+     },
+     {
+      "w": "it",
+      "s": 1.079,
+      "e": 1.241
+     },
+     {
+      "w": "in",
+      "s": 1.241,
+      "e": 1.403
+     },
+     {
+      "w": "the",
+      "s": 1.403,
+      "e": 1.618
+     },
+     {
+      "w": "comments.",
+      "s": 1.618,
+      "e": 2.104
+     },
+     {
+      "w": "Or",
+      "s": 2.104,
+      "e": 2.266
+     },
+     {
+      "w": "find",
+      "s": 2.266,
+      "e": 2.536
+     },
+     {
+      "w": "your",
+      "s": 2.536,
+      "e": 2.805
+     },
+     {
+      "w": "stay",
+      "s": 2.805,
+      "e": 3.075
+     },
+     {
+      "w": "at",
+      "s": 3.075,
+      "e": 3.237
+     },
+     {
+      "w": "hamlet",
+      "s": 3.237,
+      "e": 3.614
+     },
+     {
+      "w": "dot",
+      "s": 3.614,
+      "e": 3.83
+     },
+     {
+      "w": "rest.",
+      "s": 3.83,
+      "e": 4.1
+     }
+    ]
+   }
+  ],
+  "total": 47.7
  }
 };

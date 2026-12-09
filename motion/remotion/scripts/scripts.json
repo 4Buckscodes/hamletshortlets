@@ -609,5 +609,67 @@
       }
     ],
     "spitch_voice": "kani"
+  },
+  "filmQA": {
+    "title": "You asked, we answered",
+    "audience": "Guests",
+    "cta": "Find your stay",
+    "spitch_voice": "kani",
+    "voice": "af_heart",
+    "lang": "en-us",
+    "speed": 1.0,
+    "direction": "Lucy reads each question like a curious guest; Kani answers warmly and plainly.",
+    "lines": [
+      {
+        "t": "You asked. We answered. Four questions we hear about HAMLET.",
+        "voice": "kani",
+        "pause": 0.5
+      },
+      {
+        "t": "Is the caution deposit refundable?",
+        "voice": "lucy",
+        "pause": 0.3
+      },
+      {
+        "t": "Yes. It's itemised before you request, held separately, and returned after the check-out inspection.",
+        "voice": "kani",
+        "pause": 0.5
+      },
+      {
+        "t": "Why can't I see the exact address before I pay?",
+        "voice": "lucy",
+        "pause": 0.3
+      },
+      {
+        "t": "To protect the home and the host. Your exact address, directions and gate code unlock in your account the moment your stay is confirmed.",
+        "voice": "kani",
+        "pause": 0.5
+      },
+      {
+        "t": "Can I pay in dollars or pounds?",
+        "voice": "lucy",
+        "pause": 0.3
+      },
+      {
+        "t": "You can see prices in dollars or pounds while you browse. The charge itself is in naira, through Paystack.",
+        "voice": "kani",
+        "pause": 0.5
+      },
+      {
+        "t": "What happens if the host doesn't accept?",
+        "voice": "lucy",
+        "pause": 0.3
+      },
+      {
+        "t": "Nothing. You haven't paid anything, so you can simply request another stay.",
+        "voice": "kani",
+        "pause": 0.6
+      },
+      {
+        "t": "Got a question? Drop it in the comments. Or find your stay at hamlet dot rest.",
+        "voice": "kani",
+        "pause": 0.3
+      }
+    ]
   }
 }

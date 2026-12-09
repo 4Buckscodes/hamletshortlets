@@ -233,3 +233,30 @@ if 'filmChecklist' in T:
     out=reverb(out+hits.st(),.2); n=out.shape[1]; fo=np.ones(n); f=int(1.5*SR); fo[-f:]=np.linspace(1,0,f)**1.5
     write(os.path.join(ROOT,'public','audio','filmChecklist-music.wav'),out*fo)
 print('new scores ok')
+
+# ---------- 7. Q&A ----------
+if 'filmQA' in T:
+    v=T['filmQA']; L=v['lines']; dur=v['total']; B=Bus(dur)
+    bpm=96; q=60/bpm/4; t=0.0; i=0
+    while t<dur-1.2:
+        s16=i%16
+        if s16 in (0,10): B.add(kick(),t,0,.55)
+        if s16 in (4,12): B.add(clap(),t,0,.3)
+        if s16%2==0: B.add(shaker(),t+(q*.14 if s16%4 else 0),.3,.5)
+        if s16 in (0,7,10): B.add(sub(43 if (i//16)%2==0 else 38,q*2.5,3),t,0,.4)
+        t+=q; i+=1
+    prog=[(67,MAJ9),(64,MIN9),(60,MAJ9),(62,SUS)]
+    t0=0.0; k=0
+    while t0<dur-1.2:
+        r,qq=prog[k%4]
+        for j,n in enumerate(chord(r,qq)[:4]): B.add(piano(n,2.4,.55),t0+j*.1,-.2+j*.12,.55)
+        t0+=60/bpm*4; k+=1
+    full=B.st(); filt=np.stack([lp(full[0],800),lp(full[1],800)])*.75
+    x=np.arange(full.shape[1])/SR; w=np.ones(full.shape[1])
+    for qi in (1,3,5,7): w=np.where((x>L[qi]['start']-.1)&(x<L[qi+1]['start']-.05),0.0,w)
+    sm=np.convolve(w,np.ones(int(.08*SR))/int(.08*SR),'same'); out=filt*(1-sm)+full*sm
+    hits=Bus(dur)
+    for ai in (2,4,6,8): hits.add(piano(86,2.2,.8),L[ai]['start'],.2,.45)
+    out=reverb(out+hits.st(),.22); n=out.shape[1]; fo=np.ones(n); f=int(1.5*SR); fo[-f:]=np.linspace(1,0,f)**1.5
+    write(os.path.join(ROOT,'public','audio','filmQA-music.wav'),out*fo)
+print('qa score ok')
