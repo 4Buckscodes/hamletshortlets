@@ -13,6 +13,9 @@ import { CarouselSlide } from "./social/Carousel";
 import { StoryFilm } from "./film/StoryFilm";
 import { MoneyFilm } from "./film/MoneyFilm";
 import { MythsFilm } from "./film/MythsFilm";
+import { GlowFilm } from "./film/GlowFilm";
+import { BrandFilm } from "./film/BrandFilm";
+import { ChecklistFilm } from "./film/ChecklistFilm";
 import { Lab } from "./pro/Lab";
 import { OwnerExplainer } from "./explain/OwnerExplainer";
 import { ManagerExplainer } from "./explain/ManagerExplainer";
@@ -59,6 +62,9 @@ export const RemotionRoot: React.FC = () => (
       <Composition id="StoryFilm" component={StoryFilm} {...V} durationInFrames={totalFrames("filmStory")} />
       <Composition id="MoneyFilm" component={MoneyFilm} {...V} durationInFrames={totalFrames("filmMoney")} />
       <Composition id="MythsFilm" component={MythsFilm} {...V} durationInFrames={totalFrames("filmMyths")} />
+      <Composition id="GlowFilm" component={GlowFilm} {...V} durationInFrames={totalFrames("filmGlow")} />
+      <Composition id="BrandFilm" component={BrandFilm} {...V} durationInFrames={totalFrames("filmBrand")} />
+      <Composition id="ChecklistFilm" component={ChecklistFilm} {...V} durationInFrames={totalFrames("filmChecklist")} />
     </Folder>
     <Still id="Carousel" component={CarouselSlide} width={1080} height={1350} defaultProps={{ c: 0, s: 0 }} />
     <Composition id="Lab" component={Lab} {...V} durationInFrames={60} />

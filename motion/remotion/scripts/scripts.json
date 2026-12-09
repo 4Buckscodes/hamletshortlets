@@ -405,5 +405,179 @@
         "speed": 0.95
       }
     ]
+  },
+  "filmGlow": {
+    "title": "From chaos to listed",
+    "audience": "Owners and managers",
+    "cta": "List with Horatio",
+    "voice": "af_heart",
+    "lang": "en-us",
+    "speed": 1.0,
+    "direction": "Confident demo. Chaos lines quick and wry; the reveal slows down; field names staccato.",
+    "lines": [
+      {
+        "t": "This is how a lot of shortlets get listed in Lagos.",
+        "pause": 0.35
+      },
+      {
+        "t": "Endless voice notes. Sideways photos. A price nobody wrote down.",
+        "pause": 0.5
+      },
+      {
+        "t": "Now, watch this.",
+        "pause": 0.8,
+        "speed": 0.9
+      },
+      {
+        "t": "One short brief, in your own words.",
+        "pause": 0.35
+      },
+      {
+        "t": "Horatio, HAMLET's listing assistant, turns it into a full listing draft.",
+        "pause": 0.35
+      },
+      {
+        "t": "Title. Area. Rooms. Amenities. Rate.",
+        "pause": 0.5,
+        "speed": 0.9
+      },
+      {
+        "t": "What's missing, it tells you. What it doesn't know, it never invents.",
+        "pause": 0.5
+      },
+      {
+        "t": "Your photos, straight from your phone. Optimised, turned upright, cover chosen.",
+        "pause": 0.4
+      },
+      {
+        "t": "Preview what guests will pay. Confirm you can let it. Submit.",
+        "pause": 0.4
+      },
+      {
+        "t": "Then HAMLET checks it, before any guest can book.",
+        "pause": 0.6
+      },
+      {
+        "t": "From chaos to listed. List with Horatio, on HAMLET.",
+        "pause": 0.3,
+        "speed": 0.95
+      }
+    ]
+  },
+  "filmBrand": {
+    "title": "Lagos, verified",
+    "audience": "Everyone",
+    "cta": "hamlet.rest",
+    "voice": "af_heart",
+    "lang": "en-us",
+    "speed": 0.9,
+    "direction": "Anthem. Slow, intimate, every line given room. The question hangs.",
+    "lines": [
+      {
+        "t": "Lagos never sleeps.",
+        "pause": 0.9,
+        "speed": 0.86
+      },
+      {
+        "t": "Countless doors. Countless listings.",
+        "pause": 0.6
+      },
+      {
+        "t": "But which ones are real?",
+        "pause": 1.2,
+        "speed": 0.85
+      },
+      {
+        "t": "We visit every home, before it goes live.",
+        "pause": 0.5
+      },
+      {
+        "t": "Who owns it. Who can let it. And that the photos are true.",
+        "pause": 0.6
+      },
+      {
+        "t": "Guests request first, and pay only when the host says yes.",
+        "pause": 0.5
+      },
+      {
+        "t": "Owners keep their rate whole. Agents are credited for the stays they close.",
+        "pause": 0.6
+      },
+      {
+        "t": "One standard, for everyone who opens a door in Lagos.",
+        "pause": 0.9,
+        "speed": 0.87
+      },
+      {
+        "t": "HAMLET. Your stay, sorted.",
+        "pause": 0.3,
+        "speed": 0.85
+      }
+    ]
+  },
+  "filmChecklist": {
+    "title": "5 things to check before you book",
+    "audience": "Guests",
+    "cta": "Find your stay",
+    "voice": "af_bella",
+    "lang": "en-us",
+    "speed": 1.0,
+    "direction": "Bright, quick questions; answers slower and sure. A friend giving you the inside track.",
+    "lines": [
+      {
+        "t": "Five things to check before you book any shortlet in Lagos.",
+        "pause": 0.5
+      },
+      {
+        "t": "One. Has anyone actually visited it?",
+        "pause": 0.25
+      },
+      {
+        "t": "On HAMLET, every listing is checked on site. Photos, backup power, and the address.",
+        "pause": 0.45,
+        "speed": 0.96
+      },
+      {
+        "t": "Two. Do you pay before the host confirms?",
+        "pause": 0.25
+      },
+      {
+        "t": "You shouldn't. On HAMLET, you request first, and pay only once the host says yes.",
+        "pause": 0.45,
+        "speed": 0.96
+      },
+      {
+        "t": "Three. Is the full price shown before you request?",
+        "pause": 0.25
+      },
+      {
+        "t": "Our fee is already inside the price. Cleaning has its own line. Nothing is added at checkout.",
+        "pause": 0.45,
+        "speed": 0.96
+      },
+      {
+        "t": "Four. Is the caution deposit refundable, and written down?",
+        "pause": 0.25
+      },
+      {
+        "t": "On HAMLET, it's itemised, held separately, and returned after the check-out inspection.",
+        "pause": 0.45,
+        "speed": 0.96
+      },
+      {
+        "t": "Five. Will you get the address and directions in writing?",
+        "pause": 0.25
+      },
+      {
+        "t": "Your exact address and arrival guide unlock in your account, the moment it's confirmed.",
+        "pause": 0.55,
+        "speed": 0.96
+      },
+      {
+        "t": "Save this. Then book Lagos the safe way, at hamlet dot rest.",
+        "pause": 0.3,
+        "speed": 0.96
+      }
+    ]
   }
 }

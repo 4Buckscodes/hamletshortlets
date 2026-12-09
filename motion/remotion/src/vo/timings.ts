@@ -7179,5 +7179,1814 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
    }
   ],
   "total": 59.11
+ },
+ "filmGlow": {
+  "title": "From chaos to listed",
+  "lines": [
+   {
+    "text": "This is how a lot of shortlets get listed in Lagos.",
+    "file": "vo/filmGlow/01.wav",
+    "start": 0.3,
+    "dur": 3.073,
+    "words": [
+     {
+      "w": "This",
+      "s": 0.06,
+      "e": 0.41
+     },
+     {
+      "w": "is",
+      "s": 0.41,
+      "e": 0.435
+     },
+     {
+      "w": "how",
+      "s": 0.485,
+      "e": 0.66
+     },
+     {
+      "w": "a",
+      "s": 0.71,
+      "e": 0.91
+     },
+     {
+      "w": "lot",
+      "s": 0.91,
+      "e": 1.035
+     },
+     {
+      "w": "of",
+      "s": 1.035,
+      "e": 1.21
+     },
+     {
+      "w": "shortlets",
+      "s": 1.21,
+      "e": 1.61
+     },
+     {
+      "w": "get",
+      "s": 1.66,
+      "e": 1.86
+     },
+     {
+      "w": "listed",
+      "s": 1.86,
+      "e": 2.135
+     },
+     {
+      "w": "in",
+      "s": 2.185,
+      "e": 2.335
+     },
+     {
+      "w": "Lagos.",
+      "s": 2.335,
+      "e": 2.953
+     }
+    ]
+   },
+   {
+    "text": "Endless voice notes. Sideways photos. A price nobody wrote down.",
+    "file": "vo/filmGlow/02.wav",
+    "start": 3.723,
+    "dur": 4.438,
+    "words": [
+     {
+      "w": "Endless",
+      "s": 0.06,
+      "e": 0.41
+     },
+     {
+      "w": "voice",
+      "s": 0.46,
+      "e": 0.685
+     },
+     {
+      "w": "notes.",
+      "s": 0.735,
+      "e": 0.96
+     },
+     {
+      "w": "Sideways",
+      "s": 0.96,
+      "e": 1.82
+     },
+     {
+      "w": "photos.",
+      "s": 1.82,
+      "e": 2.32
+     },
+     {
+      "w": "A",
+      "s": 2.32,
+      "e": 2.87
+     },
+     {
+      "w": "price",
+      "s": 2.87,
+      "e": 3.22
+     },
+     {
+      "w": "nobody",
+      "s": 3.22,
+      "e": 3.57
+     },
+     {
+      "w": "wrote",
+      "s": 3.62,
+      "e": 3.795
+     },
+     {
+      "w": "down.",
+      "s": 3.845,
+      "e": 4.268
+     }
+    ]
+   },
+   {
+    "text": "Now, watch this.",
+    "file": "vo/filmGlow/03.wav",
+    "start": 8.66,
+    "dur": 1.298,
+    "words": [
+     {
+      "w": "Now,",
+      "s": 0.06,
+      "e": 0.335
+     },
+     {
+      "w": "watch",
+      "s": 0.41,
+      "e": 0.685
+     },
+     {
+      "w": "this.",
+      "s": 0.735,
+      "e": 1.228
+     }
+    ]
+   },
+   {
+    "text": "One short brief, in your own words.",
+    "file": "vo/filmGlow/04.wav",
+    "start": 10.758,
+    "dur": 2.074,
+    "words": [
+     {
+      "w": "One",
+      "s": 0.06,
+      "e": 0.26
+     },
+     {
+      "w": "short",
+      "s": 0.335,
+      "e": 0.56
+     },
+     {
+      "w": "brief,",
+      "s": 0.61,
+      "e": 0.985
+     },
+     {
+      "w": "in",
+      "s": 1.115,
+      "e": 1.165
+     },
+     {
+      "w": "your",
+      "s": 1.19,
+      "e": 1.265
+     },
+     {
+      "w": "own",
+      "s": 1.29,
+      "e": 1.39
+     },
+     {
+      "w": "words.",
+      "s": 1.44,
+      "e": 1.934
+     }
+    ]
+   },
+   {
+    "text": "Horatio, HAMLET's listing assistant, turns it into a full listing draft.",
+    "file": "vo/filmGlow/05.wav",
+    "start": 13.182,
+    "dur": 4.711,
+    "words": [
+     {
+      "w": "Horatio,",
+      "s": 0.06,
+      "e": 0.935
+     },
+     {
+      "w": "HAMLET's",
+      "s": 1.06,
+      "e": 1.41
+     },
+     {
+      "w": "listing",
+      "s": 1.41,
+      "e": 1.76
+     },
+     {
+      "w": "assistant,",
+      "s": 1.76,
+      "e": 2.335
+     },
+     {
+      "w": "turns",
+      "s": 2.335,
+      "e": 2.96
+     },
+     {
+      "w": "it",
+      "s": 2.96,
+      "e": 3.035
+     },
+     {
+      "w": "into",
+      "s": 3.035,
+      "e": 3.235
+     },
+     {
+      "w": "a",
+      "s": 3.235,
+      "e": 3.385
+     },
+     {
+      "w": "full",
+      "s": 3.485,
+      "e": 3.685
+     },
+     {
+      "w": "listing",
+      "s": 3.735,
+      "e": 4.01
+     },
+     {
+      "w": "draft.",
+      "s": 4.06,
+      "e": 4.531
+     }
+    ]
+   },
+   {
+    "text": "Title. Area. Rooms. Amenities. Rate.",
+    "file": "vo/filmGlow/06.wav",
+    "start": 18.243,
+    "dur": 3.26,
+    "words": [
+     {
+      "w": "Title.",
+      "s": 0.06,
+      "e": 0.41
+     },
+     {
+      "w": "Area.",
+      "s": 0.72,
+      "e": 1.12
+     },
+     {
+      "w": "Rooms.",
+      "s": 1.39,
+      "e": 1.69
+     },
+     {
+      "w": "Amenities.",
+      "s": 1.765,
+      "e": 2.39
+     },
+     {
+      "w": "Rate.",
+      "s": 2.675,
+      "e": 3.14
+     }
+    ]
+   },
+   {
+    "text": "What's missing, it tells you. What it doesn't know, it never invents.",
+    "file": "vo/filmGlow/07.wav",
+    "start": 22.003,
+    "dur": 3.883,
+    "words": [
+     {
+      "w": "What's",
+      "s": 0.06,
+      "e": 0.285
+     },
+     {
+      "w": "missing,",
+      "s": 0.335,
+      "e": 0.685
+     },
+     {
+      "w": "it",
+      "s": 0.83,
+      "e": 0.88
+     },
+     {
+      "w": "tells",
+      "s": 0.93,
+      "e": 1.205
+     },
+     {
+      "w": "you.",
+      "s": 1.255,
+      "e": 1.68
+     },
+     {
+      "w": "What",
+      "s": 1.805,
+      "e": 1.905
+     },
+     {
+      "w": "it",
+      "s": 1.93,
+      "e": 2.03
+     },
+     {
+      "w": "doesn't",
+      "s": 2.03,
+      "e": 2.305
+     },
+     {
+      "w": "know,",
+      "s": 2.305,
+      "e": 2.795
+     },
+     {
+      "w": "it",
+      "s": 2.795,
+      "e": 2.895
+     },
+     {
+      "w": "never",
+      "s": 2.895,
+      "e": 3.095
+     },
+     {
+      "w": "invents.",
+      "s": 3.145,
+      "e": 3.703
+     }
+    ]
+   },
+   {
+    "text": "Your photos, straight from your phone. Optimised, turned upright, cover chosen.",
+    "file": "vo/filmGlow/08.wav",
+    "start": 26.386,
+    "dur": 5.032,
+    "words": [
+     {
+      "w": "Your",
+      "s": 0.06,
+      "e": 0.185
+     },
+     {
+      "w": "photos,",
+      "s": 0.26,
+      "e": 0.76
+     },
+     {
+      "w": "straight",
+      "s": 0.965,
+      "e": 1.215
+     },
+     {
+      "w": "from",
+      "s": 1.24,
+      "e": 1.34
+     },
+     {
+      "w": "your",
+      "s": 1.365,
+      "e": 1.44
+     },
+     {
+      "w": "phone.",
+      "s": 1.49,
+      "e": 2.14
+     },
+     {
+      "w": "Optimised,",
+      "s": 2.34,
+      "e": 3.065
+     },
+     {
+      "w": "turned",
+      "s": 3.17,
+      "e": 3.42
+     },
+     {
+      "w": "upright,",
+      "s": 3.47,
+      "e": 3.92
+     },
+     {
+      "w": "cover",
+      "s": 4.055,
+      "e": 4.28
+     },
+     {
+      "w": "chosen.",
+      "s": 4.33,
+      "e": 4.872
+     }
+    ]
+   },
+   {
+    "text": "Preview what guests will pay. Confirm you can let it. Submit.",
+    "file": "vo/filmGlow/09.wav",
+    "start": 31.818,
+    "dur": 3.626,
+    "words": [
+     {
+      "w": "Preview",
+      "s": 0.06,
+      "e": 0.385
+     },
+     {
+      "w": "what",
+      "s": 0.435,
+      "e": 0.56
+     },
+     {
+      "w": "guests",
+      "s": 0.61,
+      "e": 0.86
+     },
+     {
+      "w": "will",
+      "s": 0.885,
+      "e": 1.06
+     },
+     {
+      "w": "pay.",
+      "s": 1.06,
+      "e": 1.635
+     },
+     {
+      "w": "Confirm",
+      "s": 1.635,
+      "e": 2.035
+     },
+     {
+      "w": "you",
+      "s": 2.06,
+      "e": 2.135
+     },
+     {
+      "w": "can",
+      "s": 2.16,
+      "e": 2.31
+     },
+     {
+      "w": "let",
+      "s": 2.31,
+      "e": 2.41
+     },
+     {
+      "w": "it.",
+      "s": 2.46,
+      "e": 2.76
+     },
+     {
+      "w": "Submit.",
+      "s": 2.935,
+      "e": 3.476
+     }
+    ]
+   },
+   {
+    "text": "Then HAMLET checks it, before any guest can book.",
+    "file": "vo/filmGlow/10.wav",
+    "start": 35.844,
+    "dur": 2.835,
+    "words": [
+     {
+      "w": "Then",
+      "s": 0.06,
+      "e": 0.235
+     },
+     {
+      "w": "HAMLET",
+      "s": 0.285,
+      "e": 0.635
+     },
+     {
+      "w": "checks",
+      "s": 0.685,
+      "e": 0.96
+     },
+     {
+      "w": "it,",
+      "s": 1.035,
+      "e": 1.285
+     },
+     {
+      "w": "before",
+      "s": 1.385,
+      "e": 1.61
+     },
+     {
+      "w": "any",
+      "s": 1.61,
+      "e": 1.76
+     },
+     {
+      "w": "guest",
+      "s": 1.76,
+      "e": 2.06
+     },
+     {
+      "w": "can",
+      "s": 2.06,
+      "e": 2.26
+     },
+     {
+      "w": "book.",
+      "s": 2.31,
+      "e": 2.675
+     }
+    ]
+   },
+   {
+    "text": "From chaos to listed. List with Horatio, on HAMLET.",
+    "file": "vo/filmGlow/11.wav",
+    "start": 39.279,
+    "dur": 3.654,
+    "words": [
+     {
+      "w": "From",
+      "s": 0.06,
+      "e": 0.235
+     },
+     {
+      "w": "chaos",
+      "s": 0.285,
+      "e": 0.71
+     },
+     {
+      "w": "to",
+      "s": 0.76,
+      "e": 0.91
+     },
+     {
+      "w": "listed.",
+      "s": 0.91,
+      "e": 1.76
+     },
+     {
+      "w": "List",
+      "s": 1.76,
+      "e": 1.935
+     },
+     {
+      "w": "with",
+      "s": 1.96,
+      "e": 2.06
+     },
+     {
+      "w": "Horatio,",
+      "s": 2.11,
+      "e": 2.76
+     },
+     {
+      "w": "on",
+      "s": 2.81,
+      "e": 2.91
+     },
+     {
+      "w": "HAMLET.",
+      "s": 2.96,
+      "e": 3.504
+     }
+    ]
+   }
+  ],
+  "total": 46.03
+ },
+ "filmBrand": {
+  "title": "Lagos, verified",
+  "lines": [
+   {
+    "text": "Lagos never sleeps.",
+    "file": "vo/filmBrand/01.wav",
+    "start": 0.3,
+    "dur": 1.65,
+    "words": [
+     {
+      "w": "Lagos",
+      "s": 0.06,
+      "e": 0.585
+     },
+     {
+      "w": "never",
+      "s": 0.66,
+      "e": 0.885
+     },
+     {
+      "w": "sleeps.",
+      "s": 0.96,
+      "e": 1.53
+     }
+    ]
+   },
+   {
+    "text": "Countless doors. Countless listings.",
+    "file": "vo/filmBrand/02.wav",
+    "start": 2.85,
+    "dur": 2.465,
+    "words": [
+     {
+      "w": "Countless",
+      "s": 0.06,
+      "e": 0.46
+     },
+     {
+      "w": "doors.",
+      "s": 0.51,
+      "e": 1.06
+     },
+     {
+      "w": "Countless",
+      "s": 1.24,
+      "e": 1.615
+     },
+     {
+      "w": "listings.",
+      "s": 1.665,
+      "e": 2.335
+     }
+    ]
+   },
+   {
+    "text": "But which ones are real?",
+    "file": "vo/filmBrand/03.wav",
+    "start": 5.915,
+    "dur": 1.556,
+    "words": [
+     {
+      "w": "But",
+      "s": 0.06,
+      "e": 0.16
+     },
+     {
+      "w": "which",
+      "s": 0.21,
+      "e": 0.41
+     },
+     {
+      "w": "ones",
+      "s": 0.435,
+      "e": 0.61
+     },
+     {
+      "w": "are",
+      "s": 0.66,
+      "e": 0.76
+     },
+     {
+      "w": "real?",
+      "s": 0.835,
+      "e": 1.456
+     }
+    ]
+   },
+   {
+    "text": "We visit every home, before it goes live.",
+    "file": "vo/filmBrand/04.wav",
+    "start": 8.671,
+    "dur": 2.746,
+    "words": [
+     {
+      "w": "We",
+      "s": 0.06,
+      "e": 0.16
+     },
+     {
+      "w": "visit",
+      "s": 0.21,
+      "e": 0.485
+     },
+     {
+      "w": "every",
+      "s": 0.535,
+      "e": 0.785
+     },
+     {
+      "w": "home,",
+      "s": 0.835,
+      "e": 1.135
+     },
+     {
+      "w": "before",
+      "s": 1.135,
+      "e": 1.685
+     },
+     {
+      "w": "it",
+      "s": 1.685,
+      "e": 1.76
+     },
+     {
+      "w": "goes",
+      "s": 1.76,
+      "e": 2.01
+     },
+     {
+      "w": "live.",
+      "s": 2.06,
+      "e": 2.586
+     }
+    ]
+   },
+   {
+    "text": "Who owns it. Who can let it. And that the photos are true.",
+    "file": "vo/filmBrand/05.wav",
+    "start": 11.917,
+    "dur": 3.805,
+    "words": [
+     {
+      "w": "Who",
+      "s": 0.06,
+      "e": 0.185
+     },
+     {
+      "w": "owns",
+      "s": 0.235,
+      "e": 0.535
+     },
+     {
+      "w": "it.",
+      "s": 0.61,
+      "e": 0.81
+     },
+     {
+      "w": "Who",
+      "s": 1.04,
+      "e": 1.115
+     },
+     {
+      "w": "can",
+      "s": 1.115,
+      "e": 1.34
+     },
+     {
+      "w": "let",
+      "s": 1.39,
+      "e": 1.54
+     },
+     {
+      "w": "it.",
+      "s": 1.59,
+      "e": 1.99
+     },
+     {
+      "w": "And",
+      "s": 2.165,
+      "e": 2.24
+     },
+     {
+      "w": "that",
+      "s": 2.265,
+      "e": 2.44
+     },
+     {
+      "w": "the",
+      "s": 2.44,
+      "e": 2.615
+     },
+     {
+      "w": "photos",
+      "s": 2.615,
+      "e": 2.965
+     },
+     {
+      "w": "are",
+      "s": 3.015,
+      "e": 3.115
+     },
+     {
+      "w": "true.",
+      "s": 3.19,
+      "e": 3.655
+     }
+    ]
+   },
+   {
+    "text": "Guests request first, and pay only when the host says yes.",
+    "file": "vo/filmBrand/06.wav",
+    "start": 16.322,
+    "dur": 3.691,
+    "words": [
+     {
+      "w": "Guests",
+      "s": 0.06,
+      "e": 0.385
+     },
+     {
+      "w": "request",
+      "s": 0.435,
+      "e": 0.835
+     },
+     {
+      "w": "first,",
+      "s": 0.885,
+      "e": 1.485
+     },
+     {
+      "w": "and",
+      "s": 1.61,
+      "e": 1.685
+     },
+     {
+      "w": "pay",
+      "s": 1.735,
+      "e": 1.885
+     },
+     {
+      "w": "only",
+      "s": 1.885,
+      "e": 2.26
+     },
+     {
+      "w": "when",
+      "s": 2.26,
+      "e": 2.41
+     },
+     {
+      "w": "the",
+      "s": 2.435,
+      "e": 2.485
+     },
+     {
+      "w": "host",
+      "s": 2.535,
+      "e": 2.785
+     },
+     {
+      "w": "says",
+      "s": 2.835,
+      "e": 3.035
+     },
+     {
+      "w": "yes.",
+      "s": 3.085,
+      "e": 3.521
+     }
+    ]
+   },
+   {
+    "text": "Owners keep their rate whole. Agents are credited for the stays they close.",
+    "file": "vo/filmBrand/07.wav",
+    "start": 20.514,
+    "dur": 4.705,
+    "words": [
+     {
+      "w": "Owners",
+      "s": 0.06,
+      "e": 0.51
+     },
+     {
+      "w": "keep",
+      "s": 0.585,
+      "e": 0.81
+     },
+     {
+      "w": "their",
+      "s": 0.86,
+      "e": 1.01
+     },
+     {
+      "w": "rate",
+      "s": 1.06,
+      "e": 1.235
+     },
+     {
+      "w": "whole.",
+      "s": 1.235,
+      "e": 1.56
+     },
+     {
+      "w": "Agents",
+      "s": 1.56,
+      "e": 2.485
+     },
+     {
+      "w": "are",
+      "s": 2.485,
+      "e": 2.585
+     },
+     {
+      "w": "credited",
+      "s": 2.585,
+      "e": 3.035
+     },
+     {
+      "w": "for",
+      "s": 3.035,
+      "e": 3.285
+     },
+     {
+      "w": "the",
+      "s": 3.285,
+      "e": 3.335
+     },
+     {
+      "w": "stays",
+      "s": 3.385,
+      "e": 3.735
+     },
+     {
+      "w": "they",
+      "s": 3.785,
+      "e": 3.91
+     },
+     {
+      "w": "close.",
+      "s": 3.96,
+      "e": 4.545
+     }
+    ]
+   },
+   {
+    "text": "One standard, for everyone who opens a door in Lagos.",
+    "file": "vo/filmBrand/08.wav",
+    "start": 25.819,
+    "dur": 3.826,
+    "words": [
+     {
+      "w": "One",
+      "s": 0.06,
+      "e": 0.26
+     },
+     {
+      "w": "standard,",
+      "s": 0.31,
+      "e": 0.81
+     },
+     {
+      "w": "for",
+      "s": 0.81,
+      "e": 1.26
+     },
+     {
+      "w": "everyone",
+      "s": 1.26,
+      "e": 1.81
+     },
+     {
+      "w": "who",
+      "s": 1.81,
+      "e": 1.96
+     },
+     {
+      "w": "opens",
+      "s": 1.96,
+      "e": 2.335
+     },
+     {
+      "w": "a",
+      "s": 2.335,
+      "e": 2.485
+     },
+     {
+      "w": "door",
+      "s": 2.535,
+      "e": 2.81
+     },
+     {
+      "w": "in",
+      "s": 2.86,
+      "e": 2.935
+     },
+     {
+      "w": "Lagos.",
+      "s": 2.985,
+      "e": 3.646
+     }
+    ]
+   },
+   {
+    "text": "HAMLET. Your stay, sorted.",
+    "file": "vo/filmBrand/09.wav",
+    "start": 30.545,
+    "dur": 2.101,
+    "words": [
+     {
+      "w": "HAMLET.",
+      "s": 0.06,
+      "e": 0.535
+     },
+     {
+      "w": "Your",
+      "s": 0.85,
+      "e": 0.95
+     },
+     {
+      "w": "stay,",
+      "s": 1.0,
+      "e": 1.35
+     },
+     {
+      "w": "sorted.",
+      "s": 1.45,
+      "e": 2.051
+     }
+    ]
+   }
+  ],
+  "total": 35.75
+ },
+ "filmChecklist": {
+  "title": "5 things to check before you book",
+  "lines": [
+   {
+    "text": "Five things to check before you book any shortlet in Lagos.",
+    "file": "vo/filmChecklist/01.wav",
+    "start": 0.3,
+    "dur": 3.356,
+    "words": [
+     {
+      "w": "Five",
+      "s": 0.06,
+      "e": 0.36
+     },
+     {
+      "w": "things",
+      "s": 0.41,
+      "e": 0.66
+     },
+     {
+      "w": "to",
+      "s": 0.71,
+      "e": 0.91
+     },
+     {
+      "w": "check",
+      "s": 0.91,
+      "e": 1.11
+     },
+     {
+      "w": "before",
+      "s": 1.16,
+      "e": 1.36
+     },
+     {
+      "w": "you",
+      "s": 1.41,
+      "e": 1.485
+     },
+     {
+      "w": "book",
+      "s": 1.535,
+      "e": 1.685
+     },
+     {
+      "w": "any",
+      "s": 1.71,
+      "e": 1.86
+     },
+     {
+      "w": "shortlet",
+      "s": 1.96,
+      "e": 2.335
+     },
+     {
+      "w": "in",
+      "s": 2.335,
+      "e": 2.51
+     },
+     {
+      "w": "Lagos.",
+      "s": 2.56,
+      "e": 3.276
+     }
+    ]
+   },
+   {
+    "text": "One. Has anyone actually visited it?",
+    "file": "vo/filmChecklist/02.wav",
+    "start": 4.156,
+    "dur": 2.381,
+    "words": [
+     {
+      "w": "One.",
+      "s": 0.06,
+      "e": 0.51
+     },
+     {
+      "w": "Has",
+      "s": 0.66,
+      "e": 0.885
+     },
+     {
+      "w": "anyone",
+      "s": 0.885,
+      "e": 1.285
+     },
+     {
+      "w": "actually",
+      "s": 1.285,
+      "e": 1.61
+     },
+     {
+      "w": "visited",
+      "s": 1.66,
+      "e": 1.985
+     },
+     {
+      "w": "it?",
+      "s": 2.035,
+      "e": 2.291
+     }
+    ]
+   },
+   {
+    "text": "On HAMLET, every listing is checked on site. Photos, backup power, and the address.",
+    "file": "vo/filmChecklist/03.wav",
+    "start": 6.786,
+    "dur": 5.669,
+    "words": [
+     {
+      "w": "On",
+      "s": 0.045,
+      "e": 0.195
+     },
+     {
+      "w": "HAMLET,",
+      "s": 0.245,
+      "e": 0.795
+     },
+     {
+      "w": "every",
+      "s": 0.92,
+      "e": 1.17
+     },
+     {
+      "w": "listing",
+      "s": 1.22,
+      "e": 1.52
+     },
+     {
+      "w": "is",
+      "s": 1.57,
+      "e": 1.67
+     },
+     {
+      "w": "checked",
+      "s": 1.72,
+      "e": 1.97
+     },
+     {
+      "w": "on",
+      "s": 1.995,
+      "e": 2.145
+     },
+     {
+      "w": "site.",
+      "s": 2.22,
+      "e": 2.92
+     },
+     {
+      "w": "Photos,",
+      "s": 3.145,
+      "e": 3.77
+     },
+     {
+      "w": "backup",
+      "s": 3.94,
+      "e": 4.29
+     },
+     {
+      "w": "power,",
+      "s": 4.34,
+      "e": 4.715
+     },
+     {
+      "w": "and",
+      "s": 4.765,
+      "e": 4.84
+     },
+     {
+      "w": "the",
+      "s": 4.865,
+      "e": 4.915
+     },
+     {
+      "w": "address.",
+      "s": 4.965,
+      "e": 5.489
+     }
+    ]
+   },
+   {
+    "text": "Two. Do you pay before the host confirms?",
+    "file": "vo/filmChecklist/04.wav",
+    "start": 12.905,
+    "dur": 2.687,
+    "words": [
+     {
+      "w": "Two.",
+      "s": 0.06,
+      "e": 0.535
+     },
+     {
+      "w": "Do",
+      "s": 0.66,
+      "e": 0.76
+     },
+     {
+      "w": "you",
+      "s": 0.785,
+      "e": 0.86
+     },
+     {
+      "w": "pay",
+      "s": 0.91,
+      "e": 1.11
+     },
+     {
+      "w": "before",
+      "s": 1.135,
+      "e": 1.335
+     },
+     {
+      "w": "the",
+      "s": 1.36,
+      "e": 1.41
+     },
+     {
+      "w": "host",
+      "s": 1.46,
+      "e": 1.735
+     },
+     {
+      "w": "confirms?",
+      "s": 1.785,
+      "e": 2.597
+     }
+    ]
+   },
+   {
+    "text": "You shouldn't. On HAMLET, you request first, and pay only once the host says yes.",
+    "file": "vo/filmChecklist/05.wav",
+    "start": 15.842,
+    "dur": 5.226,
+    "words": [
+     {
+      "w": "You",
+      "s": 0.06,
+      "e": 0.16
+     },
+     {
+      "w": "shouldn't.",
+      "s": 0.235,
+      "e": 0.885
+     },
+     {
+      "w": "On",
+      "s": 1.035,
+      "e": 1.185
+     },
+     {
+      "w": "HAMLET,",
+      "s": 1.235,
+      "e": 1.71
+     },
+     {
+      "w": "you",
+      "s": 1.81,
+      "e": 1.885
+     },
+     {
+      "w": "request",
+      "s": 1.935,
+      "e": 2.335
+     },
+     {
+      "w": "first,",
+      "s": 2.385,
+      "e": 2.91
+     },
+     {
+      "w": "and",
+      "s": 3.01,
+      "e": 3.085
+     },
+     {
+      "w": "pay",
+      "s": 3.135,
+      "e": 3.335
+     },
+     {
+      "w": "only",
+      "s": 3.385,
+      "e": 3.61
+     },
+     {
+      "w": "once",
+      "s": 3.66,
+      "e": 3.885
+     },
+     {
+      "w": "the",
+      "s": 3.935,
+      "e": 3.985
+     },
+     {
+      "w": "host",
+      "s": 4.035,
+      "e": 4.335
+     },
+     {
+      "w": "says",
+      "s": 4.385,
+      "e": 4.585
+     },
+     {
+      "w": "yes.",
+      "s": 4.635,
+      "e": 5.046
+     }
+    ]
+   },
+   {
+    "text": "Three. Is the full price shown before you request?",
+    "file": "vo/filmChecklist/06.wav",
+    "start": 21.518,
+    "dur": 2.992,
+    "words": [
+     {
+      "w": "Three.",
+      "s": 0.06,
+      "e": 0.66
+     },
+     {
+      "w": "Is",
+      "s": 0.835,
+      "e": 0.935
+     },
+     {
+      "w": "the",
+      "s": 0.96,
+      "e": 1.01
+     },
+     {
+      "w": "full",
+      "s": 1.085,
+      "e": 1.26
+     },
+     {
+      "w": "price",
+      "s": 1.31,
+      "e": 1.61
+     },
+     {
+      "w": "shown",
+      "s": 1.685,
+      "e": 1.835
+     },
+     {
+      "w": "before",
+      "s": 1.86,
+      "e": 2.085
+     },
+     {
+      "w": "you",
+      "s": 2.135,
+      "e": 2.21
+     },
+     {
+      "w": "request?",
+      "s": 2.235,
+      "e": 2.892
+     }
+    ]
+   },
+   {
+    "text": "Our fee is already inside the price. Cleaning has its own line. Nothing is added at checkout.",
+    "file": "vo/filmChecklist/07.wav",
+    "start": 24.76,
+    "dur": 5.983,
+    "words": [
+     {
+      "w": "Our",
+      "s": 0.045,
+      "e": 0.195
+     },
+     {
+      "w": "fee",
+      "s": 0.27,
+      "e": 0.47
+     },
+     {
+      "w": "is",
+      "s": 0.52,
+      "e": 0.62
+     },
+     {
+      "w": "already",
+      "s": 0.67,
+      "e": 0.97
+     },
+     {
+      "w": "inside",
+      "s": 1.02,
+      "e": 1.395
+     },
+     {
+      "w": "the",
+      "s": 1.42,
+      "e": 1.47
+     },
+     {
+      "w": "price.",
+      "s": 1.52,
+      "e": 2.27
+     },
+     {
+      "w": "Cleaning",
+      "s": 2.47,
+      "e": 2.795
+     },
+     {
+      "w": "has",
+      "s": 2.795,
+      "e": 3.02
+     },
+     {
+      "w": "its",
+      "s": 3.045,
+      "e": 3.145
+     },
+     {
+      "w": "own",
+      "s": 3.195,
+      "e": 3.395
+     },
+     {
+      "w": "line.",
+      "s": 3.445,
+      "e": 4.045
+     },
+     {
+      "w": "Nothing",
+      "s": 4.245,
+      "e": 4.595
+     },
+     {
+      "w": "is",
+      "s": 4.645,
+      "e": 4.745
+     },
+     {
+      "w": "added",
+      "s": 4.82,
+      "e": 5.095
+     },
+     {
+      "w": "at",
+      "s": 5.12,
+      "e": 5.17
+     },
+     {
+      "w": "checkout.",
+      "s": 5.22,
+      "e": 5.803
+     }
+    ]
+   },
+   {
+    "text": "Four. Is the caution deposit refundable, and written down?",
+    "file": "vo/filmChecklist/08.wav",
+    "start": 31.192,
+    "dur": 3.885,
+    "words": [
+     {
+      "w": "Four.",
+      "s": 0.06,
+      "e": 0.66
+     },
+     {
+      "w": "Is",
+      "s": 0.86,
+      "e": 0.96
+     },
+     {
+      "w": "the",
+      "s": 0.985,
+      "e": 1.035
+     },
+     {
+      "w": "caution",
+      "s": 1.085,
+      "e": 1.485
+     },
+     {
+      "w": "deposit",
+      "s": 1.535,
+      "e": 2.035
+     },
+     {
+      "w": "refundable,",
+      "s": 2.085,
+      "e": 2.76
+     },
+     {
+      "w": "and",
+      "s": 2.89,
+      "e": 2.965
+     },
+     {
+      "w": "written",
+      "s": 3.015,
+      "e": 3.24
+     },
+     {
+      "w": "down?",
+      "s": 3.29,
+      "e": 3.825
+     }
+    ]
+   },
+   {
+    "text": "On HAMLET, it's itemised, held separately, and returned after the check-out inspection.",
+    "file": "vo/filmChecklist/09.wav",
+    "start": 35.327,
+    "dur": 5.653,
+    "words": [
+     {
+      "w": "On",
+      "s": 0.06,
+      "e": 0.235
+     },
+     {
+      "w": "HAMLET,",
+      "s": 0.285,
+      "e": 1.035
+     },
+     {
+      "w": "it's",
+      "s": 1.185,
+      "e": 1.335
+     },
+     {
+      "w": "itemised,",
+      "s": 1.41,
+      "e": 2.21
+     },
+     {
+      "w": "held",
+      "s": 2.285,
+      "e": 2.51
+     },
+     {
+      "w": "separately,",
+      "s": 2.585,
+      "e": 3.235
+     },
+     {
+      "w": "and",
+      "s": 3.335,
+      "e": 3.41
+     },
+     {
+      "w": "returned",
+      "s": 3.46,
+      "e": 4.01
+     },
+     {
+      "w": "after",
+      "s": 4.06,
+      "e": 4.285
+     },
+     {
+      "w": "the",
+      "s": 4.31,
+      "e": 4.36
+     },
+     {
+      "w": "check-out",
+      "s": 4.41,
+      "e": 4.785
+     },
+     {
+      "w": "inspection.",
+      "s": 4.81,
+      "e": 5.473
+     }
+    ]
+   },
+   {
+    "text": "Five. Will you get the address and directions in writing?",
+    "file": "vo/filmChecklist/10.wav",
+    "start": 41.43,
+    "dur": 3.285,
+    "words": [
+     {
+      "w": "Five.",
+      "s": 0.06,
+      "e": 0.71
+     },
+     {
+      "w": "Will",
+      "s": 0.86,
+      "e": 0.935
+     },
+     {
+      "w": "you",
+      "s": 0.96,
+      "e": 1.035
+     },
+     {
+      "w": "get",
+      "s": 1.06,
+      "e": 1.21
+     },
+     {
+      "w": "the",
+      "s": 1.21,
+      "e": 1.385
+     },
+     {
+      "w": "address",
+      "s": 1.385,
+      "e": 1.735
+     },
+     {
+      "w": "and",
+      "s": 1.76,
+      "e": 1.835
+     },
+     {
+      "w": "directions",
+      "s": 1.86,
+      "e": 2.435
+     },
+     {
+      "w": "in",
+      "s": 2.485,
+      "e": 2.585
+     },
+     {
+      "w": "writing?",
+      "s": 2.635,
+      "e": 3.105
+     }
+    ]
+   },
+   {
+    "text": "Your exact address and arrival guide unlock in your account, the moment it's confirmed.",
+    "file": "vo/filmChecklist/11.wav",
+    "start": 44.965,
+    "dur": 5.735,
+    "words": [
+     {
+      "w": "Your",
+      "s": 0.06,
+      "e": 0.21
+     },
+     {
+      "w": "exact",
+      "s": 0.26,
+      "e": 0.71
+     },
+     {
+      "w": "address",
+      "s": 0.76,
+      "e": 1.235
+     },
+     {
+      "w": "and",
+      "s": 1.285,
+      "e": 1.36
+     },
+     {
+      "w": "arrival",
+      "s": 1.41,
+      "e": 1.835
+     },
+     {
+      "w": "guide",
+      "s": 1.885,
+      "e": 2.41
+     },
+     {
+      "w": "unlock",
+      "s": 2.535,
+      "e": 2.885
+     },
+     {
+      "w": "in",
+      "s": 2.885,
+      "e": 3.01
+     },
+     {
+      "w": "your",
+      "s": 3.035,
+      "e": 3.135
+     },
+     {
+      "w": "account,",
+      "s": 3.185,
+      "e": 3.96
+     },
+     {
+      "w": "the",
+      "s": 4.11,
+      "e": 4.185
+     },
+     {
+      "w": "moment",
+      "s": 4.26,
+      "e": 4.635
+     },
+     {
+      "w": "it's",
+      "s": 4.685,
+      "e": 4.835
+     },
+     {
+      "w": "confirmed.",
+      "s": 4.885,
+      "e": 5.555
+     }
+    ]
+   },
+   {
+    "text": "Save this. Then book Lagos the safe way, at hamlet dot rest.",
+    "file": "vo/filmChecklist/12.wav",
+    "start": 51.25,
+    "dur": 4.391,
+    "words": [
+     {
+      "w": "Save",
+      "s": 0.06,
+      "e": 0.31
+     },
+     {
+      "w": "this.",
+      "s": 0.36,
+      "e": 0.96
+     },
+     {
+      "w": "Then",
+      "s": 1.135,
+      "e": 1.31
+     },
+     {
+      "w": "book",
+      "s": 1.36,
+      "e": 1.535
+     },
+     {
+      "w": "Lagos",
+      "s": 1.585,
+      "e": 2.01
+     },
+     {
+      "w": "the",
+      "s": 2.06,
+      "e": 2.135
+     },
+     {
+      "w": "safe",
+      "s": 2.21,
+      "e": 2.46
+     },
+     {
+      "w": "way,",
+      "s": 2.51,
+      "e": 2.81
+     },
+     {
+      "w": "at",
+      "s": 2.935,
+      "e": 2.985
+     },
+     {
+      "w": "hamlet",
+      "s": 3.035,
+      "e": 3.41
+     },
+     {
+      "w": "dot",
+      "s": 3.46,
+      "e": 3.735
+     },
+     {
+      "w": "rest.",
+      "s": 3.785,
+      "e": 4.211
+     }
+    ]
+   }
+  ],
+  "total": 58.74
  }
 };
