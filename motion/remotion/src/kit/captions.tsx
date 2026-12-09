@@ -5,9 +5,9 @@ import { buildCues } from "./cues";
 import { useSec } from "./kit";
 
 /** On-screen captions: one short phrase at a time, the spoken word highlighted in time with the voice. */
-export const Captions: React.FC<{ vid: string; until?: number; top?: number; size?: number }> = ({ vid, until = Infinity, top = 1610, size = 54 }) => {
+export const Captions: React.FC<{ vid: string; until?: number; top?: number; size?: number; skip?: number[] }> = ({ vid, until = Infinity, top = 1610, size = 54, skip = [] }) => {
   const t = useSec();
-  const cues = React.useMemo(() => buildCues(vid, until), [vid, until]);
+  const cues = React.useMemo(() => buildCues(vid, until, skip), [vid, until, skip.join(",")]);
   const cue = cues.find((c) => t >= c.start - 0.06 && t < c.end);
   if (!cue || t >= until) return null;
   const inP = seg(t, cue.start - 0.06, 0.12);

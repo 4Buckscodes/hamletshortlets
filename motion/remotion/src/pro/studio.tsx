@@ -33,13 +33,13 @@ export const StudioEnv: React.FC<{ warm?: boolean; frames?: number }> = ({ warm 
 );
 
 /** Full-frame 3D stage with studio env, key light with shadows, fog, bloom and vignette. */
-export const Stage: React.FC<{ bg?: string; fog?: [number, number]; exposure?: number; bloom?: number; shadows?: boolean; children: React.ReactNode; warm?: boolean; post?: boolean }> = ({ bg = P.deep, fog = [18, 48], exposure = 1.15, bloom = 0.9, shadows = true, children, warm = true, post = false }) => {
+export const Stage: React.FC<{ bg?: string; fog?: [number, number]; exposure?: number; bloom?: number; shadows?: boolean; children: React.ReactNode; warm?: boolean; post?: boolean; sky?: string }> = ({ bg = P.deep, fog = [18, 48], exposure = 1.15, bloom = 0.9, shadows = true, children, warm = true, post = false, sky }) => {
   useCurrentFrame();
   return (
     <ThreeCanvas width={1080} height={1920} style={{ position: "absolute", inset: 0 }} gl={{ antialias: true, preserveDrawingBuffer: true }} shadows={shadows} dpr={1}>
       <Renderer exposure={exposure} />
-      <color attach="background" args={[bg]} />
-      <fog attach="fog" args={[bg, fog[0], fog[1]]} />
+      {!sky && <color attach="background" args={[bg]} />}
+      <fog attach="fog" args={[sky ?? bg, fog[0], fog[1]]} />
       <StudioEnv warm={warm} />
       <ambientLight intensity={0.25} />
       <directionalLight position={[6, 12, 6]} intensity={2.4} color={warm ? "#fff0d8" : "#ffffff"} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004}

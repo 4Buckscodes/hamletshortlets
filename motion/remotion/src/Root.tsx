@@ -17,6 +17,7 @@ import { GlowFilm } from "./film/GlowFilm";
 import { BrandFilm } from "./film/BrandFilm";
 import { ChecklistFilm } from "./film/ChecklistFilm";
 import { QAFilm } from "./film/QAFilm";
+import { HeroFilm } from "./film/HeroFilm";
 import { Lab } from "./pro/Lab";
 import { OwnerExplainer } from "./explain/OwnerExplainer";
 import { ManagerExplainer } from "./explain/ManagerExplainer";
@@ -65,6 +66,7 @@ export const RemotionRoot: React.FC = () => (
       <Composition id="MythsFilm" component={MythsFilm} {...V} durationInFrames={totalFrames("filmMyths")} />
       <Composition id="GlowFilm" component={GlowFilm} {...V} durationInFrames={totalFrames("filmGlow")} />
       <Composition id="BrandFilm" component={BrandFilm} {...V} durationInFrames={totalFrames("filmBrand")} />
+      <Composition id="HeroFilm" component={HeroFilm} {...V} durationInFrames={totalFrames("filmHero")} />
       <Composition id="QAFilm" component={QAFilm} {...V} durationInFrames={totalFrames("filmQA")} />
       <Composition id="ChecklistFilm" component={ChecklistFilm} {...V} durationInFrames={totalFrames("filmChecklist")} />
     </Folder>

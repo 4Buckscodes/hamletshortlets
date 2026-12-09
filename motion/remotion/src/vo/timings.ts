@@ -9694,5 +9694,559 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
    }
   ],
   "total": 47.7
+ },
+ "filmHero": {
+  "title": "HAMLET: the standard",
+  "lines": [
+   {
+    "text": "Every evening, Lagos lights up.",
+    "file": "vo/filmHero/01.wav",
+    "start": 2.2,
+    "dur": 1.865,
+    "words": [
+     {
+      "w": "Every",
+      "s": 0.0,
+      "e": 0.38
+     },
+     {
+      "w": "evening,",
+      "s": 0.36,
+      "e": 0.82
+     },
+     {
+      "w": "Lagos",
+      "s": 0.8,
+      "e": 1.32
+     },
+     {
+      "w": "lights",
+      "s": 1.3,
+      "e": 1.66
+     },
+     {
+      "w": "up.",
+      "s": 1.64,
+      "e": 1.88
+     }
+    ]
+   },
+   {
+    "text": "Somewhere out there, a guest is landing. An owner is waiting. An agent is on the phone.",
+    "file": "vo/filmHero/02.wav",
+    "start": 5.265,
+    "dur": 5.428,
+    "words": [
+     {
+      "w": "Somewhere",
+      "s": 0.0,
+      "e": 0.5
+     },
+     {
+      "w": "out",
+      "s": 0.48,
+      "e": 0.76
+     },
+     {
+      "w": "there,",
+      "s": 0.74,
+      "e": 1.16
+     },
+     {
+      "w": "a",
+      "s": 1.14,
+      "e": 1.28
+     },
+     {
+      "w": "guest",
+      "s": 1.26,
+      "e": 1.7
+     },
+     {
+      "w": "is",
+      "s": 1.68,
+      "e": 1.86
+     },
+     {
+      "w": "landing.",
+      "s": 1.84,
+      "e": 2.44
+     },
+     {
+      "w": "An",
+      "s": 2.42,
+      "e": 2.78
+     },
+     {
+      "w": "owner",
+      "s": 2.76,
+      "e": 3.24
+     },
+     {
+      "w": "is",
+      "s": 3.22,
+      "e": 3.46
+     },
+     {
+      "w": "waiting.",
+      "s": 3.44,
+      "e": 4.02
+     },
+     {
+      "w": "An",
+      "s": 4.0,
+      "e": 4.16
+     },
+     {
+      "w": "agent",
+      "s": 4.14,
+      "e": 4.66
+     },
+     {
+      "w": "is",
+      "s": 4.64,
+      "e": 4.8
+     },
+     {
+      "w": "on",
+      "s": 4.78,
+      "e": 4.94
+     },
+     {
+      "w": "the",
+      "s": 4.92,
+      "e": 5.1
+     },
+     {
+      "w": "phone.",
+      "s": 5.08,
+      "e": 5.44
+     }
+    ]
+   },
+   {
+    "text": "They all want the same thing.",
+    "file": "vo/filmHero/03.wav",
+    "start": 11.693,
+    "dur": 1.667,
+    "words": [
+     {
+      "w": "They",
+      "s": 0.0,
+      "e": 0.14
+     },
+     {
+      "w": "all",
+      "s": 0.12,
+      "e": 0.36
+     },
+     {
+      "w": "want",
+      "s": 0.34,
+      "e": 0.64
+     },
+     {
+      "w": "the",
+      "s": 0.62,
+      "e": 0.82
+     },
+     {
+      "w": "same",
+      "s": 0.8,
+      "e": 1.2
+     },
+     {
+      "w": "thing.",
+      "s": 1.18,
+      "e": 1.68
+     }
+    ]
+   },
+   {
+    "text": "A home they can trust.",
+    "file": "vo/filmHero/04.wav",
+    "start": 14.76,
+    "dur": 1.474,
+    "words": [
+     {
+      "w": "A",
+      "s": 0.0,
+      "e": 0.12
+     },
+     {
+      "w": "home",
+      "s": 0.1,
+      "e": 0.44
+     },
+     {
+      "w": "they",
+      "s": 0.42,
+      "e": 0.62
+     },
+     {
+      "w": "can",
+      "s": 0.6,
+      "e": 0.84
+     },
+     {
+      "w": "trust.",
+      "s": 0.82,
+      "e": 1.48
+     }
+    ]
+   },
+   {
+    "text": "So we built a standard.",
+    "file": "vo/filmHero/05.wav",
+    "start": 17.934,
+    "dur": 1.736,
+    "words": [
+     {
+      "w": "So",
+      "s": 0.0,
+      "e": 0.14
+     },
+     {
+      "w": "we",
+      "s": 0.12,
+      "e": 0.42
+     },
+     {
+      "w": "built",
+      "s": 0.4,
+      "e": 0.84
+     },
+     {
+      "w": "a",
+      "s": 0.82,
+      "e": 1.02
+     },
+     {
+      "w": "standard.",
+      "s": 1.0,
+      "e": 1.74
+     }
+    ]
+   },
+   {
+    "text": "Every home is visited, before it goes live.",
+    "file": "vo/filmHero/06.wav",
+    "start": 20.67,
+    "dur": 2.458,
+    "words": [
+     {
+      "w": "Every",
+      "s": 0.0,
+      "e": 0.32
+     },
+     {
+      "w": "home",
+      "s": 0.3,
+      "e": 0.6
+     },
+     {
+      "w": "is",
+      "s": 0.58,
+      "e": 0.78
+     },
+     {
+      "w": "visited,",
+      "s": 0.76,
+      "e": 1.36
+     },
+     {
+      "w": "before",
+      "s": 1.34,
+      "e": 1.76
+     },
+     {
+      "w": "it",
+      "s": 1.74,
+      "e": 1.9
+     },
+     {
+      "w": "goes",
+      "s": 1.88,
+      "e": 2.16
+     },
+     {
+      "w": "live.",
+      "s": 2.14,
+      "e": 2.46
+     }
+    ]
+   },
+   {
+    "text": "Guests request first, and pay only when the host says yes.",
+    "file": "vo/filmHero/07.wav",
+    "start": 23.928,
+    "dur": 3.706,
+    "words": [
+     {
+      "w": "Guests",
+      "s": 0.0,
+      "e": 0.42
+     },
+     {
+      "w": "request",
+      "s": 0.4,
+      "e": 1.0
+     },
+     {
+      "w": "first,",
+      "s": 0.98,
+      "e": 1.68
+     },
+     {
+      "w": "and",
+      "s": 1.66,
+      "e": 1.86
+     },
+     {
+      "w": "pay",
+      "s": 1.84,
+      "e": 2.08
+     },
+     {
+      "w": "only",
+      "s": 2.06,
+      "e": 2.4
+     },
+     {
+      "w": "when",
+      "s": 2.38,
+      "e": 2.64
+     },
+     {
+      "w": "the",
+      "s": 2.62,
+      "e": 2.78
+     },
+     {
+      "w": "host",
+      "s": 2.76,
+      "e": 3.06
+     },
+     {
+      "w": "says",
+      "s": 3.04,
+      "e": 3.38
+     },
+     {
+      "w": "yes.",
+      "s": 3.36,
+      "e": 3.72
+     }
+    ]
+   },
+   {
+    "text": "Owners keep their rate whole. Managers run every property from one place. Agents are credited for the stays they close.",
+    "file": "vo/filmHero/08.wav",
+    "start": 28.434,
+    "dur": 7.625,
+    "words": [
+     {
+      "w": "Owners",
+      "s": 0.0,
+      "e": 0.5
+     },
+     {
+      "w": "keep",
+      "s": 0.48,
+      "e": 0.76
+     },
+     {
+      "w": "their",
+      "s": 0.74,
+      "e": 1.02
+     },
+     {
+      "w": "rate",
+      "s": 1.0,
+      "e": 1.46
+     },
+     {
+      "w": "whole.",
+      "s": 1.44,
+      "e": 1.82
+     },
+     {
+      "w": "Managers",
+      "s": 1.8,
+      "e": 2.7
+     },
+     {
+      "w": "run",
+      "s": 2.68,
+      "e": 3.04
+     },
+     {
+      "w": "every",
+      "s": 3.02,
+      "e": 3.36
+     },
+     {
+      "w": "property",
+      "s": 3.34,
+      "e": 3.8
+     },
+     {
+      "w": "from",
+      "s": 3.78,
+      "e": 4.04
+     },
+     {
+      "w": "one",
+      "s": 4.02,
+      "e": 4.34
+     },
+     {
+      "w": "place.",
+      "s": 4.32,
+      "e": 4.74
+     },
+     {
+      "w": "Agents",
+      "s": 4.72,
+      "e": 5.44
+     },
+     {
+      "w": "are",
+      "s": 5.42,
+      "e": 5.58
+     },
+     {
+      "w": "credited",
+      "s": 5.56,
+      "e": 6.16
+     },
+     {
+      "w": "for",
+      "s": 6.14,
+      "e": 6.36
+     },
+     {
+      "w": "the",
+      "s": 6.34,
+      "e": 6.52
+     },
+     {
+      "w": "stays",
+      "s": 6.5,
+      "e": 6.92
+     },
+     {
+      "w": "they",
+      "s": 6.9,
+      "e": 7.1
+     },
+     {
+      "w": "close.",
+      "s": 7.08,
+      "e": 7.64
+     }
+    ]
+   },
+   {
+    "text": "And when the stay is confirmed, the door opens.",
+    "file": "vo/filmHero/09.wav",
+    "start": 37.059,
+    "dur": 2.664,
+    "words": [
+     {
+      "w": "And",
+      "s": 0.0,
+      "e": 0.14
+     },
+     {
+      "w": "when",
+      "s": 0.12,
+      "e": 0.32
+     },
+     {
+      "w": "the",
+      "s": 0.3,
+      "e": 0.46
+     },
+     {
+      "w": "stay",
+      "s": 0.44,
+      "e": 0.74
+     },
+     {
+      "w": "is",
+      "s": 0.72,
+      "e": 0.92
+     },
+     {
+      "w": "confirmed,",
+      "s": 0.9,
+      "e": 1.56
+     },
+     {
+      "w": "the",
+      "s": 1.54,
+      "e": 1.88
+     },
+     {
+      "w": "door",
+      "s": 1.86,
+      "e": 2.16
+     },
+     {
+      "w": "opens.",
+      "s": 2.14,
+      "e": 2.66
+     }
+    ]
+   },
+   {
+    "text": "Lagos, verified.",
+    "file": "vo/filmHero/10.wav",
+    "start": 41.323,
+    "dur": 1.588,
+    "words": [
+     {
+      "w": "Lagos,",
+      "s": 0.0,
+      "e": 0.82
+     },
+     {
+      "w": "verified.",
+      "s": 0.8,
+      "e": 1.6
+     }
+    ]
+   },
+   {
+    "text": "HAMLET. Your stay, sorted.",
+    "file": "vo/filmHero/11.wav",
+    "start": 44.212,
+    "dur": 1.908,
+    "words": [
+     {
+      "w": "HAMLET.",
+      "s": 0.0,
+      "e": 0.58
+     },
+     {
+      "w": "Your",
+      "s": 0.56,
+      "e": 0.72
+     },
+     {
+      "w": "stay,",
+      "s": 0.7,
+      "e": 1.2
+     },
+     {
+      "w": "sorted.",
+      "s": 1.18,
+      "e": 1.92
+     }
+    ]
+   }
+  ],
+  "total": 50.62
  }
 };

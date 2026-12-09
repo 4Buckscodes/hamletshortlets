@@ -671,5 +671,74 @@
         "pause": 0.3
       }
     ]
+  },
+  "filmHero": {
+    "title": "HAMLET: the standard",
+    "audience": "Everyone",
+    "cta": "hamlet.rest",
+    "spitch_voice": "kani",
+    "voice": "af_heart",
+    "lang": "en-us",
+    "speed": 1.0,
+    "direction": "Signature anthem. Kani, unhurried and warm. Silence carries the turn.",
+    "lines": [
+      {
+        "t": "Every evening, Lagos lights up.",
+        "pause": 1.2,
+        "stretch": 0.86
+      },
+      {
+        "t": "Somewhere out there, a guest is landing. An owner is waiting. An agent is on the phone.",
+        "pause": 1.0,
+        "stretch": 0.88
+      },
+      {
+        "t": "They all want the same thing.",
+        "pause": 1.4,
+        "stretch": 0.8
+      },
+      {
+        "t": "A home they can trust.",
+        "pause": 1.7,
+        "stretch": 0.78
+      },
+      {
+        "t": "So we built a standard.",
+        "pause": 1.0,
+        "stretch": 0.84
+      },
+      {
+        "t": "Every home is visited, before it goes live.",
+        "pause": 0.8,
+        "stretch": 0.86
+      },
+      {
+        "t": "Guests request first, and pay only when the host says yes.",
+        "pause": 0.8,
+        "stretch": 0.88
+      },
+      {
+        "t": "Owners keep their rate whole. Managers run every property from one place. Agents are credited for the stays they close.",
+        "pause": 1.0,
+        "stretch": 0.88
+      },
+      {
+        "t": "And when the stay is confirmed, the door opens.",
+        "pause": 1.6,
+        "stretch": 0.84
+      },
+      {
+        "t": "Lagos, verified.",
+        "pause": 1.3,
+        "stretch": 0.78
+      },
+      {
+        "t": "HAMLET. Your stay, sorted.",
+        "pause": 0.3,
+        "stretch": 0.82
+      }
+    ],
+    "lead": 2.2,
+    "tail": 4.2
   }
 }

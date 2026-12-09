@@ -260,3 +260,37 @@ if 'filmQA' in T:
     out=reverb(out+hits.st(),.22); n=out.shape[1]; fo=np.ones(n); f=int(1.5*SR); fo[-f:]=np.linspace(1,0,f)**1.5
     write(os.path.join(ROOT,'public','audio','filmQA-music.wav'),out*fo)
 print('qa score ok')
+
+# ---------- 8. Hero film ----------
+if 'filmHero' in T:
+    v=T['filmHero']; L=v['lines']; dur=v['total']; B=Bus(dur)
+    # dusk ambience: distant city hum + low pad
+    t=tt(L[4]['start']); hum=lp(rng.standard_normal(len(t)),220)*.25
+    B.add(hum*np.minimum(1,t/2)*np.clip((L[4]['start']-t)/2,0,1),0,0,.8)
+    B.add(pad([40,47,52,56],L[2]['start']+1.2,900,2.5),0,0,.9)
+    for k,m in enumerate([76,71,79,74,83]): B.add(piano(m,3.6,.5),.8+k*1.9,(-.35,.35)[k%2],.65)
+    # the turn: thin, then one warm chord on "A home they can trust"
+    B.add(pad([52,59,64,68,71],3.2,1600,0.6),L[3]['start']-.05,0,.7)
+    for j,n in enumerate([64,68,71,76]): B.add(piano(n,4,.75),L[3]['start']+j*.16,0,.8)
+    # the standard: pulse and build
+    b0=L[4]['start']; seq=[(52,MAJ9),(57,MAJ9),(49,MIN9),(54,SUS)]
+    t0=b0; k=0
+    while t0<L[8]['start']-0.3:
+        r,qq=seq[k%4]; vel=.6+min(.35,(t0-b0)/16)
+        for j,n in enumerate(chord(r,qq)): B.add(piano(n+12 if j<3 else n,2.6,vel),t0+j*.14,-.3+j*.15,.8)
+        B.add(pad(chord(r-12,qq[:3]),2.8,1300+900*min(1,(t0-b0)/14)),t0,0,.55)
+        for bt in range(4):
+            B.add(kick(),t0+bt*.62,0,.35 if t0>=L[5]['start'] else .2)
+            if t0>=L[6]['start']: B.add(shaker(),t0+bt*.62+.31,.3,.45)
+        t0+=2.48; k+=1
+    # the door: riser, boom, bright swell
+    d=L[8]['start']+L[8]['words'][-2]['s'] if L[8].get('words') else L[8]['start']+1.9
+    B.add(riser(2.0),d-2.0,0,.45); B.add(boom(),d,0,.6)
+    for j,n in enumerate([64,68,71,76,80,83]): B.add(piano(n,5,.95),d+.05+j*.12,0,.9)
+    B.add(pad([52,59,64,68,71,76],dur-d,2600,0.4),d,0,.7)
+    B.add(boom(),L[9]['start']-.03,0,.45)
+    B.add(boom(),L[10]['start']-.03,0,.5)
+    for j,n in enumerate([64,71,76,80,88]): B.add(piano(n,5,.85),L[10]['start']+.4+j*.15,0,.75)
+    out=reverb(B.st(),.4); n=out.shape[1]; fo=np.ones(n); f=int(2.2*SR); fo[-f:]=np.linspace(1,0,f)**1.5
+    write(os.path.join(ROOT,'public','audio','filmHero-music.wav'),out*fo)
+print('hero score ok')

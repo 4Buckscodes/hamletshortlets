@@ -23,11 +23,11 @@ const wordsOf = (l: VoLine): VoWord[] => {
  * once the cue has some length, or when it would pass ~30 characters (two short lines at most).
  * Times are absolute (seconds from the start of the video).
  */
-export const buildCues = (vid: string, until = Infinity): Cue[] => {
+export const buildCues = (vid: string, until = Infinity, skip: number[] = []): Cue[] => {
   const L = TIMINGS[vid].lines;
   const cues: Cue[] = [];
   L.forEach((l, li) => {
-    if (l.start >= until) return;
+    if (l.start >= until || skip.includes(li)) return;
     const ws = wordsOf(l).map((w) => ({ w: w.w, s: l.start + w.s, e: l.start + w.e }));
     // split into sentences, then each long sentence into balanced phrases (preferring a break after a comma)
     const sentences: (typeof ws)[] = [];
