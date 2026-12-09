@@ -44,7 +44,8 @@ def speak(text, voice, speed, out_wav):
 def word_times(wav_path, text):
     """Spitch transcription with word timestamps, mapped back onto the script's own words."""
     res = post_file("/transcriptions", {"language": "en", "timestamp": "word"}, "line.wav", open(wav_path, "rb").read())
-    segs = res.get("timestamps") or res.get("segments") or []
+    segs = res.get("segments") or res.get("timestamps") or []
+    globals().setdefault("HEARD", []).append(res.get("text", ""))
     spoken = [(s.get("text") or s.get("word") or "", float(s["start"]), float(s["end"])) for s in segs if "start" in s]
     tw = text.split()
     if not spoken:
@@ -87,7 +88,8 @@ def main():
             pause = e.get("pause", 0.3) if isinstance(e, dict) else 0.3
             speed = e.get("speed", s.get("speed", 1.0)) if isinstance(e, dict) else s.get("speed", 1.0)
             p = os.path.join(d, f"{i:02d}.wav")
-            raw = speak(text.replace("HAMLET", "Hamlet"), voice, speed, p)
+            lv = e.get("voice", voice) if isinstance(e, dict) else voice
+            raw = speak(text.replace("HAMLET", "Hamlet"), lv, speed, p)
             dur = polish(raw, p); os.remove(raw)
             words = word_times(p, text)
             line = {"text": text, "file": f"vo/{vid}/{i:02d}.wav", "start": round(t, 3), "dur": round(dur, 3)}

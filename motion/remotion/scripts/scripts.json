@@ -244,7 +244,7 @@
       {
         "t": "So she does.",
         "pause": 1.0,
-        "speed": 0.85
+        "speed": 0.72
       },
       {
         "t": "Saturday, she arrives with her bags. The gate is locked. The number is switched off.",
@@ -253,7 +253,7 @@
       {
         "t": "The flat was never his to let.",
         "pause": 1.2,
-        "speed": 0.86
+        "speed": 0.74
       },
       {
         "t": "Now, the same Friday. On HAMLET.",
@@ -285,7 +285,8 @@
         "pause": 0.3,
         "speed": 0.9
       }
-    ]
+    ],
+    "spitch_voice": "kani"
   },
   "filmMoney": {
     "title": "Where the money goes",
@@ -339,7 +340,8 @@
         "pause": 0.3,
         "speed": 0.9
       }
-    ]
+    ],
+    "spitch_voice": "lucy"
   },
   "filmMyths": {
     "title": "Five myths about Lagos shortlets",
@@ -352,59 +354,72 @@
     "lines": [
       {
         "t": "Five things people believe about booking a shortlet in Lagos.",
-        "pause": 0.5
+        "pause": 0.5,
+        "voice": "lucy"
       },
       {
         "t": "Myth one. You have to pay before anything is confirmed.",
-        "pause": 0.25
+        "pause": 0.25,
+        "voice": "lucy"
       },
       {
         "t": "Fact. On HAMLET, you send a request first, and pay only once the host says yes.",
         "pause": 0.5,
-        "speed": 0.95
+        "speed": 0.95,
+        "voice": "kani"
       },
       {
         "t": "Myth two. The photos are never the real flat.",
-        "pause": 0.25
+        "pause": 0.25,
+        "voice": "lucy"
       },
       {
         "t": "Fact. Every listing is visited before it goes live. Photos, backup power and address, checked on site.",
         "pause": 0.5,
-        "speed": 0.95
+        "speed": 0.95,
+        "voice": "kani"
       },
       {
         "t": "Myth three. The real price shows up at checkout.",
-        "pause": 0.25
+        "pause": 0.25,
+        "voice": "lucy"
       },
       {
         "t": "Fact. The price you see already includes our fee. Nothing is added at checkout.",
         "pause": 0.5,
-        "speed": 0.95
+        "speed": 0.95,
+        "voice": "kani"
       },
       {
         "t": "Myth four. Owners lose a cut to agents.",
-        "pause": 0.25
+        "pause": 0.25,
+        "voice": "lucy"
       },
       {
         "t": "Fact. Agent commission comes from HAMLET's fee. The owner's rate stays whole.",
         "pause": 0.5,
-        "speed": 0.95
+        "speed": 0.95,
+        "voice": "kani"
       },
       {
         "t": "Myth five. You'll be lost when you land at night.",
-        "pause": 0.25
+        "pause": 0.25,
+        "voice": "lucy"
       },
       {
         "t": "Fact. Your exact address and arrival guide unlock the moment your stay is confirmed.",
         "pause": 0.6,
-        "speed": 0.95
+        "speed": 0.95,
+        "voice": "kani"
       },
       {
         "t": "Five myths. One HAMLET. Find your stay at hamlet dot rest.",
         "pause": 0.3,
-        "speed": 0.95
+        "speed": 0.95,
+        "voice": "kani"
       }
-    ]
+    ],
+    "spitch_voice": "kani"
   },
   "filmGlow": {
     "title": "From chaos to listed",
@@ -462,7 +477,8 @@
         "pause": 0.3,
         "speed": 0.95
       }
-    ]
+    ],
+    "spitch_voice": "lucy"
   },
   "filmBrand": {
     "title": "Lagos, verified",
@@ -476,7 +492,7 @@
       {
         "t": "Lagos never sleeps.",
         "pause": 0.9,
-        "speed": 0.86
+        "speed": 0.8
       },
       {
         "t": "Countless doors. Countless listings.",
@@ -485,7 +501,7 @@
       {
         "t": "But which ones are real?",
         "pause": 1.2,
-        "speed": 0.85
+        "speed": 0.7
       },
       {
         "t": "We visit every home, before it goes live.",
@@ -513,7 +529,8 @@
         "pause": 0.3,
         "speed": 0.85
       }
-    ]
+    ],
+    "spitch_voice": "kani"
   },
   "filmChecklist": {
     "title": "5 things to check before you book",
@@ -526,58 +543,71 @@
     "lines": [
       {
         "t": "Five things to check before you book any shortlet in Lagos.",
-        "pause": 0.5
+        "pause": 0.5,
+        "voice": "lucy"
       },
       {
         "t": "One. Has anyone actually visited it?",
-        "pause": 0.25
+        "pause": 0.25,
+        "voice": "lucy"
       },
       {
         "t": "On HAMLET, every listing is checked on site. Photos, backup power, and the address.",
         "pause": 0.45,
-        "speed": 0.96
+        "speed": 0.96,
+        "voice": "kani"
       },
       {
         "t": "Two. Do you pay before the host confirms?",
-        "pause": 0.25
+        "pause": 0.25,
+        "voice": "lucy"
       },
       {
         "t": "You shouldn't. On HAMLET, you request first, and pay only once the host says yes.",
         "pause": 0.45,
-        "speed": 0.96
+        "speed": 0.96,
+        "voice": "kani"
       },
       {
         "t": "Three. Is the full price shown before you request?",
-        "pause": 0.25
+        "pause": 0.25,
+        "voice": "lucy"
       },
       {
         "t": "Our fee is already inside the price. Cleaning has its own line. Nothing is added at checkout.",
         "pause": 0.45,
-        "speed": 0.96
+        "speed": 0.96,
+        "voice": "kani"
       },
       {
         "t": "Four. Is the caution deposit refundable, and written down?",
-        "pause": 0.25
+        "pause": 0.25,
+        "voice": "lucy"
       },
       {
         "t": "On HAMLET, it's itemised, held separately, and returned after the check-out inspection.",
         "pause": 0.45,
-        "speed": 0.96
+        "speed": 0.96,
+        "voice": "kani"
       },
       {
         "t": "Five. Will you get the address and directions in writing?",
-        "pause": 0.25
+        "pause": 0.25,
+        "voice": "lucy"
       },
       {
         "t": "Your exact address and arrival guide unlock in your account, the moment it's confirmed.",
         "pause": 0.55,
-        "speed": 0.96
+        "speed": 0.96,
+        "voice": "kani"
       },
       {
         "t": "Save this. Then book Lagos the safe way, at hamlet dot rest.",
         "pause": 0.3,
-        "speed": 0.96
+        "speed": 0.96,
+        "voice": "kani"
       }
-    ]
+    ],
+    "spitch_voice": "kani"
   }
 }
