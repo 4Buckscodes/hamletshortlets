@@ -1164,3 +1164,6 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
   body .hm-strip-search .hm-search-dates-guests { padding: 0 14px; align-items: center; }
   body .hm-strip-search .hm-search-dates-guests .hm-search-field { border-right: 0; padding: 0; }
 }
+
+.hm-stat-hint { margin: 6px 0 0; color: var(--hm-muted); font-size: 13px; line-height: 1.45; }
+.hm-card-band .hm-stat-hint { color: var(--hm-on-band-muted, inherit); opacity: 0.85; }

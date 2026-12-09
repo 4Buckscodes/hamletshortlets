@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Info, Share2 } from 'lucide-react';
+import { Button, Card, Chip, ChipRow, DataTable, StatGrid, StatTile } from '@/components/ui';
+import '@/components/partners/performance.css';
 import { getBrowserSupabase, isMissingSchemaObjectError } from '@/lib/next-supabase';
 import { formatNaira } from '@/lib/pricing';
 import type { PartnerMarketingPerformance } from '@/lib/share-engine';
@@ -56,6 +58,8 @@ export default function PartnerMarketingAnalyticsPage() {
   const [data, setData] = useState<PartnerMarketingPerformance>(EMPTY_PERFORMANCE);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  // null until known (or when the check is not deployed): the notice only shows on a definite "not yet".
+  const [payoutVerified, setPayoutVerified] = useState<boolean | null>(null);
 
   const load = useCallback(
     async (windowOpt: WindowOption) => {
@@ -87,12 +91,13 @@ export default function PartnerMarketingAnalyticsPage() {
         return;
       }
 
-      const { data: perfData, error: rpcError } = await db.rpc(
-        'get_my_marketing_performance',
-        {
-          window_days: windowOpt.days,
-        },
-      );
+      const [{ data: perfData, error: rpcError }, verifiedResult] = await Promise.all([
+        db.rpc('get_my_marketing_performance', { window_days: windowOpt.days }),
+        userRole === 'partner'
+          ? db.rpc('is_partner_payout_verified', { target_user_id: user.id })
+          : Promise.resolve({ data: true, error: null }),
+      ]);
+      setPayoutVerified(verifiedResult.error || typeof verifiedResult.data !== 'boolean' ? null : verifiedResult.data);
 
       if (!rpcError && perfData) {
         const parsed = perfData as PartnerMarketingPerformance;
@@ -130,6 +135,15 @@ export default function PartnerMarketingAnalyticsPage() {
 
   const ev = data.events;
   const fin = data.financials;
+  const share = ev.share_initiated;
+  const funnel = [
+    { id: 'shares', label: 'Shares started', note: `${ev.card_generated} flyers · ${ev.qr_generated} QR codes · ${ev.whatsapp_handoff} WhatsApp opens · ${ev.link_copied} links copied`, value: share, rate: '' },
+    { id: 'visitors', label: 'People who opened your links', note: `${ev.link_visited} visits in total`, value: ev.unique_visitors, rate: share > 0 ? `${(ev.unique_visitors / share).toFixed(1)} per share` : '' },
+    { id: 'requests', label: 'Booking requests', note: `${ev.enquiries_generated} guest enquiries as well`, value: fin.booking_requests, rate: ev.unique_visitors > 0 ? `${Math.min(100, (fin.booking_requests / ev.unique_visitors) * 100).toFixed(1)}% of visitors` : '' },
+    { id: 'confirmed', label: 'Confirmed bookings', note: `${fin.open_booking_requests} still waiting for a reply`, value: fin.confirmed_bookings, rate: fin.booking_requests > 0 ? `${Math.min(100, (fin.confirmed_bookings / fin.booking_requests) * 100).toFixed(0)}% of requests` : '' },
+    { id: 'completed', label: 'Completed stays', note: 'Guests who have stayed and checked out', value: fin.completed_bookings, rate: fin.confirmed_bookings > 0 ? `${Math.min(100, (fin.completed_bookings / fin.confirmed_bookings) * 100).toFixed(0)}% of confirmed` : '' },
+  ];
+  const funnelMax = Math.max(1, ...funnel.map(step => step.value));
   const conversionPct =
     ev.unique_visitors > 0
       ? Math.min(100, (fin.confirmed_bookings / ev.unique_visitors) * 100)
@@ -147,7 +161,7 @@ export default function PartnerMarketingAnalyticsPage() {
               My Marketing Performance
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-ink-600">
-              Live share, visit, enquiry, booking, and commission settlement metrics reconciled directly with the HAMLET ledger.
+              What your shares are earning: visits, booking requests, confirmed stays and commission, matched to the HAMLET ledger.
             </p>
           </div>
           {(role === 'partner' || role === 'admin') && (
@@ -156,10 +170,7 @@ export default function PartnerMarketingAnalyticsPage() {
         </div>
 
         {error && (
-          <p
-            role="alert"
-            className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-800"
-          >
+          <p role="alert" className="hm-notice hm-notice-bad mt-5">
             {error}
           </p>
         )}
@@ -177,373 +188,195 @@ export default function PartnerMarketingAnalyticsPage() {
           </section>
         ) : (
           <>
-            {/* Time Window Selector */}
-            <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
-              <div
-                role="group"
-                aria-label="Analytics time window"
-                className="flex flex-wrap gap-2"
-              >
-                {WINDOWS.map(w => {
-                  const active = selectedWindow.id === w.id;
-                  return (
-                    <button
-                      key={w.id}
-                      type="button"
-                      onClick={() => setSelectedWindow(w)}
-                      className={
-                        active
-                          ? 'min-h-[40px] cursor-pointer rounded-full bg-ink-950 px-4 text-xs font-bold text-white'
-                          : 'min-h-[40px] cursor-pointer rounded-full border border-ink-200 bg-white px-4 text-xs font-bold text-ink-700 hover:border-ink-900'
-                      }
-                    >
-                      {w.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <Link
-                href="/partners/marketing"
-                className="secondary-button min-h-[40px] text-xs"
-              >
-                <Share2 className="h-3.5 w-3.5 shrink-0" />
-                <span>Share a stay</span>
-              </Link>
+            <div className="pf-controls">
+              <ChipRow label="Analytics time window">
+                {WINDOWS.map(w => (
+                  <Chip key={w.id} pressed={selectedWindow.id === w.id} onClick={() => setSelectedWindow(w)}>
+                    {w.label}
+                  </Chip>
+                ))}
+              </ChipRow>
+              <Button href="/partners/marketing" variant="ghost" size="sm">
+                <Share2 size={16} aria-hidden="true" />
+                Share a stay
+              </Button>
             </div>
 
-            {/* Funnel Metrics */}
-            <section aria-label="Distribution funnel metrics" className="mt-6">
-              <h2 className="serif m-0 text-xl font-medium text-ink-900 sm:text-2xl">
-                Distribution & conversion funnel
-              </h2>
-
-              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                  <p className="m-0 text-xs font-semibold text-ink-500">
-                    Shares initiated
-                  </p>
-                  <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-ink-950">
-                    {ev.share_initiated}
-                  </p>
-                  <p className="m-0 mt-1 text-[11px] text-ink-500">
-                    {ev.card_generated} cards · {ev.qr_generated} QRs
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                  <p className="m-0 text-xs font-semibold text-ink-500">
-                    WhatsApp handoffs
-                  </p>
-                  <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-emerald-800">
-                    {ev.whatsapp_handoff}
-                  </p>
-                  <p className="m-0 mt-1 text-[11px] text-ink-500">
-                    {ev.link_copied} links copied
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                  <p className="m-0 text-xs font-semibold text-ink-500">
-                    Property link visits
-                  </p>
-                  <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-ink-950">
-                    {ev.link_visited}
-                  </p>
-                  <p className="m-0 mt-1 text-[11px] text-ink-500">
-                    {ev.unique_visitors} unique visitors
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                  <p className="m-0 text-xs font-semibold text-ink-500">
-                    Enquiries & requests
-                  </p>
-                  <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-ink-950">
-                    {fin.booking_requests}
-                  </p>
-                  <p className="m-0 mt-1 text-[11px] text-ink-500">
-                    {ev.enquiries_generated} guest enquiries
-                  </p>
-                </div>
+            {/* Money first: what has been earned, what is coming, what is on hold */}
+            <section aria-label="Commission and settlement breakdown" className="pf-section">
+              <div className="pf-head">
+                <h2 className="pf-h">What you have earned</h2>
+                <Link href="/partners/earnings" className="hm-link">
+                  Open full payout ledger
+                </Link>
               </div>
+              {role === 'partner' && payoutVerified === false && fin.earnings_eligible_ngn > 0 ? (
+                <p className="hm-notice hm-notice-warn" role="status">
+                  <span>
+                    <strong>Your eligible earnings are on hold.</strong> Payouts are released once HAMLET has verified your identity.{' '}
+                    <Link href="/partners/apply" className="hm-link">Start verification</Link>
+                  </span>
+                </p>
+              ) : null}
+              <StatGrid>
+                <StatTile
+                  tone="band"
+                  label="Eligible for payout"
+                  value={fin.earnings_eligible_ngn}
+                  prefix="₦"
+                  hint="Completed stays approved in the ledger"
+                />
+                <StatTile
+                  label="Pending completion"
+                  value={fin.earnings_pending_ngn}
+                  prefix="₦"
+                  hint="Confirmed stays awaiting guest checkout"
+                />
+                <StatTile
+                  label="Paid and settled"
+                  value={fin.earnings_paid_ngn}
+                  prefix="₦"
+                  hint={fin.earnings_reversed_ngn > 0 ? `Reversed or refunded: ${formatNaira(fin.earnings_reversed_ngn)}` : 'Caution deposits are not part of commissions'}
+                />
+                <StatTile
+                  label="Potential, not yet earned"
+                  value={fin.potential_opportunity_ngn}
+                  prefix="₦"
+                  hint="Open booking requests that are not confirmed yet"
+                />
+              </StatGrid>
+            </section>
 
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                  <p className="m-0 text-xs font-semibold text-ink-500">
-                    Confirmed bookings
-                  </p>
-                  <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-emerald-800">
-                    {fin.confirmed_bookings}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                  <p className="m-0 text-xs font-semibold text-ink-500">
-                    Completed stays
-                  </p>
-                  <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-ink-950">
-                    {fin.completed_bookings}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                  <p className="m-0 text-xs font-semibold text-ink-500">
-                    Unique visitor → booking rate
-                  </p>
-                  <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-brass-700">
-                    {conversionPct.toFixed(1)}%
-                  </p>
-                </div>
+            {/* From a share to a stay */}
+            <section aria-label="Distribution funnel" className="pf-section">
+              <div className="pf-head">
+                <h2 className="pf-h">From a share to a stay</h2>
+                <p className="pf-aside">
+                  {ev.unique_visitors > 0
+                    ? `${conversionPct.toFixed(1)}% of visitors end in a confirmed booking`
+                    : 'Share a stay to start tracking'}
+                </p>
               </div>
-
-              <p className="m-0 mt-3 flex items-start gap-2 text-xs text-ink-500">
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" />
+              <Card padded={false}>
+                <ol className="pf-funnel">
+                  {funnel.map(step => (
+                    <li key={step.id} className="pf-step">
+                      <div className="pf-step-label">
+                        <b>{step.label}</b>
+                        <small>{step.note}</small>
+                      </div>
+                      <div className="pf-bar" aria-hidden="true">
+                        <span style={{ width: step.value > 0 ? `${Math.max(2, (step.value / funnelMax) * 100)}%` : '0%' }} />
+                      </div>
+                      <div className="pf-step-value">
+                        <b>{step.value}</b>
+                        <small>{step.rate || ' '}</small>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </Card>
+              <p className="pf-note">
+                <Info size={16} aria-hidden="true" />
                 <span>
-                  WhatsApp handoffs record when you open WhatsApp from HAMLET; WhatsApp does not report back whether a message was ultimately sent.
+                  WhatsApp opens are recorded when you open WhatsApp from HAMLET; WhatsApp does not report whether a message was sent, so visits and bookings are the real measure.
                 </span>
               </p>
             </section>
 
-            {/* Financial Settlement Breakdown */}
-            <section aria-label="Commission and settlement breakdown" className="mt-8">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="serif m-0 text-xl font-medium text-ink-900 sm:text-2xl">
-                  Attributed commission ledger
-                </h2>
-                <Link
-                  href="/partners/earnings"
-                  className="text-xs font-bold text-brass-700 underline underline-offset-2 hover:text-ink-950"
-                >
-                  Open full payout ledger
-                </Link>
-              </div>
-
-              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                  <p className="m-0 text-xs font-semibold text-ink-500">
-                    Potential opportunity
-                  </p>
-                  <p className="m-0 mt-1 font-mono text-xl font-extrabold text-ink-700">
-                    {formatNaira(fin.potential_opportunity_ngn)}
-                  </p>
-                  <p className="m-0 mt-1 text-[11px] text-ink-500">
-                    Unpaid booking requests (not yet earned)
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                  <p className="m-0 text-xs font-semibold text-ink-500">
-                    Pending completion
-                  </p>
-                  <p className="m-0 mt-1 font-mono text-xl font-extrabold text-amber-800">
-                    {formatNaira(fin.earnings_pending_ngn)}
-                  </p>
-                  <p className="m-0 mt-1 text-[11px] text-ink-500">
-                    Confirmed stays awaiting guest checkout
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
-                  <p className="m-0 text-xs font-semibold text-emerald-900">
-                    Eligible for payout
-                  </p>
-                  <p className="m-0 mt-1 font-mono text-xl font-extrabold text-emerald-800">
-                    {formatNaira(fin.earnings_eligible_ngn)}
-                  </p>
-                  <p className="m-0 mt-1 text-[11px] text-emerald-800/80">
-                    Completed stays approved in ledger
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                  <p className="m-0 text-xs font-semibold text-ink-500">
-                    Paid & settled
-                  </p>
-                  <p className="m-0 mt-1 font-mono text-xl font-extrabold text-ink-950">
-                    {formatNaira(fin.earnings_paid_ngn)}
-                  </p>
-                  <p className="m-0 mt-1 text-[11px] text-ink-500">
-                    {fin.earnings_reversed_ngn > 0
-                      ? `Reversed/refunded: ${formatNaira(fin.earnings_reversed_ngn)}`
-                      : 'Caution deposits excluded from commissions'}
-                  </p>
-                </div>
-              </div>
-            </section>
-
             {/* Property-by-Property Breakdown */}
-            <section aria-label="Property performance breakdown" className="mt-9">
-              <h2 className="serif m-0 text-xl font-medium text-ink-900 sm:text-2xl">
-                Performance by property
-              </h2>
+            <section aria-label="Property performance breakdown" className="pf-section">
+              <h2 className="pf-h">Performance by property</h2>
 
               {loading ? (
-                <p role="status" className="mt-4 text-xs text-ink-500">
+                <p role="status" className="pf-aside">
                   Refreshing property metrics…
                 </p>
               ) : data.properties.length === 0 ? (
-                <div className="mt-4 rounded-3xl border border-dashed border-ink-300 bg-white p-8 text-center">
-                  <p className="m-0 text-sm font-bold text-ink-900">
-                    No tracked shares or attributed bookings yet
+                <Card as="section" className="hm-card-dashed" style={{ textAlign: 'center' }}>
+                  <p className="hm-empty-title" style={{ margin: 0 }}>No tracked shares or attributed bookings yet</p>
+                  <p className="pf-aside" style={{ margin: '6px auto 16px', maxWidth: 460 }}>
+                    Send an approved stay on WhatsApp or download a flyer from Share &amp; Studio, and visits and bookings will appear here.
                   </p>
-                  <p className="mx-auto mt-1 max-w-md text-xs text-ink-600">
-                    Share an approved stay on WhatsApp or download a QR flyer from Share & Studio to start tracking visits and bookings here.
-                  </p>
-                  <div className="mt-4">
-                    <Link href="/partners/marketing" className="primary-button text-xs">
-                      Open Share & Studio
-                    </Link>
-                  </div>
-                </div>
+                  <Button href="/partners/marketing" size="sm">Open Share &amp; Studio</Button>
+                </Card>
               ) : (
                 <>
-                  {/* Mobile cards (< md) for zero horizontal scroll */}
-                  <div className="mt-4 space-y-3 md:hidden">
+                  {/* Phones and tablets: one card per property */}
+                  <div className="pf-cards pf-cards-only">
                     {data.properties.map(row => (
-                      <article
-                        key={row.property_id}
-                        className="rounded-2xl border border-ink-100 bg-white p-4"
-                      >
-                        <div className="flex items-start justify-between gap-2">
+                      <article key={row.property_id} className="pf-card">
+                        <div className="pf-card-top">
                           <div>
-                            <p className="m-0 text-[11px] font-extrabold text-brass-700">
-                              {row.area || 'Lagos'}
-                            </p>
-                            <h3 className="m-0 mt-0.5 text-sm font-bold text-ink-950">
-                              {row.title}
-                            </h3>
+                            <p className="pf-card-area">{row.area || 'Lagos'}</p>
+                            <h3>{row.title}</h3>
                           </div>
-                          <span className="rounded-full bg-paper px-2.5 py-0.5 text-[11px] font-bold text-ink-700">
-                            {row.shares} shares
-                          </span>
+                          <span className="hm-status hm-status-neutral">{row.shares} shares</span>
                         </div>
-
-                        <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-ink-100 pt-3 text-xs">
+                        <dl>
                           <div>
-                            <dt className="text-[11px] text-ink-500">Visits</dt>
-                            <dd className="m-0 font-mono font-bold text-ink-900">
-                              {row.visits} ({row.unique_visitors}u)
-                            </dd>
+                            <dt>Visits</dt>
+                            <dd>{row.visits} ({row.unique_visitors} unique)</dd>
                           </div>
                           <div>
-                            <dt className="text-[11px] text-ink-500">Requests</dt>
-                            <dd className="m-0 font-mono font-bold text-ink-900">
-                              {row.booking_requests} ({row.enquiries} enq)
-                            </dd>
+                            <dt>Requests</dt>
+                            <dd>{row.booking_requests} ({row.enquiries} enquiries)</dd>
                           </div>
                           <div>
-                            <dt className="text-[11px] text-ink-500">Confirmed</dt>
-                            <dd className="m-0 font-mono font-bold text-emerald-800">
-                              {row.confirmed_bookings} ({row.completed_bookings} done)
-                            </dd>
+                            <dt>Confirmed</dt>
+                            <dd className="pf-ok">{row.confirmed_bookings} ({row.completed_bookings} done)</dd>
                           </div>
                         </dl>
-
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-ink-100 pt-3 text-xs">
-                          <span className="text-ink-600">
-                            Eligible / Paid:{' '}
-                            <strong className="font-mono text-ink-950">
-                              {formatNaira(
-                                row.eligible_earnings_ngn + row.paid_earnings_ngn,
-                              )}
-                            </strong>
+                        <div className="pf-card-foot">
+                          <span>
+                            Eligible and paid: <strong>{formatNaira(row.eligible_earnings_ngn + row.paid_earnings_ngn)}</strong>
                           </span>
-                          <PartnerShareActions
-                            compact
-                            stay={{
-                              id: row.property_id,
-                              title: row.title,
-                              area: row.area,
-                            }}
-                          />
+                          <PartnerShareActions compact stay={{ id: row.property_id, title: row.title, area: row.area }} />
                         </div>
                       </article>
                     ))}
                   </div>
 
-                  {/* Desktop table (md+) */}
-                  <div className="mt-4 hidden overflow-hidden rounded-3xl border border-ink-100 bg-white md:block">
-                    <table className="w-full border-collapse text-left text-xs">
+                  {/* Desktop: one table */}
+                  <Card padded={false} className="pf-table-only">
+                    <DataTable caption="Performance by property">
                       <thead>
-                        <tr className="border-b border-ink-100 bg-paper/70 text-[11px] font-extrabold text-ink-600">
-                          <th className="px-5 py-3.5">Property</th>
-                          <th className="px-3 py-3.5">Shares</th>
-                          <th className="px-3 py-3.5">Visits (Unique)</th>
-                          <th className="px-3 py-3.5">Enquiries</th>
-                          <th className="px-3 py-3.5">Requests</th>
-                          <th className="px-3 py-3.5">Confirmed / Done</th>
-                          <th className="px-3 py-3.5">Pending / Eligible / Paid</th>
-                          <th className="px-5 py-3.5 text-right">Quick share</th>
+                        <tr>
+                          <th>Property</th>
+                          <th>Shares</th>
+                          <th>Visits (unique)</th>
+                          <th>Enquiries</th>
+                          <th>Requests</th>
+                          <th>Confirmed / done</th>
+                          <th>Pending · eligible · paid</th>
+                          <th>Quick share</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-ink-100">
+                      <tbody>
                         {data.properties.map(row => (
-                          <tr key={row.property_id} className="hover:bg-paper/40">
-                            <td className="px-5 py-4">
-                              <p className="m-0 font-bold text-ink-950">
-                                <Link
-                                  href={`/stays/${encodeURIComponent(row.property_id)}`}
-                                  className="hover:underline"
-                                >
-                                  {row.title}
-                                </Link>
-                              </p>
-                              <p className="m-0 mt-0.5 text-[11px] text-ink-500">
-                                {row.area || 'Lagos'}
-                              </p>
+                          <tr key={row.property_id}>
+                            <td>
+                              <Link href={`/stays/${encodeURIComponent(row.property_id)}`} className="hm-link">
+                                {row.title}
+                              </Link>
+                              <div className="hm-meta">{row.area || 'Lagos'}</div>
                             </td>
-                            <td className="px-3 py-4 font-mono text-ink-800">
-                              {row.shares}
+                            <td className="hm-num">{row.shares}</td>
+                            <td className="hm-num">{row.visits} <span className="hm-meta">({row.unique_visitors})</span></td>
+                            <td className="hm-num">{row.enquiries}</td>
+                            <td className="hm-num">{row.booking_requests}</td>
+                            <td className="hm-num"><strong className="pf-ok">{row.confirmed_bookings}</strong> / {row.completed_bookings}</td>
+                            <td className="hm-num">
+                              {formatNaira(row.pending_earnings_ngn)} · <strong>{formatNaira(row.eligible_earnings_ngn)}</strong> · {formatNaira(row.paid_earnings_ngn)}
                             </td>
-                            <td className="px-3 py-4 font-mono font-bold text-ink-900">
-                              {row.visits}{' '}
-                              <span className="font-normal text-ink-500">
-                                ({row.unique_visitors})
-                              </span>
-                            </td>
-                            <td className="px-3 py-4 font-mono text-ink-800">
-                              {row.enquiries}
-                            </td>
-                            <td className="px-3 py-4 font-mono text-ink-900">
-                              {row.booking_requests}
-                            </td>
-                            <td className="px-3 py-4 font-mono">
-                              <span className="font-bold text-emerald-800">
-                                {row.confirmed_bookings}
-                              </span>{' '}
-                              / {row.completed_bookings}
-                            </td>
-                            <td className="px-3 py-4 font-mono text-[11px]">
-                              <span className="text-amber-800">
-                                {formatNaira(row.pending_earnings_ngn)}
-                              </span>{' '}
-                              ·{' '}
-                              <span className="font-bold text-emerald-800">
-                                {formatNaira(row.eligible_earnings_ngn)}
-                              </span>{' '}
-                              ·{' '}
-                              <span className="text-ink-950">
-                                {formatNaira(row.paid_earnings_ngn)}
-                              </span>
-                            </td>
-                            <td className="px-5 py-4 text-right">
-                              <div className="inline-block">
-                                <PartnerShareActions
-                                  compact
-                                  stay={{
-                                    id: row.property_id,
-                                    title: row.title,
-                                    area: row.area,
-                                  }}
-                                />
-                              </div>
+                            <td>
+                              <PartnerShareActions compact stay={{ id: row.property_id, title: row.title, area: row.area }} />
                             </td>
                           </tr>
                         ))}
                       </tbody>
-                    </table>
-                  </div>
+                    </DataTable>
+                  </Card>
                 </>
               )}
             </section>

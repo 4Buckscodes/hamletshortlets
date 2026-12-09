@@ -1,0 +1,47 @@
+/* Partner overview: what needs attention, the numbers, then the listings. Kit tokens only. */
+.po-section { margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
+.po-h { margin: 0; color: var(--hm-text); font-family: var(--hm-serif); font-size: clamp(22px, 2.4vw, 28px); font-weight: 500; letter-spacing: -0.02em; }
+.po-sub { margin: 0; color: var(--hm-muted); font-size: 14px; }
+.po-head-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+
+.po-attn-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.po-attn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 16px; border: 1px solid var(--hm-line); border-left-width: 4px; border-radius: var(--hm-r-field); background: var(--hm-surface); }
+.po-attn b { display: block; color: var(--hm-text); font-size: 15px; font-weight: 700; }
+.po-attn p { margin: 2px 0 0; color: var(--hm-muted); font-size: 13px; line-height: 1.5; }
+.po-attn > div { flex: 1 1 260px; min-width: 0; }
+.po-attn-warn { border-left-color: var(--hm-warn); }
+.po-attn-bad { border-left-color: var(--hm-bad); }
+.po-attn-info { border-left-color: var(--hm-gold); }
+
+.po-share { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
+.po-share h2 { margin: 4px 0 0; font-family: var(--hm-serif); font-size: clamp(20px, 2.2vw, 26px); font-weight: 500; letter-spacing: -0.02em; }
+.po-share p { margin: 6px 0 0; max-width: 56ch; font-size: 14px; line-height: 1.55; opacity: 0.85; }
+.po-share-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.po-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.po-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--hm-line); border-radius: var(--hm-r-card); background: var(--hm-surface); }
+.po-card-media { aspect-ratio: 16 / 7; max-height: 190px; width: 100%; background: var(--hm-sand) center / cover no-repeat; }
+.po-card-media-empty { display: grid; place-items: center; color: var(--hm-muted); font-size: 13px; }
+.po-card-body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 18px; }
+.po-card-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; }
+.po-area { margin: 0; color: var(--hm-gold-ink); font-size: 12px; font-weight: 700; letter-spacing: 0.02em; }
+.po-title { margin: 2px 0 0; color: var(--hm-text); font-family: var(--hm-serif); font-size: 22px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+.po-facts { margin: 0; color: var(--hm-muted); font-size: 13px; }
+.po-facts strong { color: var(--hm-text); font-weight: 700; }
+.po-note { display: flex; gap: 8px; margin: 0; padding: 10px 12px; border-radius: var(--hm-r-field); background: var(--hm-warn-soft); color: var(--hm-warn); font-size: 13px; line-height: 1.5; }
+.po-note svg { flex: none; margin-top: 2px; }
+.po-distribution { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--hm-r-field); background: var(--hm-sand); }
+.po-distribution-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.po-distribution-head span { color: var(--hm-text); font-size: 13px; font-weight: 700; }
+.po-linkbtn { border: 0; background: none; color: var(--hm-muted); cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.po-linkbtn:hover { color: var(--hm-text); }
+.po-linkbtn:disabled { opacity: 0.5; cursor: default; }
+.po-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 18px 18px; border-top: 1px solid var(--hm-line-soft); }
+
+.po-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.po-step { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--hm-line); border-radius: var(--hm-r-field); background: var(--hm-surface); }
+.po-step-mark { display: grid; flex: none; width: 28px; height: 28px; place-items: center; border: 1.5px solid var(--hm-field-line); border-radius: 50%; color: var(--hm-muted); font-size: 13px; font-weight: 700; }
+.po-step-done .po-step-mark { border-color: var(--hm-ok); background: var(--hm-ok); color: var(--hm-on-accent); }
+.po-step b { display: block; color: var(--hm-text); font-size: 15px; font-weight: 700; }
+.po-step p { margin: 2px 0 0; color: var(--hm-muted); font-size: 13px; }
+.po-step > div { flex: 1; min-width: 0; }
