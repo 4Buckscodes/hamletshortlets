@@ -83,7 +83,7 @@ describe('HAMLET Technical SEO & Structured Data Architecture', () => {
 
     const logo = org.logo as Record<string, unknown>;
     expect(logo['@type']).toBe('ImageObject');
-    expect(logo.url).toBe('https://hamlet.rest/favicon.svg');
+    expect(logo.url).toBe('https://hamlet.rest/icons/icon-512.png');
     expect(logo.width).toBe(512);
     expect(logo.height).toBe(512);
 
