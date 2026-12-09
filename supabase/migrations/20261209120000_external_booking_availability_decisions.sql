@@ -26,7 +26,7 @@ begin
     raise exception 'Administrator access required to manage provider booking requests.';
   end if;
 
-  if decision not in ('check_availability', 'mark_available', 'mark_unavailable', 'decline_request') then
+  if decision is null or decision not in ('check_availability', 'mark_available', 'mark_unavailable', 'decline_request') then
     raise exception 'Unsupported provider booking decision.';
   end if;
 
