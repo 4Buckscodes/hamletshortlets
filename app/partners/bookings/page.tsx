@@ -13,6 +13,8 @@ import {
   FormField,
   FIELD_INPUT_CLASS,
 } from '@/components/forms/ProgressiveFormPrimitives';
+import { Button, Card, Chip, ChipRow } from '@/components/ui';
+import '@/components/partners/bookings.css';
 import { PartnerNav } from '../partner-nav';
 
 type Booking = {
@@ -40,6 +42,25 @@ function formatStayDates(checkIn: string, checkOut: string) {
   };
   return `${fmt(checkIn)} – ${fmt(checkOut)}`;
 }
+
+const naira = (n: number | string | null | undefined) => `₦${Number(n || 0).toLocaleString('en-NG')}`;
+
+function nightsBetween(checkIn: string, checkOut: string) {
+  const a = Date.parse(`${checkIn}T00:00:00Z`);
+  const b = Date.parse(`${checkOut}T00:00:00Z`);
+  return Number.isNaN(a) || Number.isNaN(b) ? 0 : Math.max(0, Math.round((b - a) / 86_400_000));
+}
+
+function lagosTime(iso: string) {
+  return new Date(iso).toLocaleString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' });
+}
+
+const EMPTY_COPY: Record<string, string> = {
+  needs: 'You are all caught up. New requests will appear here.',
+  upcoming: 'No upcoming stays right now.',
+  past: 'No past stays yet.',
+  all: 'Nothing here right now.',
+};
 
 export default function PartnerBookingsPage() {
   const db = useMemo(() => getBrowserSupabase(), []);
@@ -79,7 +100,15 @@ export default function PartnerBookingsPage() {
         : 'past';
   const needsCount = bookings.filter(b => groupOf(b) === 'needs').length;
   // Open on what needs the partner, oldest request first.
-  const activeFilter = filter ?? (needsCount > 0 ? 'needs' : 'all');
+  // Email links arrive as /partners/bookings?booking=<reference or id>: open on that request.
+  const [focusRef] = useState(() =>
+    typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('booking') || '',
+  );
+  const focusedBooking = focusRef ? bookings.find(b => b.reference === focusRef || b.id === focusRef) : undefined;
+  const activeFilter = filter ?? (focusedBooking ? groupOf(focusedBooking) : needsCount > 0 ? 'needs' : 'all');
+  useEffect(() => {
+    if (focusedBooking) document.getElementById(`booking-${focusedBooking.id}`)?.scrollIntoView({ block: 'center' });
+  }, [focusedBooking?.id, activeFilter]); // eslint-disable-line react-hooks/exhaustive-deps
   const visibleBookings = useMemo(() => {
     const list = activeFilter === 'all' ? bookings : bookings.filter(b => groupOf(b) === activeFilter);
     return activeFilter === 'needs' ? [...list].reverse() : list;
@@ -241,6 +270,9 @@ export default function PartnerBookingsPage() {
             <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
               Booking requests
             </h1>
+            <p className="mt-2 max-w-2xl text-sm text-ink-600">
+              Answer requests quickly: guests are waiting, and a fast yes is more likely to turn into a paid stay.
+            </p>
           </div>
           {(role === 'partner' || role === 'admin') && (
             <PartnerNav current="bookings" />
@@ -248,18 +280,12 @@ export default function PartnerBookingsPage() {
         </div>
 
         {error && (
-          <p
-            role="alert"
-            className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-800"
-          >
+          <p role="alert" className="hm-notice hm-notice-bad mt-5">
             {error}
           </p>
         )}
         {notice && (
-          <p
-            role="status"
-            className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800"
-          >
+          <p role="status" className="hm-notice hm-notice-ok mt-5">
             {notice}
           </p>
         )}
@@ -267,8 +293,8 @@ export default function PartnerBookingsPage() {
         {loading ? (
           <p className="mt-8 text-sm text-ink-600">Loading booking requests…</p>
         ) : bookings.length > 0 ? (
-          <div className="mt-6 space-y-4">
-            <div className="hm-chip-row hm-chip-row-scroll" role="group" aria-label="Filter bookings">
+          <div className="bk-list">
+            <ChipRow label="Filter bookings">
               {(
                 [
                   ['needs', `Needs your response (${needsCount})`],
@@ -277,198 +303,149 @@ export default function PartnerBookingsPage() {
                   ['all', 'All'],
                 ] as const
               ).map(([id, label]) => (
-                <button key={id} type="button" className="hm-chip" aria-pressed={activeFilter === id} onClick={() => setFilter(id)}>
+                <Chip key={id} pressed={activeFilter === id} onClick={() => setFilter(id)}>
                   {label}
-                </button>
+                </Chip>
               ))}
-            </div>
-            {visibleBookings.length === 0 && <p className="hm-meta">Nothing here right now.</p>}
-            {visibleBookings.map(b => (
-              <article
-                key={b.id}
-                className="rounded-3xl border border-ink-100 bg-white p-5 sm:p-6"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <span className="font-mono text-xs font-extrabold text-brass-700">
-                      {b.reference}
-                    </span>
-                    <h2 className="serif m-0 mt-1 text-2xl font-medium text-ink-900">
-                      {b.properties?.title || 'Assigned property'}
-                    </h2>
-                    <p className="m-0 mt-1 text-xs text-ink-500">
-                      {formatStayDates(b.check_in, b.check_out)} · {b.guest_count}{' '}
-                      {b.guest_count === 1 ? 'guest' : 'guests'} · Guest:{' '}
-                      <strong className="text-ink-900">
-                        {b.profiles?.full_name || 'Verified guest'}
-                      </strong>
-                    </p>
-                  </div>
-                  <StatusPill tone={statusEntry(b.status).tone}>{statusEntry(b.status).label}</StatusPill>
-                </div>
-
-                <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-ink-600">
-                  <span>
-                    Your rate for this stay:{' '}
-                    <strong className="hm-money text-ink-900">
-                      ₦{Number(b.accommodation_subtotal || 0).toLocaleString('en-NG')}
-                    </strong>
-                  </span>
-                  <span>
-                    Guest pays (fees included):{' '}
-                    <strong className="hm-money text-ink-900">
-                      ₦{Number(b.guest_total || 0).toLocaleString('en-NG')}
-                    </strong>
-                  </span>
-                  {Number(b.refundable_deposit) > 0 && (
-                    <span>
-                      Caution deposit:{' '}
-                      <strong className="font-mono text-ink-900">
-                        ₦{Number(b.refundable_deposit).toLocaleString('en-NG')}
-                      </strong>
-                    </span>
-                  )}
-                </div>
-
-                {hasPendingExtension(b) && (
-                  <div className="mt-3 rounded-2xl border border-brass-200 bg-paper p-3 text-xs text-ink-700">
-                    <p className="m-0">
-                      <strong>The guest is asking for 30 more minutes to pay.</strong> Current deadline:{' '}
-                      {new Date(b.payment_deadline as string).toLocaleString('en-NG', {
-                        weekday: 'short',
-                        day: 'numeric',
-                        month: 'short',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        timeZone: 'Africa/Lagos',
-                      })}{' '}
-                      Lagos time. If you don&apos;t respond, the booking expires then.
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        disabled={busyId === b.id}
-                        onClick={() => void decideExtension(b, true)}
-                        className="primary-button min-h-[44px]"
-                      >
-                        Give 30 more minutes
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busyId === b.id}
-                        onClick={() => void decideExtension(b, false)}
-                        className="secondary-button min-h-[44px]"
-                      >
-                        Decline
-                      </button>
+            </ChipRow>
+            {visibleBookings.length === 0 && <p className="bk-empty">{EMPTY_COPY[activeFilter]}</p>}
+            {visibleBookings.map(b => {
+              const nights = nightsBetween(b.check_in, b.check_out);
+              const group = groupOf(b);
+              return (
+                <Card as="article" key={b.id} id={`booking-${b.id}`} className={`bk-card bk-${group}${focusedBooking?.id === b.id ? ' bk-focus' : ''}`}>
+                  <div className="bk-top">
+                    <div>
+                      <span className="bk-ref">{b.reference}</span>
+                      <h2 className="bk-title">{b.properties?.title || 'Assigned property'}</h2>
+                      <p className="bk-meta">
+                        {formatStayDates(b.check_in, b.check_out)}
+                        {nights > 0 && <> · {nights} {nights === 1 ? 'night' : 'nights'}</>} · {b.guest_count}{' '}
+                        {b.guest_count === 1 ? 'guest' : 'guests'} · <strong>{b.profiles?.full_name || 'Verified guest'}</strong>
+                      </p>
                     </div>
+                    <StatusPill tone={statusEntry(b.status).tone}>{statusEntry(b.status).label}</StatusPill>
                   </div>
-                )}
 
-                {b.special_requests && (
-                  <p className="mt-3 mb-0 rounded-2xl bg-paper p-3 text-xs text-ink-700">
-                    <strong>Guest note:</strong> {b.special_requests}
-                  </p>
-                )}
+                  <dl className="bk-money">
+                    <div>
+                      <dt>Your rate for this stay</dt>
+                      <dd className="hm-money">{naira(b.accommodation_subtotal)}</dd>
+                    </div>
+                    <div>
+                      <dt>Guest pays (fees included)</dt>
+                      <dd className="hm-money">{naira(b.guest_total)}</dd>
+                    </div>
+                    {Number(b.refundable_deposit) > 0 && (
+                      <div>
+                        <dt>Caution deposit</dt>
+                        <dd className="hm-money">{naira(b.refundable_deposit)}</dd>
+                      </div>
+                    )}
+                  </dl>
 
-                <div className="mt-4 flex flex-wrap gap-2.5 border-t border-ink-100 pt-4">
-                  {b.status === 'requested' && (
-                    <button
-                      type="button"
-                      disabled={busyId === b.id}
-                      onClick={() =>
-                        void executeTransition(
-                          b,
-                          'checking',
-                          'Partner is checking calendar availability.',
-                        )
-                      }
-                      className="secondary-button min-h-[44px]"
-                    >
-                      I&apos;m checking the dates
-                    </button>
+                  {b.status === 'awaiting_payment' && b.payment_deadline && !hasPendingExtension(b) && (
+                    <p className="bk-callout">
+                      Dates are held for the guest until <strong>{lagosTime(b.payment_deadline)}</strong> Lagos time. They are released automatically if payment is not made.
+                    </p>
                   )}
 
-                  {['requested', 'checking'].includes(b.status) && (
-                    <>
-                      <button
-                        type="button"
-                        disabled={busyId === b.id}
-                        onClick={() => {
-                          setDecisionNote('');
-                          setDecisionTarget({
-                            booking: b,
-                            nextStatus: 'awaiting_payment',
-                            label: 'Accept dates & open 2-hour payment hold',
-                          });
-                        }}
-                        className="primary-button min-h-[44px]"
-                      >
-                        Accept & request payment
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={busyId === b.id}
-                        onClick={() => {
-                          setDecisionNote('');
-                          setDecisionTarget({
-                            booking: b,
-                            nextStatus: 'declined',
-                            label: 'Decline booking request',
-                          });
-                        }}
-                        className="secondary-button min-h-[44px]"
-                      >
-                        Decline
-                      </button>
-                    </>
+                  {hasPendingExtension(b) && (
+                    <div className="bk-callout bk-callout-ask">
+                      <p>
+                        <strong>The guest is asking for 30 more minutes to pay.</strong> Current deadline:{' '}
+                        {lagosTime(b.payment_deadline as string)} Lagos time. If you don&apos;t respond, the booking expires then.
+                      </p>
+                      <div className="bk-actions">
+                        <Button size="sm" disabled={busyId === b.id} onClick={() => void decideExtension(b, true)}>
+                          Give 30 more minutes
+                        </Button>
+                        <Button size="sm" variant="ghost" disabled={busyId === b.id} onClick={() => void decideExtension(b, false)}>
+                          Decline
+                        </Button>
+                      </div>
+                    </div>
                   )}
 
-                  {b.status === 'confirmed' && b.check_in <= today && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDecisionNote('');
-                          setDecisionTarget({
-                            booking: b,
-                            nextStatus: 'completed',
-                            label: 'Mark stay completed',
-                          });
-                        }}
-                        disabled={busyId === b.id || b.check_out > today}
-                        title={b.check_out > today ? 'Available after check-out' : undefined}
-                        className="secondary-button min-h-[44px]"
-                      >
-                        Mark stay completed
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={busyId === b.id}
-                        onClick={() => {
-                          setDecisionNote('');
-                          setDecisionTarget({
-                            booking: b,
-                            nextStatus: 'no_show',
-                            label: 'Record guest no-show',
-                          });
-                        }}
-                        className="secondary-button min-h-[44px]"
-                      >
-                        Record no-show
-                      </button>
-                    </>
+                  {b.special_requests && (
+                    <p className="bk-note">
+                      <strong>Guest note:</strong> {b.special_requests}
+                    </p>
                   )}
-                </div>
-              </article>
-            ))}
+
+                  {(['requested', 'checking'].includes(b.status) || (b.status === 'confirmed' && b.check_in <= today)) && (
+                    <div className="bk-actions bk-actions-bar">
+                      {b.status === 'requested' && (
+                        <Button
+                          variant="ghost"
+                          disabled={busyId === b.id}
+                          onClick={() => void executeTransition(b, 'checking', 'Partner is checking calendar availability.')}
+                        >
+                          I&apos;m checking the dates
+                        </Button>
+                      )}
+
+                      {['requested', 'checking'].includes(b.status) && (
+                        <>
+                          <Button
+                            disabled={busyId === b.id}
+                            onClick={() => {
+                              setDecisionNote('');
+                              setDecisionTarget({ booking: b, nextStatus: 'awaiting_payment', label: 'Accept dates & open 2-hour payment hold' });
+                            }}
+                          >
+                            Accept & request payment
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            disabled={busyId === b.id}
+                            onClick={() => {
+                              setDecisionNote('');
+                              setDecisionTarget({ booking: b, nextStatus: 'declined', label: 'Decline booking request' });
+                            }}
+                          >
+                            Decline
+                          </Button>
+                        </>
+                      )}
+
+                      {b.status === 'confirmed' && b.check_in <= today && (
+                        <>
+                          <Button
+                            variant="ghost"
+                            onClick={() => {
+                              setDecisionNote('');
+                              setDecisionTarget({ booking: b, nextStatus: 'completed', label: 'Mark stay completed' });
+                            }}
+                            disabled={busyId === b.id || b.check_out > today}
+                            title={b.check_out > today ? 'Available after check-out' : undefined}
+                          >
+                            Mark stay completed
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            disabled={busyId === b.id}
+                            onClick={() => {
+                              setDecisionNote('');
+                              setDecisionTarget({ booking: b, nextStatus: 'no_show', label: 'Record guest no-show' });
+                            }}
+                          >
+                            Record no-show
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </Card>
+              );
+            })}
           </div>
         ) : (
-          <div className="mt-8 rounded-3xl border border-dashed border-ink-300 bg-white p-10 text-center text-sm text-ink-500">
-            No booking requests have arrived for your assigned properties yet.
-          </div>
+          <Card className="bk-empty-card">
+            <h2>No booking requests yet</h2>
+            <p>When a guest asks to book one of your stays it lands here. Sharing your listings is the fastest way to get the first one.</p>
+            <Button href="/partners/marketing">Open Share &amp; Studio</Button>
+          </Card>
         )}
 
         <FocusedDrawer
