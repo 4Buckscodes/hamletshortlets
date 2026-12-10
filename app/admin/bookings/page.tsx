@@ -63,6 +63,7 @@ export default function AdminBookingsPage() {
   const [items, setItems] = useState<AdminBooking[]>([]);
   const [assignmentPartners, setAssignmentPartners] = useState<{partner_id:string;full_name:string;company:string;primary_role:string}[]>([]);
   const [assignmentValues, setAssignmentValues] = useState<Record<string,string>>({});
+  const [currentAssignments, setCurrentAssignments] = useState<Record<string,string>>({});
   const [assignmentBusy, setAssignmentBusy] = useState('');
   const [selected, setSelected] = useState<AdminBooking | null>(null);
   const [mode, setMode] = useState<'transition' | 'refund'>('transition');
@@ -104,7 +105,7 @@ export default function AdminBookingsPage() {
     }
     setAllowed(true);
 
-    const [{ data, error: queryError }, { data: providerData }, { data: partnerData }] = await Promise.all([
+    const [{ data, error: queryError }, { data: providerData }, { data: partnerData }, { data: assignmentData }] = await Promise.all([
       db
       .from('bookings')
       .select(
@@ -113,9 +114,13 @@ export default function AdminBookingsPage() {
       .order('created_at', { ascending: false }),
       db.rpc('admin_list_external_booking_requests'),
       db.rpc('admin_list_provider_assignment_partners'),
+      db.rpc('admin_list_provider_listing_assignments'),
     ]);
 
     setAssignmentPartners((partnerData || []) as {partner_id:string;full_name:string;company:string;primary_role:string}[]);
+    const assignmentMap: Record<string,string> = {};
+    for (const assignment of (assignmentData || []) as {provider_listing_id:string;partner_id:string}[]) assignmentMap[assignment.provider_listing_id] = assignment.partner_id;
+    setCurrentAssignments(assignmentMap);
     if (queryError) {
       setError('Could not load bookings.');
     } else {
@@ -163,7 +168,7 @@ export default function AdminBookingsPage() {
       target_provider: 'rayprop', target_listing_id: listingId, target_partner_id: partnerId || null,
     });
     if (rpcError) setError(rpcError.message);
-    else setNotice(partnerId ? 'Provider listing assigned to partner.' : 'Provider listing assignment removed.');
+    else { setNotice(partnerId ? 'Provider listing assigned to partner.' : 'Provider listing assignment removed.'); setCurrentAssignments(prev => { const next={...prev}; if(partnerId) next[listingId]=partnerId; else delete next[listingId]; return next; }); }
     setAssignmentBusy('');
   }
 
@@ -276,7 +281,7 @@ export default function AdminBookingsPage() {
                   {b.booking_source === 'external' && <p className="m-0 mt-1 text-xs font-semibold text-brass-700">RayProp listing {b.provider_listing_id} · Availability: {(b.availability_status || 'needs_confirmation').replace(/_/g, ' ')}</p>}
                   {b.booking_source === 'external' && <div className="mt-2 flex flex-wrap items-center gap-2">
                     <select aria-label={`Assign ${b.reference} to partner`} className="hm-input min-h-[38px] max-w-xs text-xs"
-                      value={assignmentValues[b.provider_listing_id || ''] || ''}
+                      value={assignmentValues[b.provider_listing_id || ''] ?? currentAssignments[b.provider_listing_id || ''] ?? ''}
                       onChange={e => setAssignmentValues(prev => ({...prev,[b.provider_listing_id || '']:e.target.value}))}>
                       <option value="">Unassigned</option>
                       {assignmentPartners.map(p => <option key={p.partner_id} value={p.partner_id}>{p.company || p.full_name} · {p.full_name}</option>)}
