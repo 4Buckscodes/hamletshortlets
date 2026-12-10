@@ -157,7 +157,7 @@ describe('external (API-backed) booking requests', () => {
     await expect(asUser(db, partnerId, tx => tx.query(
       `select public.manage_external_booking_request($1::uuid, 'mark_unavailable', 'Not available')`,
       [request.rows[0].id],
-    ))).rejects.toThrow(/Administrator access required/);
+    ))).rejects.toThrow(/not assigned to manage this provider listing/i);
   });
 
   it('lets admins assign provider listings and limits partner request visibility to assigned listings', async () => {
@@ -166,11 +166,11 @@ describe('external (API-backed) booking requests', () => {
     await createTestUser(db, { id: partnerId, email: 'p@hamlet.test', fullName: 'Assigned Partner', role: 'partner' });
     await createTestUser(db, { id: otherPartnerId, email: 'p2@hamlet.test', fullName: 'Other Partner', role: 'partner' });
     await db.query(`insert into public.provider_listings(provider, listing_id, summary) values
-      ('rayprop', 'listing-1', '{}'::jsonb), ('rayprop', 'listing-2', '{}'::jsonb)`);
-    await create(guestId, refFor(5), 'listing-1');
-    await create(otherGuestId, refFor(6), 'listing-2');
+      ('rayprop', 'assignment-listing-1', '{}'::jsonb), ('rayprop', 'assignment-listing-2', '{}'::jsonb)`);
+    await create(guestId, refFor(5), 'assignment-listing-1');
+    await create(otherGuestId, refFor(6), 'assignment-listing-2');
     await asUser(db, adminId, tx => tx.query(
-      `select public.admin_assign_provider_listing('rayprop', 'listing-1', $1::uuid)`, [partnerId],
+      `select public.admin_assign_provider_listing('rayprop', 'assignment-listing-1', $1::uuid)`, [partnerId],
     ));
     const own = await asUser(db, partnerId, tx => tx.query(`select * from public.partner_list_external_booking_requests()`));
     expect(own.rows).toHaveLength(1);
@@ -186,11 +186,11 @@ describe('external (API-backed) booking requests', () => {
     await createTestUser(db, { id: partnerId, email: 'p@hamlet.test', fullName: 'Assigned Partner', role: 'partner' });
     await createTestUser(db, { id: otherPartnerId, email: 'p2@hamlet.test', fullName: 'Other Partner', role: 'partner' });
     await db.query(`insert into public.provider_listings(provider, listing_id, summary) values
-      ('rayprop', 'listing-1', '{}'::jsonb)`);
-    await create(guestId, refFor(7), 'listing-1');
+      ('rayprop', 'action-listing-1', '{}'::jsonb)`);
+    await create(guestId, refFor(7), 'action-listing-1');
     const request = await db.query(`select id from public.external_booking_requests where reference = $1`, [refFor(7)]);
     await asUser(db, adminId, tx => tx.query(
-      `select public.admin_assign_provider_listing('rayprop', 'listing-1', $1::uuid)`, [partnerId],
+      `select public.admin_assign_provider_listing('rayprop', 'action-listing-1', $1::uuid)`, [partnerId],
     ));
     await expect(asUser(db, otherPartnerId, tx => tx.query(
       `select public.manage_external_booking_request($1::uuid, 'mark_unavailable', 'Not available')`,
@@ -210,10 +210,10 @@ describe('external (API-backed) booking requests', () => {
   it('does not allow assignment to inactive or unknown partners or unknown provider listings', async () => {
     const partnerId = 'bbbbbbbb-0000-4000-8000-000000000002';
     await createTestUser(db, { id: partnerId, email: 'p@hamlet.test', fullName: 'Partner', role: 'partner' });
-    await db.query(`insert into public.provider_listings(provider, listing_id, summary) values ('rayprop', 'listing-1', '{}'::jsonb)`);
+    await db.query(`insert into public.provider_listings(provider, listing_id, summary) values ('rayprop', 'validation-listing-1', '{}'::jsonb)`);
     await db.query(`update public.profiles set account_status = 'suspended' where id = $1`, [partnerId]);
     await expect(asUser(db, adminId, tx => tx.query(
-      `select public.admin_assign_provider_listing('rayprop', 'listing-1', $1::uuid)`, [partnerId],
+      `select public.admin_assign_provider_listing('rayprop', 'validation-listing-1', $1::uuid)`, [partnerId],
     ))).rejects.toThrow(/active HAMLET partner/i);
     await expect(asUser(db, adminId, tx => tx.query(
       `select public.admin_assign_provider_listing('rayprop', 'missing-listing', $1::uuid)`, [partnerId],
