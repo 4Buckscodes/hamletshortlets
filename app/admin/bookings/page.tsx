@@ -61,6 +61,9 @@ export default function AdminBookingsPage() {
   const db = useMemo(() => getBrowserSupabase(), []);
   const [allowed, setAllowed] = useState(false);
   const [items, setItems] = useState<AdminBooking[]>([]);
+  const [assignmentPartners, setAssignmentPartners] = useState<{partner_id:string;full_name:string;company:string;primary_role:string}[]>([]);
+  const [assignmentValues, setAssignmentValues] = useState<Record<string,string>>({});
+  const [assignmentBusy, setAssignmentBusy] = useState('');
   const [selected, setSelected] = useState<AdminBooking | null>(null);
   const [mode, setMode] = useState<'transition' | 'refund'>('transition');
   const [nextStatus, setNextStatus] = useState('checking');
@@ -101,7 +104,7 @@ export default function AdminBookingsPage() {
     }
     setAllowed(true);
 
-    const [{ data, error: queryError }, { data: providerData }] = await Promise.all([
+    const [{ data, error: queryError }, { data: providerData }, { data: partnerData }] = await Promise.all([
       db
       .from('bookings')
       .select(
@@ -109,8 +112,10 @@ export default function AdminBookingsPage() {
       )
       .order('created_at', { ascending: false }),
       db.rpc('admin_list_external_booking_requests'),
+      db.rpc('admin_list_provider_assignment_partners'),
     ]);
 
+    setAssignmentPartners((arguments as never) as never);
     if (queryError) {
       setError('Could not load bookings.');
     } else {
@@ -148,6 +153,19 @@ export default function AdminBookingsPage() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, [load]);
+
+  async function saveProviderAssignment(listingId: string) {
+    if (!db) return;
+    setAssignmentBusy(listingId);
+    setError(''); setNotice('');
+    const partnerId = assignmentValues[listingId] || '';
+    const { error: rpcError } = await db.rpc('admin_assign_provider_listing', {
+      target_provider: 'rayprop', target_listing_id: listingId, target_partner_id: partnerId || null,
+    });
+    if (rpcError) setError(rpcError.message);
+    else setNotice(partnerId ? 'Provider listing assigned to partner.' : 'Provider listing assignment removed.');
+    setAssignmentBusy('');
+  }
 
   async function handleAction(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -256,6 +274,16 @@ export default function AdminBookingsPage() {
                     Guest: {b.profiles?.full_name || 'Guest'} · {b.check_in} → {b.check_out} · {b.booking_source === 'external' ? 'Guest price: quote pending' : `Stay total: ₦${Number(b.guest_total || 0).toLocaleString('en-NG')}`}
                   </p>
                   {b.booking_source === 'external' && <p className="m-0 mt-1 text-xs font-semibold text-brass-700">RayProp listing {b.provider_listing_id} · Availability: {(b.availability_status || 'needs_confirmation').replace(/_/g, ' ')}</p>}
+                  {b.booking_source === 'external' && <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <select aria-label={`Assign ${b.reference} to partner`} className="hm-input min-h-[38px] max-w-xs text-xs"
+                      value={assignmentValues[b.provider_listing_id || ''] || ''}
+                      onChange={e => setAssignmentValues(prev => ({...prev,[b.provider_listing_id || '']:e.target.value}))}>
+                      <option value="">Unassigned</option>
+                      {assignmentPartners.map(p => <option key={p.partner_id} value={p.partner_id}>{p.company || p.full_name} · {p.full_name}</option>)}
+                    </select>
+                    <button type="button" className="secondary-button min-h-[38px]" disabled={assignmentBusy===b.provider_listing_id}
+                      onClick={() => void saveProviderAssignment(b.provider_listing_id || '')}>{assignmentBusy===b.provider_listing_id?'Saving…':'Save assignment'}</button>
+                  </div>}
                   {b.special_requests && <p className="m-0 mt-1 max-w-2xl text-xs text-ink-600">Guest note: {b.special_requests}</p>}
                 </div>
 
