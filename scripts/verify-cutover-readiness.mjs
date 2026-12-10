@@ -45,7 +45,8 @@ const PUBLIC_CHECKS = [
   },
   {
     path: '/how-it-works',
-    mustContain: ['Request the stay', 'awaiting_payment'],
+    // Assert guest-facing copy, not an internal booking enum that is never rendered.
+    mustContain: ['Request the stay', 'Nothing is charged at this point.'],
   },
   {
     path: '/safety',
@@ -61,7 +62,8 @@ const PUBLIC_CHECKS = [
   },
   {
     path: '/signin',
-    mustContain: ['Welcome to HAMLET', 'Create account'],
+    // The display heading is split by <br> and <span> elements in server HTML.
+    mustContain: ['Welcome', 'Create account'],
   },
   {
     path: '/partners/apply',
