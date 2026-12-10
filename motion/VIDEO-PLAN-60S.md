@@ -78,3 +78,46 @@ Five rapid flips, about 10s each: "You must pay before anything is confirmed" �
 **Voice:** the AI voice works for animated and explainer formats. For storytime and founder videos, a real Lagos voice will lift performance noticeably; record the lines on a phone and we'll re-time everything to them.
 
 **Optional data step:** a Virlo research agent can collect fresh Lagos and Nigeria shortlet videos specifically (about 8 minutes; 150 credits with full analysis, 50 without) to fine-tune hooks for a local audience.
+
+## 5. Film 08 · "The standard" (3D cinematic brand film)
+`remotion/out/hamlet-film-08-the-standard.mp4` · about 50s · 1080×1920 · Spitch voice **Kani** · closed captions in `remotion/out/captions/hamlet-film-08-the-standard.srt` / `.vtt`
+
+One persistent 3D Lagos waterfront (an illustrative city, not a map), filmed from many angles as dusk turns to night and then dawn. The long lines cut between shots on the exact word each person is named.
+
+| Time | Voice | Picture |
+|---|---|---|
+| 0–5s | "Every evening, Lagos lights up." | Fade up at dusk: the link bridge's pylon, the skyline switching on window by window, everything mirrored in the lagoon |
+| 5–11s | "Somewhere out there, a guest is landing. An owner is waiting. An agent is on the phone." | Three cuts: a plane's lights descending, one warm window high on a tower, a gold pin pulsing on the promenade |
+| 11–14s | "They all want the same thing." | Gold trails from the sky, the bridge and the promenade converge on one tower |
+| 14–17s | "A home they can trust." | Title. The city dims; the tower turns gold |
+| 17–20s | "So we built a standard." | Overhead: a gold ring sweeps out across the city |
+| 20–23s | "Every home is visited, before it goes live." | A pin lands on the roof; the shield and check rise |
+| 23–28s | "Guests request first, and pay only when the host says yes." | Requests arc in; on "yes", gold coins begin to flow |
+| 28–36s | "Owners keep their rate whole. Managers run every property from one place. Agents are credited for the stays they close." | Three cuts: a gold ring around the owner's tower; one hub linking four towers; pins on the promenade receiving coins |
+| 36–41s | "And when the stay is confirmed, the door opens." | A navy door with the HAMLET mark swings inward on warm light; we push through into a living room |
+| 41–44s | "Lagos, verified." | Title. Dawn over the lagoon; gold spreads tower to tower |
+| 44–50s | "HAMLET. Your stay, sorted." | The gold mark turns into place · hamlet.rest |
+
+**Captions**
+
+**Instagram / TikTok**
+> Every evening, Lagos lights up. Somewhere out there, a guest is landing, an owner is waiting, an agent is on the phone. They all want the same thing: a home they can trust. ✨
+>
+> So we built a standard. Every HAMLET home is visited before it goes live. Guests request first and pay only when the host says yes.
+>
+> Lagos, verified. 🔑 hamlet.rest
+>
+> #Lagos #LagosShortlet #Lekki #VictoriaIsland #DettyDecember #HAMLET
+
+**X**
+> Every HAMLET home is visited before it goes live. Guests pay only when the host says yes. Lagos, verified. hamlet.rest
+
+**LinkedIn**
+> A guest landing, an owner waiting, an agent on the phone: everyone in a Lagos shortlet booking wants the same thing, a home they can trust. HAMLET's standard: every home visited before it goes live, guests pay only once the host accepts, owners keep their rate whole, managers run every property from one place, and agents are credited for the stays they close.
+>
+> Commission and referral rewards apply to eligible, completed bookings under HAMLET's partner rules. hamlet.rest
+
+**WhatsApp Status**
+> Lagos, verified. 🔑 Every HAMLET home is visited before it goes live. hamlet.rest
+
+**Use:** pin it as the top video on @hamletrest. Cut a 15s teaser from 0–14s ("…They all want the same thing.") with an end card of hamlet.rest.
