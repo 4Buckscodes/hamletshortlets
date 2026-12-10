@@ -115,7 +115,7 @@ export default function AdminBookingsPage() {
       db.rpc('admin_list_provider_assignment_partners'),
     ]);
 
-    setAssignmentPartners((arguments as never) as never);
+    setAssignmentPartners((partnerData || []) as {partner_id:string;full_name:string;company:string;primary_role:string}[]);
     if (queryError) {
       setError('Could not load bookings.');
     } else {
