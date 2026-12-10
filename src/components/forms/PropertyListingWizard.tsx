@@ -166,7 +166,7 @@ const WIZARD_STEPS = [
 
 const PROPERTY_TYPES = ['Apartment', 'Studio', 'Penthouse', 'Duplex', 'Terrace', 'Maisonette', 'Villa'];
 
-const AMENITY_PRESETS = [
+export const AMENITY_PRESETS = [
   '24/7 Estate Power',
   'Inverter Backup',
   'Fibre Wi-Fi',
