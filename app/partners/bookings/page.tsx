@@ -19,6 +19,8 @@ import { PartnerNav } from '../partner-nav';
 
 type Booking = {
   id: string;
+  booking_source?: 'hamlet' | 'external';
+  availability_status?: string;
   reference: string;
   property_id: string;
   check_in: string;
@@ -140,17 +142,28 @@ export default function PartnerBookingsPage() {
       return;
     }
 
-    const { data, error: queryError } = await db
+    const [{ data, error: queryError }, { data: providerData, error: providerError }] = await Promise.all([db
       .from('bookings')
       .select(
         'id,reference,property_id,check_in,check_out,guest_count,accommodation_subtotal,guest_total,refundable_deposit,special_requests,status,payment_deadline,payment_extension_status,properties(title,area),profiles!bookings_guest_id_fkey(full_name,phone)',
       )
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false }),
+      db.rpc('partner_list_external_booking_requests'),
+    ]);
 
-    if (queryError) {
+    if (queryError || providerError) {
       setError('We could not load booking requests. Refresh and try again.');
     } else {
-      setBookings((data || []) as unknown as Booking[]);
+      const nativeRows = (data || []) as unknown as Booking[];
+      const externalRows = (providerData || []).map((row: {id:string;reference:string;property_title:string|null;location_label:string|null;guest_name:string|null;guest_phone:string|null;check_in:string;check_out:string;guest_count:number;special_requests:string|null;status:string;availability_status:string}) => ({
+        id: row.id, reference: row.reference, property_id: 'external', booking_source: 'external' as const,
+        availability_status: row.availability_status, check_in: row.check_in, check_out: row.check_out,
+        guest_count: row.guest_count, accommodation_subtotal: 0, guest_total: 0, refundable_deposit: 0,
+        special_requests: row.special_requests, status: row.status, payment_deadline: null,
+        properties: {title: row.property_title || 'Provider listing', area: row.location_label || ''},
+        profiles: {full_name: row.guest_name || 'Guest', phone: row.guest_phone || ''},
+      } satisfies Booking));
+      setBookings([...nativeRows, ...externalRows].sort((a,b) => String(b.reference).localeCompare(String(a.reference))));
       setError('');
     }
     setLoading(false);
@@ -174,6 +187,14 @@ export default function PartnerBookingsPage() {
     setBusyId(booking.id);
 
     try {
+      if (booking.booking_source === 'external') {
+        const { error: providerActionError } = await db.rpc('manage_external_booking_request', {
+          target_request_id: booking.id, decision: nextStatus, decision_note: noteText.trim() || null,
+        });
+        if (providerActionError) throw new Error(providerActionError.message);
+        setNotice(`Provider request ${booking.reference}: ${nextStatus.replace(/_/g, ' ')} recorded.`);
+        setDecisionTarget(null); setDecisionNote(''); await load(); return;
+      }
       // Pre-check active holds/confirmed stays or calendar blocks before opening a 2-hour payment hold
       if (nextStatus === 'awaiting_payment') {
         const { data: unavailable } = await db.rpc('get_unavailable_property_ids', {
@@ -246,7 +267,7 @@ export default function PartnerBookingsPage() {
     event.preventDefault();
     if (!decisionTarget) return;
     if (
-      decisionTarget.nextStatus === 'declined' &&
+      (decisionTarget.nextStatus === 'declined' || decisionTarget.booking.booking_source === 'external' && ['mark_unavailable','decline_request'].includes(decisionTarget.nextStatus)) &&
       decisionNote.trim().length < 4
     ) {
       setError('Provide a short reason so the guest understands why dates were declined.');
@@ -324,10 +345,10 @@ export default function PartnerBookingsPage() {
                         {b.guest_count === 1 ? 'guest' : 'guests'} · <strong>{b.profiles?.full_name || 'Verified guest'}</strong>
                       </p>
                     </div>
-                    <StatusPill tone={statusEntry(b.status).tone}>{statusEntry(b.status).label}</StatusPill>
+                    <div className="flex flex-wrap items-center gap-2"><StatusPill tone={statusEntry(b.status).tone}>{statusEntry(b.status).label}</StatusPill>{b.booking_source === 'external' && <StatusPill tone={b.availability_status === 'available' ? 'ok' : b.availability_status === 'unavailable' ? 'bad' : 'warn'}>{(b.availability_status || 'needs confirmation').replace(/_/g,' ')}</StatusPill>}</div>
                   </div>
 
-                  <dl className="bk-money">
+                  {b.booking_source !== 'external' && <dl className="bk-money">
                     <div>
                       <dt>Your rate for this stay</dt>
                       <dd className="hm-money">{naira(b.accommodation_subtotal)}</dd>
@@ -342,15 +363,15 @@ export default function PartnerBookingsPage() {
                         <dd className="hm-money">{naira(b.refundable_deposit)}</dd>
                       </div>
                     )}
-                  </dl>
+                  </dl>}
 
-                  {b.status === 'awaiting_payment' && b.payment_deadline && !hasPendingExtension(b) && (
+                  {b.status === 'awaiting_payment' && b.booking_source !== 'external'  && b.payment_deadline && !hasPendingExtension(b) && (
                     <p className="bk-callout">
                       Dates are held for the guest until <strong>{lagosTime(b.payment_deadline)}</strong> Lagos time. They are released automatically if payment is not made.
                     </p>
                   )}
 
-                  {hasPendingExtension(b) && (
+                  {b.booking_source !== 'external' && hasPendingExtension(b) && (
                     <div className="bk-callout bk-callout-ask">
                       <p>
                         <strong>The guest is asking for 30 more minutes to pay.</strong> Current deadline:{' '}
@@ -373,7 +394,13 @@ export default function PartnerBookingsPage() {
                     </p>
                   )}
 
-                  {(['requested', 'checking'].includes(b.status) || (b.status === 'confirmed' && b.check_in <= today)) && (
+                  {b.booking_source === 'external' && ['requested','checking'].includes(b.status) && <div className="bk-actions bk-actions-bar">
+                    {b.status === 'requested' && <Button variant="ghost" disabled={busyId===b.id} onClick={() => void executeTransition(b,'check_availability','Partner is checking provider availability.')}>I&apos;m checking availability</Button>}
+                    <Button disabled={busyId===b.id} onClick={() => {setDecisionNote('');setDecisionTarget({booking:b,nextStatus:'mark_available',label:'Mark listing available'});}}>Mark available</Button>
+                    <Button variant="ghost" disabled={busyId===b.id} onClick={() => {setDecisionNote('');setDecisionTarget({booking:b,nextStatus:'mark_unavailable',label:'Not available (decline request)'});}}>Not available</Button>
+                    <Button variant="ghost" disabled={busyId===b.id} onClick={() => {setDecisionNote('');setDecisionTarget({booking:b,nextStatus:'decline_request',label:'Decline request only'});}}>Decline request</Button>
+                  </div>}
+                  {b.booking_source !== 'external' && (['requested', 'checking'].includes(b.status) || (b.status === 'confirmed' && b.check_in <= today)) && (
                     <div className="bk-actions bk-actions-bar">
                       {b.status === 'requested' && (
                         <Button
@@ -480,23 +507,23 @@ export default function PartnerBookingsPage() {
 
               <FormField
                 label={
-                  decisionTarget.nextStatus === 'declined'
+                  (decisionTarget.nextStatus === 'declined' || ['mark_unavailable','decline_request'].includes(decisionTarget.nextStatus))
                     ? 'Reason for declining'
                     : 'Note for guest / audit log'
                 }
-                optional={decisionTarget.nextStatus !== 'declined'}
+                optional={!['declined','mark_unavailable','decline_request'].includes(decisionTarget.nextStatus)}
               >
                 {fieldProps => (
                   <textarea
                     {...fieldProps}
                     rows={3}
                     maxLength={500}
-                    required={decisionTarget.nextStatus === 'declined'}
+                    required={['declined','mark_unavailable','decline_request'].includes(decisionTarget.nextStatus)}
                     value={decisionNote}
                     onChange={e => setDecisionNote(e.target.value)}
                     placeholder={
-                      decisionTarget.nextStatus === 'declined'
-                        ? 'e.g. Dates already booked on an external channel.'
+                      ['declined','mark_unavailable','decline_request'].includes(decisionTarget.nextStatus)
+                        ? 'e.g. Provider confirmed these dates are unavailable.'
                         : 'Optional handover or welcome note…'
                     }
                     className={`${FIELD_INPUT_CLASS} resize-y`}
@@ -507,7 +534,7 @@ export default function PartnerBookingsPage() {
               <button
                 type="submit"
                 disabled={Boolean(busyId)}
-                className={`${decisionTarget.nextStatus === 'declined' ? 'secondary-button' : 'primary-button'} min-h-[48px] w-full`}
+                className={`${['declined','mark_unavailable','decline_request'].includes(decisionTarget.nextStatus) ? 'secondary-button' : 'primary-button'} min-h-[48px] w-full`}
               >
                 {busyId ? 'Updating…' : decisionTarget.label}
               </button>
