@@ -104,3 +104,12 @@ body .hp-search { --hp-pill-shadow: 0 22px 50px -26px rgba(20,35,26,.45), 0 2px 
   body .hm-strip-search .hm-search-dates-guests > .hm-search-field, body .hm-strip-search .hm-search-range { padding: 0; border: 0; border-radius: 0; background: transparent; }
   body .hm-strip-search > .hm-btn { width: 100%; min-height: 52px; margin: 0; border-radius: 999px; font-size: 16px; font-weight: 650; }
 }
+
+/* "Where to?" on the left, a small "List your shortlet" link on the far right, at every screen size. */
+body .hp-search .hp-search-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+body .hp-search .hp-search-head .hp-h2 { margin: 0; min-width: 0; }
+body .hp-list-link { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 1px solid var(--hm-line, rgba(20,35,26,.18)); border-radius: 999px; background: var(--hm-surface, #fff); color: var(--hm-text); font-size: 13px; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; transition: border-color .2s, transform .2s; }
+body .hp-list-link:hover, body .hp-list-link:focus-visible { border-color: var(--hm-text); }
+body .hp-list-link:hover svg { transform: translateX(2px); }
+body .hp-list-link svg { transition: transform .2s; }
+@media (max-width: 480px) { body .hp-list-link { min-height: 34px; padding: 0 12px; font-size: 12px; } }

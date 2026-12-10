@@ -117,7 +117,10 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
 
       <section className="hp-search" id="find-your-stay" aria-label="Search for a shortlet">
         <div className="hp-shell">
-          <h2 className="hp-h2">Where to?</h2>
+          <div className="hp-search-head">
+            <h2 className="hp-h2">Where to?</h2>
+            <Link href="/partners/apply" className="hp-list-link">List your shortlet<ArrowRight size={14} aria-hidden="true" /></Link>
+          </div>
           <button type="button" className="hp-pill" onClick={() => setSearchOpen(true)} aria-haspopup="dialog" aria-label="Search Lagos shortlets: choose area, dates and guests">
             <span className="hp-pill-text"><b>{area.trim() || 'Anywhere in Lagos'}</b><span>{pillDates} · {guests} {guests === '1' ? 'guest' : 'guests'}</span></span>
             <span className="hp-pill-icon" aria-hidden="true"><Search size={18} /></span>
