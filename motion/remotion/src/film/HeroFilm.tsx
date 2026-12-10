@@ -157,15 +157,16 @@ const Land: React.FC<{ on: number }> = ({ on }) => (
   </group>
 );
 
-type CityProps = { t: number; on?: number; dim?: number; heroGold?: number; spread?: number; heroWindow?: number };
-const City: React.FC<CityProps> = ({ t, on = 1, dim = 0, heroGold = 0, spread = 0, heroWindow = 0 }) => (
+type CityProps = { t: number; on?: number; dim?: number; heroGold?: number; spread?: number; heroWindow?: number; managed?: number[] };
+const City: React.FC<CityProps> = ({ t, on = 1, dim = 0, heroGold = 0, spread = 0, heroWindow = 0, managed }) => (
   <group>
     <Land on={on} />
     {CITY.map((b, i) => {
       const r = Math.hypot(b.x, b.z - CZ);
       const sw = clamp(on * 1.6 - ((i * 37) % 29) / 29 * 0.6);
-      const g = i === HERO_I ? heroGold : spread > 0 ? clamp((spread * 9 - r) / 1.5) : 0;
-      return <NightTower key={i} b={b} t={t} lit={twinkle(i, t) * sw * (i === HERO_I ? 1 : 1 - dim)} gold={g} beacon={b.h > 4.3 && i !== HERO_I} window={i === HERO_I ? heroWindow : 0} />;
+      const m = managed ? (i === HUB_I ? 1 : managed[MANAGED.indexOf(i)] ?? 0) : 0;
+      const g = i === HERO_I ? heroGold : spread > 0 ? clamp((spread * 9 - r) / 1.5) : m;
+      return <NightTower key={i} b={b} t={t} lit={twinkle(i, t) * sw * (i === HERO_I || m > 0 ? 1 : 1 - dim)} gold={g} beacon={b.h > 4.3 && i !== HERO_I} window={i === HERO_I ? heroWindow : 0} />;
     })}
     {SKYLINE.map((b, i) => <NightTower key={`s${i}`} b={b} t={t} lit={0.55 * clamp(on * 1.6 - (i % 7) / 7 * 0.6) * (1 - dim * 0.6)} beacon={b.h > 4.2} />)}
   </group>
@@ -332,9 +333,9 @@ const S7 = () => {
   return (
     <Frame tod={1}>
       {shot === 0 && <Cam pos={[H.x + Math.sin(ang) * 7.5, H.h + 1.6, H.z + Math.cos(ang) * 7.5]} look={[H.x, H.h * 0.6, H.z]} fov={38} />}
-      {shot === 1 && <Cam pos={[HUB.x + 3.2, HUB.h + 4.2, HUB.z + 7 - (t - mAt) * 0.35]} look={[HUB.x + 0.3, HUB.h + 0.1, HUB.z]} fov={42} />}
+      {shot === 1 && <Cam pos={[HUB.x + 1.6, HUB.h + 8.5, HUB.z + 7.5 - (t - mAt) * 0.35]} look={[HUB.x, HUB.h * 0.4, HUB.z - 0.6]} fov={48} />}
       {shot === 2 && <Cam pos={[0.8, 2.6, 9.5 - (t - aAt) * 0.35]} look={[0.4, 1.0, SHORE - 2]} fov={44} />}
-      <Lagoon><City t={t} dim={0.45} heroGold={1} /></Lagoon>
+      <Lagoon><City t={t} dim={0.45} heroGold={1} managed={shot === 1 ? MANAGED.map((_, k) => seg(t, mAt + 0.8 + k * 0.25, 0.4)) : undefined} /></Lagoon>
       {shot === 0 && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[H.x, H.h + 0.12, H.z]}><torusGeometry args={[H.w * 0.85, 0.04, 8, 64]} /><Gold glow={0.8} /></mesh>}
       {shot === 0 && <pointLight position={[H.x + 1, H.h + 1, H.z + 1.5]} intensity={14} distance={8} color="#ffd48a" />}
       {shot === 1 && <mesh position={hubTop}><sphereGeometry args={[0.22, 16, 16]} /><Gold glow={0.8} /></mesh>}
@@ -376,9 +377,9 @@ const S8 = () => {
   const t = useSec();
   const L = lines(VID)[8];
   const doorAt = (L.words?.find((x) => x.w.toLowerCase().startsWith("door"))?.s ?? 1.9) + 0.12;
-  const open = seg(t, doorAt - 0.3, 1.6, E.inOut);
-  const push = seg(t, doorAt + 0.6, 2.2, E.inOut);
-  const into = seg(t, doorAt + 1.8, 1.0, E.inOut);
+  const open = seg(t, doorAt - 0.35, 1.2, E.inOut);
+  const push = seg(t, doorAt + 0.1, 1.6, E.inOut);
+  const into = seg(t, doorAt + 1.0, 0.7, E.inOut);
   return (
     <AbsoluteFill style={{ background: "#04060b" }}>
       <DoorSet open={open} push={push} />
@@ -396,10 +397,13 @@ const S8 = () => {
 const S9 = () => {
   const t = useSec();
   return (
+    <AbsoluteFill>
     <Frame tod={1.45 + t * 0.18} hz={52} overlay={<><TopShade /><Reveal text="Lagos," at={0.05} top={230} size={150} /><Reveal text="*verified." at={0.45} top={380} size={150} /></>}>
       <Cam pos={[5.8 - t * 0.2, 2.0 + t * 0.15, 34 - t * 0.9]} look={[3.6, 2.8, -7]} fov={44} />
       <Lagoon opacity={0.66}><City t={t} dim={0.15} heroGold={1} spread={seg(t, 0, 2.6, E.inOut)} /><Bridge t={t} /></Lagoon>
     </Frame>
+    <AbsoluteFill style={{ opacity: 1 - seg(t, 0, 0.7, E.inOut) }}><Img src={staticFile("img/hero-sample-living.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", scale: "1.1" }} /></AbsoluteFill>
+    </AbsoluteFill>
   );
 };
 
