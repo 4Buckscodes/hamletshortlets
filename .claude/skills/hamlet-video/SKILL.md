@@ -1,9 +1,11 @@
 ---
 name: hamlet-video
-description: Make, revise, re-voice or re-render HAMLET marketing videos in this repo's Remotion project (motion/remotion). Covers the full pipeline from script and Nigerian-accented voice-over (Spitch, with Kokoro offline), through the scored music, word-timed captions, 2D and 3D (React Three Fiber) scenes and the loudness-mastered MP4, to the .srt/.vtt caption files, social copy, commit and delivery. Use this whenever the user asks for a HAMLET video, reel, TikTok, film, explainer, ad, motion graphic, 3D brand film, voice-over, captions or subtitles, a new cut or cutdown, or a fix to an existing video (voice, timing, a shot, the music), even if they only say "make the next one", "another video" or "video 9". Also use it for Remotion stills such as Instagram posts, flyers and carousels, because those share the brand kit and the claims rules.
+description: Create new HAMLET marketing videos from a brief in this repo's Remotion project (motion/remotion). Covers script, Nigerian-accented voice-over (Spitch, with Kokoro offline), scored music, word-timed captions, 2D and 3D (React Three Fiber) scenes, the loudness-mastered render, .srt/.vtt files, social copy and delivery. Use this whenever the user wants a new HAMLET video built, such as a reel, TikTok, film, explainer, ad, motion graphic or 3D brand film, "the next one" or "video 9". Also use it to rebuild one of our own Remotion videos from its source (rewrite lines, re-voice, redesign a shot), and for Remotion stills such as Instagram posts, flyers and carousels. Do not use it to edit an existing video file (trimming, cutdowns, reframing, adding captions or music to footage), which is the separate video editing skill.
 ---
 
-# Making HAMLET videos
+# Creating HAMLET videos
+
+**Scope: creation, not editing.** This skill builds videos from a brief, in code. Working on a video file that already exists is a different job with its own skill and editing library: cutting, trimming, cutdowns, reordering, reframing for another platform, adding captions, music or overlays to footage, and splicing. Hand those requests to the video editing skill. The overlap is our own Remotion videos: if a change means editing their source (the script, the voice, a scene), rebuild it here; if it can be done on the rendered file, it's an edit.
 
 HAMLET (hamlet.rest) is a trusted shortlet marketplace in Lagos. Every video here is built in code in `motion/remotion/` (Remotion 4, React, 1080×1920 at 30 fps). The voice is generated, the music is synthesised to the voice's timings, and the picture is cut to the exact words. That chain is why the videos feel intentional rather than stock: **the voice timings drive everything downstream**, so the pipeline always runs in this order:
 
@@ -188,7 +190,9 @@ If only the opening needs fixing, `scripts/splice-head.sh <CompId> <mp4> <frames
 3. **Commit and push:** `out/` is gitignored, so add renders with `git add -f`. Push to the session's working branch only.
 4. **Send:** use `SendUserFile` with the MP4. Then give the user a short summary: what's in it shot by shot, the voice, the duration, the checks you ran, and where the copy lives.
 
-## Re-voicing or revising an existing video
+## Rebuilding one of our videos from source
+
+Use this when the change lives in the source: a rewritten line, a new voice, a redesigned shot. Pure file-level changes (a cutdown, a crop, new subtitles, a music swap on the finished file) belong to the video editing skill.
 
 Find its timing id in `scripts.json` and its composition in `Root.tsx`. After any voice change, run Step 2 → `make-score.py` → stills → render. Scenes read word times at render time, so cuts follow the new voice automatically; still, check them in stills, because a different read can move a word a long way.
 
