@@ -34,6 +34,45 @@ describe('property card layout specification', () => {
     expect(cardCss.indexOf('@media(min-width:1440px)')).toBeGreaterThan(cardCss.indexOf('body .hm-stay-grid {'));
   });
 
+  it('keeps the full see-more fan cards inside the photo window instead of clipping them short', () => {
+    const fanCss = homeCss.slice(
+      homeCss.indexOf('/* Fanned "see more" hand'),
+      homeCss.indexOf('/* Hero depth:'),
+    );
+    expect(fanCss).toContain('--fan-card-width: min(25cqw, 210px)');
+    expect(fanCss).toContain('min-height: calc(var(--fan-card-width) * 1.8)');
+    expect(fanCss).toContain('bottom: 17%');
+    expect(fanCss).toContain('aspect-ratio: 3 / 4');
+    expect(fanCss).toContain('min(38cqw, 175px)');
+    expect(fanCss).toContain('min(42cqw, 130px)');
+    expect(fanCss).not.toContain('bottom: -16%');
+
+    // Five cards fan out to two steps either side of centre. Check the top and
+    // bottom corners at rest and hover angles against each responsive card size.
+    for (const { width, step } of [
+      { width: 210, step: 14 },
+      { width: 175, step: 14 },
+      { width: 130, step: 10 },
+    ]) {
+      const height = (width * 4) / 3;
+      const stackHeight = width * 1.8;
+      const bottomInset = stackHeight * 0.17;
+      const originY = stackHeight - bottomInset + height * 0.18;
+      const angles = [-2 * step, 0, 2 * step].map(degrees => (degrees * Math.PI) / 180);
+      const corners = [
+        { x: -width / 2, y: -height * 1.18 },
+        { x: width / 2, y: -height * 1.18 },
+        { x: -width / 2, y: -height * 0.18 },
+        { x: width / 2, y: -height * 0.18 },
+      ];
+      const projectedY = angles.flatMap(angle =>
+        corners.map(corner => originY + corner.x * Math.sin(angle) + corner.y * Math.cos(angle)),
+      );
+      expect(Math.min(...projectedY)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...projectedY)).toBeLessThanOrEqual(stackHeight);
+    }
+  });
+
   it('loads the card styles after the homepage styles so they win ties', () => {
     expect(layout.indexOf("'@/components/pinui/pin-property-card.css'")).toBeGreaterThan(
       layout.indexOf("'@/components/ui/home.css'"),
