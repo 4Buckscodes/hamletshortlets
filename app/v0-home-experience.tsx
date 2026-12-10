@@ -37,10 +37,14 @@ const promises = [
 const EASE = [0.2, 0.7, 0.2, 1] as const;
 const HERO_HEADLINE = 'Find your place to belong.';
 
+/** Smaller cards fit more on the page: up to this many stays show on the homepage, mixing our own with partner stays. */
+const HOME_CARDS = 24;
+const HOME_PARTNER_CARDS = 12;
+
 /** How many columns the stays grid has at the current width (matches the card grid CSS). */
 function gridColumns(): number {
   const width = window.innerWidth;
-  return width >= 1440 ? 4 : width >= 1025 ? 3 : width >= 641 ? 2 : 1;
+  return width >= 1440 ? 4 : width >= 641 ? 3 : 2;
 }
 function watchGridColumns(onChange: () => void) {
   window.addEventListener('resize', onChange);
@@ -55,13 +59,13 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   const [guests, setGuests] = useState('2');
   const [searchOpen, setSearchOpen] = useState(false);
   // Partner stays come in a bigger pool. Each visitor sees a different eight, so the same ones are not always first.
-  const [featured, setFeatured] = useState(() => featuredStays.slice(0, 16));
-  const [rayPicks, setRayPicks] = useState(() => rayPropStays.slice(0, 8));
+  const [featured, setFeatured] = useState(() => featuredStays.slice(0, HOME_CARDS));
+  const [rayPicks, setRayPicks] = useState(() => rayPropStays.slice(0, HOME_PARTNER_CARDS));
   // Shuffling needs the browser (random), so it runs after the first paint to keep server and browser output identical.
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setRayPicks(shuffle(rayPropStays).slice(0, 8)); }, [rayPropStays]);
+  useEffect(() => { setRayPicks(shuffle(rayPropStays).slice(0, HOME_PARTNER_CARDS)); }, [rayPropStays]);
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setFeatured(shuffle(featuredStays).slice(0, 16)); }, [featuredStays]);
+  useEffect(() => { setFeatured(shuffle(featuredStays).slice(0, HOME_CARDS)); }, [featuredStays]);
   const shortDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const pillDates = checkIn && checkOut ? `${shortDate(checkIn)} – ${shortDate(checkOut)}` : 'Add dates';
   const searchForm = (variant: 'inline' | 'sheet') => (
@@ -78,9 +82,9 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   const columns = useSyncExternalStore(watchGridColumns, gridColumns, () => 3);
   const links = getFeaturedLinks();
   const cards = [
-    ...featured.slice(0, 8).map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />),
+    ...featured.slice(0, 6).map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />),
     ...rayPicks.map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />),
-    ...featured.slice(8, 16 - rayPicks.length).map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />),
+    ...featured.slice(6, HOME_CARDS - rayPicks.length).map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />),
   ];
   const every = columns >= 3 ? columns : 2;
   const staysWithLinks: React.ReactNode[] = [];

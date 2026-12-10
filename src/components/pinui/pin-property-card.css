@@ -157,24 +157,31 @@ body .hm-stay-grid {
 @media(min-width:1440px) {
   body .hp-stays, body .hm-stay-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 30px 24px; }
 }
+/* Tablets: three smaller cards across. Phones: two across. Compact cards keep the title, price and area readable and leave the photo to do the talking. */
 @media(max-width:1024px) {
-  body .hp-stays, body .hm-stay-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 16px; }
+  body .hp-stays, body .hm-stay-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 28px 14px; }
+}
+@media(max-width:1024px) {
+  .pin-property-media { border-radius: 14px; aspect-ratio: 4 / 5; }
+  .pin-property-status { top: 9px; left: 9px; padding: 5px 8px; font-size: 9.5px; letter-spacing: .01em; }
+  .pin-property-overlay { padding: 56px 11px 11px; background: linear-gradient(180deg, transparent 0%, rgba(8,19,13,.2) 30%, rgba(8,19,13,.86) 100%); }
+  .pin-property-title-price { flex-direction: column; gap: 3px; }
+  .pin-property-title-price h3 { font-size: 14px; line-height: 1.22; font-weight: 650; -webkit-line-clamp: 2; line-clamp: 2; }
+  .pin-property-address { margin-top: 3px; font-size: 11.5px; line-height: 1.3; }
+  .pin-property-price { margin-top: 4px; font-size: 14px; text-align: left; }
+  .pin-property-price > span { align-items: flex-start; gap: 1px; }
+  .pin-property-price .hm-money::after { content: ' / night'; font-size: 11px; font-weight: 500; opacity: .8; }
+  .pin-property-price .hm-naira-ref { display: none; }
+  .pin-property-divider, .pin-property-facts { display: none; }
 }
 @media(max-width:640px) {
-  body .hp-stays, body .hm-stay-grid {
-    grid-template-columns: minmax(0,1fr);
-    gap: 22px;
-  }
-  .pin-property-media { border-radius: 16px; aspect-ratio: 3 / 4; }
-  .pin-property-status { top: 13px; left: 13px; font-size: 10px; }
-  .pin-property-overlay { padding: 74px 15px 15px; }
-  .pin-property-title-price h3 { font-size: 18px; }
-  .pin-property-price { font-size: 17px; }
-  .pin-property-address { margin-top: 6px; font-size: 12px; }
-  .pin-property-divider { margin: 13px 0 11px; }
-  .pin-property-facts { gap: 5px; font-size: 11px; }
-  .pin-property-facts span { gap: 4px; }
-  .pin-property-facts svg { width: 13px; height: 13px; }
+  body .hp-stays, body .hm-stay-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 26px 12px; }
+  .pin-property-media { border-radius: 12px; }
+  .pin-property-title-price h3 { font-size: 13px; }
+  .pin-property-overlay { padding: 48px 9px 10px; }
+  .pin-property-price { font-size: 13px; }
+  .pin-property-price .hm-money::after { font-size: 10.5px; }
+  .pin-property-address { font-size: 11px; }
 }
 @media(prefers-reduced-motion:reduce) { .pin-property-cover { transition: none; } }
 

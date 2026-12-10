@@ -102,3 +102,13 @@ describe('filterAndSortProviderStays', () => {
     expect(ids(filterAndSortProviderStays(stays, { ...lagos, sort: 'newest' }, { todayIso: TODAY }))).toEqual(['yaba2', 'ikoyi1', 'lekki3', 'noprice', 'minstay5']);
   });
 });
+
+describe('area tiles on provider stays', () => {
+  it('keeps Shomolu stays that the provider files under Gbagada', () => {
+    const shomolu = { ...stays[0], id: 'sh1', state: 'Lagos', city: 'Gbagada', neighborhood: 'Shomolu', title: 'Quiet flat' };
+    const pedro = { ...stays[0], id: 'sh2', state: 'Lagos', city: 'Gbagada', neighborhood: 'Pedro', title: 'Pedro flat' };
+    const yaba = { ...stays[0], id: 'sh3', state: 'Lagos', city: 'Yaba', neighborhood: 'Yaba', title: 'Yaba flat' };
+    const out = filterAndSortProviderStays([shomolu, pedro, yaba], { ...f(), area: 'Shomolu' }, { todayIso: TODAY });
+    expect(ids(out)).toEqual(['sh1', 'sh2']);
+  });
+});

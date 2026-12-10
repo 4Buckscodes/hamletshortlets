@@ -7,16 +7,20 @@ const cardCss = read('src/components/pinui/pin-property-card.css');
 const homeCss = read('src/components/ui/home.css');
 const layout = read('app/layout.tsx');
 
-/** The mobile-card specification: portrait 3:4, 14px each side, one per row; 3 columns, 4 on wide screens. */
+/** The card specification: compact portrait cards, two per row on phones, three on tablets and desktop, four on wide screens. */
 describe('property card layout specification', () => {
-  it('uses a portrait 3:4 image', () => {
+  it('uses a portrait 3:4 image on desktop and a slightly shorter 4:5 image on phones and tablets', () => {
     expect(cardCss).toMatch(/\.pin-property-media\s*\{[^}]*aspect-ratio:\s*3 \/ 4/);
+    const compact = cardCss.slice(cardCss.indexOf('@media(max-width:1024px) {\n  .pin-property-media'));
+    expect(compact).toMatch(/\.pin-property-media\s*\{[^}]*aspect-ratio:\s*4 \/ 5/);
   });
 
-  it('shows one card per row on phones with 14px on each side', () => {
+  it('shows two cards per row on phones and three on tablets, with the extra facts tucked away', () => {
+    expect(cardCss).toMatch(/@media\(max-width:1024px\) \{\n {2}body \.hp-stays, body \.hm-stay-grid \{[^}]*repeat\(3,minmax\(0,1fr\)\)/);
     const phone = cardCss.slice(cardCss.indexOf('@media(max-width:640px)'));
-    expect(phone).toMatch(/body \.hp-stays, body \.hm-stay-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,1fr\)/);
-    expect(homeCss).toMatch(/\.hp-stays \.pin-property-card\s*\{[^}]*width:\s*calc\(100% - 28px\)[^}]*margin-inline:\s*auto/);
+    expect(phone).toMatch(/body \.hp-stays, body \.hm-stay-grid \{[^}]*repeat\(2,minmax\(0,1fr\)\)/);
+    expect(cardCss).toMatch(/\.pin-property-divider, \.pin-property-facts \{ display: none; \}/);
+    expect(homeCss).not.toMatch(/\.hp-stays \.pin-property-card\s*\{[^}]*width:\s*calc\(100% - 28px\)/);
   });
 
   it('uses three columns on desktop and four on wide screens, for the homepage and the results grid', () => {
