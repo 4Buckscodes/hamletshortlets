@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { TtlCache, clientKey, coalesce, createRateLimiter } from './guard.ts';
 import { projectListing } from './projection.ts';
-import { likeEscape, normalizeSearch, safeTerm, type Search } from './search.ts';
+import { areaSearchTerms, likeEscape, normalizeSearch, type Search } from './search.ts';
 
 /**
  * Public lookup of provider (RayProp) stays for the homepage, Explore Stays and the state list.
@@ -71,10 +71,16 @@ async function searchCopy(db: Db, search: Search): Promise<Answer> {
   let query = db.from('provider_listings').select('summary', { count: 'exact' }).eq('provider', 'rayprop');
   if (search.state) query = query.ilike('state', likeEscape(search.state));
   if (search.city) query = query.ilike('city', likeEscape(search.city));
-  const area = safeTerm(search.neighborhood);
-  if (area) {
-    const term = likeEscape(area);
-    query = query.or(`neighborhood.ilike.%${term}%,city.ilike.%${term}%`);
+  const terms = areaSearchTerms(search.neighborhood);
+  if (terms.length > 0) {
+    query = query.or(
+      terms
+        .map(raw => {
+          const term = likeEscape(raw);
+          return `neighborhood.ilike.%${term}%,city.ilike.%${term}%`;
+        })
+        .join(','),
+    );
   }
   if (search.bedrooms !== undefined && search.bedrooms > 0) query = query.gte('bedrooms', search.bedrooms);
 
