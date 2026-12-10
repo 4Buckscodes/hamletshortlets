@@ -120,6 +120,17 @@ describe('Next.js App Router MVP — Redirect Safety, Live Schema Safety & Progr
     expect(artwork).toContain('getValidPublicGuestNightlyNgn(input.stay.guest_nightly_ngn)');
   });
 
+  it('gates partner listing submissions through the database capability check', () => {
+    const route = readRepoFile('app/api/partner/properties/route.ts');
+
+    expect(route).toContain("'can_submit_partner_property'");
+    expect(route).toContain('if (accessError)');
+    expect(route).toContain('if (maySubmit !== true)');
+    expect(route).toContain('{ status: 503 }');
+    expect(route).toContain('{ status: 403 }');
+    expect(route).not.toContain(".from('partner_network_memberships')");
+  });
+
   it('provides all required Next.js App Router public, guest, partner, admin and API routes', () => {
     const requiredFiles = [
       'app/page.tsx',
