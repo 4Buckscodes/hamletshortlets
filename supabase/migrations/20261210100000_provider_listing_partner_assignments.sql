@@ -133,9 +133,18 @@ set search_path = ''
 as $$
 declare
   actor_id uuid := (select auth.uid());
+  actor_is_admin boolean := coalesce(public.has_role('admin'), false);
+  actor_is_partner boolean := exists (
+    select 1 from public.profiles p
+    where p.id = actor_id and p.role = 'partner'
+  ) or exists (
+    select 1 from public.partner_network_memberships m
+    where m.user_id = actor_id and m.status = 'active'
+  );
 begin
-  if actor_id is null or not public.has_role('partner') or not public.is_account_active() then
-    raise exception 'Active partner access required.';
+  if actor_id is null or not public.is_account_active()
+    or (not actor_is_admin and not actor_is_partner) then
+    raise exception 'Active partner or administrator access required.';
   end if;
 
   return query
@@ -144,10 +153,11 @@ begin
     r.special_requests, r.status, s.availability_status, r.created_at
   from public.external_booking_requests r
   join public.external_booking_request_sources s on s.request_id = r.id
-  join public.provider_listing_partner_assignments a
+  left join public.provider_listing_partner_assignments a
     on a.provider = s.provider and a.provider_listing_id = s.provider_listing_id
    and a.partner_id = actor_id and a.active
   left join public.profiles p on p.id = r.guest_id
+  where actor_is_admin or a.partner_id is not null
   order by r.created_at desc;
 end;
 $$;
@@ -201,7 +211,10 @@ begin
 
   if public.has_role('admin') then
     actor_role := 'admin';
-  elsif public.has_role('partner') and exists (
+  elsif (
+    exists (select 1 from public.profiles p where p.id = actor_id and p.role = 'partner')
+    or exists (select 1 from public.partner_network_memberships m where m.user_id = actor_id and m.status = 'active')
+  ) and exists (
     select 1 from public.provider_listing_partner_assignments a
     where a.provider = source_row.provider
       and a.provider_listing_id = source_row.provider_listing_id
