@@ -207,6 +207,35 @@ describe('external (API-backed) booking requests', () => {
     expect(result.rows[0]).toEqual({ status: 'declined', availability_status: 'unavailable' });
   });
 
+
+  it('allows active network members without the privileged partner role to see and manage assigned requests', async () => {
+    const memberId = 'bbbbbbbb-0000-4000-8000-000000000004';
+    await createTestUser(db, { id: memberId, email: 'member@hamlet.test', fullName: 'Network Member', role: 'guest' });
+    await db.query(`
+      insert into public.partner_network_memberships(user_id, primary_role, company, phone)
+      values ($1, 'authorised_manager', 'Member Company', '+2348012345678')
+    `, [memberId]);
+    await db.query(`insert into public.provider_listings(provider, listing_id, summary) values ('rayprop', 'membership-listing-1', '{}'::jsonb)`);
+    await create(guestId, refFor(8), 'membership-listing-1');
+    const request = await db.query(`select id from public.external_booking_requests where reference = $1`, [refFor(8)]);
+    await asUser(db, adminId, tx => tx.query(
+      `select public.admin_assign_provider_listing('rayprop', 'membership-listing-1', $1::uuid)`, [memberId],
+    ));
+    const visible = await asUser(db, memberId, tx => tx.query(`select * from public.partner_list_external_booking_requests()`));
+    expect(visible.rows).toHaveLength(1);
+    await asUser(db, memberId, tx => tx.query(
+      `select public.manage_external_booking_request($1::uuid, 'mark_available', 'Provider confirmed availability')`,
+      [request.rows[0].id],
+    ));
+  });
+
+  it('allows administrators to view all provider requests in the partner workspace RPC', async () => {
+    await create(guestId, refFor(9), 'admin-listing-1');
+    const visible = await asUser(db, adminId, tx => tx.query(`select * from public.partner_list_external_booking_requests()`));
+    expect(visible.rows).toHaveLength(1);
+    expect(visible.rows[0]).toHaveProperty('guest_phone');
+  });
+
   it('does not allow assignment to inactive or unknown partners or unknown provider listings', async () => {
     const partnerId = 'bbbbbbbb-0000-4000-8000-000000000002';
     await createTestUser(db, { id: partnerId, email: 'p@hamlet.test', fullName: 'Partner', role: 'partner' });
