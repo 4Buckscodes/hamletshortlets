@@ -1,0 +1,81 @@
+# HAMLET brand facts and claims rules
+
+The source of truth for the product is `PRODUCT.md` and `docs/PRICING_AND_PAYMENT_CONTRACT.md` at the repo root. If a script needs a fact that isn't here, check those files rather than guessing. Viewers will hold HAMLET to anything a video says.
+
+## What HAMLET is
+
+- **HAMLET** (hamlet.rest) is a trusted shortlet marketplace, starting in Lagos. It's an Abundance Abodes product.
+- **Guests:**
+  - Nigerians abroad and international visitors, who see prices in USD/GBP and care most about trust.
+  - Nigerians travelling to or within Lagos.
+  - Lagos residents on short getaways.
+- **Partners:** property owners, property managers and closing agents. They join instantly and the partner workspace opens straight away. HAMLET verifies identity before payouts.
+- **Horatio** is HAMLET's listing assistant. Partners paste a brief and Horatio drafts the listing form.
+
+## Facts you can state
+
+| Topic | Say | Why it's safe |
+|---|---|---|
+| Verification | "Every home is visited before it goes live" / "verified before it goes live" | Listings are checked for ownership or title, partner identity, authority to list, and by physical inspection |
+| Paying | "Request first, pay only when the host says yes" / "₦0 charged until the host accepts" | Guests pay nothing until the partner accepts. Then there's a 48-hour Paystack payment window, and payment is verified before confirmation |
+| Arrival | "The exact address and arrival guide unlock once your booking is confirmed" | The Wayfinder guide unlocks only after a confirmed, paid booking |
+| Price clarity | "No fee added at checkout" / "the total is shown before you request" | The displayed guest price already includes the guest service fee |
+| Owners' money | "The guest service fee is added on top of your rate, not taken out of it" / "Owners keep their rate whole" | The fee sits on top of the owner's agreed rate. Partner allocations come out of that fee pool, never out of the owner's rate |
+| Cleaning and deposit | "Cleaning is its own line; the caution deposit is refundable and itemised" | Both are in the pricing contract |
+| Foreign currency | "See prices in £ or $ as a guide; you're charged in naira" | USD/GBP quotes are guides, with an FX buffer and 30-minute validity |
+| Managers | "Run every property from one place" | The partner workspace covers requests, availability and earnings |
+| Agents | "Get credited for the stays you close" / "commission" / "referral rewards" | True, and no number attached |
+| Listing status | "Submitted for review" after a partner submits | It isn't live until verified |
+| Horatio | "Drafts one property per brief; never invents facts; shows what's still needed" | That's how it behaves |
+
+A worked money example is allowed if it uses the pricing contract's own example and is labelled **"Example"**. The film "Where the money goes" does this: a ₦200,000 owner rate plus a ₦40,000 guest service fee, with cleaning and deposit on separate lines.
+
+## Never say
+
+- **Any agent or referrer percentage, or HAMLET's own share.** The user asked for these never to appear. Agent earnings are "commission" and "referral rewards", with this fine print wherever earnings come up:
+  > *Commission and referral rewards apply to eligible, completed bookings under HAMLET's partner rules.*
+- **"0% fees" or "free for owners"** as a promise. The honest version is that the fee is added on top.
+- **Invented numbers or proof:** "thousands of guests", "500+ listings", star ratings, reviews, testimonials, earnings claims, "fully booked". HAMLET doesn't have a large live inventory yet, so a listing count is especially risky.
+- **"Live" for a listing a partner has just submitted.**
+- **Anything implying Horatio writes descriptions from nothing,** handles several properties in one brief, or fills in facts it wasn't given.
+- **Guarantees** such as "guaranteed bookings", "100% scam-proof" or "risk-free". Say what HAMLET does, not what it promises the outcome will be.
+
+## Labelling
+
+- Stories with characters (a scam victim, an owner abroad) are **"A dramatisation"**.
+- Example prices and numbers are **"Example"**.
+- 3D cities, maps and UI mock-ups are illustrative. Say so in the doc and caption when it could be mistaken for a real place or a real listing.
+- Don't show a sample interior photo as a specific partner's property.
+
+## Calls to action
+
+| Audience | Button / line | URL |
+|---|---|---|
+| Guests | "Find your stay" / "Book Lagos without the gamble" | `hamlet.rest` |
+| Owners | "List your property" | `hamlet.rest/partners/apply` |
+| Managers | "Bring your portfolio" / "Partner with us" | `hamlet.rest/partners/apply` |
+| Agents | "Partner with us" / "Start earning commission" | `hamlet.rest/partners/apply` |
+| Horatio | "List with Horatio" | `hamlet.rest/partners/apply` |
+| Everyone (brand) | "HAMLET. Your stay, sorted." | `hamlet.rest` |
+
+Instagram is @hamletrest.
+
+## Look and sound
+
+**Palette.** Navy ink and deep night backgrounds, warm paper, gold accents.
+- `src/brand.tsx` `C`: ink #0e1f3b, deep #091528, paper #f4f3ef, sand #eae8e1, gold #b8923a, gold2 #d4b268, ok #256b43.
+- Films: `GOLD` #e2be6e on `NIGHT` #04070d (`src/film/kit.tsx`).
+- 3D: `P` in `src/pro/studio.tsx`, gold #d4a849.
+
+**Type.** Newsreader (serif) for headlines and titles; in `Reveal`, wrap a word in `*stars*` to set it in gold. Hanken Grotesk (sans) for UI, captions and fine print. Both are loaded in `src/brand.tsx`.
+
+**The mark.** A serif "H" (2D `Mark` in brand.tsx; 3D `Mark` in pro/kit.tsx, `stem="gold"`). The wordmark is "HAMLET." with the full stop.
+
+**Voice and tone.** English with a Nigerian vibe: warm, assured, specific to Lagos. Use real places (Lekki, VI, Ikoyi, Yaba, the mainland) and moments (Detty December, flying home, the gate code at night). Short sentences. Calm confidence, not hype. Avoid pidgin unless the user asks.
+
+**Brand lines in use:**
+- "Your stay, sorted."
+- "Lagos, verified."
+- "Book Lagos without the gamble."
+- "List with Horatio."
+- "Same as the photos."
