@@ -265,4 +265,29 @@ $$;
 revoke all on function public.manage_external_booking_request(uuid, text, text) from public, anon;
 grant execute on function public.manage_external_booking_request(uuid, text, text) to authenticated;
 
+
+-- Admin view of current assignments, kept separate from the partner-facing request RPC.
+create or replace function public.admin_list_provider_listing_assignments()
+returns table(provider text, provider_listing_id text, partner_id uuid, partner_name text, company text)
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if (select auth.uid()) is null or not public.has_role('admin') or not public.is_account_active() then
+    raise exception 'Administrator access required.';
+  end if;
+  return query
+  select a.provider, a.provider_listing_id, a.partner_id, p.full_name,
+    coalesce(nullif(m.company, ''), nullif(p.company, ''), p.full_name)
+  from public.provider_listing_partner_assignments a
+  join public.profiles p on p.id = a.partner_id
+  left join public.partner_network_memberships m on m.user_id = p.id and m.status = 'active'
+  where a.active
+  order by a.provider, a.provider_listing_id;
+end;
+$;
+revoke all on function public.admin_list_provider_listing_assignments() from public, anon;
+grant execute on function public.admin_list_provider_listing_assignments() to authenticated;
+
 notify pgrst, 'reload schema';
