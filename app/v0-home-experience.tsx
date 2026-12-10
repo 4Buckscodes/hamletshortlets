@@ -87,23 +87,23 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
     ...featured.slice(6, HOME_CARDS - rayPicks.length).map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />),
   ];
   const every = columns >= 3 ? columns : 2;
+  // Only whole rows of stays show, so the fan below always sits on a row of its own.
+  const rowsOfCards = Math.floor(cards.length / columns) * columns;
+  const shownCards = rowsOfCards > 0 ? cards.slice(0, rowsOfCards) : cards;
   const staysWithLinks: React.ReactNode[] = [];
-  let rowCards = 0;
-  cards.forEach((card, index) => {
+  shownCards.forEach((card, index) => {
     staysWithLinks.push(card);
-    rowCards += 1;
     const link = links[(index + 1) / every - 1];
-    if ((index + 1) % every === 0 && index + 1 < cards.length && link) {
+    if ((index + 1) % every === 0 && index + 1 < shownCards.length && link) {
       staysWithLinks.push(<p className="hp-stays-link" data-hamlet-reveal key={`link-${link.label}`}><Link href={link.href}>{link.label} <span aria-hidden="true">→</span></Link></p>);
-      rowCards = 0;
     }
   });
-  // Any empty slots left at the end of the last row hold a fanned hand of photos that opens all stays.
-  // On phones (one column) there are no empty slots, so the fan simply closes the list as one full-width tile.
-  const emptySlots = columns === 1 ? 1 : rowCards % columns !== 0 ? columns - (rowCards % columns) : 0;
-  if (emptySlots > 0) {
-    const photos = pickFanPhotos({ own: featuredStays.map(({ stay }) => stay), partner: rayPropStays, partnerShownKeys: rayPicks.map(stay => stay.id || stay.unique_listing_id || '') });
-    staysWithLinks.push(<HomeFanMore key="fan-more" photos={photos} span={emptySlots} />);
+  // A fanned hand of photos closes the list as one full row and opens all stays.
+  const photos = pickFanPhotos({ own: featuredStays.map(({ stay }) => stay), partner: rayPropStays, partnerShownKeys: rayPicks.map(stay => stay.id || stay.unique_listing_id || '') });
+  if (shownCards.length > 0) {
+    staysWithLinks.push(photos.length > 0
+      ? <HomeFanMore key="fan-more" photos={photos} span={columns} />
+      : <p className="hp-stays-link" key="more-link"><Link href="/stays">See more shortlets <span aria-hidden="true">→</span></Link></p>);
   }
   return (
     <div className="hp">
@@ -137,12 +137,8 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
               {staysWithLinks}
             </div>
           ) : (
-            <div className="hp-empty" data-hamlet-reveal><p className="hp-empty-title">New shortlets are on their way.</p><p className="hm-body">Pick an area above to see what is currently available.</p></div>
+            <div className="hp-empty" data-hamlet-reveal><p className="hp-empty-title">New shortlets are on their way.</p><p className="hm-body">Pick an area above to see what is currently available.</p><Button href="/stays">Browse all shortlets</Button></div>
           )}
-          <div className="hp-more-stays" data-hamlet-reveal>
-            <p>Still looking? There are more places to discover.</p>
-            <Button href="/stays">Explore all shortlets <span aria-hidden="true">→</span></Button>
-          </div>
         </div>
       </section>
 

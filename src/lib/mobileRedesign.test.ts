@@ -27,7 +27,9 @@ describe('mobile-first editorial Lagos hospitality redesign', () => {
     expect(readRepoFile('src/lib/discovery.ts')).toContain("name: 'Victoria Island'");
     expect(homeSource).toContain("href: '/stays?side=island'");
     expect(homeSource).toContain("href: '/stays?area=Lagos+Mainland'");
-    expect(homeSource).toContain('Explore all shortlets');
+    // The list ends with the fan of photos on its own row, which opens all stays (it replaced the Explore all button).
+    expect(homeSource).toContain('<HomeFanMore');
+    expect(homeSource).not.toContain('Explore all shortlets');
   });
 
   it('shows live stays and a helpful empty state rather than a blank section', () => {
