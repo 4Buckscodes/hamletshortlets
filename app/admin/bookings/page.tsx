@@ -268,7 +268,7 @@ export default function AdminBookingsPage() {
                     onClick={() => {
                       setSelected(b);
                       setMode('transition');
-                      setNextStatus('checking');
+                      setNextStatus(b.booking_source === 'external' ? 'check_availability' : 'checking');
                       setRefundAmount(Number(b.guest_total || 0));
                       setRefundRef('');
                       setNote('');
