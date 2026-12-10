@@ -160,6 +160,66 @@ describe('external (API-backed) booking requests', () => {
     ))).rejects.toThrow(/Administrator access required/);
   });
 
+  it('lets admins assign provider listings and limits partner request visibility to assigned listings', async () => {
+    const partnerId = 'bbbbbbbb-0000-4000-8000-000000000002';
+    const otherPartnerId = 'bbbbbbbb-0000-4000-8000-000000000003';
+    await createTestUser(db, { id: partnerId, email: 'p@hamlet.test', fullName: 'Assigned Partner', role: 'partner' });
+    await createTestUser(db, { id: otherPartnerId, email: 'p2@hamlet.test', fullName: 'Other Partner', role: 'partner' });
+    await db.query(`insert into public.provider_listings(provider, listing_id, summary) values
+      ('rayprop', 'listing-1', '{}'::jsonb), ('rayprop', 'listing-2', '{}'::jsonb)`);
+    await create(guestId, refFor(5), 'listing-1');
+    await create(otherGuestId, refFor(6), 'listing-2');
+    await asUser(db, adminId, tx => tx.query(
+      `select public.admin_assign_provider_listing('rayprop', 'listing-1', $1::uuid)`, [partnerId],
+    ));
+    const own = await asUser(db, partnerId, tx => tx.query(`select * from public.partner_list_external_booking_requests()`));
+    expect(own.rows).toHaveLength(1);
+    expect(own.rows[0]).toMatchObject({ reference: refFor(5), property_title: 'Lekki Terrace Apartment' });
+    expect(own.rows[0]).not.toHaveProperty('provider_listing_id');
+    const other = await asUser(db, otherPartnerId, tx => tx.query(`select * from public.partner_list_external_booking_requests()`));
+    expect(other.rows).toHaveLength(0);
+  });
+
+  it('allows an assigned partner to manage a provider request but denies cross-partner actions', async () => {
+    const partnerId = 'bbbbbbbb-0000-4000-8000-000000000002';
+    const otherPartnerId = 'bbbbbbbb-0000-4000-8000-000000000003';
+    await createTestUser(db, { id: partnerId, email: 'p@hamlet.test', fullName: 'Assigned Partner', role: 'partner' });
+    await createTestUser(db, { id: otherPartnerId, email: 'p2@hamlet.test', fullName: 'Other Partner', role: 'partner' });
+    await db.query(`insert into public.provider_listings(provider, listing_id, summary) values
+      ('rayprop', 'listing-1', '{}'::jsonb)`);
+    await create(guestId, refFor(7), 'listing-1');
+    const request = await db.query(`select id from public.external_booking_requests where reference = $1`, [refFor(7)]);
+    await asUser(db, adminId, tx => tx.query(
+      `select public.admin_assign_provider_listing('rayprop', 'listing-1', $1::uuid)`, [partnerId],
+    ));
+    await expect(asUser(db, otherPartnerId, tx => tx.query(
+      `select public.manage_external_booking_request($1::uuid, 'mark_unavailable', 'Not available')`,
+      [request.rows[0].id],
+    ))).rejects.toThrow(/not assigned/i);
+    await asUser(db, partnerId, tx => tx.query(
+      `select public.manage_external_booking_request($1::uuid, 'mark_unavailable', 'Provider confirmed sold out')`,
+      [request.rows[0].id],
+    ));
+    const result = await db.query(`
+      select r.status, s.availability_status from public.external_booking_requests r
+      join public.external_booking_request_sources s on s.request_id = r.id where r.id = $1
+    `, [request.rows[0].id]);
+    expect(result.rows[0]).toEqual({ status: 'declined', availability_status: 'unavailable' });
+  });
+
+  it('does not allow assignment to inactive or unknown partners or unknown provider listings', async () => {
+    const partnerId = 'bbbbbbbb-0000-4000-8000-000000000002';
+    await createTestUser(db, { id: partnerId, email: 'p@hamlet.test', fullName: 'Partner', role: 'partner' });
+    await db.query(`insert into public.provider_listings(provider, listing_id, summary) values ('rayprop', 'listing-1', '{}'::jsonb)`);
+    await db.query(`update public.profiles set account_status = 'suspended' where id = $1`, [partnerId]);
+    await expect(asUser(db, adminId, tx => tx.query(
+      `select public.admin_assign_provider_listing('rayprop', 'listing-1', $1::uuid)`, [partnerId],
+    ))).rejects.toThrow(/active HAMLET partner/i);
+    await expect(asUser(db, adminId, tx => tx.query(
+      `select public.admin_assign_provider_listing('rayprop', 'missing-listing', $1::uuid)`, [partnerId],
+    ))).rejects.toThrow(/no longer in HAMLET inventory/i);
+  });
+
   it('rejects past dates and malformed references', async () => {
     await expect(create(guestId, refFor(1), 'listing-1', -3)).rejects.toThrow(/invalid/);
     await expect(create(guestId, 'HML-short')).rejects.toThrow(/invalid/);
