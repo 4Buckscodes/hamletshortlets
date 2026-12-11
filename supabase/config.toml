@@ -42,6 +42,9 @@ verify_jwt = false
 [functions.paystack-webhook]
 verify_jwt = false
 
+[functions.tour-video-upload]
+verify_jwt = false
+
 [functions.booking-notifications]
 verify_jwt = false
 
