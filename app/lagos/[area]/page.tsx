@@ -86,14 +86,14 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
   const { area } = await params;
   const guide = getLagosAreaGuide(area);
   if (!guide) return { title: 'Area not found', robots: { index: false, follow: false } };
-  const stays = await loadAreaStays(area);
   const meta = buildPublicPageMetadata({
     title: `Shortlets in ${guide.name}, Lagos`,
     description: searchDescription(`Shortlets in ${guide.name}, Lagos (${guide.subareas.replaceAll(' · ', ', ')}). ${guide.summary} Request a shortlet and pay only once the partner accepts.`),
     pathname: `/lagos/${guide.slug}`,
   });
-  const partnerStays = await loadPartnerStays(area);
-  return stays.length > 0 || partnerStays.length > 0 ? meta : { ...meta, robots: { index: false, follow: true } };
+  // Area guides carry their own editorial copy and are listed in the sitemap, so they stay indexable
+  // even while an area has no live listings.
+  return meta;
 }
 
 function AreaSchema(guide: LagosAreaGuide, stays: PublicStayRecord[]) {
