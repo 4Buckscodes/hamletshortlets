@@ -82,7 +82,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   const columns = useSyncExternalStore(watchGridColumns, gridColumns, () => 3);
   const links = getFeaturedLinks();
   const cards = [
-    ...featured.slice(0, 6).map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />),
+    ...featured.slice(0, 6).map(({ stay }, index) => <PinPropertyCard key={stay.id} stay={stay} priority={index === 0} />),
     ...rayPicks.map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />),
     ...featured.slice(6, HOME_CARDS - rayPicks.length).map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />),
   ];
