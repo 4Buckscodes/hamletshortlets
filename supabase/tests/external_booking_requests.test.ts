@@ -97,6 +97,69 @@ describe('external (API-backed) booking requests', () => {
     await expect(asUser(db, guestId, tx => tx.query(`select * from public.admin_list_external_booking_requests()`))).rejects.toThrow(/Administrator access required/);
   });
 
+  it('marks a provider listing unavailable and declines the request atomically', async () => {
+    await create(guestId, refFor(1));
+    const request = await db.query(`select id from public.external_booking_requests where reference = $1`, [refFor(1)]);
+    await asUser(db, adminId, tx => tx.query(
+      `select public.manage_external_booking_request($1::uuid, 'mark_unavailable', 'Provider confirmed sold out')`,
+      [request.rows[0].id],
+    ));
+    const result = await db.query(`
+      select r.status, s.availability_status, s.operator_note
+      from public.external_booking_requests r
+      join public.external_booking_request_sources s on s.request_id = r.id
+      where r.id = $1
+    `, [request.rows[0].id]);
+    expect(result.rows[0]).toMatchObject({
+      status: 'declined',
+      availability_status: 'unavailable',
+      operator_note: 'Provider confirmed sold out',
+    });
+  });
+
+  it('declines a request without changing listing availability', async () => {
+    await create(guestId, refFor(2));
+    const request = await db.query(`select id from public.external_booking_requests where reference = $1`, [refFor(2)]);
+    await asUser(db, adminId, tx => tx.query(
+      `select public.manage_external_booking_request($1::uuid, 'decline_request', 'Unable to fulfil this request')`,
+      [request.rows[0].id],
+    ));
+    const result = await db.query(`
+      select r.status, s.availability_status
+      from public.external_booking_requests r
+      join public.external_booking_request_sources s on s.request_id = r.id
+      where r.id = $1
+    `, [request.rows[0].id]);
+    expect(result.rows[0]).toEqual({ status: 'declined', availability_status: 'available' });
+  });
+
+  it('marks a listing available without closing the booking request', async () => {
+    await create(guestId, refFor(3));
+    const request = await db.query(`select id from public.external_booking_requests where reference = $1`, [refFor(3)]);
+    await asUser(db, adminId, tx => tx.query(
+      `select public.manage_external_booking_request($1::uuid, 'mark_available', 'Provider confirmed availability')`,
+      [request.rows[0].id],
+    ));
+    const result = await db.query(`
+      select r.status, s.availability_status
+      from public.external_booking_requests r
+      join public.external_booking_request_sources s on s.request_id = r.id
+      where r.id = $1
+    `, [request.rows[0].id]);
+    expect(result.rows[0]).toEqual({ status: 'requested', availability_status: 'available' });
+  });
+
+  it('does not let a partner manage provider requests without an ownership mapping', async () => {
+    const partnerId = 'bbbbbbbb-0000-4000-8000-000000000002';
+    await createTestUser(db, { id: partnerId, email: 'p@hamlet.test', fullName: 'Partner', role: 'partner' });
+    await create(guestId, refFor(4));
+    const request = await db.query(`select id from public.external_booking_requests where reference = $1`, [refFor(4)]);
+    await expect(asUser(db, partnerId, tx => tx.query(
+      `select public.manage_external_booking_request($1::uuid, 'mark_unavailable', 'Not available')`,
+      [request.rows[0].id],
+    ))).rejects.toThrow(/Administrator access required/);
+  });
+
   it('rejects past dates and malformed references', async () => {
     await expect(create(guestId, refFor(1), 'listing-1', -3)).rejects.toThrow(/invalid/);
     await expect(create(guestId, 'HML-short')).rejects.toThrow(/invalid/);
