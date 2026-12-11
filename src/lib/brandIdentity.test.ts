@@ -31,7 +31,7 @@ describe('HAMLET Brand Identity (Palette, Typography & Monogram Logo)', () => {
     expect(mainSrc).not.toMatch(/fraunces|public-sans/i);
   });
 
-  it('uses the HAMLET serif H monogram with a lime crossbar on forest in Logo.tsx and favicon.svg', () => {
+  it('uses the HAMLET house mark (an H cut into a house, gold bar) in navy and gold in Logo.tsx and favicon.svg', () => {
     const logoSrc = readFileSync(join(ROOT, 'src/components/Logo.tsx'), 'utf8');
     const faviconSvg = readFileSync(join(ROOT, 'public/favicon.svg'), 'utf8');
     const manifest = JSON.parse(readFileSync(join(ROOT, 'public/site.webmanifest'), 'utf8')) as {
@@ -45,7 +45,7 @@ describe('HAMLET Brand Identity (Palette, Typography & Monogram Logo)', () => {
     expect(logoSrc).not.toContain('Gradient');
 
     expect(faviconSvg).toContain('#0E1F3B');
-    expect(faviconSvg).toContain('#D4B268');
+    expect(faviconSvg).toContain('#B8923A');
     expect(faviconSvg).not.toContain('Gradient');
     for (const retired of [/#D9F24B/i, /#172119/i, /#C9A44A/i]) {
       expect(logoSrc).not.toMatch(retired);

@@ -1,3 +1,8 @@
+/**
+ * HAMLET mark: a house silhouette with the H cut into it ("Home H").
+ * Hamlet means a small cluster of homes; the gold bar is the threshold between the two stems.
+ * Below ~26px a heavier cut of the H is used so the bar and stems survive at favicon sizes.
+ */
 export function HamletMark({
   size = 34,
   light = false,
@@ -7,17 +12,28 @@ export function HamletMark({
   light?: boolean;
   contained?: boolean;
 }) {
-  // The navy stems follow the theme so the mark stays visible on the dark header and footer.
-  const stemFill = contained || light ? '#F4F3EF' : 'var(--hm-logo-stem, #0E1F3B)';
-  const barFill = contained || light ? '#D4B268' : '#B8923A';
+  // The house and H follow theme tokens so the mark stays visible on both the light and dark header and footer.
+  const houseFill = contained || light ? '#F4F3EF' : 'var(--hm-logo-stem, #0E1F3B)';
+  const cutFill = contained || light ? '#0E1F3B' : 'var(--hm-logo-cut, #F4F3EF)';
+  const barFill = contained || light ? '#B8923A' : 'var(--hm-logo-bar, #D4B268)';
+  const small = size < 26;
+  const stemW = small ? 8 : 7;
+  const leftX = small ? 17 : 19;
+  const rightX = small ? 39 : 38;
 
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true" className="shrink-0">
       {contained && <rect x="2" y="2" width="60" height="60" rx="14" fill="#0E1F3B" />}
-      <g transform={contained ? 'translate(5.12 5.12) scale(0.84)' : undefined}>
-        <path d="M6.5 7H26.5V9.2C22.4 9.3 21 11.5 21 16.6V47.4C21 52.5 22.4 54.7 26.5 54.8V57H6.5V54.8C10.6 54.7 12 52.5 12 47.4V16.6C12 11.5 10.6 9.3 6.5 9.2V7Z" style={{ fill: stemFill }} />
-        <path d="M37.5 7H57.5V9.2C53.4 9.3 52 11.5 52 16.6V47.4C52 52.5 53.4 54.7 57.5 54.8V57H37.5V54.8C41.6 54.7 43 52.5 43 47.4V16.6C43 11.5 41.6 9.3 37.5 9.2V7Z" style={{ fill: stemFill }} />
-        <path d="M12 21.4C13.2 26.2 16.5 28.8 21 28.8H43C47.5 28.8 50.8 26.2 52 21.4V42.2C50.8 37.4 47.5 34.8 43 34.8H21C16.5 34.8 13.2 37.4 12 42.2V21.4Z" fill={barFill} />
+      <g transform={contained ? 'translate(9.6 9.6) scale(0.7)' : undefined}>
+        <path
+          d="M32 4.5 59 24.5V55a4.5 4.5 0 0 1-4.5 4.5H9.5A4.5 4.5 0 0 1 5 55V24.5Z"
+          style={{ fill: houseFill, stroke: houseFill }}
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <rect x={leftX} y="25" width={stemW} height="27" style={{ fill: cutFill }} />
+        <rect x={rightX} y="25" width={stemW} height="27" style={{ fill: cutFill }} />
+        <rect x={leftX + stemW - 0.5} y="35" width={rightX - leftX - stemW + 1} height="7" style={{ fill: barFill }} />
       </g>
     </svg>
   );
@@ -27,7 +43,7 @@ export function HamletWordmark({ light = false }: { light?: boolean }) {
   return (
     <span className="inline-flex shrink-0 items-center gap-2">
       <HamletMark size={30} light={light} />
-      <span className={`font-display text-[20px] sm:text-[22px] ${light ? 'text-white' : 'text-ink-900'}`}>HAMLET</span>
+      <span className={`font-sans font-extrabold tracking-[0.08em] text-[19px] sm:text-[21px] ${light ? 'text-white' : 'text-ink-900'}`}>HAMLET</span>
     </span>
   );
 }
