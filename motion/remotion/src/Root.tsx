@@ -19,6 +19,7 @@ import { ChecklistFilm } from "./film/ChecklistFilm";
 import { QAFilm } from "./film/QAFilm";
 import { HeroFilm } from "./film/HeroFilm";
 import { Lab } from "./pro/Lab";
+import { AdeToy } from "./pro/Ade3D";
 import { OwnerExplainer } from "./explain/OwnerExplainer";
 import { ManagerExplainer } from "./explain/ManagerExplainer";
 import { GuestExplainer } from "./explain/GuestExplainer";
@@ -74,6 +75,9 @@ export const RemotionRoot: React.FC = () => (
     </Folder>
     <Still id="Carousel" component={CarouselSlide} width={1080} height={1350} defaultProps={{ c: 0, s: 0 }} />
     <Composition id="Lab" component={Lab} {...V} durationInFrames={60} />
+    <Still id="AdeToy" component={AdeToy} width={1200} height={1500} defaultProps={{ outfit: "senator" as const, pose: "point" as const, expr: "grin" as const, turn: 0.3 }} />
+    <Still id="AdeHook" component={AdeToy} width={1600} height={1200} defaultProps={{ outfit: "senator" as const, pose: "point" as const, expr: "grin" as const, turn: 0.35, scene: "printout" as const }} />
+    <Still id="GoldKey" component={AdeToy} width={900} height={900} defaultProps={{ outfit: "senator" as const, pose: "point" as const, expr: "grin" as const, turn: 0.5, scene: "key" as const }} />
     <Folder name="Earlier">
       <Composition id="OwnersDay" component={OwnersDay} {...V} durationInFrames={24 * FPS} defaultProps={{ voiceover: true }} />
       <Composition id="OwnersDayMusicOnly" component={OwnersDay} {...V} durationInFrames={24 * FPS} defaultProps={{ voiceover: false }} />
