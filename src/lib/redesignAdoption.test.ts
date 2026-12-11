@@ -69,7 +69,7 @@ describe('HAMLET UI Adoption & Brand-Preserving Redesign', () => {
     expect(appSrc).toContain('HoratioDrawer');
 
     // Plain-language primary nav labels preserved
-    expect(navbarSrc).toContain("'Explore stays'");
+    expect(navbarSrc).toContain("'Explore shortlets'");
     expect(navbarSrc).toContain("'Lagos'");
     expect(navbarSrc).toContain("'How it works'");
     expect(navbarSrc).toContain("'Safety'");

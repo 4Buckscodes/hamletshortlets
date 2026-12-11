@@ -32,9 +32,13 @@ export const metadata: Metadata = {
   applicationName: HAMLET_BRAND,
   manifest: '/site.webmanifest',
   icons: {
-    icon: '/favicon.svg',
-    shortcut: '/favicon.svg',
-    apple: '/favicon.svg',
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
   },
   alternates: {
     types: {
@@ -60,7 +64,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'HAMLET.REST — Your stay, sorted.',
-    description: 'Shortlets, with accountability. Verified stays across Lagos.',
+    description: 'Shortlets, with accountability. Verified shortlets across Lagos.',
     images: ['/api/og/default'],
   },
   robots: { index: true, follow: true },

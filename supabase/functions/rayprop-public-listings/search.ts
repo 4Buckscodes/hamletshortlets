@@ -43,3 +43,16 @@ export function normalizeSearch(input: Record<string, unknown>): Search {
     limit,
   };
 }
+
+/** Places that share a tile with a nearby name (the Shomolu tile also covers Pedro, Palmgrove and Gbagada). */
+const AREA_TERMS: Record<string, readonly string[]> = {
+  shomolu: ['shomolu', 'somolu', 'onipanu', 'palmgrove', 'palm grove', 'pedro', 'bariga', 'gbagada', 'medina'],
+  somolu: ['shomolu', 'somolu', 'onipanu', 'palmgrove', 'palm grove', 'pedro', 'bariga', 'gbagada', 'medina'],
+};
+
+/** The words to look for when a guest picks an area: the area itself plus any close neighbours. */
+export function areaSearchTerms(area: string): string[] {
+  const term = safeTerm(area);
+  if (!term) return [];
+  return [...(AREA_TERMS[term.toLowerCase()] ?? [term])];
+}

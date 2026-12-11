@@ -6,11 +6,37 @@ import {
   type MarketingCardTheme,
   type MarketingCardType,
   type PartnerDealTerms,
+  resolvePartnerDisplayName,
   type PartnerIdentityDisplay,
 } from '@/lib/share-engine';
 import { renderMarketingCardBuffer, type PropertyOgInput } from '@/lib/share-artwork';
 
 export const runtime = 'nodejs';
+
+// Recently rendered flyers, so downloading or sharing the same flyer twice (or after the preview
+// was already built elsewhere) does not render it again. Small and per-process on purpose.
+const RENDER_CACHE_MAX = 12;
+const RENDER_CACHE_TTL_MS = 5 * 60 * 1000;
+const renderCache = new Map<string, { png: Buffer; at: number }>();
+
+function readRenderCache(key: string): Buffer | null {
+  const hit = renderCache.get(key);
+  if (!hit) return null;
+  if (Date.now() - hit.at > RENDER_CACHE_TTL_MS) {
+    renderCache.delete(key);
+    return null;
+  }
+  return hit.png;
+}
+
+function writeRenderCache(key: string, png: Buffer): void {
+  renderCache.set(key, { png, at: Date.now() });
+  while (renderCache.size > RENDER_CACHE_MAX) {
+    const oldest = renderCache.keys().next().value;
+    if (oldest === undefined) break;
+    renderCache.delete(oldest);
+  }
+}
 
 function parseFormat(raw?: string | null): MarketingCardFormat {
   if (raw === 'portrait' || raw === 'story') return raw;
@@ -27,8 +53,8 @@ function parseCardType(raw?: string | null): MarketingCardType {
 }
 
 function parseIdentity(raw?: string | null): PartnerIdentityDisplay {
-  if (raw === 'company' || raw === 'network') return raw;
-  return 'name';
+  if (raw === 'name' || raw === 'company' || raw === 'network' || raw === 'none') return raw;
+  return 'company';
 }
 
 export async function GET(request: Request) {
@@ -70,6 +96,8 @@ export async function GET(request: Request) {
     const showCapacity = searchParams.get('showCapacity') !== '0';
     const includeQr = searchParams.get('includeQr') !== '0';
     const download = searchParams.get('download') === '1';
+    // warm=1: build the flyer ahead of time so the next download is quick; nothing is sent back or recorded.
+    const warm = searchParams.get('warm') === '1' && !download;
 
     const [profileRes, membershipRes, stayRes, linkRes] = await Promise.all([
       db
@@ -140,30 +168,47 @@ export async function GET(request: Request) {
 
     const targetUrl = buildPartnerPropertyTrackingUrl(propertyId, linkPayload.share_token);
 
-    let partnerDisplayName: string | null = null;
-    if (cardType === 'partner') {
-      if (identityMode === 'company' && profileRes.data.company?.trim()) {
-        partnerDisplayName = profileRes.data.company.trim();
-      } else if (identityMode === 'name' && profileRes.data.full_name?.trim()) {
-        partnerDisplayName = profileRes.data.full_name.trim();
-      } else {
-        partnerDisplayName = 'HAMLET Partner Network';
-      }
-    }
+    // The sharer's business or display name appears on guest flyers too ("by Amaka Homes"):
+    // it gives the guest a person to trust and the partner credit for the share.
+    const partnerDisplayName = resolvePartnerDisplayName({
+      cardType,
+      identity: identityMode,
+      company: profileRes.data.company,
+      fullName: profileRes.data.full_name,
+    });
 
-    const png = await renderMarketingCardBuffer({
-      stay: stayRes.data as PropertyOgInput & { amenities?: string[] | null },
+    const cacheKey = JSON.stringify([
+      authData.user.id,
+      propertyId,
+      stayRes.data,
+      linkPayload.share_token,
       cardType,
       format,
       theme,
-      targetUrl,
       imageIndex,
       showAmenities,
       showCapacity,
       includeQr,
       partnerDisplayName,
-      dealTerms: cardType === 'partner' ? linkPayload.deal_terms : null,
-    });
+      cardType === 'partner' ? linkPayload.deal_terms : null,
+    ]);
+    const png =
+      readRenderCache(cacheKey) ??
+      (await renderMarketingCardBuffer({
+        stay: stayRes.data as PropertyOgInput & { amenities?: string[] | null },
+        cardType,
+        format,
+        theme,
+        targetUrl,
+        imageIndex,
+        showAmenities,
+        showCapacity,
+        includeQr,
+        partnerDisplayName,
+        dealTerms: cardType === 'partner' ? linkPayload.deal_terms : null,
+      }));
+    writeRenderCache(cacheKey, png);
+    if (warm) return new NextResponse(null, { status: 204, headers: { 'Cache-Control': 'private, no-store' } });
 
     const slug = propertyId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'stay';
     const filename = `hamlet-${cardType}-${format}-${theme}-${slug}.png`;

@@ -247,20 +247,24 @@ export async function POST(request: Request) {
     );
   }
 
-  const [{ data: profile }, { data: membership, error: membershipError }] =
-    await Promise.all([
-      db.from('profiles').select('role,partner_role,account_status').eq('id', auth.user.id).maybeSingle(),
-      db.from('partner_network_memberships').select('primary_role,status').eq('user_id', auth.user.id).maybeSingle(),
-    ]);
+  // Use the database capability check as the source of truth. It includes account
+  // suspension and active partner/admin access, so this route cannot disagree with
+  // the submit RPC or turn a suspended-account denial into a misleading 400 response.
+  const { data: maySubmit, error: accessError } = await db.rpc(
+    'can_submit_partner_property',
+  );
+  if (accessError) {
+    return NextResponse.json(
+      { error: 'We could not verify your partner listing access. Please try again later.' },
+      { status: 503 },
+    );
+  }
 
-  const activePartnerMember = !membershipError && membership?.status === 'active';
-  const maySubmit = profile?.role === 'admin' || activePartnerMember;
-
-  if (!maySubmit) {
+  if (maySubmit !== true) {
     return NextResponse.json(
       {
         error:
-          'Join the HAMLET partner network before uploading a property. Each submitted listing is reviewed separately before it is published.',
+          'Your account is not currently eligible to submit a listing. Join the HAMLET partner network or contact support.',
       },
       { status: 403 },
     );

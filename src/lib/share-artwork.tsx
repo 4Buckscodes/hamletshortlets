@@ -20,6 +20,7 @@ import {
   type PartnerDealTerms,
 } from './share-engine';
 import { generateQrCodeDataUrl } from './share-qr';
+import { buildMarketingCardElement, renderOgHamletLogo, type PropertyOgInput } from './share-card-layout';
 
 type SatoriFont = {
   name: string;
@@ -313,6 +314,32 @@ async function loadLocalPublicImageDataUrl(relPath: string): Promise<string> {
   return EMBEDDED_FALLBACK_DATA_URL;
 }
 
+const REMOTE_PHOTO_CACHE_MAX = 24;
+const REMOTE_PHOTO_CACHE_TTL_MS = 10 * 60 * 1000;
+const remotePhotoCache = new Map<string, { dataUrl: string; at: number }>();
+
+function readRemotePhotoCache(url: string): string | null {
+  const hit = remotePhotoCache.get(url);
+  if (!hit) return null;
+  if (Date.now() - hit.at > REMOTE_PHOTO_CACHE_TTL_MS) {
+    remotePhotoCache.delete(url);
+    return null;
+  }
+  // Refresh recency so frequently used photos stay.
+  remotePhotoCache.delete(url);
+  remotePhotoCache.set(url, hit);
+  return hit.dataUrl;
+}
+
+function writeRemotePhotoCache(url: string, dataUrl: string): void {
+  remotePhotoCache.set(url, { dataUrl, at: Date.now() });
+  while (remotePhotoCache.size > REMOTE_PHOTO_CACHE_MAX) {
+    const oldest = remotePhotoCache.keys().next().value;
+    if (oldest === undefined) break;
+    remotePhotoCache.delete(oldest);
+  }
+}
+
 export async function resolveArtworkPhotoDataUrl(
   rawUrl?: string | null,
   fallbackPublicPath = 'images/prop/living-1.jpg',
@@ -335,6 +362,10 @@ export async function resolveArtworkPhotoDataUrl(
   }
 
   if (/^https?:\/\//i.test(trimmed)) {
+    // A partner changes theme, format and options many times on one stay; fetching and resizing the
+    // same photo on every render was the slowest step, so keep recent ones.
+    const cached = readRemotePhotoCache(trimmed);
+    if (cached) return { dataUrl: cached, isFallback: false };
     try {
       const response = await fetch(trimmed, {
         signal: AbortSignal.timeout(6000),
@@ -343,6 +374,7 @@ export async function resolveArtworkPhotoDataUrl(
         const arrayBuf = await response.arrayBuffer();
         const normalized = await normalizePhotoBytesForSatori(Buffer.from(arrayBuf));
         if (normalized) {
+          writeRemotePhotoCache(trimmed, normalized);
           return {
             dataUrl: normalized,
             isFallback: false,
@@ -358,53 +390,6 @@ export async function resolveArtworkPhotoDataUrl(
     dataUrl: await loadLocalPublicImageDataUrl(fallbackPublicPath),
     isFallback: true,
   };
-}
-
-function renderOgHamletLogo({
-  light = true,
-  markSize = 44,
-  wordSize = 28,
-}: {
-  light?: boolean;
-  markSize?: number;
-  wordSize?: number;
-}) {
-  const stemFill = light ? '#FFFFFF' : '#0e1f3b';
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-      <svg width={markSize} height={markSize} viewBox="0 0 64 64" fill="none">
-        <rect x="2" y="2" width="60" height="60" rx="14" fill="#0e1f3b" />
-        <g transform="translate(5.12 5.12) scale(0.84)">
-          <path
-            d="M6.5 7H26.5V9.2C22.4 9.3 21 11.5 21 16.6V47.4C21 52.5 22.4 54.7 26.5 54.8V57H6.5V54.8C10.6 54.7 12 52.5 12 47.4V16.6C12 11.5 10.6 9.3 6.5 9.2V7Z"
-            fill="#FFFFFF"
-          />
-          <path
-            d="M37.5 7H57.5V9.2C53.4 9.3 52 11.5 52 16.6V47.4C52 52.5 53.4 54.7 57.5 54.8V57H37.5V54.8C41.6 54.7 43 52.5 43 47.4V16.6C43 11.5 41.6 9.3 37.5 9.2V7Z"
-            fill="#FFFFFF"
-          />
-          <path
-            d="M12 21.4C13.2 26.2 16.5 28.8 21 28.8H43C47.5 28.8 50.8 26.2 52 21.4V42.2C50.8 37.4 47.5 34.8 43 34.8H21C16.5 34.8 13.2 37.4 12 42.2V21.4Z"
-            fill="#d4b268"
-          />
-        </g>
-      </svg>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'baseline',
-          fontFamily: 'Playfair Display, Inter',
-          fontWeight: 700,
-          fontSize: wordSize,
-          letterSpacing: '0.06em',
-          color: stemFill,
-        }}
-      >
-        <span>HAMLET</span>
-        <span style={{ color: '#d4b268' }}>.</span>
-      </div>
-    </div>
-  );
 }
 
 /**
@@ -560,21 +545,7 @@ export async function renderHamletDefaultOgBuffer(): Promise<Buffer> {
   }
 }
 
-export interface PropertyOgInput {
-  id: string;
-  title: string;
-  area?: string | null;
-  property_type?: string | null;
-  bedrooms?: number | null;
-  bathrooms?: number | null;
-  capacity?: number | null;
-  nightly_rate?: number | string | null;
-  /** Guest-facing price from the public view; preferred over the private owner rate. */
-  guest_nightly_ngn?: number | string | null;
-  image_urls?: string[] | null;
-  status: string;
-  verification?: Record<string, string> | null;
-}
+export type { PropertyOgInput } from './share-card-layout';
 
 /**
  * Dynamic individual property Open Graph preview (`1200 × 630`) for WhatsApp, Facebook, Telegram & X.
@@ -850,566 +821,19 @@ export async function renderMarketingCardBuffer(
       ? Math.max(0, Math.min(images.length - 1, Math.trunc(input.imageIndex ?? 0)))
       : 0;
   const chosenImage = images[safeIndex] ?? null;
-  const { dataUrl: initialPhotoDataUrl } = await resolveArtworkPhotoDataUrl(chosenImage);
-
-  const qrDataUrl =
+  // The photo (cached after the first fetch) and the QR code are independent: resolve them together.
+  const [{ dataUrl: initialPhotoDataUrl }, qrDataUrl] = await Promise.all([
+    resolveArtworkPhotoDataUrl(chosenImage),
     input.includeQr !== false
-      ? await generateQrCodeDataUrl(input.targetUrl, { size: 320, margin: 4 })
-      : null;
-
-  const guestNightly =
-    getValidPublicGuestNightlyNgn(input.stay.guest_nightly_ngn) ??
-    getValidGuestNightlyNgn(input.stay.nightly_rate);
-  const areaLabel = input.stay.area?.trim()
-    ? `${input.stay.area.trim()}, Lagos`
-    : 'Lagos, Nigeria';
-  const accommodationLabel = formatAccommodationLabel(
-    input.stay.property_type ?? null,
-    input.stay.bedrooms ?? null,
-  );
-  const bedroomLabel = formatBedroomCountLabel(
-    input.stay.bedrooms ?? null,
-    input.stay.property_type ?? null,
-  );
-  const bathCount = input.stay.bathrooms ?? 1;
-  const bathText = `${bathCount} ${bathCount === 1 ? 'bath' : 'baths'}`;
-  const trust = getStayTrustStatus({
-    status: input.stay.status,
-    verification: input.stay.verification ?? null,
-  });
-
-  const amenities =
-    input.showAmenities !== false && Array.isArray(input.stay.amenities)
-      ? input.stay.amenities.filter(Boolean).slice(0, 3)
-      : [];
-
-  // Strict financial accuracy & privacy guard:
-  // Guest-facing cards NEVER show partner earnings.
-  // Partner opportunity cards show earnings ONLY when `dealTerms.authorised === true`
-  // and `estimated_per_night_ngn > 0`.
-  const isPartnerCard = input.cardType === 'partner';
-  const authorisedEarningNgn =
-    isPartnerCard &&
-    input.dealTerms?.authorised === true &&
-    typeof input.dealTerms.estimated_per_night_ngn === 'number' &&
-    input.dealTerms.estimated_per_night_ngn > 0
-      ? Math.round(input.dealTerms.estimated_per_night_ngn)
-      : null;
-
-  const isLightTheme = input.theme === 'ivory';
-  const bg = isLightTheme ? '#F6F1E7' : input.theme === 'lagoon' ? '#1F2B24' : '#0e1f3b';
-  const panelBg = isLightTheme ? '#FFFFFF' : 'rgba(255,255,255,0.06)';
-  const panelBorder = isLightTheme ? '#D9DDCF' : 'rgba(217,242,75,0.42)';
-  const textPrimary = isLightTheme ? '#0e1f3b' : '#F6F1E7';
-  const textMuted = isLightTheme ? '#5B655A' : 'rgba(248,245,238,0.78)';
-  const accent = isLightTheme ? '#4C5916' : '#E5F477';
+      ? generateQrCodeDataUrl(input.targetUrl, { size: 320, margin: 4 })
+      : Promise.resolve(null),
+  ]);
 
   const renderWithPhoto = async (photoDataUrl: string): Promise<Buffer> => {
-    if (input.format === 'social') {
-      const response = new ImageResponse(
-        (
-          <div
-            style={{
-              display: 'flex',
-              width: 1200,
-              height: 630,
-              backgroundColor: bg,
-              color: textPrimary,
-              fontFamily: 'Inter, InterExt',
-              overflow: 'hidden',
-            }}
-          >
-            {/* Left Hero Photo */}
-            <div style={{ display: 'flex', width: 540, height: 630, position: 'relative' }}>
-              <img
-                src={photoDataUrl}
-                alt={input.stay.title}
-                width={540}
-                height={630}
-                style={{ width: 540, height: 630, objectFit: 'cover' }}
-              />
-              <div
-                style={{
-                  display: 'flex',
-                  position: 'absolute',
-                  top: 24,
-                  left: 24,
-                  padding: '7px 14px',
-                  borderRadius: 999,
-                  backgroundColor: 'rgba(14,31,59,0.88)',
-                  border: '1px solid rgba(217,242,75,0.6)',
-                  color: '#FFFFFF',
-                  fontSize: 13,
-                  fontWeight: 700,
-                }}
-              >
-                {isPartnerCard ? 'PARTNER OPPORTUNITY' : trust.badge}
-              </div>
-            </div>
-
-            {/* Right Editorial Info Panel */}
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                width: 660,
-                height: 630,
-                padding: '38px 44px',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                {renderOgHamletLogo({ light: !isLightTheme, markSize: 40, wordSize: 24 })}
-                {isPartnerCard && input.partnerDisplayName && (
-                  <div
-                    style={{
-                      display: 'flex',
-                      padding: '6px 14px',
-                      borderRadius: 999,
-                      backgroundColor: panelBg,
-                      border: `1px solid ${panelBorder}`,
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: textPrimary,
-                    }}
-                  >
-                    {`Shared via ${input.partnerDisplayName}`}
-                  </div>
-                )}
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    fontSize: 13,
-                    fontWeight: 700,
-                    letterSpacing: '0.1em',
-                    textTransform: '',
-                    color: accent,
-                  }}
-                >
-                  {`${areaLabel} · ${accommodationLabel}`}
-                </div>
-
-                <div
-                  style={{
-                    display: 'flex',
-                    fontFamily: 'Playfair Display, Inter',
-                    fontSize: input.stay.title.length > 42 ? 34 : 40,
-                    fontWeight: 700,
-                    lineHeight: 1.12,
-                    color: textPrimary,
-                  }}
-                >
-                  {input.stay.title.length > 64
-                    ? `${input.stay.title.slice(0, 61)}…`
-                    : input.stay.title}
-                </div>
-
-                <div style={{ display: 'flex', gap: 12, fontSize: 16, fontWeight: 600, color: textMuted }}>
-                  <span>{bedroomLabel}</span>
-                  <span>·</span>
-                  <span>{bathText}</span>
-                  {input.showCapacity !== false &&
-                    typeof input.stay.capacity === 'number' &&
-                    input.stay.capacity > 0 && (
-                      <>
-                        <span>·</span>
-                        <span>{`Up to ${input.stay.capacity} guests`}</span>
-                      </>
-                    )}
-                </div>
-
-                {amenities.length > 0 && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-                    {amenities.map(item => (
-                      <span
-                        key={item}
-                        style={{
-                          padding: '5px 12px',
-                          borderRadius: 999,
-                          backgroundColor: panelBg,
-                          border: `1px solid ${panelBorder}`,
-                          fontSize: 13,
-                          fontWeight: 600,
-                          color: textPrimary,
-                        }}
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {isPartnerCard && authorisedEarningNgn !== null && (
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 3,
-                      marginTop: 6,
-                      padding: '12px 16px',
-                      borderRadius: 16,
-                      backgroundColor: isLightTheme ? '#EDE9DC' : 'rgba(217,242,75,0.14)',
-                      border: `1px solid ${panelBorder}`,
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: accent, textTransform: '' }}>
-                        Est. Partner Opportunity
-                      </span>
-                      <span style={{ fontSize: 22, fontWeight: 700, color: textPrimary }}>
-                        {`${formatNaira(authorisedEarningNgn)} / night`}
-                      </span>
-                    </div>
-                    <span style={{ fontSize: 11, color: textMuted }}>
-                      {`${input.dealTerms?.basis_label || 'Authorised deal'} · Estimated on completed stays, not a confirmed payout.`}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  paddingTop: 16,
-                  borderTop: `1px solid ${panelBorder}`,
-                  gap: 16,
-                }}
-              >
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: accent, textTransform: '' }}>
-                    {guestNightly !== null ? 'Approved Stay Rate' : 'Verified Listing'}
-                  </span>
-                  {guestNightly !== null && (
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                      <span style={{ fontSize: 28, fontWeight: 700, color: textPrimary }}>
-                        {formatNaira(guestNightly)}
-                      </span>
-                      <span style={{ fontSize: 14, fontWeight: 400, color: textMuted }}>
-                        / night
-                      </span>
-                    </div>
-                  )}
-                  <span style={{ fontSize: 13, fontWeight: 600, color: textMuted, marginTop: 2 }}>
-                    {isPartnerCard
-                      ? 'Enquire or introduce a guest on hamlet.rest'
-                      : 'Request dates on hamlet.rest · Your stay, sorted.'}
-                  </span>
-                </div>
-
-                {qrDataUrl && (
-                  <img
-                    src={qrDataUrl}
-                    alt="Scan property QR"
-                    width={108}
-                    height={108}
-                    style={{
-                      width: 108,
-                      height: 108,
-                      borderRadius: 12,
-                      border: `1px solid ${panelBorder}`,
-                    }}
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-        ),
-        { width: 1200, height: 630, ...(fonts.length > 0 ? { fonts } : {}) },
-      );
-      return Buffer.from(await response.arrayBuffer());
-    }
-
-    // Portrait (`1080 × 1350`) and Story/Status (`1080 × 1920`) vertical layouts
-    const isStory = input.format === 'story';
-    const photoHeight = isStory ? 960 : 660;
-    const qrSize = isStory ? 168 : 136;
-
     const response = new ImageResponse(
-      (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            width: spec.width,
-            height: spec.height,
-            backgroundColor: bg,
-            color: textPrimary,
-            fontFamily: 'Inter, InterExt',
-            overflow: 'hidden',
-          }}
-        >
-          {/* Top Photo Frame */}
-          <div
-            style={{
-              display: 'flex',
-              width: spec.width,
-              height: photoHeight,
-              position: 'relative',
-              padding: isLightTheme ? '28px 28px 0 28px' : 0,
-            }}
-          >
-            <img
-              src={photoDataUrl}
-              alt={input.stay.title}
-              width={isLightTheme ? spec.width - 56 : spec.width}
-              height={isLightTheme ? photoHeight - 28 : photoHeight}
-              style={{
-                width: isLightTheme ? spec.width - 56 : spec.width,
-                height: isLightTheme ? photoHeight - 28 : photoHeight,
-                objectFit: 'cover',
-                borderRadius: isLightTheme ? 28 : 0,
-              }}
-            />
-
-            {/* Top Floating Brand Pill */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                position: 'absolute',
-                top: isLightTheme ? 52 : 36,
-                left: isLightTheme ? 52 : 42,
-                right: isLightTheme ? 52 : 42,
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  padding: '10px 18px',
-                  borderRadius: 999,
-                  backgroundColor: 'rgba(14,31,59,0.88)',
-                  border: '1px solid rgba(217,242,75,0.5)',
-                }}
-              >
-                {renderOgHamletLogo({ light: true, markSize: 38, wordSize: 24 })}
-              </div>
-
-              <div
-                style={{
-                  display: 'flex',
-                  padding: '10px 20px',
-                  borderRadius: 999,
-                  backgroundColor: 'rgba(14,31,59,0.88)',
-                  border: '1px solid rgba(217,242,75,0.65)',
-                  color: '#EEF8B8',
-                  fontSize: 16,
-                  fontWeight: 700,
-                  letterSpacing: '0.06em',
-                }}
-              >
-                {isPartnerCard ? 'PARTNER BRIEF' : trust.badge}
-              </div>
-            </div>
-          </div>
-
-          {/* Editorial Body */}
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              flex: 1,
-              padding: isStory ? '46px 56px 54px 56px' : '36px 50px 42px 50px',
-            }}
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: isStory ? 18 : 12 }}>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: 17,
-                    fontWeight: 700,
-                    letterSpacing: '0.12em',
-                    textTransform: '',
-                    color: accent,
-                  }}
-                >
-                  {`${areaLabel} · ${accommodationLabel}`}
-                </span>
-                {isPartnerCard && input.partnerDisplayName && (
-                  <span style={{ fontSize: 16, fontWeight: 600, color: textMuted }}>
-                    {input.partnerDisplayName}
-                  </span>
-                )}
-              </div>
-
-              <div
-                style={{
-                  display: 'flex',
-                  fontFamily: 'Playfair Display, Inter',
-                  fontSize: isStory ? 54 : 46,
-                  fontWeight: 700,
-                  lineHeight: 1.1,
-                  color: textPrimary,
-                }}
-              >
-                {input.stay.title.length > 64
-                  ? `${input.stay.title.slice(0, 61)}…`
-                  : input.stay.title}
-              </div>
-
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 16,
-                  fontSize: 21,
-                  fontWeight: 600,
-                  color: textMuted,
-                }}
-              >
-                <span>{bedroomLabel}</span>
-                <span>·</span>
-                <span>{bathText}</span>
-                {input.showCapacity !== false &&
-                  typeof input.stay.capacity === 'number' &&
-                  input.stay.capacity > 0 && (
-                    <>
-                      <span>·</span>
-                      <span>{`Up to ${input.stay.capacity} guests`}</span>
-                    </>
-                  )}
-              </div>
-
-              {amenities.length > 0 && (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 6 }}>
-                  {amenities.map(item => (
-                    <span
-                      key={item}
-                      style={{
-                        padding: '8px 18px',
-                        borderRadius: 999,
-                        backgroundColor: panelBg,
-                        border: `1px solid ${panelBorder}`,
-                        fontSize: 17,
-                        fontWeight: 600,
-                        color: textPrimary,
-                      }}
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {isPartnerCard && authorisedEarningNgn !== null && (
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 6,
-                    marginTop: isStory ? 14 : 8,
-                    padding: '18px 24px',
-                    borderRadius: 22,
-                    backgroundColor: isLightTheme ? '#EDE9DC' : 'rgba(217,242,75,0.14)',
-                    border: `1px solid ${panelBorder}`,
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span
-                      style={{
-                        fontSize: 15,
-                        fontWeight: 700,
-                        letterSpacing: '0.08em',
-                        textTransform: '',
-                        color: accent,
-                      }}
-                    >
-                      Authorised Partner Opportunity
-                    </span>
-                    <span style={{ fontSize: 30, fontWeight: 700, color: textPrimary }}>
-                      {`${formatNaira(authorisedEarningNgn)} / night`}
-                    </span>
-                  </div>
-                  <span style={{ fontSize: 15, color: textMuted }}>
-                    {`${input.dealTerms?.basis_label || 'Authorised deal terms'} · Estimated earning opportunity on completed stays, not a confirmed payout.`}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* Bottom Pricing + Scannable QR Call-to-Action */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                paddingTop: 24,
-                borderTop: `1px solid ${panelBorder}`,
-                gap: 24,
-              }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span
-                  style={{
-                    fontSize: 15,
-                    fontWeight: 700,
-                    letterSpacing: '0.1em',
-                    textTransform: '',
-                    color: accent,
-                  }}
-                >
-                  {guestNightly !== null ? 'ALL-IN STAY RATE' : 'VERIFIED LAGOS STAY'}
-                </span>
-                {guestNightly !== null && (
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-                    <span style={{ fontSize: 44, fontWeight: 700, color: textPrimary }}>
-                      {formatNaira(guestNightly)}
-                    </span>
-                    <span style={{ fontSize: 20, color: textMuted }}>/ night</span>
-                  </div>
-                )}
-                <span style={{ fontSize: 18, fontWeight: 600, color: textMuted }}>
-                  {isPartnerCard
-                    ? 'Scan or open link to introduce your guest on hamlet.rest'
-                    : 'Scan or visit hamlet.rest to view stay & request dates'}
-                </span>
-              </div>
-
-              {qrDataUrl && (
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: 6,
-                  }}
-                >
-                  <img
-                    src={qrDataUrl}
-                    alt="Scan QR code"
-                    width={qrSize}
-                    height={qrSize}
-                    style={{
-                      width: qrSize,
-                      height: qrSize,
-                      borderRadius: 16,
-                      border: `2px solid ${panelBorder}`,
-                    }}
-                  />
-                  <span style={{ fontSize: 13, fontWeight: 700, color: accent }}>
-                    SCAN TO OPEN
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      ),
+      buildMarketingCardElement(input, photoDataUrl, qrDataUrl),
       { width: spec.width, height: spec.height, ...(fonts.length > 0 ? { fonts } : {}) },
     );
-
     return Buffer.from(await response.arrayBuffer());
   };
 

@@ -25,7 +25,7 @@ const HOW_IT_WORKS_SCHEMA = buildInformationalPageSchema({
 
 const STEPS = [
   {
-    title: 'Request the stay',
+    title: 'Request the shortlet',
     body: 'Pick your dates and guests and send a request. Nothing is charged at this point.',
     status: 'Request sent: waiting for the partner',
   },
@@ -95,7 +95,7 @@ export default function HowItWorksPage() {
 
           <div className="flex flex-wrap items-center gap-3">
             <Link href="/stays" className="hm-btn hm-btn-primary">
-              Find a verified stay <ArrowRight size={16} aria-hidden="true" />
+              Find a verified shortlet <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <Link href="/faqs" className="hm-link">Read the FAQs</Link>
           </div>

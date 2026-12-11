@@ -1,0 +1,26 @@
+/* Partner Deals, Earnings and Profile: ledgers, offers and assignments on kit tokens. */
+.pl-rows { display: flex; flex-direction: column; margin-top: 12px; }
+.pl-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 14px 0; font-size: 14px; }
+.pl-row + .pl-row { border-top: 1px solid var(--hm-line-soft); }
+.pl-row strong { color: var(--hm-text); }
+.pl-row p { margin: 2px 0 0; color: var(--hm-muted); font-size: 13px; }
+.pl-row > div:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.pl-status { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: var(--hm-sand); color: var(--hm-text); font-size: 12px; font-weight: 700; }
+.pl-none { margin: 12px 0 0; color: var(--hm-muted); font-size: 14px; }
+.pl-verify { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.pl-verify-title { margin: 0; font-weight: 700; }
+.pl-verify-copy { margin: 4px 0 0; max-width: 60ch; font-size: 13px; line-height: 1.5; }
+.pl-verify-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; }
+.pl-referral { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.pl-kicker { margin: 0; color: var(--hm-gold-ink); font-size: 12px; font-weight: 700; letter-spacing: 0.02em; }
+.pl-code { margin: 4px 0 0; color: var(--hm-text); font-family: var(--hm-mono, ui-monospace, monospace); font-size: 26px; font-weight: 800; }
+.pl-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.pl-offer-amount { margin: 0; color: var(--hm-text); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pl-offer { margin-bottom: 12px; }
+.pl-assign { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.pl-assign-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 14px; border: 1px solid var(--hm-line-soft); border-radius: var(--hm-r-field); background: var(--hm-sand); font-size: 13px; }
+.pl-assign-row strong { color: var(--hm-text); }
+.pl-assign-row p { margin: 2px 0 0; color: var(--hm-muted); }
+.pl-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 16px; color: var(--hm-muted); }
+.pl-empty p { margin: 0; max-width: 52ch; }
+@media (max-width: 640px) { .pl-row > div:last-child { text-align: left; } .pl-referral .hm-btn { flex: 1 1 100%; } }

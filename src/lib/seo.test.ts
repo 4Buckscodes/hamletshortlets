@@ -119,6 +119,30 @@ describe('Static crawler files (robots.txt, sitemap.xml, site.webmanifest) & ver
     expect(manifest.icons.some(icon => icon.src === '/favicon.svg')).toBe(true);
   });
 
+  it('ships PNG brand icons so Add to Home Screen and Chrome show the HAMLET logo, not a letter tile', () => {
+    const manifest = JSON.parse(readFileSync(join(ROOT, 'public', 'site.webmanifest'), 'utf8')) as {
+      icons: Array<{ src: string; sizes: string; type: string; purpose?: string }>;
+    };
+    const pngSize = (file: string) => {
+      const bytes = readFileSync(join(ROOT, 'public', file));
+      expect(bytes.subarray(1, 4).toString('latin1')).toBe('PNG');
+      return `${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)}`;
+    };
+    // Chrome needs 192 and 512 PNGs to install the site with its own icon; Android also wants a maskable one.
+    for (const [size, purpose] of [['192x192', 'any'], ['512x512', 'any'], ['512x512', 'maskable']]) {
+      const icon = manifest.icons.find(i => i.type === 'image/png' && i.sizes === size && i.purpose === purpose);
+      expect(icon, `${purpose} ${size} PNG icon`).toBeDefined();
+      expect(pngSize(icon!.src.slice(1))).toBe(size);
+    }
+    // iOS ignores SVG touch icons.
+    expect(pngSize('apple-touch-icon.png')).toBe('180x180');
+    const ico = readFileSync(join(ROOT, 'public', 'favicon.ico'));
+    expect(ico.readUInt16LE(2)).toBe(1);
+    const layout = readFileSync(join(ROOT, 'app', 'layout.tsx'), 'utf8');
+    expect(layout).toContain("apple: { url: '/apple-touch-icon.png'");
+    expect(layout).toContain("url: '/favicon.ico'");
+  });
+
   it('uses Next.js routing without the legacy Vite SPA rewrite and serves UTF-8 Content-Type headers', () => {
     const vercelConfig = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8')) as {
       headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;

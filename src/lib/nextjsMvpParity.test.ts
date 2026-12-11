@@ -106,7 +106,8 @@ describe('Next.js App Router MVP — Redirect Safety, Live Schema Safety & Progr
     const bookingRoute = readRepoFile('app/api/booking-requests/route.ts');
     const shareCardRoute = readRepoFile('app/api/partner/share/card/route.ts');
     const partnerMarketing = readRepoFile('app/partners/marketing/page.tsx');
-    const artwork = readRepoFile('src/lib/share-artwork.tsx');
+    // The flyer layout (used by the server render and the browser preview) owns the price rule.
+    const artwork = readRepoFile('src/lib/share-card-layout.tsx');
 
     expect(bookingRoute).toContain(".from('public_properties')");
     expect(bookingRoute).not.toContain(".from('properties')");
@@ -118,6 +119,17 @@ describe('Next.js App Router MVP — Redirect Safety, Live Schema Safety & Progr
     expect(partnerMarketing).not.toContain(".from('properties')");
     expect(partnerMarketing).not.toContain('ownerNightlyRateNgn');
     expect(artwork).toContain('getValidPublicGuestNightlyNgn(input.stay.guest_nightly_ngn)');
+  });
+
+  it('gates partner listing submissions through the database capability check', () => {
+    const route = readRepoFile('app/api/partner/properties/route.ts');
+
+    expect(route).toContain("'can_submit_partner_property'");
+    expect(route).toContain('if (accessError)');
+    expect(route).toContain('if (maySubmit !== true)');
+    expect(route).toContain('{ status: 503 }');
+    expect(route).toContain('{ status: 403 }');
+    expect(route).not.toContain(".from('partner_network_memberships')");
   });
 
   it('provides all required Next.js App Router public, guest, partner, admin and API routes', () => {

@@ -9,6 +9,7 @@ import {
   getBrowserSupabase,
   PARTNER_PROPERTY_SELECT,
 } from '@/lib/next-supabase';
+import { LiveListingEditor } from '@/components/forms/LiveListingEditor';
 import {
   PropertyListingWizard,
   type PropertyWizardValues,
@@ -31,6 +32,7 @@ interface RawPropertyRow {
   image_urls: string[];
   house_rules: string[];
   status: string;
+  updated_at?: string;
   review_note: string | null;
   first_available_date?: string | null;
   calendar_responsible_person?: string | null;
@@ -248,10 +250,28 @@ export default function PropertyEditPanel({ propertyId }: { propertyId: string }
 
         {!canResubmit && (
           <p className="m-0 mt-4 border-t border-ink-100 pt-3 text-xs leading-relaxed text-ink-600">
-            Details can&apos;t be edited while this listing is <strong>{statusEntry(property.status).label.toLowerCase()}</strong>, because changes must be re-verified. You can still pause bookings or update the calendar above. To change the price, photos or details, email hello@hamlet.rest with the listing name and HAMLET will reopen it for editing.
+            This listing is <strong>{statusEntry(property.status).label.toLowerCase()}</strong>. You can update the price, photos, amenities and rules below and they go live immediately.
           </p>
         )}
       </section>
+
+      {!canResubmit && ['approved', 'paused'].includes(property.status) && (
+        <LiveListingEditor
+          key={property.updated_at ?? property.id}
+          propertyId={property.id}
+          initial={{
+            nightlyRate: Number(property.nightly_rate || 0),
+            cleaningFee: Number(property.cleaning_fee || 0),
+            deposit: Number(property.refundable_deposit || 0),
+            bedSetup: property.bed_setup || '',
+            amenities: Array.isArray(property.amenities) ? property.amenities : [],
+            houseRulesText: Array.isArray(property.house_rules) ? property.house_rules.join('\n') : '',
+            imageUrls: Array.isArray(property.image_urls) ? property.image_urls : [],
+            tourVideoUrl: tourVideo ? tourVideoWatchUrl(tourVideo) : '',
+          }}
+          onSaved={() => void load()}
+        />
+      )}
 
       {canResubmit && (
         <PropertyListingWizard

@@ -83,7 +83,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
           <nav aria-label="Related pages" className="hm-prose-actions flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link href="/stays" className="hm-btn hm-btn-primary">
-              Find a verified stay <ArrowRight size={16} aria-hidden="true" />
+              Find a verified shortlet <ArrowRight size={16} aria-hidden="true" />
             </Link>
             {post.related
               .filter(link => link.href !== '/stays')

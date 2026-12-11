@@ -1,0 +1,28 @@
+/* Partner booking requests: one card per request, answer-first. */
+.bk-list { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+.bk-card { display: flex; flex-direction: column; gap: 14px; border-left: 4px solid var(--hm-line-soft); }
+.bk-card.bk-needs { border-left-color: var(--hm-warn); }
+.bk-card.bk-upcoming { border-left-color: var(--hm-ok); }
+.bk-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 14px; }
+.bk-ref { color: var(--hm-gold-ink); font-family: var(--hm-mono, ui-monospace, monospace); font-size: 12px; font-weight: 800; }
+.bk-title { margin: 2px 0 0; color: var(--hm-text); font-family: var(--hm-serif); font-size: 24px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+.bk-meta { margin: 6px 0 0; color: var(--hm-muted); font-size: 14px; }
+.bk-meta strong { color: var(--hm-text); }
+.bk-money { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 20px; margin: 0; padding: 14px 0; border-block: 1px solid var(--hm-line-soft); }
+.bk-money dt { color: var(--hm-muted); font-size: 12px; }
+.bk-money dd { margin: 2px 0 0; color: var(--hm-text); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bk-callout { margin: 0; padding: 12px 14px; border-radius: var(--hm-r-field); background: var(--hm-sand); color: var(--hm-text); font-size: 14px; line-height: 1.5; }
+.bk-callout p { margin: 0; }
+.bk-callout-ask { display: flex; flex-direction: column; gap: 10px; background: var(--hm-warn-soft); }
+.bk-note { margin: 0; padding: 12px 14px; border-radius: var(--hm-r-field); background: var(--hm-sand); color: var(--hm-text); font-size: 14px; }
+.bk-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.bk-actions-bar { padding-top: 2px; }
+.bk-empty { margin: 8px 0; color: var(--hm-muted); font-size: 14px; }
+.bk-empty-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 24px; }
+.bk-empty-card h2 { margin: 0; color: var(--hm-text); font-family: var(--hm-serif); font-size: 24px; font-weight: 500; }
+.bk-empty-card p { margin: 0; max-width: 52ch; color: var(--hm-muted); }
+@media (max-width: 640px) {
+  .bk-actions-bar .hm-btn { flex: 1 1 100%; }
+  .bk-title { font-size: 21px; }
+}
+.bk-focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--hm-accent) 35%, transparent); }

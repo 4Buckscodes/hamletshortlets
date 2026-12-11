@@ -69,6 +69,7 @@ if (denoRuntime) {
           { data: guestProfileRow, error: guestProfileError },
           { data: conflicts, error: conflictError },
           { data: blockConflicts, error: blockError },
+          { data: identityRow, error: identityError },
         ] = await Promise.all([
           serviceClient
             .from('properties')
@@ -94,12 +95,20 @@ if (denoRuntime) {
             .eq('property_id', bookingRow.property_id)
             .lt('start_date', bookingRow.check_out)
             .gt('end_date', bookingRow.check_in),
+          serviceClient
+            .from('guest_identity_documents')
+            .select('status')
+            .eq('user_id', bookingRow.guest_id)
+            .neq('status', 'rejected')
+            .limit(1)
+            .maybeSingle(),
         ]);
 
         if (propError) return { data: null, error: { message: propError.message } };
         if (guestProfileError) return { data: null, error: { message: guestProfileError.message } };
         if (conflictError) return { data: null, error: { message: conflictError.message } };
         if (blockError) return { data: null, error: { message: blockError.message } };
+        if (identityError) return { data: null, error: { message: identityError.message } };
 
         const nowMs = Date.now();
         const beforeFirstAvailable = Boolean(
@@ -136,6 +145,7 @@ if (denoRuntime) {
           has_confirmed_conflict: hasActiveHoldOrConfirmed,
           check_in: String(bookingRow.check_in),
           guest_account_status: (guestProfileRow?.account_status as string | undefined) ?? 'active',
+          guest_identity_status: (identityRow?.status as string | undefined) ?? 'none',
         };
         return { data: snapshot, error: null };
       },

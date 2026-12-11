@@ -109,7 +109,7 @@
 
 /* Live stays: the newest listing leads, the rest follow in a plain grid. */
 .hp-stays { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 36px); align-items: stretch; }
-@media (max-width: 640px) { .hp-stays { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+@media (max-width: 640px) { .hp-stays { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 12px; } }
 @media (max-width: 760px) { .hp-section { padding-block: 68px; } .hp-search { padding-block: 48px; } .hp-hero-grid { gap: 36px; padding-block: 44px 60px; } }
 .hp-more-stays { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: clamp(32px, 5vw, 56px); text-align: center; }
 .hp-more-stays p { margin: 0; color: var(--hm-muted); font-size: 15px; }
@@ -217,23 +217,6 @@
 .hp-search-form-sheet .hp-search-dates-guests{margin-top:0}
 @media(max-width:420px){.hp-search-dates-guests{grid-template-columns:minmax(0,1.55fr) minmax(100px,1fr);gap:7px}.hp-search-range .hamlet-date-range__values{gap:5px}.hp-search-range .hamlet-date-range__values b{font-size:11px}.hp-search-range .hamlet-date-range__trigger{padding-inline:8px}}
 
-
-/* Homepage property cards: portrait format with breathing room on phones. */
-@media (max-width: 640px) {
-  .hp-stays {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-  }
-  .hp-stays .pin-property-card {
-    width: calc(100% - 28px);
-    margin-inline: auto;
-  }
-  .hp-stays .pin-property-media {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 3 / 4;
-  }
-}
 
 /* Search first: a short heading and the search bar sit at the top, and the stays follow straight away. */
 .hp-hero-compact { border-bottom: 0; }
@@ -343,19 +326,21 @@ html[data-theme="dark"] .hp-rail .hm-rail-item:not(.hm-rail-item-all) { border-c
 .hp-stays-link span { display: inline-block; transition: transform var(--hm-t-micro, 0.2s); }
 .hp-stays-link a:hover span { transform: translateX(4px); }
 
-/* Fanned "see more" hand that fills the empty slots at the end of the stays grid. */
+/* Fanned "see more" hand that fills the empty slots at the end of the stays grid. The old
+   240px clipping window held 270x360px portrait cards, so most of every photo was hidden.
+   Size the fan window from the card width and leave room for the rotated corners at both ends. */
 body .hp-fan { position: relative; display: flex; flex-direction: column; min-height: 300px; overflow: hidden; container-type: inline-size; border-radius: 20px; background: var(--hm-sand, #eae8e1); color: var(--hm-text); text-decoration: none; }
-.hp-fan-stack { position: relative; flex: 1; min-height: 240px; overflow: hidden; }
-.hp-fan-card { --step: 13deg; --w: min(32cqw, 270px); position: absolute; left: 50%; bottom: -16%; width: var(--w); aspect-ratio: 3 / 4; margin-left: calc(var(--w) / -2); overflow: hidden; border: 4px solid var(--hm-surface, #fff); border-radius: 16px; background: var(--hm-surface, #fff); box-shadow: 0 14px 28px -14px rgba(20,35,26,.5); transform-origin: 50% 118%; --open: 0; transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * var(--step) * var(--open))); transition: transform .8s cubic-bezier(.2,1.1,.3,1.25) calc(var(--i) * 90ms); }
+.hp-fan-stack { --fan-card-width: min(25cqw, 210px); position: relative; flex: 1; min-height: calc(var(--fan-card-width) * 1.8); overflow: hidden; }
+.hp-fan-card { --step: 11deg; --w: var(--fan-card-width); position: absolute; left: 50%; bottom: 17%; width: var(--w); aspect-ratio: 3 / 4; margin-left: calc(var(--w) / -2); overflow: hidden; border: 4px solid var(--hm-surface, #fff); border-radius: 16px; background: var(--hm-surface, #fff); box-shadow: 0 14px 28px -14px rgba(20,35,26,.5); transform-origin: 50% 118%; --open: 0; transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * var(--step) * var(--open))); transition: transform .8s cubic-bezier(.2,1.1,.3,1.25) calc(var(--i) * 90ms); }
 .hp-fan[data-open="true"] .hp-fan-card { --open: 1; }
 .hp-fan-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.hp-fan[data-open="true"]:hover .hp-fan-card, .hp-fan[data-open="true"]:focus-visible .hp-fan-card { --step: 18deg; transition-delay: 0s; transition-duration: .45s; }
+.hp-fan[data-open="true"]:hover .hp-fan-card, .hp-fan[data-open="true"]:focus-visible .hp-fan-card { --step: 14deg; transition-delay: 0s; transition-duration: .45s; }
 .hp-fan-label { position: relative; display: grid; gap: 2px; padding: 14px 20px 22px; background: var(--hm-sand, #eae8e1); text-align: center; }
 .hp-fan-label b { font-family: var(--hm-serif); font-size: 22px; font-weight: 560; }
 .hp-fan-label span { color: var(--hm-muted); font-size: 14px; }
-@container (min-width: 341px) and (max-width: 560px) { .hp-fan-card { --step: 12deg; --w: 46cqw; } .hp-fan[data-open="true"]:hover .hp-fan-card { --step: 16deg; } }
-@media (max-width: 640px) { body .hp-fan { min-height: 330px; margin-top: 4px; } body .hp-fan .hp-fan-stack { min-height: 220px; } }
-@container (max-width: 340px) { .hp-fan-card { --step: 11deg; --w: 56cqw; } .hp-fan[data-open="true"]:hover .hp-fan-card { --step: 15deg; } }
+@container (min-width: 341px) and (max-width: 560px) { .hp-fan-stack { --fan-card-width: min(38cqw, 175px); } .hp-fan-card { --step: 11deg; } .hp-fan[data-open="true"]:hover .hp-fan-card { --step: 14deg; } }
+@media (max-width: 640px) { body .hp-fan { min-height: 330px; margin-top: 4px; } body .hp-fan .hp-fan-stack { min-height: calc(var(--fan-card-width) * 1.8); } }
+@container (max-width: 340px) { .hp-fan-stack { --fan-card-width: min(42cqw, 130px); } .hp-fan-card { --step: 8deg; } .hp-fan[data-open="true"]:hover .hp-fan-card { --step: 10deg; } }
 @media (prefers-reduced-motion: reduce) { .hp-fan-card { --open: 1; transition: none; } }
 
 /* Hero depth: soft layered shapes that sit behind the headline and drift a little with the pointer. */

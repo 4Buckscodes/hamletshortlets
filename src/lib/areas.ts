@@ -73,8 +73,10 @@ export const MAINLAND_ENVIRONS_KEYWORDS = [
 ] as const;
 
 const AREA_SYNONYMS: Record<string, readonly string[]> = {
-  shomolu: ['shomolu', 'somolu', 'onipanu', 'palmgrove', 'palm grove', 'pedro', 'fadeyi', 'bariga'],
-  somolu: ['shomolu', 'somolu', 'onipanu', 'palmgrove', 'palm grove', 'pedro', 'fadeyi', 'bariga'],
+  // Provider listings in Shomolu/Pedro/Palmgrove are often filed under the city "Gbagada", and the Shomolu
+  // tile promises Gbagada, so those count as Shomolu here.
+  shomolu: ['shomolu', 'somolu', 'onipanu', 'palmgrove', 'palm grove', 'pedro', 'fadeyi', 'bariga', 'gbagada', 'medina'],
+  somolu: ['shomolu', 'somolu', 'onipanu', 'palmgrove', 'palm grove', 'pedro', 'fadeyi', 'bariga', 'gbagada', 'medina'],
   yaba: ['yaba', 'sabo', 'akoka', 'alagomeji', 'abule ijesha', 'tejuosho', 'jibowu'],
   surulere: ['surulere', 'bode thomas', 'adeniran ogunsanya', 'aguda', 'eric moore', 'kilo', 'iponri'],
   gbagada: ['gbagada', 'ifako', 'medina'],

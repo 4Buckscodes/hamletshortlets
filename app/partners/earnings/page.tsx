@@ -1,10 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { Copy, Check } from 'lucide-react';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
+import { Button, Card, StatGrid, StatTile } from '@/components/ui';
+import '@/components/partners/ledger.css';
 import { PartnerNav } from '../partner-nav';
 
 type PartnerBookingRow = {
@@ -195,6 +196,9 @@ export default function PartnerEarningsPage() {
             <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
               Partner ledger
             </h1>
+            <p className="mt-2 max-w-2xl text-sm text-ink-600">
+              Everything you have earned from stays, what is waiting on a completed stay, and what has been paid.
+            </p>
           </div>
           {(role === 'partner' || role === 'admin') && (
             <PartnerNav current="earnings" />
@@ -202,26 +206,26 @@ export default function PartnerEarningsPage() {
         </div>
 
         {error && (
-          <p className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-800">
+          <p role="alert" className="hm-notice hm-notice-bad mt-5">
             {error}
           </p>
         )}
 
         {!loading && role === 'partner' && verificationStatus !== 'approved' && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink-200 bg-white p-4">
+          <div className="hm-notice hm-notice-warn pl-verify mt-5">
             <div>
-              <p className="m-0 text-sm font-semibold text-ink-900">
+              <p className="pl-verify-title">
                 {verificationStatus === 'pending' ? 'Identity verification is under review' :
                   verificationStatus === 'needs_correction' ? 'Identity verification needs an update' :
                   'Payout verification is not yet complete'}
               </p>
-              <p className="m-0 mt-1 max-w-2xl text-xs leading-relaxed text-ink-600">
+              <p className="pl-verify-copy">
                 Your workspace, property submissions and earnings remain available. Identity verification is only required before HAMLET can approve a payout.
               </p>
             </div>
-            <Link href="/partners/apply/form" className="secondary-button min-h-[40px] text-xs">
+            <Button href="/partners/apply/form" variant="ghost" size="sm">
               {verificationStatus === 'pending' ? 'View verification' : 'Verify before payout'}
-            </Link>
+            </Button>
           </div>
         )}
 
@@ -229,85 +233,47 @@ export default function PartnerEarningsPage() {
           <p className="mt-8 text-sm text-ink-600">Loading ledger…</p>
         ) : (
           <div className="mt-8 space-y-6">
-            <div className={`grid gap-3.5 ${role === 'admin' ? 'sm:grid-cols-2' : 'sm:grid-cols-4'}`}>
+            <StatGrid>
               {role === 'partner' && <>
-              <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                <p className="m-0 text-xs font-semibold text-ink-500">
-                  Completed managed-property settlement (accommodation + charges)
-                </p>
-                <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-emerald-800">
-                  ₦{completedOwnerGross.toLocaleString('en-NG')}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                <p className="m-0 text-xs font-semibold text-ink-500">
-                  Projected managed-property settlement
-                </p>
-                <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-ink-900">
-                  ₦{projectedConfirmedOwnerGross.toLocaleString('en-NG')}
-                </p>
-              </div>
+                <StatTile label="Completed managed-property settlement" value={completedOwnerGross} prefix="₦" hint="Accommodation plus charges" />
+                <StatTile label="Projected managed-property settlement" value={projectedConfirmedOwnerGross} prefix="₦" hint="Confirmed stays not yet complete" />
               </>}
-              <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                <p className="m-0 text-xs font-semibold text-ink-500">
-                  Pending payout (completed stays)
-                </p>
-                <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-brass-700">
-                  ₦{pendingCommissions.toLocaleString('en-NG')}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                <p className="m-0 text-xs font-semibold text-ink-500">
-                  Reconciled commissions paid
-                </p>
-                <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-ink-900">
-                  ₦{settledCommissions.toLocaleString('en-NG')}
-                </p>
-              </div>
-            </div>
+              <StatTile tone="band" label="Pending payout" value={pendingCommissions} prefix="₦" hint="Completed stays awaiting payout" />
+              <StatTile label="Reconciled commissions paid" value={settledCommissions} prefix="₦" hint="Paid and settled" />
+            </StatGrid>
             {contingentDealPayouts > 0 && (
-              <p className="m-0 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
-                <strong>Awaiting stay completion:</strong> ₦{contingentDealPayouts.toLocaleString('en-NG')} in owner-agent deal commissions is recorded against bookings that have not completed. These amounts are not included in pending payout.
+              <p className="hm-notice hm-notice-warn" role="status">
+                <span>
+                  <strong>Awaiting stay completion:</strong> ₦{contingentDealPayouts.toLocaleString('en-NG')} in owner-agent deal commissions is recorded against bookings that have not completed. These amounts are not included in pending payout.
+                </span>
               </p>
             )}
 
             {referralCode && (
-              <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-ink-200 bg-white p-6">
+              <Card as="section" className="pl-referral">
                 <div>
-                  <span className="text-[11px] font-extrabold text-brass-700">
-                    Your Partner Referral Code (2.5% · 90-day window)
-                  </span>
-                  <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-ink-900">
-                    {referralCode}
-                  </p>
+                  <p className="pl-kicker">Your partner referral code · 2.5% · 90-day window</p>
+                  <p className="pl-code">{referralCode}</p>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={copyGuestReferralLink}
-                    className="secondary-button min-h-[46px]"
-                  >
-                    {copiedGuest ? <><Check className="h-4 w-4 shrink-0 text-emerald-700" /> Guest link copied</> : <><Copy className="h-4 w-4 shrink-0" /> Copy guest link</>}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={copyReferralLink}
-                    className="secondary-button min-h-[46px]"
-                  >
-                    {copied ? <><Check className="h-4 w-4 shrink-0 text-emerald-700" /> Partner link copied</> : <><Copy className="h-4 w-4 shrink-0" /> Copy partner invite</>}
-                  </button>
+                <div className="pl-actions">
+                  <Button variant="ghost" onClick={copyGuestReferralLink}>
+                    {copiedGuest ? <><Check className="h-4 w-4 shrink-0" /> Guest link copied</> : <><Copy className="h-4 w-4 shrink-0" /> Copy guest link</>}
+                  </Button>
+                  <Button variant="ghost" onClick={copyReferralLink}>
+                    {copied ? <><Check className="h-4 w-4 shrink-0" /> Partner link copied</> : <><Copy className="h-4 w-4 shrink-0" /> Copy partner invite</>}
+                  </Button>
                 </div>
-              </section>
+              </Card>
             )}
 
-            <section className="rounded-3xl border border-ink-100 bg-white p-6">
+            <Card as="section">
               <h2 className="serif m-0 text-2xl font-medium text-ink-900">
                 Agent commission ledger ({dealPayouts.length})
               </h2>
               {dealPayouts.length > 0 ? (
-                <div className="mt-4 divide-y divide-ink-100 text-xs">
+                <div className="pl-rows">
                   {dealPayouts.map(item => (
-                    <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                    <div key={item.id} className="pl-row">
                       <div>
                         <strong className="font-mono text-ink-900">{item.bookings?.reference || item.booking_id}</strong>
                         <p className="m-0 mt-1 text-ink-600">
@@ -318,26 +284,26 @@ export default function PartnerEarningsPage() {
                       </div>
                       <div className="text-right">
                         <strong className="font-mono text-sm text-ink-900">₦{Number(item.amount || 0).toLocaleString('en-NG')}</strong>
-                        <span className="ml-2 rounded-full bg-paper px-2.5 py-0.5 text-[11px] font-bold text-ink-700">
+                        <span className="pl-status">
                           {item.bookings?.status !== 'completed' && item.record_type === 'owner_agent_deal_commission' ? 'awaiting stay completion' : item.payout_status || item.status}
                         </span>
                       </div>
                     </div>
                   ))}
                 </div>
-              ) : <p className="mt-3 text-xs text-ink-500">No agent commission allocations recorded yet.</p>}
-            </section>
+              ) : <p className="pl-none">No agent commission allocations recorded yet.</p>}
+            </Card>
 
-            <section className="rounded-3xl border border-ink-100 bg-white p-6">
+            <Card as="section">
               <h2 className="serif m-0 text-2xl font-medium text-ink-900">
                 Commission & referral ledger entries ({commissions.length})
               </h2>
               {commissions.length > 0 ? (
-                <div className="mt-4 divide-y divide-ink-100 text-xs">
+                <div className="pl-rows">
                   {commissions.map(item => (
                     <div
                       key={item.id}
-                      className="flex flex-wrap items-center justify-between gap-2 py-3"
+                      className="pl-row"
                     >
                       <div>
                         <strong className="font-mono text-ink-900">
@@ -352,7 +318,7 @@ export default function PartnerEarningsPage() {
                         <strong className="font-mono text-sm text-ink-900">
                           ₦{Number(item.reward_amount_ngn || 0).toLocaleString('en-NG')}
                         </strong>
-                        <span className="ml-2 rounded-full bg-paper px-2.5 py-0.5 text-[11px] font-bold text-ink-700">
+                        <span className="pl-status">
                           {item.payout_status}
                         </span>
                       </div>
@@ -360,11 +326,11 @@ export default function PartnerEarningsPage() {
                   ))}
                 </div>
               ) : (
-                <p className="mt-3 text-xs text-ink-500">
+                <p className="pl-none">
                   No closing-agent or referral commission ledger entries recorded yet.
                 </p>
               )}
-            </section>
+            </Card>
           </div>
         )}
       </main>

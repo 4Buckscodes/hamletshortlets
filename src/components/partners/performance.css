@@ -1,0 +1,42 @@
+/* Partner performance: money first, then the share-to-stay funnel, then each property. */
+.pf-section { margin-top: 32px; display: flex; flex-direction: column; gap: 14px; }
+.pf-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.pf-h { margin: 0; color: var(--hm-text); font-family: var(--hm-serif); font-size: clamp(22px, 2.4vw, 28px); font-weight: 500; letter-spacing: -0.02em; }
+.pf-aside { margin: 0; color: var(--hm-muted); font-size: 14px; }
+.pf-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
+
+.pf-funnel { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 20px; list-style: none; }
+.pf-step { display: grid; grid-template-columns: minmax(150px, 220px) 1fr auto; align-items: center; gap: 6px 18px; padding: 10px 0; }
+.pf-step + .pf-step { border-top: 1px solid var(--hm-line-soft); }
+.pf-step-label b { display: block; color: var(--hm-text); font-size: 15px; font-weight: 700; }
+.pf-step-label small { color: var(--hm-muted); font-size: 12px; }
+.pf-bar { height: 12px; overflow: hidden; border-radius: 999px; background: var(--hm-sand); }
+.pf-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--hm-text); }
+.pf-step-value { text-align: right; }
+.pf-step-value b { display: block; color: var(--hm-text); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-step-value small { color: var(--hm-muted); font-size: 12px; }
+@media (max-width: 640px) {
+  .pf-funnel { padding: 14px; }
+  .pf-step { grid-template-columns: 1fr auto; }
+  .pf-bar { grid-column: 1 / -1; grid-row: 2; }
+}
+
+.pf-note { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--hm-muted); font-size: 13px; line-height: 1.5; }
+.pf-note svg { flex: none; margin-top: 2px; }
+
+.pf-cards { display: grid; gap: 12px; }
+.pf-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--hm-line); border-radius: var(--hm-r-card); background: var(--hm-surface); }
+.pf-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.pf-card h3 { margin: 2px 0 0; color: var(--hm-text); font-size: 16px; font-weight: 700; }
+.pf-card-area { margin: 0; color: var(--hm-gold-ink); font-size: 12px; font-weight: 700; }
+.pf-card dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding-top: 12px; border-top: 1px solid var(--hm-line-soft); }
+.pf-card dt { color: var(--hm-muted); font-size: 12px; }
+.pf-card dd { margin: 2px 0 0; color: var(--hm-text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid var(--hm-line-soft); font-size: 13px; color: var(--hm-muted); }
+.pf-ok { color: var(--hm-ok); }
+.pf-table-only { display: none; }
+.pf-cards-only { display: block; }
+@media (min-width: 900px) {
+  .pf-table-only { display: block; }
+  .pf-cards-only { display: none; }
+}

@@ -41,7 +41,7 @@ export function HomeAreaRail({ selected, onSelect }: { selected?: string; onSele
     <div
       ref={rail}
       role="region"
-      aria-label="Browse stays by Lagos area"
+      aria-label="Browse shortlets by Lagos area"
       className="hm-rail hp-rail"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

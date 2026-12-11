@@ -4,11 +4,11 @@ import { buildSubareaChips, canonicalSubarea, subareaKey } from './areaSubareas'
 describe('sub-area chips', () => {
   it('merges spellings, orders by count and keeps the commonest spelling', () => {
     const names = [
-      ...Array(5).fill('Lekki Phase 1'), ...Array(2).fill('Lekki phase 1'),
+      ...Array(5).fill('Oniru Estate'), ...Array(2).fill('Oniru estate'),
       ...Array(4).fill('Ikate'), ...Array(3).fill('Oniru'),
     ];
     expect(buildSubareaChips(names)).toEqual([
-      { key: 'lekki phase 1', label: 'Lekki Phase 1', count: 7 },
+      { key: 'oniru estate', label: 'Oniru Estate', count: 7 },
       { key: 'ikate', label: 'Ikate', count: 4 },
       { key: 'oniru', label: 'Oniru', count: 3 },
     ]);
@@ -29,6 +29,19 @@ describe('sub-area chips', () => {
     expect(buildSubareaChips(names)).toHaveLength(8);
   });
 
+  it('puts Lekki Phase 1 and 2 under Lekki', () => {
+    expect(canonicalSubarea('Lekki Phase 1')).toBe('Lekki');
+    expect(subareaKey('lekki phase1')).toBe('lekki');
+    expect(canonicalSubarea('Lekki Phase 2')).toBe('Lekki');
+    expect(subareaKey('Lekki phase 2')).toBe('lekki');
+    expect(canonicalSubarea('Lekki Phase 3')).toBe('Lekki Phase 3');
+  });
+
+  it('puts Magodo Phase 2 under Magodo', () => {
+    expect(canonicalSubarea('Magodo Phase 2')).toBe('Magodo');
+    expect(subareaKey('Magodo Phase 1')).toBe('magodo');
+  });
+
   it('puts everything Maryland under Maryland', () => {
     expect(canonicalSubarea('Mende Maryland')).toBe('Maryland');
     expect(canonicalSubarea('maryland')).toBe('Maryland');
@@ -43,6 +56,6 @@ describe('sub-area chips', () => {
   });
 
   it('normalises keys', () => {
-    expect(subareaKey('  Lekki   Phase 1 ')).toBe('lekki phase 1');
+    expect(subareaKey('  Oniru   Estate ')).toBe('oniru estate');
   });
 });

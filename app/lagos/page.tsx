@@ -297,7 +297,7 @@ export default async function LagosGuidePage() {
             <div>
               <p className="eyebrow-light">Partner across Lagos</p>
               <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
-                Have a verified stay in Mainland or Island Lagos?
+                Have a verified shortlet in Mainland or Island Lagos?
               </h2>
             </div>
             <Link href="/partners/apply" className="hm-btn hm-btn-lime">

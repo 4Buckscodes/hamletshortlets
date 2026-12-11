@@ -9,7 +9,7 @@ import { LAGOS_AREAS } from '@/lib/areas';
  * Slow marquee of Lagos areas, each linking to a filtered search. Pauses on hover/focus and with
  * its own pause button (touch devices cannot hover), and the duplicate run is hidden from assistive tech.
  */
-export function AreaTicker({ areas = LAGOS_AREAS, label = 'Browse stays by area' }: { areas?: readonly string[]; label?: string }) {
+export function AreaTicker({ areas = LAGOS_AREAS, label = 'Browse shortlets by area' }: { areas?: readonly string[]; label?: string }) {
   const [paused, setPaused] = useState(false);
   const items = (hidden: boolean) =>
     areas.map(area => (

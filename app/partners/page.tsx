@@ -18,6 +18,8 @@ import {
   PARTNER_PROPERTY_SELECT,
 } from '@/lib/next-supabase';
 import { PartnerShareActions } from '@/components/share/PartnerShareActions';
+import { Card, StatGrid, StatTile } from '@/components/ui';
+import '@/components/partners/overview.css';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { PartnerNav } from './partner-nav';
 
@@ -33,6 +35,7 @@ type PartnerProperty = {
   trust_label: string;
   review_note: string | null;
   updated_at: string;
+  image_urls?: string[] | null;
   allow_partner_sharing?: boolean;
 };
 
@@ -55,6 +58,8 @@ export default function PartnerDashboardPage() {
   const [properties, setProperties] = useState<PartnerProperty[]>([]);
   const [shareFlagsDeployed, setShareFlagsDeployed] = useState(false);
   const [pendingBookingCount, setPendingBookingCount] = useState(0);
+  // null until known (or when the check is not deployed): the prompt only shows on a definite "not yet".
+  const [payoutVerified, setPayoutVerified] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
@@ -104,7 +109,7 @@ export default function PartnerDashboardPage() {
       return;
     }
 
-    const [propResult, shareFlagResult, bookingResult] = await Promise.all([
+    const [propResult, shareFlagResult, bookingResult, verifiedResult] = await Promise.all([
       db
         .from('properties')
         .select(PARTNER_PROPERTY_SELECT)
@@ -114,7 +119,11 @@ export default function PartnerDashboardPage() {
         .from('bookings')
         .select('id', { count: 'exact', head: true })
         .in('status', ['requested', 'checking']),
+      userRole === 'partner'
+        ? db.rpc('is_partner_payout_verified', { target_user_id: user.id })
+        : Promise.resolve({ data: true, error: null }),
     ]);
+    setPayoutVerified(verifiedResult.error || typeof verifiedResult.data !== 'boolean' ? null : verifiedResult.data);
 
     const flagMap = new Map<string, boolean>();
     if (!shareFlagResult.error && Array.isArray(shareFlagResult.data)) {
@@ -216,6 +225,42 @@ export default function PartnerDashboardPage() {
     }
   }
 
+  // What needs the partner today, most valuable first.
+  const attention = useMemo(() => {
+    const items: Array<{ id: string; tone: 'warn' | 'bad' | 'info'; title: string; body: string; href: string; action: string }> = [];
+    if (pendingBookingCount > 0) {
+      items.push({
+        id: 'bookings',
+        tone: 'warn',
+        title: `${pendingBookingCount} booking ${pendingBookingCount === 1 ? 'request is' : 'requests are'} waiting for you`,
+        body: 'Guests are waiting for dates to be confirmed. A quick answer keeps the booking.',
+        href: '/partners/bookings',
+        action: 'Review requests',
+      });
+    }
+    for (const p of properties.filter(item => item.status === 'needs_correction')) {
+      items.push({
+        id: `fix-${p.id}`,
+        tone: 'bad',
+        title: `${p.title} needs a correction`,
+        body: p.review_note ? `Reviewer note: ${p.review_note}` : 'Open the listing to see what to change, then resubmit it.',
+        href: `/partners/properties/${encodeURIComponent(p.id)}/edit`,
+        action: 'Fix and resubmit',
+      });
+    }
+    if (role === 'partner' && payoutVerified === false) {
+      items.push({
+        id: 'verify',
+        tone: 'info',
+        title: 'Verify your identity to receive payouts',
+        body: 'You can keep sharing and earning. Payouts stay on hold until HAMLET has verified you, then they are released.',
+        href: '/partners/apply',
+        action: 'Start verification',
+      });
+    }
+    return items;
+  }, [pendingBookingCount, properties, role, payoutVerified]);
+
   return (
     <div className="hm-page" style={{ display: 'flex', flexDirection: 'column' }}>
       <SiteHeader />
@@ -246,18 +291,12 @@ export default function PartnerDashboardPage() {
 
 
         {error && (
-          <p
-            role="alert"
-            className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-800"
-          >
+          <p role="alert" className="hm-notice hm-notice-bad mt-5">
             {error}
           </p>
         )}
         {notice && (
-          <p
-            role="status"
-            className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800"
-          >
+          <p role="status" className="hm-notice hm-notice-ok mt-5">
             {notice}
           </p>
         )}
@@ -286,226 +325,232 @@ export default function PartnerDashboardPage() {
         ) : (
           <>
             {/* Summary Metrics */}
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-7 sm:grid-cols-4 sm:gap-3.5">
-              <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                <p className="m-0 text-xs font-semibold text-ink-500">Total listings</p>
-                <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-ink-900">
-                  {properties.length}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                <p className="m-0 text-xs font-semibold text-ink-500">Live on marketplace</p>
-                <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-emerald-800">
-                  {properties.filter(p => p.status === 'approved').length}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-ink-100 bg-white p-4">
-                <p className="m-0 text-xs font-semibold text-ink-500">Needs correction / draft</p>
-                <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-amber-800">
-                  {
-                    properties.filter(p =>
-                      ['needs_correction', 'draft'].includes(p.status),
-                    ).length
-                  }
-                </p>
-              </div>
-              <Link
+            <StatGrid className="mt-6 sm:mt-7">
+              <StatTile label="Total listings" value={properties.length} />
+              <StatTile
+                label="Live on marketplace"
+                value={properties.filter(p => p.status === 'approved').length}
+              />
+              <StatTile
+                label="Needs correction / draft"
+                value={properties.filter(p => ['needs_correction', 'draft'].includes(p.status)).length}
+              />
+              <StatTile
+                label="Booking requests awaiting response"
+                value={pendingBookingCount}
+                tone={pendingBookingCount > 0 ? 'attention' : 'default'}
                 href="/partners/bookings"
-                className="rounded-2xl border border-ink-100 bg-white p-4 transition hover:border-ink-900"
-              >
-                <p className="m-0 text-xs font-semibold text-ink-500">
-                  Booking requests awaiting response
-                </p>
-                <p className="m-0 mt-1 font-mono text-2xl font-extrabold text-brass-700">
-                  {pendingBookingCount}
-                </p>
-              </Link>
-            </div>
+              />
+            </StatGrid>
+
+            {/* What needs the partner today, most valuable first */}
+            {attention.length > 0 && (
+              <section className="po-section" aria-labelledby="po-attention-title">
+                <h2 id="po-attention-title" className="po-h">Needs your attention</h2>
+                <ul className="po-attn-list">
+                  {attention.map(item => (
+                    <li key={item.id} className={`po-attn po-attn-${item.tone}`}>
+                      <div>
+                        <b>{item.title}</b>
+                        <p>{item.body}</p>
+                      </div>
+                      <Link href={item.href} className="hm-btn hm-btn-dark hm-btn-sm">
+                        {item.action}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             {role !== 'partner_applicant' && (
-            <>{/* HAMLET Share Engine Banner */}
-            <section className="mt-6 flex flex-col justify-between gap-4 rounded-3xl border border-brass-300/60 bg-ink-950 p-5 text-white sm:flex-row sm:items-center sm:p-6">
-              <div className="max-w-2xl">
-                <p className="m-0 text-[11px] font-extrabold text-brass-400">
-                  HAMLET Share Engine
-                </p>
-                <h2 className="serif m-0 mt-1 text-xl font-medium text-white sm:text-2xl">
-                  Market approved stays on WhatsApp with tracked attribution
-                </h2>
-                <p className="m-0 mt-1 text-xs leading-relaxed text-white/75">
-                  Share verified Lagos listings with one tap, download branded cards and QR codes, and track visits through completed stays.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2.5">
-                <Link
-                  href="/partners/marketing"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-brass-500 px-4 text-xs font-extrabold text-ink-950 transition hover:bg-brass-400"
-                >
-                  <Share2 className="h-3.5 w-3.5 shrink-0" />
-                  <span>Open Share & Studio</span>
-                </Link>
-                <Link
-                  href="/partners/analytics"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 text-xs font-bold text-white transition hover:bg-white/20"
-                >
-                  <BarChart3 className="h-3.5 w-3.5 shrink-0" />
-                  <span>My performance</span>
-                </Link>
-              </div>
-            </section></>
+              <Card tone="band" className="po-share" style={{ marginTop: 28 }} as="section">
+                <div>
+                  <p className="hm-label">HAMLET Share Engine</p>
+                  <h2>Market approved stays on WhatsApp with tracked attribution</h2>
+                  <p>
+                    Share verified Lagos listings with one tap, send branded flyers and QR codes, and track visits through completed stays.
+                  </p>
+                </div>
+                <div className="po-share-actions">
+                  <Link href="/partners/marketing" className="hm-btn hm-btn-lime">
+                    <Share2 size={16} aria-hidden="true" />
+                    Open Share &amp; Studio
+                  </Link>
+                  <Link href="/partners/analytics" className="hm-btn hm-btn-ghost">
+                    <BarChart3 size={16} aria-hidden="true" />
+                    My performance
+                  </Link>
+                </div>
+              </Card>
             )}
 
             {/* Properties Section */}
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="serif m-0 text-2xl font-medium text-ink-900">
-                Your properties ({properties.length})
-              </h2>
-              <Link href="/partners/properties/new" className="hm-link">
-                <Plus className="h-4 w-4 shrink-0" />
-                Add another listing
-              </Link>
-            </div>
+            <section className="po-section" aria-labelledby="po-listings-title">
+              <div className="po-head-row">
+                <h2 id="po-listings-title" className="po-h">Your properties ({properties.length})</h2>
+                <Link href="/partners/properties/new" className="hm-link">
+                  <Plus size={16} aria-hidden="true" />
+                  Add another listing
+                </Link>
+              </div>
 
-            {properties.length > 0 ? (
-              <div className="mt-4 grid gap-4 md:grid-cols-2">
-                {properties.map(p => (
-                  <article
-                    key={p.id}
-                    className="flex flex-col justify-between rounded-3xl border border-ink-100 bg-white p-5 sm:p-6"
-                  >
-                    <div>
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                          <span className="text-[11px] font-extrabold text-brass-700">
-                            {p.area} · Lagos
-                          </span>
-                          <h3 className="serif m-0 mt-1 text-2xl font-medium text-ink-900">
-                            {p.title}
-                          </h3>
-                        </div>
-                        <StatusPill tone={statusEntry(p.status).tone}>{STATUS_BADGE[p.status] || statusEntry(p.status).label}</StatusPill>
-                      </div>
-
-                      <p className="m-0 mt-2 text-xs text-ink-500">
-                        Owner base rate:{' '}
-                        <strong className="font-mono text-ink-900">
-                          ₦{Number(p.nightly_rate || 0).toLocaleString('en-NG')}/night
-                        </strong>{' '}
-                        · Trust label: {p.trust_label}
-                      </p>
-
-                      {p.review_note && (
-                        <div className="mt-3 flex items-start gap-2 rounded-2xl bg-amber-50 p-3 text-xs text-amber-950">
-                          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
-                          <span>
-                            <strong>Review note:</strong> {p.review_note}
-                          </span>
-                        </div>
-                      )}
-
-                      {p.status === 'approved' && (
-                        <div className="mt-4 rounded-2xl bg-paper/70 p-3.5">
-                          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[11px] font-extrabold text-ink-700">
-                              Instant distribution
-                            </span>
-                            {shareFlagsDeployed && (
-                              <button
-                                type="button"
-                                disabled={busyId === p.id}
-                                onClick={() => void toggleNetworkSharing(p)}
-                                className="cursor-pointer text-[11px] font-bold text-brass-700 underline underline-offset-2 hover:text-ink-950 disabled:opacity-50"
-                              >
-                                {p.allow_partner_sharing === false
-                                  ? 'Network sharing: Off (Enable)'
-                                  : 'Network sharing: Open'}
-                              </button>
-                            )}
+              {properties.length > 0 ? (
+                <div className="po-grid">
+                  {properties.map(p => {
+                    const photo = p.image_urls?.[0];
+                    const facts = [
+                      p.bedrooms ? `${p.bedrooms} ${p.bedrooms === 1 ? 'bedroom' : 'bedrooms'}` : null,
+                      p.capacity ? `up to ${p.capacity} guests` : null,
+                    ].filter(Boolean);
+                    return (
+                      <article key={p.id} className="po-card">
+                        {photo ? (
+                          <div className="po-card-media" role="img" aria-label={`${p.title} photo`} style={{ backgroundImage: `url("${photo}")` }} />
+                        ) : (
+                          <div className="po-card-media po-card-media-empty">No photo yet</div>
+                        )}
+                        <div className="po-card-body">
+                          <div className="po-card-top">
+                            <div>
+                              <p className="po-area">{p.area} · Lagos</p>
+                              <h3 className="po-title">{p.title}</h3>
+                            </div>
+                            <StatusPill tone={statusEntry(p.status).tone}>{STATUS_BADGE[p.status] || statusEntry(p.status).label}</StatusPill>
                           </div>
-                          <PartnerShareActions
-                            stay={{
-                              id: p.id,
-                              title: p.title,
-                              area: p.area,
-                              propertyType: p.property_type,
-                              bedrooms: p.bedrooms,
-                              capacity: p.capacity,
-                              ownerNightlyRateNgn: p.nightly_rate,
-                            }}
-                          />
-                        </div>
-                      )}
-                    </div>
 
-                    <div className="mt-5 flex flex-wrap gap-2 border-t border-ink-100 pt-4">
-                      <Link
-                        href={`/partners/properties/${encodeURIComponent(p.id)}/edit`}
-                        className="secondary-button min-h-[44px]"
-                      >
-                        {['needs_correction', 'draft'].includes(p.status)
-                          ? 'Edit & resubmit'
-                          : 'Manage listing'}
-                      </Link>
+                          <p className="po-facts">
+                            {facts.length > 0 ? `${facts.join(' · ')} · ` : ''}
+                            Owner base rate:{' '}
+                            <strong>₦{Number(p.nightly_rate || 0).toLocaleString('en-NG')}/night</strong>
+                          </p>
 
-                      <Link
-                        href={`/partners/availability?property=${encodeURIComponent(p.id)}`}
-                        className="secondary-button min-h-[44px]"
-                      >
-                        Calendar
-                      </Link>
-
-                      {(p.status === 'approved' || p.status === 'paused') && (
-                        <button
-                          type="button"
-                          disabled={busyId === p.id}
-                          onClick={() => void togglePause(p)}
-                          className="secondary-button min-h-[44px]"
-                        >
-                          {p.status === 'approved' ? (
-                            <>
-                              <PauseCircle className="h-4 w-4 shrink-0" />
-                              Pause
-                            </>
-                          ) : (
-                            <>
-                              <PlayCircle className="h-4 w-4 shrink-0" />
-                              Resume
-                            </>
+                          {p.review_note && (
+                            <p className="po-note">
+                              <AlertTriangle size={16} aria-hidden="true" />
+                              <span>
+                                <strong>Review note:</strong> {p.review_note}
+                              </span>
+                            </p>
                           )}
-                        </button>
-                      )}
 
-                      {p.status === 'approved' && (
-                        <Link
-                          href={`/stays/${encodeURIComponent(p.id)}`}
-                          className="secondary-button min-h-[44px]"
-                        >
-                          Public page
-                        </Link>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className="mt-5 rounded-3xl border border-dashed border-ink-300 bg-white p-8 text-center sm:p-10">
-                <h3 className="serif text-2xl font-medium text-ink-900">
-                  No direct properties submitted yet
-                </h3>
-                <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-ink-600">
-                  You can submit a property you own or manage, or browse approved HAMLET stays in Share & Studio to refer guests immediately.
-                </p>
-                <div className="mt-5 flex flex-wrap justify-center gap-3">
-                  <Link href="/partners/properties/new" className="primary-button">
-                    <Plus className="h-4 w-4 shrink-0" />
-                    Add a new listing
-                  </Link>
-                  <Link href="/partners/marketing" className="secondary-button">
-                    Browse stays to share
-                  </Link>
+                          {p.status === 'approved' && (
+                            <div className="po-distribution">
+                              <div className="po-distribution-head">
+                                <span>Instant distribution</span>
+                                {shareFlagsDeployed && (
+                                  <button
+                                    type="button"
+                                    disabled={busyId === p.id}
+                                    onClick={() => void toggleNetworkSharing(p)}
+                                    className="po-linkbtn"
+                                  >
+                                    {p.allow_partner_sharing === false
+                                      ? 'Network sharing: Off (Enable)'
+                                      : 'Network sharing: Open'}
+                                  </button>
+                                )}
+                              </div>
+                              <PartnerShareActions
+                                stay={{
+                                  id: p.id,
+                                  title: p.title,
+                                  area: p.area,
+                                  propertyType: p.property_type,
+                                  bedrooms: p.bedrooms,
+                                  capacity: p.capacity,
+                                  ownerNightlyRateNgn: p.nightly_rate,
+                                }}
+                              />
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="po-card-actions">
+                          <Link
+                            href={`/partners/properties/${encodeURIComponent(p.id)}/edit`}
+                            className="hm-btn hm-btn-dark hm-btn-sm"
+                          >
+                            {['needs_correction', 'draft'].includes(p.status) ? 'Edit & resubmit' : 'Manage listing'}
+                          </Link>
+                          <Link
+                            href={`/partners/availability?property=${encodeURIComponent(p.id)}`}
+                            className="hm-btn hm-btn-ghost hm-btn-sm"
+                          >
+                            Calendar
+                          </Link>
+                          {(p.status === 'approved' || p.status === 'paused') && (
+                            <button
+                              type="button"
+                              disabled={busyId === p.id}
+                              onClick={() => void togglePause(p)}
+                              className="hm-btn hm-btn-ghost hm-btn-sm"
+                            >
+                              {p.status === 'approved' ? (
+                                <>
+                                  <PauseCircle size={16} aria-hidden="true" />
+                                  Pause
+                                </>
+                              ) : (
+                                <>
+                                  <PlayCircle size={16} aria-hidden="true" />
+                                  Resume
+                                </>
+                              )}
+                            </button>
+                          )}
+                          {p.status === 'approved' && (
+                            <Link
+                              href={`/stays/${encodeURIComponent(p.id)}`}
+                              className="hm-btn hm-btn-ghost hm-btn-sm"
+                            >
+                              Public page
+                            </Link>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
-              </div>
-            )}
+              ) : (
+                <Card as="section" className="hm-card-dashed">
+                  <h3 className="po-h" style={{ fontSize: 22 }}>Start here</h3>
+                  <p className="po-sub" style={{ marginBottom: 14 }}>
+                    Three steps to your first referral or booking.
+                  </p>
+                  <ol className="po-steps">
+                    <li className="po-step po-step-done">
+                      <span className="po-step-mark" aria-hidden="true">✓</span>
+                      <div>
+                        <b>You&apos;re in the partner network</b>
+                        <p>Your workspace is open and you can share approved stays today.</p>
+                      </div>
+                    </li>
+                    <li className="po-step">
+                      <span className="po-step-mark" aria-hidden="true">2</span>
+                      <div>
+                        <b>Share a stay</b>
+                        <p>Pick an approved stay, then send the flyer on WhatsApp. Visits and bookings are tracked to you.</p>
+                      </div>
+                      <Link href="/partners/marketing" className="hm-btn hm-btn-dark hm-btn-sm">
+                        Open Share &amp; Studio
+                      </Link>
+                    </li>
+                    <li className="po-step">
+                      <span className="po-step-mark" aria-hidden="true">3</span>
+                      <div>
+                        <b>Or add a property you own or manage</b>
+                        <p>Each listing is reviewed before it goes live.</p>
+                      </div>
+                      <Link href="/partners/properties/new" className="hm-btn hm-btn-ghost hm-btn-sm">
+                        <Plus size={16} aria-hidden="true" />
+                        Add a new listing
+                      </Link>
+                    </li>
+                  </ol>
+                </Card>
+              )}
+            </section>
           </>
         )}
       </main>

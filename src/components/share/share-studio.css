@@ -1,0 +1,45 @@
+/* Share Studio: preview first, controls beside it, one row of actions. Built on the HAMLET UI kit tokens. */
+.ss { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; gap: clamp(20px, 3vw, 40px); }
+.ss-stage { position: sticky; top: 88px; display: flex; flex-direction: column; gap: 14px; }
+.ss-canvas { display: flex; min-height: 280px; align-items: center; justify-content: center; padding: clamp(14px, 2.4vw, 28px); border: 1px solid var(--hm-line); border-radius: var(--hm-r-card); background: var(--hm-sand); }
+.ss-note { margin: 0; color: var(--hm-muted); font-size: 13px; text-align: center; }
+.ss-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ss-actions .ss-primary { grid-column: 1 / -1; }
+.ss-actions .hm-btn { width: 100%; }
+.ss-link-only { justify-self: center; border: 0; background: none; color: var(--hm-muted); cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.ss-link-only:hover { color: var(--hm-text); }
+
+.ss-controls { display: flex; flex-direction: column; gap: 14px; }
+.ss-group { display: flex; flex-direction: column; gap: 12px; }
+.ss-group-title { margin: 0; color: var(--hm-text); font-size: 14px; font-weight: 700; }
+.ss-hint { margin: 0; color: var(--hm-muted); font-size: 13px; line-height: 1.5; }
+.ss-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.ss-option { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--hm-line); border-radius: var(--hm-r-field); background: var(--hm-surface); color: var(--hm-text); cursor: pointer; font: inherit; text-align: left; transition: border-color var(--hm-t-micro), background-color var(--hm-t-micro); }
+.ss-option:hover { border-color: var(--hm-text); }
+.ss-option[aria-pressed="true"] { border-color: var(--hm-text); background: var(--hm-text); color: var(--hm-page); }
+.ss-option b { font-size: 14px; font-weight: 700; }
+.ss-option small { color: var(--hm-muted); font-size: 12px; }
+.ss-option[aria-pressed="true"] small { color: color-mix(in srgb, var(--hm-page) 72%, transparent); }
+.ss-swatch { width: 100%; height: 36px; margin-bottom: 8px; border-radius: 4px; border: 1px solid var(--hm-line); }
+.ss-photos { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.ss-photo { flex: none; width: 76px; height: 56px; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: 4px; background: var(--hm-sand); cursor: pointer; }
+.ss-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ss-photo[aria-pressed="true"] { border-color: var(--hm-text); }
+.ss-stay { display: flex; align-items: center; gap: 12px; }
+.ss-stay-thumb { flex: none; width: 64px; height: 48px; border-radius: 4px; background: var(--hm-sand) center / cover no-repeat; }
+
+/* Phones and tablets: flyer, then the controls, with the actions pinned to the bottom of the screen
+   while the controls scroll. The stage is flattened so the actions can sit after the controls. */
+@media (max-width: 960px) {
+  .ss { grid-template-columns: minmax(0, 1fr); }
+  .ss-stage { display: contents; }
+  .ss-canvas, .ss-note, .ss-link-only, .ss-message { order: 1; }
+  .ss-controls { order: 2; }
+  .ss-canvas { min-height: 0; }
+  .ss-actions { order: 3; position: sticky; bottom: 0; z-index: 5; grid-template-columns: 1fr auto auto; gap: 8px; margin-inline: calc(-1 * var(--ss-gutter, 18px)); padding: 12px var(--ss-gutter, 18px) calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--hm-line); background: var(--hm-page); }
+  .ss-actions .ss-primary { grid-column: auto; }
+  .ss-actions .hm-btn { width: auto; }
+  .ss-actions .ss-primary { width: 100%; }
+  .ss-actions .hm-btn-ghost { width: 48px; padding-inline: 0; }
+  .ss-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

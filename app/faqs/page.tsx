@@ -17,12 +17,12 @@ export const metadata: Metadata = buildPublicPageMetadata({
 const FAQ_ITEMS: readonly FaqEntry[] = [
   {
     q: '1. Are the pictures on HAMLET real?',
-    a: 'Yes. Listing photos are reviewed as part of the physical inspection before a stay goes live. If anything doesn’t match when you arrive, report it from your booking and HAMLET operations will follow up.',
+    a: 'Yes. Listing photos are reviewed as part of the physical inspection before a shortlet goes live. If anything doesn’t match when you arrive, report it from your booking and HAMLET operations will follow up.',
     category: 'trust',
   },
   {
     q: '2. What happens if there is a power outage?',
-    a: 'Backup power (24/7 estate supply, inverter, or generator) is listed under each stay’s amenities.',
+    a: 'Backup power (24/7 estate supply, inverter, or generator) is listed under each shortlet’s amenities.',
     category: 'stay',
   },
   {
@@ -32,7 +32,7 @@ const FAQ_ITEMS: readonly FaqEntry[] = [
   },
   {
     q: '4. Are there hidden fees?',
-    a: 'No. Stay rates include our 20% guest service fee upfront, show cleaning charges clearly, and itemise caution deposits separately. USD, GBP and EUR quotes include a single 10% FX buffer and settle in NGN.',
+    a: 'No. Shortlet rates include our 20% guest service fee upfront, show cleaning charges clearly, and itemise caution deposits separately. USD, GBP and EUR quotes include a single 10% FX buffer and settle in NGN.',
     category: 'pricing',
   },
   {

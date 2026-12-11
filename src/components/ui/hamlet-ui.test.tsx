@@ -160,6 +160,13 @@ describe('HAMLET UI kit — components', () => {
     expect(html).toContain('role="alert"');
   });
 
+  it('StatTile renders an optional hint line', () => {
+    const html = renderToStaticMarkup(<StatTile label="Eligible" value={5} hint="Approved in the ledger" />);
+    expect(html).toContain('hm-stat-hint');
+    expect(html).toContain('Approved in the ledger');
+    expect(renderToStaticMarkup(<StatTile label="Eligible" value={5} />)).not.toContain('hm-stat-hint');
+  });
+
   it('StatTile renders the final value on the server and tone classes', () => {
     const html = renderToStaticMarkup(<StatTile label="Earnings this month" value={1250000} prefix="₦" tone="band" />);
     expect(html).toContain('₦1,250,000');

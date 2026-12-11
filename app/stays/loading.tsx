@@ -13,7 +13,7 @@ export default function StaysLoading() {
     <div className="hm-page" style={{ display: 'flex', flexDirection: 'column' }}>
       <SiteHeader />
 
-      <main className="hm-main" aria-busy="true" aria-label="Loading Lagos stays" style={{ flex: 1 }}>
+      <main className="hm-main" aria-busy="true" aria-label="Loading Lagos shortlets" style={{ flex: 1 }}>
         <section className="hm-band">
           <div className="hm-shell hm-band-inner" style={{ paddingBottom: 48 }}>
             <div className="animate-pulse" style={block('220px', 12, { background: 'var(--hm-band-raised)' })} />

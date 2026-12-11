@@ -35,7 +35,7 @@ const FOUR_PILLARS = [
     Icon: BedDouble,
     title: 'Know what you’re booking',
     body: 'Photos, amenities, rules, and verification status shown upfront.',
-    cta: 'Explore stays',
+    cta: 'Explore shortlets',
     href: '/stays',
   },
   {
@@ -43,7 +43,7 @@ const FOUR_PILLARS = [
     Icon: Wifi,
     title: 'Power and Wi-Fi, explained',
     body: 'Backup power and internet setup listed per apartment.',
-    cta: 'Explore stays',
+    cta: 'Explore shortlets',
     href: '/stays',
   },
   {
@@ -58,7 +58,7 @@ const FOUR_PILLARS = [
     num: '04',
     Icon: LifeBuoy,
     title: 'Help when you need it',
-    body: 'Report and track stay issues directly from your booking.',
+    body: 'Report and track shortlet issues directly from your booking.',
     cta: 'Safety & support',
     href: '/safety',
   },
@@ -120,7 +120,7 @@ export default function AboutPage() {
               </div>
               <div className="flex flex-wrap gap-3">
                 <Link href="/stays" className="hm-btn hm-btn-lime">
-                  <ShieldCheck className="h-4 w-4 shrink-0" /> Explore stays
+                  <ShieldCheck className="h-4 w-4 shrink-0" /> Explore shortlets
                 </Link>
                 <Link
                   href="/partners/apply"

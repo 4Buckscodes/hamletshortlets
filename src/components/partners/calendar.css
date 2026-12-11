@@ -1,0 +1,19 @@
+/* Partner calendar: pick a stay, block dates, keep the calendar honest. */
+.cal-grid { display: grid; align-items: start; gap: 24px; margin-top: 24px; }
+@media (min-width: 1024px) { .cal-grid { grid-template-columns: 7fr 5fr; } }
+.cal-col { display: flex; flex-direction: column; gap: 24px; }
+.cal-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; color: var(--hm-muted); font-size: 14px; }
+.cal-list { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+.cal-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--hm-line-soft); border-radius: var(--hm-r-field); background: var(--hm-sand); font-size: 14px; }
+.cal-row strong { color: var(--hm-text); }
+.cal-row p { margin: 2px 0 0; color: var(--hm-muted); font-size: 13px; }
+.cal-row-past { opacity: 0.7; }
+.cal-nights { margin-left: 8px; color: var(--hm-muted); font-size: 12px; font-weight: 600; }
+.cal-remove { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: var(--hm-r-field); background: transparent; color: var(--hm-bad); cursor: pointer; }
+.cal-remove:hover { background: var(--hm-bad-soft); }
+.cal-none { margin: 16px 0 0; color: var(--hm-muted); font-size: 14px; line-height: 1.5; }
+.cal-past { margin-top: 18px; }
+.cal-past summary { cursor: pointer; color: var(--hm-muted); font-size: 14px; font-weight: 600; }
+.cal-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 24px; }
+.cal-empty h2 { margin: 0; color: var(--hm-text); font-family: var(--hm-serif); font-size: 24px; font-weight: 500; }
+.cal-empty p { margin: 0; max-width: 52ch; color: var(--hm-muted); }

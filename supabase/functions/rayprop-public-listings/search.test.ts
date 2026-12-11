@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { likeEscape, normalizeSearch, safeTerm } from './search';
+import { areaSearchTerms, likeEscape, normalizeSearch, safeTerm } from './search';
 
 describe('normalizeSearch', () => {
   it('applies the same defaults and limits as before', () => {
@@ -33,5 +33,13 @@ describe('filter safety', () => {
   it('likeEscape neutralises wildcards', () => {
     expect(likeEscape('50%_off\\')).toBe('50\\%\\_off\\\\');
     expect(likeEscape('Yaba')).toBe('Yaba');
+  });
+});
+
+describe('areaSearchTerms', () => {
+  it('widens Shomolu to its neighbours and leaves other areas alone', () => {
+    expect(areaSearchTerms('Shomolu')).toEqual(expect.arrayContaining(['shomolu', 'pedro', 'gbagada']));
+    expect(areaSearchTerms('Yaba')).toEqual(['Yaba']);
+    expect(areaSearchTerms('')).toEqual([]);
   });
 });

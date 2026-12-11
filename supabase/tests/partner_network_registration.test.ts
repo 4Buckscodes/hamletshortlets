@@ -280,6 +280,13 @@ describe('Immediate Partner Network Registration & Admin Moderation RPCs', () =>
       ]),
     );
 
+    const suspendedMembershipAccess = await asUser(db, memberA, tx =>
+      tx.query<{ can_submit: boolean }>(
+        `select public.can_submit_partner_property() as can_submit`,
+      ),
+    );
+    expect(suspendedMembershipAccess.rows[0]?.can_submit).toBe(false);
+
     await expect(
       asUser(db, memberA, tx =>
         tx.query(`select * from public.join_partner_network($1, $2, $3)`, [

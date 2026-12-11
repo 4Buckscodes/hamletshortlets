@@ -234,7 +234,7 @@ export function DiscoveryMarketplace({
       .then(async response => {
         const payload = await response.json().catch(() => null);
         if (!response.ok || !payload?.ok || !Array.isArray(payload.data)) {
-          throw new Error(payload?.error || 'We could not load more stays right now.');
+          throw new Error(payload?.error || 'We could not load more shortlets right now.');
         }
         if (cancelled) return;
         setProviderInventory(payload.data);
@@ -248,7 +248,7 @@ export function DiscoveryMarketplace({
         // Keep the stays already on the page (the filters still apply to them) instead of
         // emptying the list when the refresh fails.
         setProviderQueryKey(activeProviderQueryKey);
-        setProviderInventoryError(error instanceof Error ? error.message : 'We could not load more stays right now.');
+        setProviderInventoryError(error instanceof Error ? error.message : 'We could not load more shortlets right now.');
       });
     return () => {
       cancelled = true;
@@ -382,7 +382,7 @@ export function DiscoveryMarketplace({
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok || !payload?.ok || !Array.isArray(payload.data)) {
-        throw new Error(payload?.error || 'We could not load more stays right now.');
+        throw new Error(payload?.error || 'We could not load more shortlets right now.');
       }
       setProviderInventory(previous => {
         const merged = new Map<string, RayPropListingSummary>();
@@ -395,7 +395,7 @@ export function DiscoveryMarketplace({
       setProviderNextPage(typeof payload.next_page === 'number' ? payload.next_page : null);
       setProviderTotal(typeof payload.total_listings === 'number' ? payload.total_listings : providerTotal);
     } catch (error) {
-      setProviderInventoryError(error instanceof Error ? error.message : 'We could not load more stays right now.');
+      setProviderInventoryError(error instanceof Error ? error.message : 'We could not load more shortlets right now.');
     } finally {
       setProviderLoadingMore(false);
     }
@@ -464,7 +464,7 @@ export function DiscoveryMarketplace({
               className="hm-btn hm-btn-primary"
               onClick={() => setSearchOpen(false)}
             >
-              Find my stay
+              Find my shortlet
               <ArrowRight size={16} aria-hidden="true" />
             </a>
           </div>
@@ -571,7 +571,7 @@ export function DiscoveryMarketplace({
       <section className="hm-discovery-results" id="places-worth-staying-in" aria-labelledby="discovery-results-heading" style={{ display: 'grid', gap: 22, scrollMarginTop: 96 }}>
         <SectionHeader
           id="discovery-results-heading"
-          label={mode === 'homepage' ? 'Lagos shortlets' : `${filteredApproved.length + filteredRayPropStays.length} ${filteredApproved.length + filteredRayPropStays.length === 1 ? 'stay' : 'stays'}${filters.area ? ` · ${filters.area}` : ' · Lagos'}`}
+          label={mode === 'homepage' ? 'Lagos shortlets' : `${filteredApproved.length + filteredRayPropStays.length} ${filteredApproved.length + filteredRayPropStays.length === 1 ? 'shortlet' : 'shortlets'}${filters.area ? ` · ${filters.area}` : ' · Lagos'}`}
           title="Real places,"
           accent="live listings."
           aside={
@@ -628,8 +628,8 @@ export function DiscoveryMarketplace({
             {queryError
               ? 'Marketplace temporarily unavailable'
               : approvedStays.length === 0
-                ? 'No stays published yet'
-                : `${filteredApproved.length + filteredRayPropStays.length} ${filteredApproved.length + filteredRayPropStays.length === 1 ? 'stay' : 'stays'} available`}
+                ? 'No shortlets published yet'
+                : `${filteredApproved.length + filteredRayPropStays.length} ${filteredApproved.length + filteredRayPropStays.length === 1 ? 'shortlet' : 'shortlets'} available`}
             {filters.area ? ` · ${filters.area}` : ''}
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -659,7 +659,7 @@ export function DiscoveryMarketplace({
             <div style={{ display: 'grid', justifyItems: 'center', gap: 12, textAlign: 'center' }}>
               <span className="hm-status hm-status-info">Verification in progress</span>
               <h3 className="hm-h3" style={{ fontSize: 26 }}>
-                {filters.area ? `No stays are currently listed in ${filters.area}.` : 'New Lagos stays are being added.'}
+                {filters.area ? `No shortlets are currently listed in ${filters.area}.` : 'New Lagos shortlets are being added.'}
               </h3>
               {activeBadges.length > 0 && (
                 <Button variant="ghost" size="sm" onClick={clearAllFilters}>
@@ -679,7 +679,7 @@ export function DiscoveryMarketplace({
         ) : filteredApproved.length === 0 && filteredRayPropStays.length === 0 ? (
           <Card style={{ display: 'grid', justifyItems: 'center', gap: 12, padding: 'clamp(24px, 5vw, 48px)', textAlign: 'center' }}>
             <h3 className="hm-h3" style={{ fontSize: 26 }}>
-              No stays match these filters.
+              No shortlets match these filters.
             </h3>
             <p className="hm-body" style={{ maxWidth: 520 }}>
               {!priceValidation.valid && priceValidation.error ? priceValidation.error : 'Clear filters or broaden your search.'}
@@ -720,8 +720,8 @@ export function DiscoveryMarketplace({
             )}
             <Button onClick={() => void loadMoreRayProp()} disabled={providerInventoryLoading}>
               {providerInventoryLoading ? (
-                <><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Loading stays…</>
-              ) : 'Show more stays'}
+                <><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Loading shortlets…</>
+              ) : 'Show more shortlets'}
             </Button>
           </div>
         )}
@@ -784,7 +784,7 @@ export function DiscoveryMarketplace({
         </div>
       </section>
 
-      <FocusedDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title="Filter Lagos stays">
+      <FocusedDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title="Filter Lagos shortlets">
         <div style={{ display: 'grid', gap: 16 }}>
           <label className="hm-field">
             <span className="hm-field-label">State</span>
