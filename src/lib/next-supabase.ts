@@ -64,7 +64,7 @@ export const PUBLIC_PROPERTY_SELECT =
  * owner rate, calendar contact, partner or review-note columns.
  */
 export const PUBLIC_VIEW_SELECT =
-  'id,title,property_type,area,public_address,guest_nightly_ngn,cleaning_fee,mandatory_charges,refundable_deposit,bedrooms,bathrooms,capacity,bed_setup,amenities,image_urls,house_rules,status,verification,trust_label,first_available_date,availability_confirmation_status,created_at,updated_at,slug';
+  'id,title,property_type,area,public_address,guest_nightly_ngn,cleaning_fee,mandatory_charges,refundable_deposit,bedrooms,bathrooms,capacity,bed_setup,amenities,image_urls,house_rules,status,verification,trust_label,first_available_date,availability_confirmation_status,created_at,updated_at,slug,tour_video_provider,tour_video_id';
 
 export const PARTNER_PROPERTY_SELECT = `${PUBLIC_PROPERTY_SELECT},calendar_responsible_person,review_note`;
 
@@ -93,6 +93,9 @@ export interface PublicStayRecord {
   availability_confirmation_status: string | null;
   created_at: string;
   updated_at?: string | null;
+  /** Validated by toTourVideo() before use; absent when the listing has no video. */
+  tour_video_provider?: string | null;
+  tour_video_id?: string | null;
 }
 
 /** Server-boundary projection: raw owner rates never cross into guest/client props. */

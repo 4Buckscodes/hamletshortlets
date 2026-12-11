@@ -152,6 +152,8 @@
 .hl-step:hover { background: var(--hm-sand); }
 @media (hover: none) { .hl-step { opacity: 1; width: 40px; height: 40px; } }
 .hl-count { position: absolute; right: 12px; bottom: 12px; padding: 3px 9px; border-radius: 4px; background: var(--hm-surface); color: var(--hm-text); font-size: 12px; font-weight: 600; pointer-events: none; font-variant-numeric: tabular-nums; }
+.hl-video-badge { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 4px; background: var(--hm-surface); color: var(--hm-text); font-size: 12px; font-weight: 600; pointer-events: none; }
+.hl-video-badge svg { fill: currentColor; }
 .hl-body { display: flex; flex-direction: column; gap: 6px; color: inherit; text-decoration: none; }
 .hl-where { margin: 0; color: var(--hm-label); font-size: 14px; font-weight: 600; }
 .hl-where span { color: var(--hm-muted); font-weight: 500; }

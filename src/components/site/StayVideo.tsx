@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import { Play } from 'lucide-react';
+import { HostedVideoPlayer } from '@/components/site/HostedVideoPlayer';
 import {
   TOUR_VIDEO_PROVIDER_LABEL,
+  hostedVideoDelivery,
   isValidTourVideo,
   tourVideoEmbedUrl,
   tourVideoThumbnailUrl,
@@ -12,16 +14,25 @@ import {
 } from '@/lib/tourVideo';
 
 /**
- * Click-to-play listing tour (YouTube, Vimeo or Instagram). Nothing from the video site loads
- * until the visitor taps play, which keeps listing pages light on mobile data and sets no
- * tracking cookies for people who skip it. A "Watch on …" link is always shown as a fallback.
+ * Click-to-play listing tour (YouTube, Vimeo, Instagram, or a HAMLET-hosted upload). Nothing from
+ * the video site loads until the visitor taps play, which keeps listing pages light on mobile data
+ * and sets no tracking cookies for people who skip it. YouTube, Vimeo and Instagram videos always
+ * show a "Watch on …" fallback link. A HAMLET-hosted video plays in the browser's own player (only
+ * a small poster frame loads until play) and is hidden while hosting is not configured.
  */
 export function StayVideo({ video, title }: { video: TourVideo; title: string }) {
   const [playing, setPlaying] = useState(false);
   if (!isValidTourVideo(video.provider, video.id)) return null;
 
-  // HAMLET-hosted uploads have no iframe. Their player arrives with the upload feature, so they
-  // are hidden here for now rather than shown half-working.
+  if (video.provider === 'cloudinary') {
+    if (!hostedVideoDelivery(video, 'player')) return null;
+    return (
+      <div className="w-full" data-testid="stay-video" data-provider="cloudinary">
+        <HostedVideoPlayer video={video} title={title} />
+      </div>
+    );
+  }
+
   const embedUrl = tourVideoEmbedUrl(video);
   const watchUrl = tourVideoWatchUrl(video);
   if (!embedUrl || !watchUrl) return null;

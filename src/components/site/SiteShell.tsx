@@ -31,6 +31,7 @@ import {
   Send,
   LayoutDashboard,
   Instagram,
+  Play,
 } from 'lucide-react';
 import {
   CurrencyProvider,
@@ -38,6 +39,8 @@ import {
   type DisplayCurrency,
 } from '@/lib/currency';
 import { isMainlandArea } from '@/lib/areas';
+import { StayCardVideoPreview } from '@/components/site/StayCardVideoPreview';
+import { stayTourVideo } from '@/lib/tourVideoPreview';
 import { resolveLegacyHashRoute } from '@/lib/authRedirect';
 import {
   formatAccommodationLabel,
@@ -851,6 +854,9 @@ export function StayListingCard({
   const visibleAmenities = amenities.slice(0, 3);
   const extraAmenitiesCount = Math.max(0, amenities.length - visibleAmenities.length);
   const detailHref = `${stayPath(stay)}${querySuffix}`;
+  // Any valid tour video earns the badge; only HAMLET-hosted ones also get the silent preview.
+  const tourVideo = stayTourVideo(stay);
+  const hostedPreview = tourVideo?.provider === 'cloudinary' ? tourVideo : null;
 
   function stepPhoto(event: MouseEvent<HTMLButtonElement>, delta: number) {
     event.preventDefault();
@@ -880,9 +886,18 @@ export function StayListingCard({
               />
             </HoverImage>
           ) : (
-            <span className="hl-photo-empty">Photo coming soon</span>
+            !hostedPreview && <span className="hl-photo-empty">Photo coming soon</span>
           )}
         </Link>
+        {hostedPreview && (
+          <StayCardVideoPreview video={hostedPreview} active={safeIdx === 0} hasPhoto={Boolean(activePhoto)} />
+        )}
+        {tourVideo && (
+          <span className="hl-video-badge">
+            <Play size={12} aria-hidden="true" />
+            Video tour
+          </span>
+        )}
         <span className="hl-badge">
           {trust.verified ? <BadgeCheck size={14} aria-hidden="true" /> : <CheckCircle2 size={14} aria-hidden="true" />}
           {trust.badge}
