@@ -175,7 +175,7 @@ export default function PropertyEditPanel({ propertyId }: { propertyId: string }
     capacity: Number(property.capacity ?? 2),
     bedSetup: property.bed_setup || '',
     imageUrls: Array.isArray(property.image_urls) ? property.image_urls : [],
-    tourVideoUrl: tourVideo ? tourVideoWatchUrl(tourVideo) : '',
+    tourVideoUrl: tourVideo ? tourVideoWatchUrl(tourVideo) ?? '' : '',
     amenities: Array.isArray(property.amenities) ? property.amenities : [],
     houseRulesText: Array.isArray(property.house_rules)
       ? property.house_rules.join('\n')

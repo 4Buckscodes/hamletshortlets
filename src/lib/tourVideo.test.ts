@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  hostedVideoCloudName,
+  hostedVideoDelivery,
   isValidTourVideo,
   parseTourVideo,
   toTourVideo,
@@ -124,6 +126,108 @@ describe('validation and url builders', () => {
       { provider: 'instagram', id: 'reel:C8abc123XyZ' },
     ] as const) {
       expect(parseTourVideo(tourVideoWatchUrl(video))).toEqual(video);
+    }
+  });
+});
+
+describe('HAMLET-hosted videos (cloudinary)', () => {
+  const HOSTED = { provider: 'cloudinary', id: 'hamlet/tours/ab12CD34ef' } as const;
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('accepts only ids inside the hamlet/tours folder, matching the database check', () => {
+    expect(isValidTourVideo('cloudinary', 'hamlet/tours/ab12CD34ef')).toBe(true);
+    expect(isValidTourVideo('cloudinary', 'hamlet/tours/' + 'a'.repeat(40))).toBe(true);
+    for (const id of [
+      'hamlet/tours/short',
+      'hamlet/tours/' + 'a'.repeat(41),
+      'other/tours/ab12CD34ef',
+      'hamlet/tours/ab12CD34ef/extra',
+      'hamlet/tours/../../secret1',
+      'hamlet/tours/ab12 CD34ef',
+      '/hamlet/tours/ab12CD34ef',
+      'ab12CD34ef',
+      '',
+    ]) {
+      expect(isValidTourVideo('cloudinary', id), id).toBe(false);
+    }
+    expect(toTourVideo('cloudinary', 'nope')).toBeNull();
+    expect(toTourVideo('cloudinary', HOSTED.id)).toEqual(HOSTED);
+  });
+
+  it('reads the cloud name from the environment and ignores bad values', () => {
+    expect(hostedVideoCloudName()).toBeNull();
+    vi.stubEnv('NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME', ' Hamlet-Media ');
+    expect(hostedVideoCloudName()).toBe('hamlet-media');
+    vi.stubEnv('NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME', 'bad/name?x=1');
+    expect(hostedVideoCloudName()).toBeNull();
+  });
+
+  it('builds player and preview links from the id and cloud name only', () => {
+    const player = hostedVideoDelivery(HOSTED, 'player', 'hamlet-media');
+    expect(player?.sources).toEqual([
+      {
+        src: 'https://res.cloudinary.com/hamlet-media/video/upload/w_1280,c_limit,q_auto,vc_vp9/hamlet/tours/ab12CD34ef.webm',
+        type: 'video/webm; codecs="vp9"',
+      },
+      {
+        src: 'https://res.cloudinary.com/hamlet-media/video/upload/w_1280,c_limit,q_auto,vc_h264/hamlet/tours/ab12CD34ef.mp4',
+        type: 'video/mp4',
+      },
+    ]);
+    expect(player?.poster).toBe(
+      'https://res.cloudinary.com/hamlet-media/video/upload/so_0,w_1280,c_limit,q_auto/hamlet/tours/ab12CD34ef.jpg',
+    );
+
+    const preview = hostedVideoDelivery(HOSTED, 'preview', 'hamlet-media');
+    // Short, silent and small for listing cards.
+    expect(preview?.sources[1].src).toContain('w_640,c_limit,q_auto:low,du_8,ac_none,vc_h264');
+    expect(preview?.poster).toContain('so_0,w_640,c_limit,q_auto/');
+  });
+
+  it('returns nothing when hosting is not configured, the id is invalid or the provider differs', () => {
+    expect(hostedVideoDelivery(HOSTED, 'player', null)).toBeNull();
+    expect(hostedVideoDelivery({ provider: 'cloudinary', id: 'x' }, 'player', 'hamlet-media')).toBeNull();
+    expect(hostedVideoDelivery({ provider: 'youtube', id: YT }, 'player', 'hamlet-media')).toBeNull();
+  });
+
+  it('has no iframe embed, and its watch and thumbnail links need the cloud name', () => {
+    expect(tourVideoEmbedUrl(HOSTED)).toBeNull();
+    expect(tourVideoWatchUrl(HOSTED)).toBeNull();
+    expect(tourVideoThumbnailUrl(HOSTED)).toBeNull();
+    vi.stubEnv('NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME', 'hamlet-media');
+    expect(tourVideoWatchUrl(HOSTED)).toMatch(/^https:\/\/res\.cloudinary\.com\/hamlet-media\/video\/upload\/.+\.mp4$/);
+    expect(tourVideoThumbnailUrl(HOSTED)).toMatch(/\.jpg$/);
+  });
+
+  it('round-trips the watch link so an edit does not drop a hosted video', () => {
+    vi.stubEnv('NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME', 'hamlet-media');
+    expect(parseTourVideo(tourVideoWatchUrl(HOSTED))).toEqual(HOSTED);
+  });
+
+  it('accepts delivery links with any transform or extension but keeps only the id', () => {
+    expect(
+      parseTourVideo('https://res.cloudinary.com/some-other-cloud/video/upload/hamlet/tours/ab12CD34ef.webm'),
+    ).toEqual(HOSTED);
+    expect(
+      parseTourVideo('https://res.cloudinary.com/hamlet-media/video/upload/w_640,du_8/v1712/hamlet/tours/ab12CD34ef'),
+    ).toEqual(HOSTED);
+  });
+
+  it('rejects look-alike, non-https, image, wrong-folder and path-traversal links', () => {
+    for (const input of [
+      'http://res.cloudinary.com/hamlet-media/video/upload/hamlet/tours/ab12CD34ef.mp4',
+      'https://res.cloudinary.com.evil.example/hamlet-media/video/upload/hamlet/tours/ab12CD34ef.mp4',
+      'https://evil.example/res.cloudinary.com/hamlet-media/video/upload/hamlet/tours/ab12CD34ef.mp4',
+      'https://res.cloudinary.com/hamlet-media/image/upload/hamlet/tours/ab12CD34ef.jpg',
+      'https://res.cloudinary.com/hamlet-media/video/upload/other/folder/ab12CD34ef.mp4',
+      'https://res.cloudinary.com/hamlet-media/video/upload/hamlet/tours/short.mp4',
+      'https://res.cloudinary.com/hamlet-media/video/upload/hamlet/tours/../../ab12CD34ef.mp4',
+      'https://res.cloudinary.com/hamlet-media/video/upload/hamlet/tours/ab12CD34ef.mp4/extra',
+    ]) {
+      expect(parseTourVideo(input), input).toBeNull();
     }
   });
 });

@@ -20,6 +20,12 @@ export function StayVideo({ video, title }: { video: TourVideo; title: string })
   const [playing, setPlaying] = useState(false);
   if (!isValidTourVideo(video.provider, video.id)) return null;
 
+  // HAMLET-hosted uploads have no iframe. Their player arrives with the upload feature, so they
+  // are hidden here for now rather than shown half-working.
+  const embedUrl = tourVideoEmbedUrl(video);
+  const watchUrl = tourVideoWatchUrl(video);
+  if (!embedUrl || !watchUrl) return null;
+
   const label = TOUR_VIDEO_PROVIDER_LABEL[video.provider];
   const thumbnail = tourVideoThumbnailUrl(video);
   // Instagram posts and reels are portrait; YouTube and Vimeo are landscape.
@@ -35,7 +41,7 @@ export function StayVideo({ video, title }: { video: TourVideo; title: string })
         {playing ? (
           <iframe
             className="absolute inset-0 h-full w-full border-0"
-            src={tourVideoEmbedUrl(video)}
+            src={embedUrl}
             title={`Video tour: ${title}`}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             allowFullScreen
@@ -73,7 +79,7 @@ export function StayVideo({ video, title }: { video: TourVideo; title: string })
         )}
       </div>
       <a
-        href={tourVideoWatchUrl(video)}
+        href={watchUrl}
         target="_blank"
         rel="noopener noreferrer"
         className="mt-2 inline-block text-xs font-semibold text-ink-700 underline underline-offset-2"
