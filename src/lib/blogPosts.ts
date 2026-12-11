@@ -29,6 +29,199 @@ export interface BlogPost {
 
 export const BLOG_POSTS: readonly BlogPost[] = [
   {
+    slug: 'first-time-shortlet-guest-checklist-lagos',
+    title: 'First Time Booking a Shortlet in Lagos? Your Checklist',
+    description:
+      'A simple checklist for first-time shortlet guests in Lagos: what to check before you request, before you pay, on arrival and at check-out, so nothing surprises you.',
+    category: 'Booking guide',
+    datePublished: '2026-12-11',
+    readingMinutes: 4,
+    body: [
+      {
+        type: 'p',
+        text: 'A shortlet is a furnished apartment you rent for a few nights or weeks. If this is your first time booking one in Lagos, a short checklist keeps the process calm. Here is how to go through it on HAMLET, step by step.',
+      },
+      { type: 'h2', text: 'Before you send a request' },
+      {
+        type: 'ul',
+        items: [
+          'Read the amenities list: Wi-Fi, air conditioning and backup power are shown where the host offers them.',
+          'Check the guest limit and house rules, especially if you are travelling as a family or group.',
+          'Look at the verification pillars on the listing: ownership, identity, authority to list and physical inspection.',
+          'Pick an area that suits your plans. The Lagos area guides explain how each part of the city differs.',
+        ],
+      },
+      { type: 'h2', text: 'Before you pay' },
+      {
+        type: 'p',
+        text: 'Sending a request does not charge you. The host confirms your dates first, then you have 2 hours to pay through Paystack. The rate already includes our 20% guest service fee, cleaning charges are shown clearly, and the refundable caution deposit is itemised separately. Pay only inside your HAMLET account, never to the owner directly.',
+      },
+      { type: 'h2', text: 'When you arrive' },
+      {
+        type: 'p',
+        text: 'The exact address and arrival guide unlock in your account once your booking is confirmed. Compare the apartment with the listing photos. If something does not match, report it straight away from My Account under Report Issue.',
+      },
+      { type: 'h2', text: 'At check-out' },
+      {
+        type: 'p',
+        text: 'Leave the apartment as you found it and follow the house rules. The caution deposit is returned after the check-out inspection.',
+      },
+    ],
+    related: [
+      { label: 'How HAMLET works', href: '/how-it-works' },
+      { label: 'Booking FAQs', href: '/faqs' },
+      { label: 'Safety and verification', href: '/safety' },
+      { label: 'Browse verified shortlets', href: '/stays' },
+    ],
+  },
+  {
+    slug: 'shortlet-vs-hotel-in-lagos',
+    title: 'Shortlet vs Hotel in Lagos: Which Should You Book?',
+    description:
+      'Shortlet or hotel in Lagos? Compare space, privacy, amenities and how booking works, so you can choose the right option for your trip and your group.',
+    category: 'Planning',
+    datePublished: '2026-12-10',
+    readingMinutes: 4,
+    body: [
+      {
+        type: 'p',
+        text: 'Many visitors to Lagos now ask whether a shortlet or a hotel makes more sense. Neither is always better. It depends on how long you are staying, who is travelling and what you need from the place.',
+      },
+      { type: 'h2', text: 'Space and privacy' },
+      {
+        type: 'p',
+        text: 'A shortlet is a whole apartment, so you get your own living area and, in many listings, a kitchen. That helps families, groups and anyone who wants room to work or cook. A hotel room is usually a single room with services around it.',
+      },
+      { type: 'h2', text: 'Longer stays' },
+      {
+        type: 'p',
+        text: 'For a week or more, having your own space tends to feel more comfortable than a hotel room. Check each listing for the amenities you rely on, such as Wi-Fi, air conditioning and backup power.',
+      },
+      { type: 'h2', text: 'Where a hotel can fit better' },
+      {
+        type: 'ul',
+        items: [
+          'A one-night stop when you only need a bed.',
+          'Trips where you want daily housekeeping and on-site services.',
+        ],
+      },
+      { type: 'h2', text: 'What makes a shortlet safe to book' },
+      {
+        type: 'p',
+        text: 'The main worry with shortlets is trust. That is why HAMLET verifies each listing on four pillars before it goes live: ownership, identity, authority to list and a physical inspection of photos, backup power and address. Fees are clear too: the rate includes our 20% guest service fee and the caution deposit is itemised separately.',
+      },
+      { type: 'h2', text: 'How to choose' },
+      {
+        type: 'p',
+        text: 'If you want space, privacy and a home setup, start with verified shortlets. Pick your area first, then compare apartments on amenities, guest limit and house rules.',
+      },
+    ],
+    related: [
+      { label: 'Safety and verification', href: '/safety' },
+      { label: 'How HAMLET works', href: '/how-it-works' },
+      { label: 'Lagos area guides', href: '/lagos' },
+      { label: 'Browse verified shortlets', href: '/stays' },
+    ],
+  },
+  {
+    slug: 'backup-power-in-lagos-shortlets',
+    title: 'Backup Power in Lagos Shortlets: Generator, Inverter or Estate',
+    description:
+      'What backup power in a Lagos shortlet means: estate supply, inverter or generator. How to check it on the listing and why it is part of every physical inspection.',
+    category: 'Booking guide',
+    datePublished: '2026-12-09',
+    readingMinutes: 3,
+    body: [
+      {
+        type: 'p',
+        text: 'Power is one of the first things guests ask about before booking a shortlet in Lagos, and it is a fair question. Whether you are working remotely or just want the air conditioning to keep running, you should know what backup the apartment has before you pay.',
+      },
+      { type: 'h2', text: 'The three kinds of backup power' },
+      {
+        type: 'ul',
+        items: [
+          '24/7 estate supply: the estate or building provides power through its own arrangements.',
+          'Inverter: battery backup that takes over when mains power drops.',
+          'Generator: a standby generator the building or host runs.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Which of these an apartment has is listed under its amenities. If you are unsure what a listing means, check the amenities before you send a request.',
+      },
+      { type: 'h2', text: 'Why it is part of the inspection' },
+      {
+        type: 'p',
+        text: 'Before a shortlet goes live on HAMLET, the physical inspection verifies the photos, the backup power and the address on-site. It is one of four verification pillars, alongside ownership, identity and authority to list.',
+      },
+      { type: 'h2', text: 'What to check before you book' },
+      {
+        type: 'ul',
+        items: [
+          'The backup power type listed under amenities.',
+          'Whether Wi-Fi and air conditioning are included, since they are only available where listed.',
+          'The house rules, in case anything affects how you use the apartment.',
+        ],
+      },
+      { type: 'h2', text: 'If it is not as described' },
+      {
+        type: 'p',
+        text: 'Report it from My Account under Report Issue and the HAMLET operations team will follow up.',
+      },
+    ],
+    related: [
+      { label: 'Booking FAQs', href: '/faqs' },
+      { label: 'Safety and verification', href: '/safety' },
+      { label: 'Browse verified shortlets', href: '/stays' },
+    ],
+  },
+  {
+    slug: 'weekend-shortlet-in-lagos-how-to-plan',
+    title: 'Planning a Weekend Shortlet in Lagos: A Simple Guide',
+    description:
+      'Booking a weekend shortlet in Lagos? How to pick an area, send your request early, understand the 2-hour payment window and plan arrival and check-out.',
+    category: 'Planning',
+    datePublished: '2026-12-08',
+    readingMinutes: 3,
+    body: [
+      {
+        type: 'p',
+        text: 'A weekend away in Lagos, whether it is a celebration, a family visit or a short break, goes better when the booking is sorted early. Here is how to plan a weekend shortlet on HAMLET.',
+      },
+      { type: 'h2', text: 'Choose your area first' },
+      {
+        type: 'p',
+        text: 'Lagos is large, and Island and mainland areas feel very different. Decide where your plans are, then read the area guide for that part of the city before comparing apartments.',
+      },
+      { type: 'h2', text: 'Send your request early' },
+      {
+        type: 'p',
+        text: 'Your booking is not confirmed when you send a request. The host confirms your dates first, then you have 2 hours to pay through Paystack. Sending the request early gives you time to hear back, and you can ask the host once for 30 more minutes from My Bookings if you need it.',
+      },
+      { type: 'h2', text: 'Check the guest limit' },
+      {
+        type: 'p',
+        text: 'Guest limits apply and unauthorised parties are not allowed. If you are travelling with a group, check the limit and house rules before you request.',
+      },
+      { type: 'h2', text: 'Know the costs up front' },
+      {
+        type: 'p',
+        text: 'The nightly rate includes our 20% guest service fee. Cleaning charges are shown clearly and the caution deposit is itemised separately and returned after the check-out inspection. If you pay with USD, GBP or EUR, quotes include a single 10% FX buffer and settle in NGN.',
+      },
+      { type: 'h2', text: 'Arrival and check-out' },
+      {
+        type: 'p',
+        text: 'The address and arrival guide unlock in your account once you are confirmed. If anything is wrong on arrival, use Report Issue in My Account.',
+      },
+    ],
+    related: [
+      { label: 'Lagos area guides', href: '/lagos' },
+      { label: 'How HAMLET works', href: '/how-it-works' },
+      { label: 'Booking FAQs', href: '/faqs' },
+      { label: 'Browse verified shortlets', href: '/stays' },
+    ],
+  },
+  {
     slug: 'shortlets-in-victoria-island-lagos-guide',
     title: 'Shortlets in Victoria Island, Lagos: A Guide for Business Trips',
     description:
