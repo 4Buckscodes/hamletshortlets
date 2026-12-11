@@ -1169,3 +1169,13 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
 
 .hm-stat-hint { margin: 6px 0 0; color: var(--hm-muted); font-size: 13px; line-height: 1.45; }
 .hm-card-band .hm-stat-hint { color: var(--hm-on-band-muted, inherit); opacity: 0.85; }
+
+/* Cookie consent banner */
+.hm-consent { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 80; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; max-width: 640px; margin-inline: auto; padding: 14px 16px; border: 1px solid var(--hm-line); border-radius: 14px; background: var(--hm-surface); color: var(--hm-text); box-shadow: 0 10px 30px rgba(14, 31, 59, 0.16); font-size: 14px; line-height: 1.45; }
+.hm-consent p { margin: 0; flex: 1 1 260px; }
+.hm-consent a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.hm-consent-actions { display: flex; gap: 8px; }
+.hm-consent-btn { min-height: 40px; padding: 0 16px; border: 1px solid var(--hm-text); border-radius: 999px; background: transparent; color: var(--hm-text); font: inherit; font-weight: 600; cursor: pointer; }
+.hm-consent-btn-primary { background: var(--hm-text); color: var(--hm-surface); }
+.hm-consent-btn:focus-visible { outline: 2px solid var(--hm-text); outline-offset: 2px; }
+.hm-footer-cookie { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; opacity: 0.85; }

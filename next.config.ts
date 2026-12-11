@@ -17,13 +17,17 @@ const SHARE_ARTWORK_TRACED_ASSETS = [
 // site cannot nonce without turning every page dynamic). Other origins are limited to what the site really uses:
 // Supabase (data, storage, functions), YouTube, Vimeo and Instagram players, and https images (partner photos).
 const SUPABASE_ORIGINS = 'https://*.supabase.co';
+// Google Analytics hosts are allowed only when a GA4 measurement id is configured.
+const ANALYTICS_ENABLED = /^G-[A-Z0-9]{6,}$/.test((process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? '').trim());
+const ANALYTICS_SCRIPT = ANALYTICS_ENABLED ? ' https://www.googletagmanager.com' : '';
+const ANALYTICS_CONNECT = ANALYTICS_ENABLED ? ' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com' : '';
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'production' ? '' : " 'unsafe-eval'"}`,
+  `script-src 'self' 'unsafe-inline'${ANALYTICS_SCRIPT}${process.env.NODE_ENV === 'production' ? '' : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self' ${SUPABASE_ORIGINS} wss://*.supabase.co`,
+  `connect-src 'self' ${SUPABASE_ORIGINS} wss://*.supabase.co${ANALYTICS_CONNECT}`,
   `media-src 'self' blob: ${SUPABASE_ORIGINS}`,
   'frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.instagram.com',
   "worker-src 'self' blob:",

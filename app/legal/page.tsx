@@ -90,6 +90,9 @@ export default function LegalPage() {
               Under Nigeria Data Protection Act / NDPR principles, HAMLET collects only the account, booking, and verification data required to operate stays and resolve disputes. Card details are processed by Paystack and never stored on HAMLET. Private records are restricted to the guest, authorised partner, and HAMLET administrators. Contact <strong>hello@hamlet.rest</strong> for data requests.
             </p>
             <p className="mt-2 text-sm leading-relaxed text-ink-600">
+              <strong>Cookies and analytics.</strong> HAMLET uses Google Analytics only if you accept analytics cookies in the banner. It counts page views on public pages so we can see which guides and areas help guests find a shortlet. It is never used on sign-in, account, partner or admin pages, and advertising storage stays off. Choose Decline, or use Cookie settings in the footer at any time, to change your choice.
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-ink-600">
               <strong>Guest ID.</strong> Before your first payment you upload one valid ID (passport, driver&apos;s licence, NIN card or voter&apos;s card) so HAMLET can verify who is staying. It is stored privately and is visible only to you and HAMLET administrators. It is never shown to hosts or partners and is never used for marketing. You upload it once and are not asked again. HAMLET keeps it while your account is active and as long as the law requires, and you can ask for it to be deleted at <strong>hello@hamlet.rest</strong>.
             </p>
           </section>

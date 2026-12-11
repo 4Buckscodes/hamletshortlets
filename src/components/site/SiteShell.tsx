@@ -1,5 +1,6 @@
 'use client';
 
+import { CookieSettingsButton } from '@/components/site/AnalyticsConsent';
 import { HamletMark } from '@/components/Logo';
 import { HoverImage } from '@/components/ui/motion';
 import Link from 'next/link';
@@ -734,6 +735,7 @@ export function SiteFooter() {
             <p>
               Contact: <a href="mailto:hello@hamlet.rest">hello@hamlet.rest</a>
             </p>
+            <p><CookieSettingsButton className="hm-footer-cookie" /></p>
             <p className="hm-footer-social">
               <a href="https://www.instagram.com/hamletrest/" target="_blank" rel="me noopener noreferrer" aria-label="HAMLET on Instagram (opens in a new tab)">
                 <Instagram size={20} aria-hidden="true" />
