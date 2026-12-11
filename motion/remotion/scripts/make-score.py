@@ -294,3 +294,44 @@ if 'filmHero' in T:
     out=reverb(B.st(),.4); n=out.shape[1]; fo=np.ones(n); f=int(2.2*SR); fo[-f:]=np.linspace(1,0,f)**1.5
     write(os.path.join(ROOT,'public','audio','filmHero-music.wav'),out*fo)
 print('hero score ok')
+
+# ---------- 9. Viral: the ring light (UGC storytime) ----------
+if 'viralRingLight' in T:
+    v=T['viralRingLight']; L=v['lines']; dur=v['total']; B=Bus(dur)
+    turn=L[3]['start']+L[3]['words'][3]['s'] if L[3].get('words') else L[3]['start']+1.0  # "It wasn't funny"
+    # act 1: light, playful afro-pop groove under the UGC bit
+    bpm=104; q=60/bpm/4; t=0.0; i=0
+    while t<turn-0.15:
+        s16=i%16
+        if s16 in (0,6,10): B.add(kick(),t,0,.45)
+        if s16 in (4,12): B.add(clap(),t,0,.28)
+        if s16%2==0 or s16 in (3,11): B.add(shaker(),t+(q*.12 if s16%4 else 0),.35,.45)
+        if s16 in (0,3,10): B.add(sub(45 if (i//16)%2==0 else 41,q*2.2,3),t,0,.35)
+        t+=q; i+=1
+    for k,(r,qq) in enumerate([(69,MAJ9),(65,MAJ9),(69,MAJ9),(67,SUS)]):
+        t0=k*60/bpm*4
+        if t0>turn-0.4: break
+        for j,n in enumerate(chord(r,qq)[:4]): B.add(piano(n,1.6,.45),t0+j*.08,-.2+j*.12,.5)
+    # the reveal sting on "sent me" and the thumb
+    B.add(piano(88,1.2,.7),L[1]['start']+L[1]['dur']+.05,.2,.5); B.add(piano(93,1.2,.6),L[1]['start']+L[1]['dur']+.18,-.2,.45)
+    # the turn: groove cuts dead, one low note and a heartbeat
+    B.add(boom(),turn-.02,0,.35)
+    B.add(pad([45,52,57,60],L[6]['start']-turn+.4,700,1.8),turn+.1,0,.75)
+    hb=turn+.6
+    while hb<L[6]['start']-.3: B.add(heartbeat(),hb,0,.55); B.add(heartbeat(),hb+.28,0,.35); hb+=1.25
+    for k,m in enumerate([69,72,64,67]): B.add(piano(m,3.2,.4),L[4]['start']+k*1.6,(-.3,.3)[k%2],.45)
+    # the answer: warm chords and a gentle pulse that builds to the close
+    b0=L[6]['start']; seq=[(57,MAJ9),(53,MAJ9),(60,MAJ9),(55,SUS)]; t0=b0; k=0
+    while t0<dur-1.5:
+        r,qq=seq[k%4]; vel=.5+min(.35,(t0-b0)/14)
+        for j,n in enumerate(chord(r,qq)): B.add(piano(n+12 if j<3 else n,2.4,vel),t0+j*.12,-.3+j*.15,.7)
+        B.add(pad(chord(r-12,qq[:3]),2.6,1200+900*min(1,(t0-b0)/12)),t0,0,.5)
+        if t0>=L[7]['start']-.1:
+            for bt in range(4): B.add(kick(),t0+bt*.577,0,.3); B.add(shaker(),t0+bt*.577+.29,.3,.4)
+        t0+=2.31; k+=1
+    e=L[9]['start']
+    B.add(riser(1.6),e-1.6,0,.35); B.add(boom(),e,0,.45)
+    for j,n in enumerate([69,73,76,81,85]): B.add(piano(n,4.5,.85),e+.05+j*.12,0,.75)
+    out=reverb(B.st(),.3); n=out.shape[1]; fo=np.ones(n); f=int(2.0*SR); fo[-f:]=np.linspace(1,0,f)**1.5
+    write(os.path.join(ROOT,'public','audio','viralRingLight-music.wav'),out*fo)
+print('ring light score ok')

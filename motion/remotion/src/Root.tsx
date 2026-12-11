@@ -25,6 +25,7 @@ import { GuestExplainer } from "./explain/GuestExplainer";
 import { HoratioExplainer } from "./explain/HoratioExplainer";
 import { AgentExplainer } from "./explain/AgentExplainer";
 import { GuestPhotos } from "./videos/GuestPhotos";
+import { RingLight } from "./videos/RingLight";
 import { GuestDecember } from "./videos/GuestDecember";
 import { totalFrames } from "./kit/kit";
 
@@ -43,6 +44,7 @@ export const RemotionRoot: React.FC = () => (
     </Folder>
     <Folder name="Guest-campaign">
       <Composition id="GuestPhotos" component={GuestPhotos} {...V} durationInFrames={totalFrames("guestPhotos")} />
+      <Composition id="RingLight" component={RingLight} {...V} durationInFrames={totalFrames("viralRingLight")} />
       <Composition id="GuestDecember" component={GuestDecember} {...V} durationInFrames={totalFrames("guestDecember")} />
     </Folder>
     <Folder name="Explainers">
