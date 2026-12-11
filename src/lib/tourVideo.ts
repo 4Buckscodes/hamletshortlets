@@ -246,3 +246,13 @@ export function tourVideoThumbnailUrl(video: TourVideo): string | null {
   if (video.provider === 'cloudinary') return hostedVideoDelivery(video, 'player')?.poster ?? null;
   return video.provider === 'youtube' ? `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg` : null;
 }
+
+/**
+ * What the listing form's video box holds for an existing video. Always parses back to the same
+ * video, so saving an unchanged form never clears or changes it. For a HAMLET-hosted video the
+ * box is hidden behind a preview card, so this is a stand-in link that is never shown or followed
+ * (the real delivery link needs the cloud name, which may not be configured).
+ */
+export function tourVideoFormValue(video: TourVideo): string {
+  return tourVideoWatchUrl(video) ?? `https://res.cloudinary.com/hamlet/video/upload/${video.id}`;
+}

@@ -12,7 +12,14 @@ import {
   guestFacingNightlyNgn,
 } from '@/lib/pricing';
 import { getBrowserSupabase } from '@/lib/next-supabase';
-import { parseTourVideo } from '@/lib/tourVideo';
+import {
+  hostedVideoCloudName,
+  parseTourVideo,
+  tourVideoFormValue,
+  type TourVideo,
+} from '@/lib/tourVideo';
+import { TourVideoUploader } from '@/components/forms/TourVideoUploader';
+import { videoUploadAvailability } from '@/lib/tourVideoUpload';
 import {
   deletePropertyMediaObjects,
   extractPropertyMediaObjectPath,
@@ -333,6 +340,23 @@ export function PropertyListingWizard({
   const tourVideoPreview = useMemo(
     () => parseTourVideo(values.tourVideoUrl),
     [values.tourVideoUrl],
+  );
+  // A HAMLET-hosted (uploaded) video is shown as a player with Replace / Remove instead of a link box.
+  const hostedVideo = tourVideoPreview?.provider === 'cloudinary' ? tourVideoPreview : null;
+  const { featureOn: videoUploadsOn, canUpload: canUploadVideo } = videoUploadAvailability({
+    policy: DEFAULT_PROPERTY_MEDIA_POLICY,
+    hostingConfigured: hostedVideoCloudName() !== null,
+    mode,
+    propertyId,
+    status: currentStatus,
+  });
+  const handleVideoUploaded = useCallback(
+    (video: TourVideo) => setValues(prev => ({ ...prev, tourVideoUrl: tourVideoFormValue(video) })),
+    [setValues],
+  );
+  const handleVideoRemoved = useCallback(
+    () => setValues(prev => ({ ...prev, tourVideoUrl: '' })),
+    [setValues],
   );
 
   const samplePricing = useMemo(() => {
@@ -741,30 +765,67 @@ export function PropertyListingWizard({
             onActivityChange={setMediaActivity}
           />
           <div className="mt-6">
-            <FormField
-              label="Video tour"
-              optional
-              hint="Have a walkthrough on YouTube, Vimeo or Instagram? Paste the link and guests can watch it on your listing. It must be public (unlisted works on YouTube and Vimeo)."
-            >
-              {fieldProps => (
-                <input
-                  {...fieldProps}
-                  type="url"
-                  inputMode="url"
-                  autoComplete="off"
-                  value={values.tourVideoUrl}
-                  onChange={e =>
-                    setValues(prev => ({ ...prev, tourVideoUrl: e.target.value }))
-                  }
-                  placeholder="https://www.youtube.com/watch?v=… or instagram.com/reel/…"
-                  className={FIELD_INPUT_CLASS}
+            {hostedVideo ? (
+              <div>
+                <p className="mb-2 text-sm font-bold text-ink-900">Video tour</p>
+                <TourVideoUploader
+                  db={db}
+                  propertyId={propertyId ?? ''}
+                  title={values.title}
+                  video={hostedVideo}
+                  allowUpload={canUploadVideo}
+                  onUploaded={handleVideoUploaded}
+                  onRemove={handleVideoRemoved}
                 />
-              )}
-            </FormField>
-            {tourVideoPreview && (
-              <div className="mt-3 max-w-md">
-                <StayVideo video={tourVideoPreview} title={values.title || 'Your property'} />
               </div>
+            ) : (
+              <>
+                {canUploadVideo && propertyId && (
+                  <div className="mb-5">
+                    <p className="mb-2 text-sm font-bold text-ink-900">Video tour</p>
+                    <TourVideoUploader
+                      db={db}
+                      propertyId={propertyId}
+                      title={values.title}
+                      video={null}
+                      allowUpload
+                      onUploaded={handleVideoUploaded}
+                      onRemove={handleVideoRemoved}
+                    />
+                  </div>
+                )}
+                {videoUploadsOn && mode === 'create' && (
+                  <p className="m-0 mb-4 rounded-xl bg-paper p-3 text-xs leading-relaxed text-ink-700">
+                    Want to upload a walkthrough video from your phone? Save this listing as a draft
+                    first, then open it from your dashboard and choose Edit.
+                  </p>
+                )}
+                <FormField
+                  label={canUploadVideo ? 'Or paste a video link' : 'Video tour'}
+                  optional
+                  hint="Have a walkthrough on YouTube, Vimeo or Instagram? Paste the link and guests can watch it on your listing. It must be public (unlisted works on YouTube and Vimeo)."
+                >
+                  {fieldProps => (
+                    <input
+                      {...fieldProps}
+                      type="url"
+                      inputMode="url"
+                      autoComplete="off"
+                      value={values.tourVideoUrl}
+                      onChange={e =>
+                        setValues(prev => ({ ...prev, tourVideoUrl: e.target.value }))
+                      }
+                      placeholder="https://www.youtube.com/watch?v=… or instagram.com/reel/…"
+                      className={FIELD_INPUT_CLASS}
+                    />
+                  )}
+                </FormField>
+                {tourVideoPreview && (
+                  <div className="mt-3 max-w-md">
+                    <StayVideo video={tourVideoPreview} title={values.title || 'Your property'} />
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>

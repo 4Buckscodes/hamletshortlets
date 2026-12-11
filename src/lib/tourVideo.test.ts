@@ -6,6 +6,7 @@ import {
   parseTourVideo,
   toTourVideo,
   tourVideoEmbedUrl,
+  tourVideoFormValue,
   tourVideoThumbnailUrl,
   tourVideoWatchUrl,
 } from './tourVideo';
@@ -228,6 +229,19 @@ describe('HAMLET-hosted videos (cloudinary)', () => {
       'https://res.cloudinary.com/hamlet-media/video/upload/hamlet/tours/ab12CD34ef.mp4/extra',
     ]) {
       expect(parseTourVideo(input), input).toBeNull();
+    }
+  });
+
+  it('gives the listing form a value that always round-trips, even without a cloud name', () => {
+    expect(parseTourVideo(tourVideoFormValue(HOSTED))).toEqual(HOSTED);
+    vi.stubEnv('NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME', 'hamlet-media');
+    expect(parseTourVideo(tourVideoFormValue(HOSTED))).toEqual(HOSTED);
+    for (const video of [
+      { provider: 'youtube', id: YT },
+      { provider: 'vimeo', id: '76979871:a1b2c3d4e5' },
+      { provider: 'instagram', id: 'reel:C8abc123XyZ' },
+    ] as const) {
+      expect(parseTourVideo(tourVideoFormValue(video))).toEqual(video);
     }
   });
 });

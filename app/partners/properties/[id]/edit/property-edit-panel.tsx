@@ -4,7 +4,7 @@ import { statusEntry } from '@/lib/statusLabels';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PauseCircle, PlayCircle, CalendarDays } from 'lucide-react';
-import { toTourVideo, tourVideoWatchUrl, type TourVideo } from '@/lib/tourVideo';
+import { toTourVideo, tourVideoFormValue, type TourVideo } from '@/lib/tourVideo';
 import {
   getBrowserSupabase,
   PARTNER_PROPERTY_SELECT,
@@ -175,7 +175,7 @@ export default function PropertyEditPanel({ propertyId }: { propertyId: string }
     capacity: Number(property.capacity ?? 2),
     bedSetup: property.bed_setup || '',
     imageUrls: Array.isArray(property.image_urls) ? property.image_urls : [],
-    tourVideoUrl: tourVideo ? tourVideoWatchUrl(tourVideo) ?? '' : '',
+    tourVideoUrl: tourVideo ? tourVideoFormValue(tourVideo) : '',
     amenities: Array.isArray(property.amenities) ? property.amenities : [],
     houseRulesText: Array.isArray(property.house_rules)
       ? property.house_rules.join('\n')
