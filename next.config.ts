@@ -74,6 +74,9 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    // Listing photos are served through /_next/image; keep optimised copies for a month so repeat visits hit the cache.
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       { protocol: 'https', hostname: '**.supabase.co' },
       { protocol: 'https', hostname: 'images.unsplash.com' },
