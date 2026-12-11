@@ -62,24 +62,26 @@ export function renderOgHamletLogo({
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       <svg width={markSize} height={markSize} viewBox="0 0 64 64" fill="none">
         <rect x="2" y="2" width="60" height="60" rx="14" fill="#0e1f3b" />
-        <g transform="translate(9.6 9.6) scale(0.7)">
+        <g transform="translate(5.12 5.12) scale(0.84)">
           <path
-            d="M32 4.5 59 24.5V55a4.5 4.5 0 0 1-4.5 4.5H9.5A4.5 4.5 0 0 1 5 55V24.5Z"
-            fill="#f4f3ef"
-            stroke="#f4f3ef"
-            strokeWidth="2"
-            strokeLinejoin="round"
+            d="M6.5 7H26.5V9.2C22.4 9.3 21 11.5 21 16.6V47.4C21 52.5 22.4 54.7 26.5 54.8V57H6.5V54.8C10.6 54.7 12 52.5 12 47.4V16.6C12 11.5 10.6 9.3 6.5 9.2V7Z"
+            fill="#FFFFFF"
           />
-          <rect x="19" y="25" width="7" height="27" fill="#0e1f3b" />
-          <rect x="38" y="25" width="7" height="27" fill="#0e1f3b" />
-          <rect x="25.5" y="35" width="13" height="7" fill="#b8923a" />
+          <path
+            d="M37.5 7H57.5V9.2C53.4 9.3 52 11.5 52 16.6V47.4C52 52.5 53.4 54.7 57.5 54.8V57H37.5V54.8C41.6 54.7 43 52.5 43 47.4V16.6C43 11.5 41.6 9.3 37.5 9.2V7Z"
+            fill="#FFFFFF"
+          />
+          <path
+            d="M12 21.4C13.2 26.2 16.5 28.8 21 28.8H43C47.5 28.8 50.8 26.2 52 21.4V42.2C50.8 37.4 47.5 34.8 43 34.8H21C16.5 34.8 13.2 37.4 12 42.2V21.4Z"
+            fill="#d4b268"
+          />
         </g>
       </svg>
       <div
         style={{
           display: 'flex',
           alignItems: 'baseline',
-          fontFamily: 'Inter',
+          fontFamily: 'Playfair Display, Inter',
           fontWeight: 700,
           fontSize: wordSize,
           letterSpacing: '0.06em',

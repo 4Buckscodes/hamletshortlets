@@ -37,7 +37,7 @@
   --hm-blue-deep: #091528;
   --hm-ok: #256b43;      --hm-ok-soft: #e1eee4;
   --hm-warn: #8a5a00;    --hm-warn-soft: #f4e9cf;
-  --hm-logo-stem: #0e1f3b;  --hm-logo-cut: #f4f3ef;  --hm-logo-bar: #d4b268;
+  --hm-logo-stem: #0e1f3b;
   --hm-bad: #a8261c;     --hm-bad-soft: #f5e0dc;
   --hm-info: #0e1f3b;    --hm-info-soft: #dde3ee;
   --hm-neutral-soft: #eae8e1;
@@ -86,7 +86,7 @@ html[data-hm-dark="on"][data-theme="dark"] {
   --hm-blue-deep: #e3c783;
   --hm-ok: #86d9a1;      --hm-ok-soft: #14301f;
   --hm-warn: #f2c366;    --hm-warn-soft: #352810;
-  --hm-logo-stem: #f4f3ef;  --hm-logo-cut: #0e1f3b;  --hm-logo-bar: #b8923a;
+  --hm-logo-stem: #f4f3ef;
   --hm-bad: #ff9a8a;     --hm-bad-soft: #3b1814;
   --hm-info: #aeb9d0;    --hm-info-soft: #1c2a44;
   --hm-neutral-soft: #16223a;
@@ -424,7 +424,7 @@ textarea.hm-input { min-height: 110px; padding: 12px 14px; resize: vertical; }
 /* ---------- Site header ---------- */
 .hm-header { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--hm-band-line); background: var(--hm-band); color: var(--hm-on-band); font-family: var(--hm-sans); transition: box-shadow var(--hm-t-ui), background-color var(--hm-t-ui); }
 .hm-header-inner { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 20px; }
-.hm-wordmark { display: inline-flex; min-height: 44px; flex: none; align-items: center; gap: 10px; color: var(--hm-on-band); font-family: var(--hm-sans, 'Hanken Grotesk Variable', system-ui, sans-serif); font-size: 22px; font-weight: 800; letter-spacing: 0.08em; text-decoration: none; }
+.hm-wordmark { display: inline-flex; min-height: 44px; flex: none; align-items: center; gap: 10px; color: var(--hm-on-band); font-family: var(--hm-serif); font-size: 24px; font-weight: 560; letter-spacing: 0.06em; text-decoration: none; }
 .hm-wordmark svg { flex: none; }
 .hm-header-nav { display: flex; align-items: center; gap: 2px; margin-right: auto; }
 .hm-header-nav a { display: inline-flex; min-height: 38px; align-items: center; padding: 0 14px; border-radius: 999px; color: var(--hm-on-band-muted); font-size: 14px; font-weight: 600; text-decoration: none; transition: background-color var(--hm-t-micro), color var(--hm-t-micro); }
@@ -447,7 +447,7 @@ textarea.hm-input { min-height: 110px; padding: 12px 14px; resize: vertical; }
   .hm-header-nav, .hm-header-actions { display: none; }
   .hm-header-menu { display: inline-grid; }
   .hm-header-inner { min-height: 64px; }
-  .hm-wordmark { font-size: 20px; }
+  .hm-wordmark { font-size: 22px; }
 }
 
 /* ---------- Mobile drawer ---------- */
