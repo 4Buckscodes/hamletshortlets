@@ -22,6 +22,7 @@ type AdminBooking = {
   booking_source?: 'hamlet' | 'external';
   provider?: string;
   provider_listing_id?: string;
+  availability_status?: string;
   check_in: string;
   check_out: string;
   guest_count: number;
@@ -60,6 +61,10 @@ export default function AdminBookingsPage() {
   const db = useMemo(() => getBrowserSupabase(), []);
   const [allowed, setAllowed] = useState(false);
   const [items, setItems] = useState<AdminBooking[]>([]);
+  const [assignmentPartners, setAssignmentPartners] = useState<{partner_id:string;full_name:string;company:string;primary_role:string}[]>([]);
+  const [assignmentValues, setAssignmentValues] = useState<Record<string,string>>({});
+  const [currentAssignments, setCurrentAssignments] = useState<Record<string,string>>({});
+  const [assignmentBusy, setAssignmentBusy] = useState('');
   const [selected, setSelected] = useState<AdminBooking | null>(null);
   const [mode, setMode] = useState<'transition' | 'refund'>('transition');
   const [nextStatus, setNextStatus] = useState('checking');
@@ -100,7 +105,7 @@ export default function AdminBookingsPage() {
     }
     setAllowed(true);
 
-    const [{ data, error: queryError }, { data: providerData }] = await Promise.all([
+    const [{ data, error: queryError }, { data: providerData }, { data: partnerData }, { data: assignmentData }] = await Promise.all([
       db
       .from('bookings')
       .select(
@@ -108,8 +113,14 @@ export default function AdminBookingsPage() {
       )
       .order('created_at', { ascending: false }),
       db.rpc('admin_list_external_booking_requests'),
+      db.rpc('admin_list_provider_assignment_partners'),
+      db.rpc('admin_list_provider_listing_assignments'),
     ]);
 
+    setAssignmentPartners((partnerData || []) as {partner_id:string;full_name:string;company:string;primary_role:string}[]);
+    const assignmentMap: Record<string,string> = {};
+    for (const assignment of (assignmentData || []) as {provider_listing_id:string;partner_id:string}[]) assignmentMap[assignment.provider_listing_id] = assignment.partner_id;
+    setCurrentAssignments(assignmentMap);
     if (queryError) {
       setError('Could not load bookings.');
     } else {
@@ -121,6 +132,7 @@ export default function AdminBookingsPage() {
         booking_source: 'external',
         provider: row.provider,
         provider_listing_id: row.provider_listing_id,
+        availability_status: row.availability_status,
         check_in: row.check_in,
         check_out: row.check_out,
         guest_count: row.guest_count,
@@ -146,6 +158,19 @@ export default function AdminBookingsPage() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, [load]);
+
+  async function saveProviderAssignment(listingId: string) {
+    if (!db) return;
+    setAssignmentBusy(listingId);
+    setError(''); setNotice('');
+    const partnerId = assignmentValues[listingId] || '';
+    const { error: rpcError } = await db.rpc('admin_assign_provider_listing', {
+      target_provider: 'rayprop', target_listing_id: listingId, target_partner_id: partnerId || null,
+    });
+    if (rpcError) setError(rpcError.message);
+    else { setNotice(partnerId ? 'Provider listing assigned to partner.' : 'Provider listing assignment removed.'); setCurrentAssignments(prev => { const next={...prev}; if(partnerId) next[listingId]=partnerId; else delete next[listingId]; return next; }); }
+    setAssignmentBusy('');
+  }
 
   async function handleAction(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -175,10 +200,10 @@ export default function AdminBookingsPage() {
         );
       } else {
         const { error: rpcError } = selected.booking_source === 'external'
-          ? await db.rpc('transition_external_booking_request', {
+          ? await db.rpc('manage_external_booking_request', {
               target_request_id: selected.id,
-              next_status: nextStatus,
-              transition_note: note.trim() || `Updated provider request to ${nextStatus}.`,
+              decision: nextStatus,
+              decision_note: note.trim() || null,
             })
           : await db.rpc('transition_booking', {
               target_booking_id: selected.id,
@@ -187,7 +212,7 @@ export default function AdminBookingsPage() {
             });
         if (rpcError) throw new Error(rpcError.message);
         if (selected.booking_source !== 'external') void triggerBookingNotificationDispatchBestEffort(db, selected.id);
-        setNotice(`Booking ${selected.reference} moved to ${nextStatus}.`);
+        setNotice(selected.booking_source === 'external' ? `Provider request ${selected.reference}: ${nextStatus.replace(/_/g, ' ')} recorded.` : `Booking ${selected.reference} moved to ${nextStatus}.`);
       }
       setSelected(null);
       setNote('');
@@ -253,7 +278,17 @@ export default function AdminBookingsPage() {
                   <p className="m-0 mt-1 text-xs text-ink-500">
                     Guest: {b.profiles?.full_name || 'Guest'} · {b.check_in} → {b.check_out} · {b.booking_source === 'external' ? 'Guest price: quote pending' : `Stay total: ₦${Number(b.guest_total || 0).toLocaleString('en-NG')}`}
                   </p>
-                  {b.booking_source === 'external' && <p className="m-0 mt-1 text-xs font-semibold text-brass-700">Internal source: RayProp API · Listing {b.provider_listing_id}</p>}
+                  {b.booking_source === 'external' && <p className="m-0 mt-1 text-xs font-semibold text-brass-700">RayProp listing {b.provider_listing_id} · Availability: {(b.availability_status || 'needs_confirmation').replace(/_/g, ' ')}</p>}
+                  {b.booking_source === 'external' && <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <select aria-label={`Assign ${b.reference} to partner`} className="hm-input min-h-[38px] max-w-xs text-xs"
+                      value={assignmentValues[b.provider_listing_id || ''] ?? currentAssignments[b.provider_listing_id || ''] ?? ''}
+                      onChange={e => setAssignmentValues(prev => ({...prev,[b.provider_listing_id || '']:e.target.value}))}>
+                      <option value="">Unassigned</option>
+                      {assignmentPartners.map(p => <option key={p.partner_id} value={p.partner_id}>{p.company || p.full_name} · {p.full_name}</option>)}
+                    </select>
+                    <button type="button" className="secondary-button min-h-[38px]" disabled={assignmentBusy===b.provider_listing_id}
+                      onClick={() => void saveProviderAssignment(b.provider_listing_id || '')}>{assignmentBusy===b.provider_listing_id?'Saving…':'Save assignment'}</button>
+                  </div>}
                   {b.special_requests && <p className="m-0 mt-1 max-w-2xl text-xs text-ink-600">Guest note: {b.special_requests}</p>}
                 </div>
 
@@ -266,7 +301,7 @@ export default function AdminBookingsPage() {
                     onClick={() => {
                       setSelected(b);
                       setMode('transition');
-                      setNextStatus('checking');
+                      setNextStatus(b.booking_source === 'external' ? 'check_availability' : 'checking');
                       setRefundAmount(Number(b.guest_total || 0));
                       setRefundRef('');
                       setNote('');
@@ -323,8 +358,8 @@ export default function AdminBookingsPage() {
 
               {mode === 'transition' ? (
                 <FormField
-                  label={selected.booking_source === 'external' ? 'Provider request status' : 'Next booking status'}
-                  hint={selected.booking_source === 'external' ? 'This changes HAMLET’s internal request queue only; it does not place or confirm a provider reservation.' : 'Confirmed status is normally set by verified Paystack webhook.'}
+                  label={selected.booking_source === 'external' ? 'Provider availability / request decision' : 'Next booking status'}
+                  hint={selected.booking_source === 'external' ? 'Not available updates provider availability and declines this request. Decline request only closes this request without changing listing availability. Mark available does not confirm a reservation.' : 'Confirmed status is normally set by verified Paystack webhook.'}
                 >
                   {fieldProps => (
                     <select
@@ -335,9 +370,10 @@ export default function AdminBookingsPage() {
                     >
                       {selected.booking_source === 'external' ? (
                         <>
-                          <option value="checking">checking</option>
-                          <option value="requested">requested</option>
-                          <option value="declined">declined</option>
+                          <option value="check_availability">Check availability</option>
+                          <option value="mark_available">Mark available</option>
+                          <option value="mark_unavailable">Not available (also decline request)</option>
+                          <option value="decline_request">Decline request only</option>
                         </>
                       ) : (
                         <>
@@ -394,7 +430,7 @@ export default function AdminBookingsPage() {
                     rows={3}
                     value={note}
                     onChange={e => setNote(e.target.value)}
-                    placeholder="Reason for action…"
+                    placeholder={selected.booking_source === 'external' ? 'Explain the availability result or reason for declining…' : 'Reason for action…'}
                     className={`${FIELD_INPUT_CLASS} resize-y`}
                   />
                 )}

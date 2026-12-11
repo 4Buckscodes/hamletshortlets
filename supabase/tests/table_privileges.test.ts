@@ -64,6 +64,7 @@ describe('API role table privileges', () => {
     expect(unreadable.sort()).toEqual([
       'customer_email_notifications',
       'external_booking_request_sources',
+      'provider_listing_partner_assignments',
       'provider_listings',
       'provider_sync_runs',
     ]);
