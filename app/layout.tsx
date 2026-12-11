@@ -13,6 +13,7 @@ import { SiteProviders } from '@/components/site/SiteShell';
 import ReferralAttributionCapture from '@/components/site/ReferralAttributionCapture';
 import { MotionProvider } from '@/components/ui/motion';
 import { GlobalMotion } from '@/components/site/GlobalMotion';
+import { AnalyticsConsent } from '@/components/site/AnalyticsConsent';
 import { RouteProgress } from '@/components/site/RouteProgress';
 import { ThemeScript } from '@/components/ui/ThemeScript';
 import {
@@ -96,6 +97,7 @@ export default function RootLayout({
           </Suspense>
           <GlobalMotion />
           <RouteProgress />
+          <AnalyticsConsent />
           <MotionProvider>{children}</MotionProvider>
         </SiteProviders>
       </body>
