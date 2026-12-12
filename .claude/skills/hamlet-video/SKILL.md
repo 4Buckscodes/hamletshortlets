@@ -1,23 +1,37 @@
 ---
 name: hamlet-video
-description: Create new HAMLET marketing videos from a brief in this repo's Remotion project (motion/remotion). Covers script, Nigerian-accented voice-over (Spitch, with Kokoro offline), scored music, word-timed captions, 2D and 3D (React Three Fiber) scenes, the loudness-mastered render, .srt/.vtt files, social copy and delivery. Use this whenever the user wants a new HAMLET video built, such as a reel, TikTok, film, explainer, ad, motion graphic or 3D brand film, "the next one" or "video 9". Also use it to rebuild one of our own Remotion videos from its source (rewrite lines, re-voice, redesign a shot), and for Remotion stills such as Instagram posts, flyers and carousels. Do not use it to edit an existing video file (trimming, cutdowns, reframing, adding captions or music to footage), which is the separate video editing skill.
+description: Create new HAMLET marketing videos from a brief, in code, with one of four engines in this repo - Remotion (motion/remotion, the default, including 3D), 3Blue1Brown's manim (motion/manim), Motion Canvas (motion/canvas) or HyperFrames (motion/hyperframes). Covers script, Nigerian-accented voice-over (Spitch, Kokoro offline), scored music, word-timed captions, the loudness-mastered render, .srt/.vtt files, social copy and delivery. Use this whenever the user wants a new HAMLET video built (reel, TikTok, film, explainer, ad, motion graphic, 3D brand film, "the next one", "video 9"), asks for one in manim, Motion Canvas or HyperFrames, or wants one of our own videos rebuilt from its source (rewrite lines, re-voice, redesign a shot). Also for Remotion stills such as Instagram posts, flyers and carousels. Not for editing an existing video file (trimming, cutdowns, reframing, adding captions or music to footage), which is the separate video editing skill.
 ---
 
 # Creating HAMLET videos
 
 **Scope: creation, not editing.** This skill builds videos from a brief, in code. Working on a video file that already exists is a different job with its own skill and editing library: cutting, trimming, cutdowns, reordering, reframing for another platform, adding captions, music or overlays to footage, and splicing. Hand those requests to the video editing skill. The overlap is our own Remotion videos: if a change means editing their source (the script, the voice, a scene), rebuild it here; if it can be done on the rendered file, it's an edit.
 
-HAMLET (hamlet.rest) is a trusted shortlet marketplace in Lagos. Every video here is built in code in `motion/remotion/` (Remotion 4, React, 1080×1920 at 30 fps). The voice is generated, the music is synthesised to the voice's timings, and the picture is cut to the exact words. That chain is why the videos feel intentional rather than stock: **the voice timings drive everything downstream**, so the pipeline always runs in this order:
+HAMLET (hamlet.rest) is a trusted shortlet marketplace in Lagos. Every video here is built in code, 1080×1920 at 30 fps. The voice is generated, the music is synthesised to the voice's timings, and the picture is cut to the exact words. That chain is why the videos feel intentional rather than stock: **the voice timings drive everything downstream**, whichever engine draws the picture. The pipeline always runs in this order:
 
 ```
-script (scripts.json) → voice + word timings (timings.ts) → score (make-score.py)
-→ scenes (src/…/*.tsx) → register (Root.tsx) → stills check → render (background)
-→ QA → captions files + social copy → commit (force-add out/) → push → send
+script (scripts.json) → voice + word timings (timings.ts) → score (make-score.py)      [shared]
+→ scenes in the chosen engine → preview stills → render (background)                     [per engine]
+→ sound + captions + master (Remotion does it in render.sh; the others use finish.py)
+→ QA → captions files + social copy → commit (force-add renders) → push → send            [shared]
 ```
 
 If you change the script or re-voice, redo every step after it: the score and the cuts are keyed to the old timings.
 
-Work from `motion/remotion/` unless a step says otherwise. Shell `cd` does not persist between calls here, so start each command with `cd /home/user/hamletshortlets/motion/remotion &&`.
+The script, voice and score tools live in `motion/remotion/`, whatever the engine. Shell `cd` does not persist between calls here, so start each command with the `cd` it needs, such as `cd /home/user/hamletshortlets/motion/remotion &&`.
+
+## Choosing the engine
+
+All four render here and share the same script, voice, score, captions and claims rules. Pick by what the picture needs; if the user names an engine, use it.
+
+| Engine | Where | Best for | Render speed here |
+|---|---|---|---|
+| **Remotion** (default) | `motion/remotion/` | Everything shipped so far: films, explainers, phone UI, photo-led spots, and 3D worlds (React Three Fiber) | 2D minutes; 3D about 40 min per 50 s |
+| **manim** (3Blue1Brown's, `manimgl`) | `motion/manim/` | Precise, mathematical motion: money breakdowns, counters, bars and charts, shapes that morph into each other, the "3Blue1Brown" look | about real time |
+| **Motion Canvas** | `motion/canvas/` | Procedural motion with real layout: cards, lists and step flows in flexbox, crisp kinetic type, tightly sequenced choreography | about real time |
+| **HyperFrames** (HeyGen's HTML video framework; the user's fork is `4Buckscodes/hyperframes`) | `motion/hyperframes/` | Web-style design in HTML/CSS + GSAP, ready-made blocks from its catalog, and projects the user can open later in the HyperFrames app | about real time |
+
+Steps 1–3 and 7 below apply to every engine. Steps 4–6 are written for Remotion; for the other three, follow `references/manim.md`, `references/motion-canvas.md` or `references/hyperframes.md` for scenes, preview and render, then finish with `scripts/finish.py` (sound, captions and master in one step) before QA.
 
 ## Before you write a word: the claims rules
 
@@ -92,7 +106,9 @@ Run it with `python3 scripts/make-score.py`; it rewrites every score from the cu
 
 Sound effects are files in `public/audio/sfx-*.wav`: boom, buzz, chime, clink, ding, door, glass, impact, land, lock, notify, page, pop, rewind, riser, spark, stamp, swoosh, tap, thud, typewriter, whoosh. Use them sparingly, at 0.2–0.5 volume, aligned to picture events.
 
-## Step 4 · Scenes
+## Step 4 · Scenes (Remotion)
+
+For manim, Motion Canvas or HyperFrames, see that engine's reference file instead of Steps 4–6.
 
 Make one component file per video in the right folder:
 - `src/film/` for 60 s films;
@@ -138,7 +154,7 @@ export const HeroFilm: React.FC = () => {
 
 **Photos.** Use only photos already in `public/img/`. Don't pull images from the web: `docs/nigerian-interior-photo-sourcing.md` lists none as cleared for reuse. Don't imply a sample photo is a specific partner's property.
 
-## Step 5 · Register and preview
+## Step 5 · Register and preview (Remotion)
 
 1. Add the composition in `src/Root.tsx` inside the right `<Folder>`:
    `<Composition id="HeroFilm" component={HeroFilm} {...V} durationInFrames={totalFrames("filmHero")} />`
@@ -162,7 +178,7 @@ Read the contact sheet. Check that:
 
 Fix, re-check, and commit the source before rendering.
 
-## Step 6 · Render, then QA
+## Step 6 · Render, then QA (Remotion)
 
 Run the render in the background (`run_in_background: true`, timeout up to 7200000 ms). You're notified when it finishes, so don't poll.
 
@@ -182,12 +198,20 @@ Look at the sheet; transitions are where problems hide, so add timestamps around
 
 If only the opening needs fixing, `scripts/splice-head.sh <CompId> <mp4> <frames>` re-renders just the first N frames.
 
+**The other engines** render silent video. Add the sound and captions with the shared finishing step, which lays in the voice lines, the ducked score and any sound effects, burns in the same word-highlighted captions as Remotion's, and masters to −14 LUFS:
+
+```bash
+cd /home/user/hamletshortlets/motion/remotion && python3 scripts/finish.py <timingId> <silent.mp4> <out.mp4> --sfx=riser@17.4:0.25,glass@17.5:0.3 --until=44.1 --skip=3,9
+```
+
+Then run the same `qa.sh` on the result.
+
 ## Step 7 · Captions files, copy, delivery
 
 1. **Caption files:** `npx tsx scripts/export-captions.ts <timingId> out/captions/<same-name-as-mp4>` writes `.srt` and `.vtt` with every spoken line. Leave out `until`/`skip` here: closed captions should be complete.
 2. **Docs:** add the script, shot list and platform captions to the matching doc in `motion/`: `VIDEO-PLAN-60S.md` (films), `EXPLAINERS.md`, `SOCIAL-CAPTIONS.md`, `GUEST-SCRIPTS.md` or `CAMPAIGN.md`.
    - Write captions for Instagram/TikTok (with hashtags), X, LinkedIn and WhatsApp Status, following the claims rules. The fine print goes wherever earnings are mentioned.
-3. **Commit and push:** `out/` is gitignored, so add renders with `git add -f`. Push to the session's working branch only.
+3. **Commit and push:** render folders are gitignored (`motion/remotion/out/`, `motion/manim/out/`, `motion/canvas/output/`, `motion/hyperframes/renders/`). Copy each finished video to `motion/remotion/out/` under the series name and add it with `git add -f`, so every delivered video lives in one place. Push to the session's working branch only.
 4. **Send:** use `SendUserFile` with the MP4. Then give the user a short summary: what's in it shot by shot, the voice, the duration, the checks you ran, and where the copy lives.
 
 ## Rebuilding one of our videos from source
@@ -200,4 +224,5 @@ Find its timing id in `scripts.json` and its composition in `Root.tsx`. After an
 
 - `references/brand-and-claims.md`: product facts, claims rules with the reasoning behind them, calls to action, palette, type, tone.
 - `references/pipeline.md`: every command in detail, Kokoro setup, environment quirks, troubleshooting.
-- `references/components.md`: the kit APIs, existing videos to copy from by format, and the 3D craft notes.
+- `references/components.md`: the Remotion kit APIs, existing videos to copy from by format, and the 3D craft notes.
+- `references/manim.md`, `references/motion-canvas.md`, `references/hyperframes.md`: setup, timing helpers, render commands and gotchas for each of the other engines, each with a working HAMLET demo to copy.

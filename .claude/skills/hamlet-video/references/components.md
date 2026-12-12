@@ -26,6 +26,9 @@ Copy the closest one and change it. These have all been reviewed and delivered, 
 | Owner campaign spots | `src/videos/EmptyNights`, `YourRules`, `LondonLekki` | emptyNights, yourRules, londonLekki | hamlet-01…03 |
 | Agent 3D spots | `src/videos/AgentEarn`, `AgentNetwork` | agentEarn, agentNetwork | hamlet-agents-01, -02 |
 | Guest spots | `src/videos/GuestPhotos`, `GuestDecember` | guestPhotos, guestDecember | hamlet-guests-01, -02 |
+| Money maths in manim (demo) | `motion/manim/scenes/money_demo.py` | filmMoney (lines 0–3) | test render only |
+| Myth → fact card in Motion Canvas (demo) | `motion/canvas/src/scenes/mythsDemo.tsx` | filmMyths (lines 0–2) | test render only |
+| Kinetic type + listing grid in HyperFrames (demo) | `motion/hyperframes/brand-demo/index.html` | filmBrand (lines 0–3) | test render only |
 
 ## 2. Timing and audio helpers
 

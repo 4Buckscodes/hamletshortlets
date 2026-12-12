@@ -11,6 +11,7 @@ All paths are relative to `motion/remotion/` unless they start with `/`. Shell `
 6. Stills and contact sheets
 7. Rendering
 8. Captions files
+8b. Finishing a render from another engine
 9. Stills-only outputs (Instagram, flyers, carousels)
 10. Troubleshooting
 
@@ -41,6 +42,8 @@ All paths are relative to `motion/remotion/` unless they start with `/`. Shell `
 | `scripts/render.sh` | Render + master |
 | `scripts/splice-head.sh` | Re-render only the first N frames and splice them in |
 | `scripts/export-captions.ts` | `.srt` / `.vtt` export |
+| `scripts/finish.py` | Sound, captions and master for a silent render from manim, Motion Canvas or HyperFrames (see section 8b) |
+| `scripts/export-cues.ts` | The on-screen caption cues as JSON (used by `finish.py`) |
 | `scripts/make-score.py` | Film scores + shared film sound effects |
 | `scripts/make-audio-pro.py`, `make-audio.py` | Older scores for the campaign spots and explainers. Copy their patterns if you're editing those videos |
 | `scripts/make-voice.py` | Legacy voice script without word timings. Don't use it for new work |
@@ -134,6 +137,16 @@ npx tsx scripts/export-captions.ts <timingId> out/captions/<mp4-basename> [until
 ```
 
 This uses the same cue builder as the on-screen captions (sentence and phrase chunks of at most about 34 characters). Export the whole thing for closed captions.
+
+## 8b. Finishing a render from another engine
+
+`python3 scripts/finish.py <timingId> <silent.mp4> <out.mp4> [--sfx=name@sec[:vol],…] [--music-gain=0.6] [--until=sec] [--skip=3,9] [--caption-top=1610] [--no-captions]`
+
+It does four things:
+- **Mix:** voice lines at their `start`, plus the score (`public/audio/<id>-music.wav`) ducked under the voice with the same curve as `<Soundtrack>`, plus any sound effects.
+- **Captions:** burns the caption cues as ASS subtitles in Hanken Grotesk ExtraBold, with the active word in gold, in a navy box at y 1610. Fonts come from `motion/fonts/`.
+- **Master:** limiter, −14 LUFS, −2 dBTP, AAC 192k.
+- **Length:** everything runs from 0 to the video's own length, so a short test render gets the matching slice, with a short fade.
 
 ## 9. Stills-only outputs
 
