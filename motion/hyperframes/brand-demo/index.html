@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <!-- Demo: the opening of "Lagos, verified" (filmBrand, lines 0-3) in HyperFrames.
+         Every move is placed on a spoken word from assets/timings.js (node scripts/setup.mjs brand-demo filmBrand). -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/timings.js"></script>
+    <style>
+      @font-face { font-family: "Newsreader"; src: url("assets/fonts/newsreader-latin-wght.woff2") format("woff2"); font-weight: 200 800; }
+      @font-face { font-family: "Hanken"; src: url("assets/fonts/hanken-grotesk-latin-wght.woff2") format("woff2"); font-weight: 100 900; }
+      :root {
+        --night: #04070d; --navy: #16223a; --paper: #f4f3ef; --gold: #e2be6e; --muted: #a5aebf; --ok: #2f8a57;
+        --serif: "Newsreader", Georgia, serif; --sans: "Hanken", system-ui, sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--night); }
+      #root { width: 100%; height: 100%; position: relative; overflow: hidden; font-family: var(--sans); color: var(--paper); }
+      #stage { position: absolute; inset: 0; }
+      .glow { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 45% at 50% 36%, rgba(226, 190, 110, 0.16), transparent 70%); }
+      .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 80% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.6) 100%); }
+      .headline { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--serif); font-weight: 400; letter-spacing: -0.035em; line-height: 1.02; }
+      .headline span { display: inline-block; margin: 0 0.12em; opacity: 0; }
+      .gold { color: var(--gold); }
+      #grid { position: absolute; left: 70px; right: 70px; top: 300px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
+      .card { height: 196px; border-radius: 18px; background: var(--navy); overflow: hidden; opacity: 0; display: flex; flex-direction: column; }
+      .card .ph { flex: 1; }
+      .card .bar { height: 14px; margin: 12px 14px 0; border-radius: 7px; background: rgba(244, 243, 239, 0.22); }
+      .card .bar.s { width: 55%; margin-bottom: 14px; background: rgba(244, 243, 239, 0.12); }
+      #hero { position: absolute; left: 240px; top: 520px; width: 600px; height: 640px; border-radius: 36px; background: var(--navy);
+              overflow: hidden; display: flex; flex-direction: column; opacity: 0; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); outline: 6px solid var(--gold); }
+      #hero .ph { flex: 1; background: linear-gradient(160deg, #3a3350, #1d2a44 55%, #0e1f3b); }
+      #hero .meta { padding: 28px 34px 34px; }
+      #hero .t { font-family: var(--serif); font-size: 52px; letter-spacing: -0.02em; }
+      #hero .s { font-size: 30px; font-weight: 600; color: var(--muted); margin-top: 6px; }
+      #stamp { position: absolute; left: 300px; top: 560px; padding: 14px 28px; border-radius: 999px; background: var(--gold); color: #0e1f3b;
+               font-family: var(--sans); font-weight: 800; font-size: 36px; letter-spacing: 0.12em; opacity: 0; }
+      #live { position: absolute; left: 0; right: 0; top: 1250px; text-align: center; font-family: var(--sans); font-weight: 700; font-size: 44px; color: var(--paper); opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10.7" data-width="1080" data-height="1920">
+      <div id="stage" class="clip" data-start="0" data-duration="10.7" data-track-index="0">
+        <div class="glow"></div>
+        <h1 id="l0" class="headline" style="top: 640px; font-size: 150px"><span>Lagos</span><span>never</span><span>sleeps.</span></h1>
+        <div id="grid"></div>
+        <h1 id="l2" class="headline" style="top: 700px; font-size: 108px"><span>Which</span><span>ones</span><span>are</span><span class="gold">real?</span></h1>
+        <div id="hero"><div class="ph"></div><div class="meta"><div class="t">2-bed, Lekki Phase 1</div><div class="s">Example listing</div></div></div>
+        <div id="stamp">VISITED ✓</div>
+        <div id="live">Checked <span class="gold">before</span> it goes live</div>
+        <div class="vignette"></div>
+      </div>
+    </div>
+    <script>
+      const L = window.HAMLET_TIMINGS.filmBrand.lines;
+      const beat = (i, d = 0) => L[i].start - 0.12 + d;
+      const word = (i, w) => {
+        const x = (L[i].words || []).find((x) => x.w.toLowerCase().replace(/[^\w']/g, "").startsWith(w));
+        return L[i].start + (x ? x.s : 0);
+      };
+      // seeded so every render is identical
+      let seed = 7;
+      const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      const tones = ["#2a3552", "#3a3350", "#1d2a44", "#40394a", "#24344f", "#3b2f3f"];
+      const grid = document.getElementById("grid");
+      const cards = [];
+      for (let i = 0; i < 30; i++) {
+        const c = document.createElement("div");
+        c.className = "card";
+        c.innerHTML = `<div class="ph" style="background:linear-gradient(${120 + rnd() * 80}deg, ${tones[i % 6]}, #0e1f3b)"></div><div class="bar"></div><div class="bar s"></div>`;
+        grid.appendChild(c);
+        cards.push({ el: c, order: rnd() });
+      }
+      cards.sort((a, b) => a.order - b.order);
+
+      const tl = gsap.timeline({ paused: true });
+      const blurIn = (el, at) => tl.fromTo(el, { opacity: 0, y: 24, filter: "blur(14px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out" }, at);
+
+      // 0 · "Lagos never sleeps." one word per spoken word
+      ["lagos", "never", "sleeps"].forEach((w, k) => blurIn(`#l0 span:nth-child(${k + 1})`, word(0, w) - 0.08));
+
+      // 1 · "Countless doors. Countless listings." the grid floods in
+      tl.to("#l0", { opacity: 0, y: -40, duration: 0.5, ease: "power2.in" }, beat(1));
+      cards.forEach((c, k) => tl.fromTo(c.el, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, word(1, "doors") + k * 0.045));
+
+      // 2 · "But which ones are real?" the grid falls back
+      tl.to(cards.map((c) => c.el), { opacity: 0.18, duration: 0.6, ease: "power2.out" }, beat(2));
+      ["which", "ones", "are", "real"].forEach((w, k) => blurIn(`#l2 span:nth-child(${k + 1})`, word(2, w) - 0.06));
+
+      // 3 · "We visit every home, before it goes live." one home is checked
+      tl.to("#l2", { opacity: 0, y: -30, duration: 0.4 }, beat(3));
+      tl.to(cards.map((c) => c.el), { opacity: 0.08, duration: 0.4 }, beat(3));
+      tl.fromTo("#hero", { opacity: 0, scale: 0.82, y: 60 }, { opacity: 1, scale: 1, y: 0, duration: 0.7, ease: "power3.out" }, beat(3, 0.05));
+      tl.fromTo("#stamp", { opacity: 0, scale: 1.6, rotation: -8 }, { opacity: 1, scale: 1, rotation: -4, duration: 0.35, ease: "back.out(2)" }, word(3, "visit"));
+      tl.fromTo("#live", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, word(3, "before"));
+      tl.set({}, {}, 10.7);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

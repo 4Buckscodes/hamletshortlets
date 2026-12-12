@@ -42,3 +42,5 @@ motion/canvas/node_modules/
 motion/canvas/output/
 motion/hyperframes/node_modules/
 motion/hyperframes/renders/
+motion/hyperframes/*/assets/
+motion/hyperframes/*/.hyperframes/
