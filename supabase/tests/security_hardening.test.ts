@@ -71,6 +71,11 @@ describe('Production security hardening', () => {
       fullName: 'Security Partner',
       role: 'partner',
     });
+    const adminId = await createTestUser(db, {
+      email: 'security.admin@hamlet.test',
+      fullName: 'Security Admin',
+      role: 'admin',
+    });
     const guestId = await createTestUser(db, {
       email: 'security.guest@hamlet.test',
       fullName: 'Security Guest',
@@ -78,20 +83,45 @@ describe('Production security hardening', () => {
     });
 
     const propertyId = await asUser(db, partnerId, async tx => {
-      const result = await tx.query<{ id: string }>(`
-        insert into public.properties (
-          id, title, property_type, area, public_address, nightly_rate,
-          cleaning_fee, mandatory_charges, refundable_deposit, bedrooms,
-          bathrooms, capacity, bed_setup, amenities, image_urls, house_rules,
-          status, verification, trust_label
-        ) values (
-          'security-public-property', 'Security Test Stay', 'Apartment',
-          'Lekki', 'Lekki, Lagos', 100000, 0, '[]'::jsonb, 0, 1, 1, 2,
-          '1 Queen bed', '{}', array['/test.jpg'], '{}', 'approved',
-          '{}'::jsonb, 'Pending review'
-        ) returning id
-      `);
-      return result.rows[0].id;
+      const result = await tx.query<{ submit_partner_property: string }>(`
+        select public.submit_partner_property($1::jsonb, $2::jsonb)
+      `, [
+        JSON.stringify({
+          title: 'Security Test Stay',
+          property_type: 'Apartment',
+          area: 'Lekki',
+          public_address: 'Lekki, Lagos',
+          nightly_rate: 100000,
+          cleaning_fee: 0,
+          mandatory_charges: [],
+          refundable_deposit: 0,
+          bedrooms: 1,
+          bathrooms: 1,
+          capacity: 2,
+          bed_setup: '1 Queen bed',
+          amenities: ['Wi-Fi'],
+          image_urls: ['/test.jpg'],
+          house_rules: [],
+        }),
+        JSON.stringify({
+          authority_basis: 'Owner',
+          submitted_role: 'Property Owner',
+          docs: [],
+        }),
+      ]);
+      return result.rows[0].submit_partner_property;
+    });
+
+    await asUser(db, adminId, async tx => {
+      await tx.query(
+        `select public.review_partner_property($1, 'approved', 'Security regression fixture.', $2::jsonb)`,
+        [propertyId, JSON.stringify({
+          ownership: 'verified',
+          identity: 'verified',
+          authority: 'verified',
+          inspection: 'verified',
+        })],
+      );
     });
 
     const publicRows = await asAnon(db, async tx => {
