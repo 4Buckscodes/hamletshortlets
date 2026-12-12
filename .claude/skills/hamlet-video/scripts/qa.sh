@@ -20,14 +20,14 @@ for t in "${stamps[@]}"; do
 done
 cols=$(( n < 6 ? n : 6 )); rows=$(( (n + cols - 1) / cols ))
 ffmpeg -y -loglevel error -pattern_type glob -i "$out/qa_*.png" -filter_complex "tile=${cols}x${rows}" -frames:v 1 "$out/sheet.png"
-peak=$(ffmpeg -i "$vid" -af volumedetect -f null - 2>&1 | grep max_volume | sed 's/.*max_volume: //')
-lufs=$(ffmpeg -i "$vid" -af ebur128 -f null - 2>&1 | grep -A1 "Integrated loudness" | grep " I:" | tail -1 | sed 's/.*I: *//')
+peak=$(ffmpeg -i "$vid" -af volumedetect -f null - 2>&1 | grep max_volume | sed 's/.*max_volume: //' || true)
+lufs=$(ffmpeg -i "$vid" -af ebur128 -f null - 2>&1 | grep -A1 "Integrated loudness" | grep " I:" | tail -1 | sed 's/.*I: *//' || true)
 video=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "$vid")
 audio=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,sample_rate -of csv=p=0 "$vid" || true)
 echo "file      $vid"
 echo "duration  ${dur}s"
 echo "video     $video"
 echo "audio     ${audio:-NONE}"
-echo "peak      $peak   (expect about -2 dB)"
-echo "loudness  $lufs   (expect about -14 LUFS)"
+echo "peak      ${peak:-no audio}   (expect about -2 dB)"
+echo "loudness  ${lufs:-no audio}   (expect about -14 LUFS)"
 echo "sheet     $out/sheet.png  ($n frames)"
