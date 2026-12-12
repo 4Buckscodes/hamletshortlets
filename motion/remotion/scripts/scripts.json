@@ -740,5 +740,65 @@
     ],
     "lead": 2.2,
     "tail": 4.2
+  },
+  "viralRingLight": {
+    "title": "The ring light (expectation vs reality)",
+    "audience": "Guests",
+    "cta": "Find your stay",
+    "spitch_voice": "lucy",
+    "voice": "af_heart",
+    "lang": "en-us",
+    "speed": 1.0,
+    "direction": "UGC storytime. Lucy plays Tolu talking to her phone camera: chatty, amused, then the laugh drains out at the turn. Kani lands the answer, calm and warm.",
+    "lead": 0.4,
+    "tail": 3.2,
+    "lines": [
+      {
+        "t": "So I ordered a ring light online.",
+        "pause": 0.25
+      },
+      {
+        "t": "Look at what they sent me.",
+        "pause": 0.9
+      },
+      {
+        "t": "It's the size of my thumb.",
+        "pause": 0.7
+      },
+      {
+        "t": "Funny, right? It wasn't funny in December.",
+        "pause": 1.1,
+        "stretch": 0.9
+      },
+      {
+        "t": "Same story, different order. The apartment I booked for my family.",
+        "pause": 0.4
+      },
+      {
+        "t": "The photos? A palace. The arrival? No light, no water, and a host who stopped picking up.",
+        "pause": 1.2
+      },
+      {
+        "t": "You can laugh off a ring light. You can't laugh off a trip home.",
+        "voice": "kani",
+        "pause": 0.7,
+        "stretch": 0.9
+      },
+      {
+        "t": "On HAMLET, every home is visited before it goes live.",
+        "voice": "kani",
+        "pause": 0.4
+      },
+      {
+        "t": "You request first, and pay only when the host says yes.",
+        "voice": "kani",
+        "pause": 0.5
+      },
+      {
+        "t": "Same as the photos. Book Lagos without the gamble, at hamlet dot rest.",
+        "voice": "kani",
+        "pause": 0.3
+      }
+    ]
   }
 }

@@ -10248,5 +10248,601 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
    }
   ],
   "total": 50.62
+ },
+ "viralRingLight": {
+  "title": "The ring light (expectation vs reality)",
+  "lines": [
+   {
+    "text": "So I ordered a ring light online.",
+    "file": "vo/viralRingLight/01.wav",
+    "start": 0.4,
+    "dur": 1.811,
+    "words": [
+     {
+      "w": "So",
+      "s": 0.0,
+      "e": 0.1
+     },
+     {
+      "w": "I",
+      "s": 0.08,
+      "e": 0.22
+     },
+     {
+      "w": "ordered",
+      "s": 0.2,
+      "e": 0.54
+     },
+     {
+      "w": "a",
+      "s": 0.52,
+      "e": 0.68
+     },
+     {
+      "w": "ring",
+      "s": 0.66,
+      "e": 0.94
+     },
+     {
+      "w": "light",
+      "s": 0.92,
+      "e": 1.24
+     },
+     {
+      "w": "online.",
+      "s": 1.22,
+      "e": 1.82
+     }
+    ]
+   },
+   {
+    "text": "Look at what they sent me.",
+    "file": "vo/viralRingLight/02.wav",
+    "start": 2.461,
+    "dur": 1.226,
+    "words": [
+     {
+      "w": "Look",
+      "s": 0.0,
+      "e": 0.16
+     },
+     {
+      "w": "at",
+      "s": 0.14,
+      "e": 0.28
+     },
+     {
+      "w": "what",
+      "s": 0.26,
+      "e": 0.42
+     },
+     {
+      "w": "they",
+      "s": 0.4,
+      "e": 0.62
+     },
+     {
+      "w": "sent",
+      "s": 0.6,
+      "e": 1.02
+     },
+     {
+      "w": "me.",
+      "s": 1.0,
+      "e": 1.24
+     }
+    ]
+   },
+   {
+    "text": "It's the size of my thumb.",
+    "file": "vo/viralRingLight/03.wav",
+    "start": 4.588,
+    "dur": 1.424,
+    "words": [
+     {
+      "w": "It's",
+      "s": 0.0,
+      "e": 0.16
+     },
+     {
+      "w": "the",
+      "s": 0.14,
+      "e": 0.3
+     },
+     {
+      "w": "size",
+      "s": 0.28,
+      "e": 0.7
+     },
+     {
+      "w": "of",
+      "s": 0.68,
+      "e": 0.84
+     },
+     {
+      "w": "my",
+      "s": 0.82,
+      "e": 0.98
+     },
+     {
+      "w": "thumb.",
+      "s": 0.96,
+      "e": 1.42
+     }
+    ]
+   },
+   {
+    "text": "Funny, right? It wasn't funny in December.",
+    "file": "vo/viralRingLight/04.wav",
+    "start": 6.711,
+    "dur": 2.575,
+    "words": [
+     {
+      "w": "Funny,",
+      "s": 0.0,
+      "e": 0.387
+     },
+     {
+      "w": "right?",
+      "s": 0.387,
+      "e": 0.774
+     },
+     {
+      "w": "It",
+      "s": 0.774,
+      "e": 0.968
+     },
+     {
+      "w": "wasn't",
+      "s": 0.968,
+      "e": 1.419
+     },
+     {
+      "w": "funny",
+      "s": 1.419,
+      "e": 1.806
+     },
+     {
+      "w": "in",
+      "s": 1.806,
+      "e": 2.0
+     },
+     {
+      "w": "December.",
+      "s": 2.0,
+      "e": 2.58
+     }
+    ]
+   },
+   {
+    "text": "Same story, different order. The apartment I booked for my family.",
+    "file": "vo/viralRingLight/05.wav",
+    "start": 10.386,
+    "dur": 4.1,
+    "words": [
+     {
+      "w": "Same",
+      "s": 0.0,
+      "e": 0.36
+     },
+     {
+      "w": "story,",
+      "s": 0.34,
+      "e": 0.74
+     },
+     {
+      "w": "different",
+      "s": 0.72,
+      "e": 1.48
+     },
+     {
+      "w": "order.",
+      "s": 1.46,
+      "e": 1.86
+     },
+     {
+      "w": "The",
+      "s": 1.84,
+      "e": 2.3
+     },
+     {
+      "w": "apartment",
+      "s": 2.28,
+      "e": 2.84
+     },
+     {
+      "w": "I",
+      "s": 2.82,
+      "e": 2.98
+     },
+     {
+      "w": "booked",
+      "s": 2.96,
+      "e": 3.28
+     },
+     {
+      "w": "for",
+      "s": 3.26,
+      "e": 3.46
+     },
+     {
+      "w": "my",
+      "s": 3.44,
+      "e": 3.64
+     },
+     {
+      "w": "family.",
+      "s": 3.62,
+      "e": 4.1
+     }
+    ]
+   },
+   {
+    "text": "The photos? A palace. The arrival? No light, no water, and a host who stopped picking up.",
+    "file": "vo/viralRingLight/06.wav",
+    "start": 14.886,
+    "dur": 5.046,
+    "words": [
+     {
+      "w": "The",
+      "s": 0.0,
+      "e": 0.14
+     },
+     {
+      "w": "photos?",
+      "s": 0.12,
+      "e": 0.52
+     },
+     {
+      "w": "A",
+      "s": 0.5,
+      "e": 0.7
+     },
+     {
+      "w": "palace.",
+      "s": 0.68,
+      "e": 1.3
+     },
+     {
+      "w": "The",
+      "s": 1.28,
+      "e": 1.44
+     },
+     {
+      "w": "arrival?",
+      "s": 1.42,
+      "e": 1.94
+     },
+     {
+      "w": "No",
+      "s": 1.92,
+      "e": 2.3
+     },
+     {
+      "w": "light,",
+      "s": 2.28,
+      "e": 2.7
+     },
+     {
+      "w": "no",
+      "s": 2.68,
+      "e": 2.84
+     },
+     {
+      "w": "water,",
+      "s": 2.82,
+      "e": 3.24
+     },
+     {
+      "w": "and",
+      "s": 3.22,
+      "e": 3.68
+     },
+     {
+      "w": "a",
+      "s": 3.66,
+      "e": 3.8
+     },
+     {
+      "w": "host",
+      "s": 3.78,
+      "e": 4.2
+     },
+     {
+      "w": "who",
+      "s": 4.18,
+      "e": 4.4
+     },
+     {
+      "w": "stopped",
+      "s": 4.38,
+      "e": 4.62
+     },
+     {
+      "w": "picking",
+      "s": 4.6,
+      "e": 4.96
+     },
+     {
+      "w": "up.",
+      "s": 4.94,
+      "e": 5.06
+     }
+    ]
+   },
+   {
+    "text": "You can laugh off a ring light. You can't laugh off a trip home.",
+    "file": "vo/viralRingLight/07.wav",
+    "start": 21.132,
+    "dur": 3.721,
+    "words": [
+     {
+      "w": "You",
+      "s": 0.0,
+      "e": 0.1
+     },
+     {
+      "w": "can",
+      "s": 0.08,
+      "e": 0.28
+     },
+     {
+      "w": "laugh",
+      "s": 0.26,
+      "e": 0.58
+     },
+     {
+      "w": "off",
+      "s": 0.56,
+      "e": 0.82
+     },
+     {
+      "w": "a",
+      "s": 0.8,
+      "e": 0.9
+     },
+     {
+      "w": "ring",
+      "s": 0.88,
+      "e": 1.22
+     },
+     {
+      "w": "light.",
+      "s": 1.2,
+      "e": 1.58
+     },
+     {
+      "w": "You",
+      "s": 1.56,
+      "e": 2.04
+     },
+     {
+      "w": "can't",
+      "s": 2.02,
+      "e": 2.34
+     },
+     {
+      "w": "laugh",
+      "s": 2.32,
+      "e": 2.68
+     },
+     {
+      "w": "off",
+      "s": 2.66,
+      "e": 2.88
+     },
+     {
+      "w": "a",
+      "s": 2.86,
+      "e": 2.98
+     },
+     {
+      "w": "trip",
+      "s": 2.96,
+      "e": 3.28
+     },
+     {
+      "w": "home.",
+      "s": 3.26,
+      "e": 3.72
+     }
+    ]
+   },
+   {
+    "text": "On HAMLET, every home is visited before it goes live.",
+    "file": "vo/viralRingLight/08.wav",
+    "start": 25.553,
+    "dur": 3.232,
+    "words": [
+     {
+      "w": "On",
+      "s": 0.0,
+      "e": 0.14
+     },
+     {
+      "w": "HAMLET,",
+      "s": 0.12,
+      "e": 0.98
+     },
+     {
+      "w": "every",
+      "s": 0.96,
+      "e": 1.26
+     },
+     {
+      "w": "home",
+      "s": 1.24,
+      "e": 1.54
+     },
+     {
+      "w": "is",
+      "s": 1.52,
+      "e": 1.68
+     },
+     {
+      "w": "visited",
+      "s": 1.66,
+      "e": 2.16
+     },
+     {
+      "w": "before",
+      "s": 2.14,
+      "e": 2.54
+     },
+     {
+      "w": "it",
+      "s": 2.52,
+      "e": 2.68
+     },
+     {
+      "w": "goes",
+      "s": 2.66,
+      "e": 2.94
+     },
+     {
+      "w": "live.",
+      "s": 2.92,
+      "e": 3.24
+     }
+    ]
+   },
+   {
+    "text": "You request first, and pay only when the host says yes.",
+    "file": "vo/viralRingLight/09.wav",
+    "start": 29.185,
+    "dur": 3.228,
+    "words": [
+     {
+      "w": "You",
+      "s": 0.0,
+      "e": 0.16
+     },
+     {
+      "w": "request",
+      "s": 0.14,
+      "e": 0.66
+     },
+     {
+      "w": "first,",
+      "s": 0.64,
+      "e": 1.34
+     },
+     {
+      "w": "and",
+      "s": 1.32,
+      "e": 1.52
+     },
+     {
+      "w": "pay",
+      "s": 1.5,
+      "e": 1.7
+     },
+     {
+      "w": "only",
+      "s": 1.68,
+      "e": 2.0
+     },
+     {
+      "w": "when",
+      "s": 1.98,
+      "e": 2.22
+     },
+     {
+      "w": "the",
+      "s": 2.2,
+      "e": 2.34
+     },
+     {
+      "w": "host",
+      "s": 2.32,
+      "e": 2.58
+     },
+     {
+      "w": "says",
+      "s": 2.56,
+      "e": 2.84
+     },
+     {
+      "w": "yes.",
+      "s": 2.82,
+      "e": 3.24
+     }
+    ]
+   },
+   {
+    "text": "Same as the photos. Book Lagos without the gamble, at hamlet dot rest.",
+    "file": "vo/viralRingLight/10.wav",
+    "start": 32.913,
+    "dur": 4.421,
+    "words": [
+     {
+      "w": "Same",
+      "s": 0.0,
+      "e": 0.325
+     },
+     {
+      "w": "as",
+      "s": 0.325,
+      "e": 0.52
+     },
+     {
+      "w": "the",
+      "s": 0.52,
+      "e": 0.78
+     },
+     {
+      "w": "photos.",
+      "s": 0.78,
+      "e": 1.235
+     },
+     {
+      "w": "Book",
+      "s": 1.235,
+      "e": 1.56
+     },
+     {
+      "w": "Lagos",
+      "s": 1.56,
+      "e": 1.95
+     },
+     {
+      "w": "without",
+      "s": 1.95,
+      "e": 2.47
+     },
+     {
+      "w": "the",
+      "s": 2.47,
+      "e": 2.73
+     },
+     {
+      "w": "gamble,",
+      "s": 2.73,
+      "e": 3.185
+     },
+     {
+      "w": "at",
+      "s": 3.185,
+      "e": 3.38
+     },
+     {
+      "w": "hamlet",
+      "s": 3.38,
+      "e": 3.835
+     },
+     {
+      "w": "dot",
+      "s": 3.835,
+      "e": 4.095
+     },
+     {
+      "w": "rest.",
+      "s": 4.095,
+      "e": 4.42
+     }
+    ]
+   }
+  ],
+  "total": 40.83
  }
 };

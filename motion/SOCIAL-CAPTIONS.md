@@ -208,6 +208,54 @@ Post captions for every video, written per platform. The first line is the hook 
 
 ---
 
+## Viral 1: The ring light · `hamlet-viral-01-the-ring-light.mp4`
+
+A UGC-style storytime (40.8 s). It opens as an online-shopping fail and only turns into a shortlet story at 0:07, so the first seconds don't read as an ad. Tolu is an illustrated character filming herself; the whole piece is labelled "A dramatisation". Voices: Spitch Lucy (Tolu) and Kani (HAMLET). Timing id `viralRingLight`, composition `RingLight`.
+
+| Time | Line | Picture |
+|---|---|---|
+| 0:00 | So I ordered a ring light online. | Tolu in her room, selfie camera, holding a delivery box. Text box: "ordered a ring light online" |
+| 0:02 | Look at what they sent me. | Box opens, a tiny ring light pops up, camera punches in. "the ring light:" |
+| 0:04 | It's the size of my thumb. | Thumb next to it, "expectation" polaroid vs "reality". She laughs |
+| 0:07 | Funny, right? It wasn't funny in December. | The laugh drains, the picture goes grey, slow push in |
+| 0:10 | Same story, different order. The apartment I booked for my family. | "Same story. Different order." then a sponsored listing on a phone (DECEMBER · LEKKI) |
+| 0:15 | The photos? A palace. The arrival? No light, no water, and a host who stopped picking up. | THE PHOTOS (bright) → THE ARRIVAL (dark, torchlight) → "Calling host… No answer" |
+| 0:21 | You can laugh off a ring light. You can't laugh off a trip home. | Titles on black |
+| 0:25 | On HAMLET, every home is visited before it goes live. | Verified sample stay with checks |
+| 0:29 | You request first, and pay only when the host says yes. | Request sent · ₦0 charged → "The host said yes" |
+| 0:33 | Same as the photos. Book Lagos without the gamble, at hamlet dot rest. | Tolu waving from a bright stay → end card, Find your stay · hamlet.rest |
+
+**Instagram / Facebook Reels**
+> Online shopping taught me to laugh at "expectation vs reality" 😂 Then I booked an apartment for my family in December. Not funny.
+>
+> On HAMLET, every home is visited before it goes live, and you pay only when the host says yes.
+>
+> Same as the photos. Find your stay 👉 hamlet.rest (link in bio)
+>
+> A dramatisation.
+>
+> #ExpectationVsReality #LagosShortlet #DettyDecember #LagosStays #NigeriansAbroad
+
+**TikTok**
+> the ring light was funny. the apartment was not 😭 #expectationvsreality #lagos #dettydecember #lagosshortlet (a dramatisation)
+
+**X**
+> You can laugh off a ring light that's the size of your thumb.
+> You can't laugh off a December apartment that looks nothing like the photos.
+> Every HAMLET home is visited before it goes live. hamlet.rest
+
+**LinkedIn**
+> "Expectation vs reality" is a joke when it's a ring light. When it's the apartment your family is staying in over December, it's a ruined trip.
+> That gap is why every home on HAMLET is visited before it goes live, and why guests request first and pay only when the host says yes.
+> A short dramatisation we made for the season. hamlet.rest
+
+**WhatsApp Status**
+> The ring light was the size of my thumb 😂 The apartment was worse. Book Lagos without the gamble: hamlet.rest
+
+**Posting tips:** use "online shopping vs reality" as the cover text, not HAMLET, so the hook survives the first second. Post it from @hamletrest; the brand lands at 0:25.
+
+---
+
 ## Earlier campaign videos (short captions)
 
 | Video | Instagram / TikTok caption |

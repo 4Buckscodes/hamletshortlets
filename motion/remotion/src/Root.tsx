@@ -19,12 +19,14 @@ import { ChecklistFilm } from "./film/ChecklistFilm";
 import { QAFilm } from "./film/QAFilm";
 import { HeroFilm } from "./film/HeroFilm";
 import { Lab } from "./pro/Lab";
+import { AdeToy } from "./pro/Ade3D";
 import { OwnerExplainer } from "./explain/OwnerExplainer";
 import { ManagerExplainer } from "./explain/ManagerExplainer";
 import { GuestExplainer } from "./explain/GuestExplainer";
 import { HoratioExplainer } from "./explain/HoratioExplainer";
 import { AgentExplainer } from "./explain/AgentExplainer";
 import { GuestPhotos } from "./videos/GuestPhotos";
+import { RingLight } from "./videos/RingLight";
 import { GuestDecember } from "./videos/GuestDecember";
 import { totalFrames } from "./kit/kit";
 
@@ -43,6 +45,7 @@ export const RemotionRoot: React.FC = () => (
     </Folder>
     <Folder name="Guest-campaign">
       <Composition id="GuestPhotos" component={GuestPhotos} {...V} durationInFrames={totalFrames("guestPhotos")} />
+      <Composition id="RingLight" component={RingLight} {...V} durationInFrames={totalFrames("viralRingLight")} />
       <Composition id="GuestDecember" component={GuestDecember} {...V} durationInFrames={totalFrames("guestDecember")} />
     </Folder>
     <Folder name="Explainers">
@@ -72,6 +75,9 @@ export const RemotionRoot: React.FC = () => (
     </Folder>
     <Still id="Carousel" component={CarouselSlide} width={1080} height={1350} defaultProps={{ c: 0, s: 0 }} />
     <Composition id="Lab" component={Lab} {...V} durationInFrames={60} />
+    <Still id="AdeToy" component={AdeToy} width={1200} height={1500} defaultProps={{ outfit: "senator" as const, pose: "point" as const, expr: "grin" as const, turn: 0.3 }} />
+    <Still id="AdeHook" component={AdeToy} width={1600} height={1200} defaultProps={{ outfit: "senator" as const, pose: "point" as const, expr: "grin" as const, turn: 0.35, scene: "printout" as const }} />
+    <Still id="GoldKey" component={AdeToy} width={900} height={900} defaultProps={{ outfit: "senator" as const, pose: "point" as const, expr: "grin" as const, turn: 0.5, scene: "key" as const }} />
     <Folder name="Earlier">
       <Composition id="OwnersDay" component={OwnersDay} {...V} durationInFrames={24 * FPS} defaultProps={{ voiceover: true }} />
       <Composition id="OwnersDayMusicOnly" component={OwnersDay} {...V} durationInFrames={24 * FPS} defaultProps={{ voiceover: false }} />
