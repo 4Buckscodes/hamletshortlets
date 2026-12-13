@@ -183,7 +183,7 @@ describe('Production security hardening', () => {
             image_urls: ['/test.jpg'],
             house_rules: [],
           }),
-          JSON.stringify({ authority_basis: 'Owner', submitted_role: 'Property Owner', docs: [] }),
+          JSON.stringify({ authority_basis: 'Registered property ownership and management mandate', submitted_role: 'Property Owner', docs: [] }),
         ],
       );
       return result.rows[0].id;
