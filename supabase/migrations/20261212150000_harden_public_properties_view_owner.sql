@@ -110,7 +110,11 @@ select
 from public.properties p
 where p.status = 'approved';
 
+-- Supabase's migration role is not necessarily a superuser. Grant it temporary
+-- membership so PostgreSQL permits the ownership transfer, then remove that membership.
+grant hamlet_public_view_owner to postgres;
 alter view public.public_properties owner to hamlet_public_view_owner;
+revoke hamlet_public_view_owner from postgres;
 revoke create on schema public from hamlet_public_view_owner;
 
 -- The earlier broad approved-row policy must not be reintroduced.
