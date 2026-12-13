@@ -104,7 +104,7 @@ describe('Production security hardening', () => {
           house_rules: [],
         }),
         JSON.stringify({
-          authority_basis: 'Owner',
+          authority_basis: 'Registered property ownership and management mandate',
           submitted_role: 'Property Owner',
           docs: [],
         }),
