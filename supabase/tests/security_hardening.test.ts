@@ -274,4 +274,157 @@ describe('Production security hardening', () => {
     expect(grants.rows).toHaveLength(5);
     expect(grants.rows.every(row => row.public_execute === false)).toBe(true);
   });
+
+  describe('partner-share oracle and suspended actors (audit H-01..H-03)', () => {
+    let partnerId: string;
+    let otherPartnerId: string;
+    let adminId: string;
+    let guestId: string;
+    let propertyId: string;
+
+    beforeAll(async () => {
+      await resetTestData(db);
+      partnerId = await createTestUser(db, { email: 'h.partner@hamlet.test', fullName: 'H Partner', role: 'partner' });
+      otherPartnerId = await createTestUser(db, { email: 'h.other@hamlet.test', fullName: 'H Other', role: 'partner' });
+      adminId = await createTestUser(db, { email: 'h.admin@hamlet.test', fullName: 'H Admin', role: 'admin' });
+      guestId = await createTestUser(db, { email: 'h.guest@hamlet.test', fullName: 'H Guest', role: 'guest' });
+
+      propertyId = await asUser(db, partnerId, async tx => {
+        const result = await tx.query<{ submit_partner_property: string }>(
+          `select public.submit_partner_property($1::jsonb, $2::jsonb)`,
+          [
+            JSON.stringify({
+              title: 'Oracle Test Stay', property_type: 'Apartment', area: 'Lekki',
+              public_address: 'Lekki, Lagos', nightly_rate: 100000, cleaning_fee: 0,
+              mandatory_charges: [], refundable_deposit: 0, bedrooms: 1, bathrooms: 1,
+              capacity: 2, bed_setup: '1 Queen bed', amenities: ['Wi-Fi'],
+              image_urls: ['/test.jpg'], house_rules: [],
+            }),
+            JSON.stringify({
+              authority_basis: 'Registered property ownership and management mandate',
+              submitted_role: 'Property Owner', docs: [],
+            }),
+          ],
+        );
+        return result.rows[0].submit_partner_property;
+      });
+      await asUser(db, adminId, tx =>
+        tx.query(
+          `select public.review_partner_property($1, 'approved', 'Oracle regression fixture.', $2::jsonb)`,
+          [propertyId, JSON.stringify({
+            ownership: 'verified', identity: 'verified', authority: 'verified', inspection: 'verified',
+          })],
+        ),
+      );
+    });
+
+    const canShare = (caller: string, target: string) =>
+      asUser(db, caller, async tx => {
+        const r = await tx.query<{ ok: boolean }>(
+          `select public.can_partner_share_property($1, $2::uuid) as ok`,
+          [propertyId, target],
+        );
+        return r.rows[0].ok;
+      });
+
+    it('answers only about the caller, so other accounts cannot be probed', async () => {
+      expect(await canShare(partnerId, partnerId)).toBe(true);
+      expect(await canShare(otherPartnerId, partnerId)).toBe(false);
+      expect(await canShare(guestId, partnerId)).toBe(false);
+      expect(await canShare(guestId, otherPartnerId)).toBe(false);
+    });
+
+    it('lets admins and trusted server contexts ask about any partner', async () => {
+      expect(await canShare(adminId, partnerId)).toBe(true);
+      const direct = await db.query<{ ok: boolean }>(
+        `select public.can_partner_share_property($1, $2::uuid) as ok`,
+        [propertyId, partnerId],
+      );
+      expect(direct.rows[0].ok).toBe(true);
+    });
+
+    it('keeps the private helper unreachable from API roles', async () => {
+      const grants = await db.query<{ role: string; can: boolean }>(`
+        select r as role, has_function_privilege(r, 'public.can_partner_share_property_internal(text,uuid)', 'EXECUTE') as can
+        from unnest(array['anon', 'authenticated']) r
+      `);
+      expect(grants.rows.every(row => row.can === false)).toBe(true);
+      await expect(
+        asUser(db, guestId, tx =>
+          tx.query(`select public.can_partner_share_property_internal($1, $2::uuid)`, [propertyId, partnerId]),
+        ),
+      ).rejects.toThrow(/permission denied/i);
+      const anon = await db.query<{ can: boolean }>(
+        `select has_function_privilege('anon', 'public.can_partner_share_property(text,uuid)', 'EXECUTE') as can`,
+      );
+      expect(anon.rows[0].can).toBe(false);
+    });
+
+    it('still lets definer flows (share link, deal terms) use the helper for the real partner', async () => {
+      const link = await asUser(db, partnerId, async tx => {
+        const r = await tx.query<{ link: { status: string } }>(
+          `select public.get_or_create_partner_share_link($1) as link`,
+          [propertyId],
+        );
+        return r.rows[0].link;
+      });
+      expect(link.status).toBe('active');
+      const terms = await asUser(db, partnerId, async tx => {
+        const r = await tx.query<{ t: { authorised: boolean } }>(
+          `select public.get_partner_property_deal_terms($1, $2::uuid) as t`,
+          [propertyId, partnerId],
+        );
+        return r.rows[0].t;
+      });
+      expect(terms.authorised).toBe(true);
+    });
+
+    it('blocks suspended admins and partners from workflow RPCs', async () => {
+      await db.query(`update public.profiles set account_status = 'suspended' where id = $1`, [adminId]);
+      await expect(
+        asUser(db, adminId, tx =>
+          tx.query(`select public.transition_booking_issue($1::uuid, 'investigating', 'x')`,
+            ['00000000-0000-4000-8000-0000000000aa']),
+        ),
+      ).rejects.toThrow(/account is not active/i);
+      const bookingId = await asUser(db, guestId, async tx => {
+        const r = await tx.query<{ id: string }>(
+          `insert into public.bookings (
+            reference, property_id, guest_id, check_in, check_out, guest_count,
+            accommodation_subtotal, mandatory_total, hamlet_guest_fee, guest_total
+          ) values ('HML-SUSPEND-H03', $1, $2::uuid, current_date + 10, current_date + 12,
+            1, 200000, 0, 40000, 240000) returning id`,
+          [propertyId, guestId],
+        );
+        return r.rows[0].id;
+      });
+      await expect(
+        asUser(db, adminId, tx =>
+          tx.query(`select public.transition_booking($1, 'checking')`, [bookingId]),
+        ),
+      ).rejects.toThrow(/not authorised to manage|account is not active/i);
+      expect(
+        (await db.query<{ status: string }>(`select status from public.bookings where id = $1`, [bookingId])).rows[0].status,
+      ).toBe('requested');
+      // Reinstated admin can act again.
+      await db.query(`update public.profiles set account_status = 'active' where id = $1`, [adminId]);
+      await asUser(db, adminId, tx =>
+        tx.query(`select public.transition_booking($1, 'checking')`, [bookingId]),
+      );
+      await db.query(`update public.profiles set account_status = 'suspended' where id = $1`, [adminId]);
+      await expect(
+        asUser(db, adminId, tx =>
+          tx.query(`select public.revoke_property_assignment($1, $2::uuid, 'n')`, [propertyId, partnerId]),
+        ),
+      ).rejects.toThrow(/account is not active/i);
+
+      await db.query(`update public.profiles set account_status = 'suspended' where id = $1`, [partnerId]);
+      await expect(
+        asUser(db, partnerId, tx =>
+          tx.query(`select public.revoke_property_assignment($1, $2::uuid, 'n')`, [propertyId, partnerId]),
+        ),
+      ).rejects.toThrow(/account is not active/i);
+      await db.query(`update public.profiles set account_status = 'active' where id in ($1, $2)`, [adminId, partnerId]);
+    });
+  });
 });
