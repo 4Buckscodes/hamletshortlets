@@ -45,8 +45,7 @@ create policy "HAMLET public view owner reads approved properties"
 
 -- Rebuild the view with explicit source columns. In particular, do not use to_jsonb(p.*):
 -- that would require broad row access and could silently start serialising newly added
--- private columns. The optional location fields are currently absent from properties,
--- so keep their existing output contract as typed NULLs until dedicated public fields exist.
+-- private columns. The public Wayfinder fields are included explicitly in the allowlist.
 create or replace view public.public_properties
 with (security_barrier = true)
 as
