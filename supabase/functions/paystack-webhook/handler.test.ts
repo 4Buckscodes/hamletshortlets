@@ -117,3 +117,168 @@ describe('Paystack webhook payload validation', () => {
     expect(rpcCalls).toBe(0);
   });
 });
+
+describe('Paystack webhook authentication and confirmation flow', () => {
+  const okCharge = {
+    event: 'charge.success',
+    data: {
+      status: 'success',
+      reference: 'PSK_REF_1',
+      amount: 24000000,
+      fees: 36000,
+      currency: 'NGN',
+      metadata: { booking_id: 'booking-123' },
+    },
+  };
+
+  function makeDeps(overrides: Partial<Parameters<typeof handlePaystackWebhook>[1]> = {}) {
+    const calls: unknown[] = [];
+    const deps = {
+      paystackSecretKey: SECRET,
+      confirmPaymentRpc: async (params: unknown) => {
+        calls.push(params);
+        return {
+          data: { status: 'confirmed', booking_id: 'booking-123', reference: 'HML-1', variance: 0 } as const,
+          error: null,
+        };
+      },
+      ...overrides,
+    };
+    return { deps, calls };
+  }
+
+  it('rejects a request with no signature header before parsing or touching the database', async () => {
+    const { deps, calls } = makeDeps();
+    const res = await handlePaystackWebhook(
+      new Request('https://hamlet.test/hook', { method: 'POST', body: JSON.stringify(okCharge) }),
+      deps,
+    );
+    expect(res.status).toBe(401);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('rejects a signature made with a different secret', async () => {
+    const body = JSON.stringify(okCharge);
+    const forged = await computePaystackHmacSha512(body, 'sk_test_attacker_secret');
+    const { deps, calls } = makeDeps();
+    const res = await handlePaystackWebhook(
+      new Request('https://hamlet.test/hook', {
+        method: 'POST',
+        headers: { 'x-paystack-signature': forged },
+        body,
+      }),
+      deps,
+    );
+    expect(res.status).toBe(401);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('rejects a body that was altered after signing (amount tampering)', async () => {
+    const original = JSON.stringify(okCharge);
+    const signature = await computePaystackHmacSha512(original, SECRET);
+    const tampered = original.replace('24000000', '100');
+    const { deps, calls } = makeDeps();
+    const res = await handlePaystackWebhook(
+      new Request('https://hamlet.test/hook', {
+        method: 'POST',
+        headers: { 'x-paystack-signature': signature },
+        body: tampered,
+      }),
+      deps,
+    );
+    expect(res.status).toBe(401);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('fails closed (503) when the secret is missing or still a placeholder', async () => {
+    for (const secret of [undefined, '', '  ', 'sk_live_REPLACE_WITH_real_key']) {
+      const { deps, calls } = makeDeps({ paystackSecretKey: secret });
+      const res = await handlePaystackWebhook(await signedRequest(okCharge), deps);
+      expect(res.status).toBe(503);
+      expect(calls).toHaveLength(0);
+    }
+  });
+
+  it('only accepts POST', async () => {
+    const { deps } = makeDeps();
+    const res = await handlePaystackWebhook(new Request('https://hamlet.test/hook', { method: 'GET' }), deps);
+    expect(res.status).toBe(405);
+  });
+
+  it('acknowledges but ignores signed events other than charge.success', async () => {
+    const { deps, calls } = makeDeps();
+    const res = await handlePaystackWebhook(
+      await signedRequest({ event: 'charge.failed', data: { status: 'failed' } }),
+      deps,
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, ignored: true });
+    expect(calls).toHaveLength(0);
+  });
+
+  it('converts kobo to whole naira and forwards the verified reference, fee and booking id', async () => {
+    const { deps, calls } = makeDeps();
+    const res = await handlePaystackWebhook(await signedRequest(okCharge), deps);
+    expect(res.status).toBe(200);
+    expect(calls).toEqual([
+      {
+        target_booking_id: 'booking-123',
+        provider_name: 'Paystack',
+        provider_ref: 'PSK_REF_1',
+        paid_amount_naira: 240000,
+        provider_fee_naira: 360,
+        currency_code: 'NGN',
+      },
+    ]);
+  });
+
+  it('falls back to booking_reference metadata when booking_id is absent', async () => {
+    const { deps, calls } = makeDeps();
+    await handlePaystackWebhook(
+      await signedRequest({
+        ...okCharge,
+        data: { ...okCharge.data, metadata: { booking_reference: 'HML-REF-9' } },
+      }),
+      deps,
+    );
+    expect((calls[0] as { target_booking_id: string }).target_booking_id).toBe('HML-REF-9');
+  });
+
+  it('hands replays to the database unchanged so idempotency stays server-side', async () => {
+    const { deps, calls } = makeDeps();
+    const first = await handlePaystackWebhook(await signedRequest(okCharge), deps);
+    const second = await handlePaystackWebhook(await signedRequest(okCharge), deps);
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    expect(calls).toHaveLength(2);
+    expect(calls[0]).toEqual(calls[1]);
+  });
+
+  it('returns a non-2xx status when the database refuses the payment, so Paystack retries and it is not silently lost', async () => {
+    const { deps } = makeDeps({
+      confirmPaymentRpc: async () => ({ data: null, error: { message: 'Booking payment deadline has already expired.' } }),
+    });
+    const res = await handlePaystackWebhook(await signedRequest(okCharge), deps);
+    expect(res.status).toBe(422);
+  });
+
+  it('returns 500 (retryable) when the database call throws', async () => {
+    const { deps } = makeDeps({
+      confirmPaymentRpc: async () => {
+        throw new Error('connection reset');
+      },
+    });
+    const res = await handlePaystackWebhook(await signedRequest(okCharge), deps);
+    expect(res.status).toBe(500);
+  });
+
+  it('does not confirm a charge.success event whose transaction status is not success', async () => {
+    const { deps, calls } = makeDeps();
+    const res = await handlePaystackWebhook(
+      await signedRequest({ ...okCharge, data: { ...okCharge.data, status: 'abandoned' } }),
+      deps,
+    );
+    expect(res.status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+});
