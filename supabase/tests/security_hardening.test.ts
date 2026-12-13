@@ -3,7 +3,6 @@ import type { PGlite } from '@electric-sql/pglite';
 import {
   asAnon,
   asUser,
-  asFixtureOwner,
   createMigratedTestDb,
   createTestUser,
   resetTestData,
