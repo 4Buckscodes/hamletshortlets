@@ -27,6 +27,7 @@ const TYPE_META: Record<LedgerType, { label: string; cls: string }> = {
   commission_reversal: { label: 'Commission reversal', cls: 'text-red-300 border-red-500/30 bg-red-500/10' },
   referral_reversal: { label: 'Referral reversal', cls: 'text-red-300 border-red-500/30 bg-red-500/10' },
   refund: { label: 'Booking refund', cls: 'text-red-300 border-red-500/30 bg-red-500/10' },
+  unapplied_payment: { label: 'Unapplied payment (review)', cls: 'text-red-200 border-red-400/40 bg-red-500/15' },
 };
 
 const SUMMARY_TYPES: LedgerType[] = [

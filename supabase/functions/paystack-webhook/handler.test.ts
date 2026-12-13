@@ -282,3 +282,109 @@ describe('Paystack webhook authentication and confirmation flow', () => {
     expect(calls).toHaveLength(0);
   });
 });
+
+describe('Paystack webhook: payments the database refuses (audit P-01)', () => {
+  const charge = {
+    event: 'charge.success',
+    data: {
+      status: 'success',
+      reference: 'PSK_LATE',
+      amount: 24000000,
+      currency: 'NGN',
+      metadata: { booking_id: 'booking-123' },
+    },
+  };
+  const refusal = { data: null, error: { message: 'Booking payment deadline has already expired.', code: 'P0001' } };
+
+  it('records the payment and acknowledges with 200 when the booking can no longer take it', async () => {
+    const recorded: unknown[] = [];
+    const res = await handlePaystackWebhook(await signedRequest(charge), {
+      paystackSecretKey: SECRET,
+      confirmPaymentRpc: async () => refusal,
+      recordUnappliedPaymentRpc: async params => {
+        recorded.push(params);
+        return {
+          data: { status: 'flagged_unapplied_payment', booking_id: 'booking-123', reference: 'HML-1', variance: 0 },
+          error: null,
+        };
+      },
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, result: { status: 'flagged_unapplied_payment' } });
+    expect(recorded).toEqual([
+      {
+        target_booking_id: 'booking-123',
+        provider_name: 'Paystack',
+        provider_ref: 'PSK_LATE',
+        paid_amount_naira: 240000,
+        currency_code: 'NGN',
+        failure_note: 'Booking payment deadline has already expired.',
+      },
+    ]);
+  });
+
+  it('does NOT record or swallow transient database errors, so the provider keeps retrying', async () => {
+    let recorderCalls = 0;
+    for (const error of [
+      { message: 'deadlock detected', code: '40P01' },
+      { message: 'canceling statement due to statement timeout', code: '57014' },
+      { message: 'fetch failed' },
+    ]) {
+      const res = await handlePaystackWebhook(await signedRequest(charge), {
+        paystackSecretKey: SECRET,
+        confirmPaymentRpc: async () => ({ data: null, error }),
+        recordUnappliedPaymentRpc: async () => {
+          recorderCalls += 1;
+          return { data: null, error: null };
+        },
+      });
+      expect(res.status).toBe(422);
+    }
+    expect(recorderCalls).toBe(0);
+  });
+
+  it('keeps failing (so the provider retries) if the payment could not be recorded', async () => {
+    for (const recorder of [
+      async () => ({ data: null, error: { message: 'Booking not found for payment recording.' } }),
+      async () => {
+        throw new Error('db down');
+      },
+    ]) {
+      const res = await handlePaystackWebhook(await signedRequest(charge), {
+        paystackSecretKey: SECRET,
+        confirmPaymentRpc: async () => refusal,
+        recordUnappliedPaymentRpc: recorder,
+      });
+      expect(res.status).toBe(422);
+    }
+  });
+
+  it('behaves as before when no recorder is wired in', async () => {
+    const res = await handlePaystackWebhook(await signedRequest(charge), {
+      paystackSecretKey: SECRET,
+      confirmPaymentRpc: async () => refusal,
+    });
+    expect(res.status).toBe(422);
+  });
+
+  it('never records an unauthenticated request', async () => {
+    let recorderCalls = 0;
+    const res = await handlePaystackWebhook(
+      new Request('https://hamlet.test/hook', {
+        method: 'POST',
+        headers: { 'x-paystack-signature': 'deadbeef' },
+        body: JSON.stringify(charge),
+      }),
+      {
+        paystackSecretKey: SECRET,
+        confirmPaymentRpc: async () => refusal,
+        recordUnappliedPaymentRpc: async () => {
+          recorderCalls += 1;
+          return { data: null, error: null };
+        },
+      },
+    );
+    expect(res.status).toBe(401);
+    expect(recorderCalls).toBe(0);
+  });
+});

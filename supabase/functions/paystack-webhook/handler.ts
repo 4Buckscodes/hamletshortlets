@@ -8,15 +8,33 @@ export interface ConfirmWebhookParams {
 }
 
 export interface ConfirmWebhookResult {
-  status: 'confirmed' | 'already_confirmed' | 'flagged_underpayment';
+  status: 'confirmed' | 'already_confirmed' | 'flagged_underpayment' | 'flagged_unapplied_payment';
   booking_id: string;
   reference: string;
   variance: number;
 }
 
+export interface RecordUnappliedPaymentParams {
+  target_booking_id: string;
+  provider_name: string;
+  provider_ref: string;
+  paid_amount_naira: number;
+  currency_code: string;
+  failure_note: string;
+}
+
 export interface PaystackWebhookDeps {
   paystackSecretKey: string | undefined;
   confirmPaymentRpc: (params: ConfirmWebhookParams) => Promise<{
+    data: ConfirmWebhookResult | null;
+    /** `code` is the Postgres SQLSTATE; P0001 marks a business-rule refusal (not a transient fault). */
+    error: { message: string; code?: string } | null;
+  }>;
+  /**
+   * Records a verified payment that the database refused to apply (late, cancelled, already paid...)
+   * so the money is never invisible. Optional: without it the old retry-only behaviour remains.
+   */
+  recordUnappliedPaymentRpc?: (params: RecordUnappliedPaymentParams) => Promise<{
     data: ConfirmWebhookResult | null;
     error: { message: string } | null;
   }>;
@@ -180,7 +198,7 @@ export async function handlePaystackWebhook(
   }
 
   let rpcResult: ConfirmWebhookResult | null = null;
-  let error: { message: string } | null = null;
+  let error: { message: string; code?: string } | null = null;
   try {
     const rpcOutcome = await deps.confirmPaymentRpc({
       target_booking_id: metadataBookingId,
@@ -197,6 +215,26 @@ export async function handlePaystackWebhook(
       { ok: false, error: err instanceof Error ? err.message : 'Payment confirmation RPC failed.' },
       500,
     );
+  }
+
+  if (error && error.code === 'P0001' && deps.recordUnappliedPaymentRpc) {
+    // The payment is genuine (signature verified) but the booking cannot take it any more.
+    // Keep an auditable record, then acknowledge so the provider stops retrying.
+    try {
+      const recorded = await deps.recordUnappliedPaymentRpc({
+        target_booking_id: metadataBookingId,
+        provider_name: 'Paystack',
+        provider_ref: providerRef,
+        paid_amount_naira: paidAmountNaira,
+        currency_code: currencyCode,
+        failure_note: error.message,
+      });
+      if (!recorded.error && recorded.data) {
+        return jsonResponse({ ok: true, result: recorded.data }, 200);
+      }
+    } catch {
+      // fall through: an unrecorded payment must keep failing so the provider retries
+    }
   }
 
   if (error || !rpcResult) {
