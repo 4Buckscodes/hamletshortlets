@@ -827,7 +827,7 @@ describe('HAMLET booking lifecycle (PostgreSQL migrations, RLS & RPCs)', () => {
         [overdueBooking.id],
       );
 
-      const firstSweepCount = await asUser(db, guestBId, async tx => {
+      const firstSweepCount = await asUser(db, adminId, async tx => {
         const { rows } = await tx.query<{ count: number }>(
           `select public.expire_overdue_bookings() as count`,
         );
@@ -856,7 +856,7 @@ describe('HAMLET booking lifecycle (PostgreSQL migrations, RLS & RPCs)', () => {
       );
       expect(expiryAudits).toHaveLength(1);
       expect(expiryAudits[0]).toMatchObject({
-        actor_id: guestBId,
+        actor_id: adminId,
         actor_role: 'system',
         action: 'booking_expired',
       });

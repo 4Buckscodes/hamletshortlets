@@ -3,6 +3,7 @@ import {
   handlePaystackWebhook,
   type ConfirmWebhookParams,
   type ConfirmWebhookResult,
+  type RecordUnappliedPaymentParams,
 } from './handler.ts';
 
 interface DenoRuntime {
@@ -47,6 +48,13 @@ if (denoRuntime) {
           'confirm_booking_payment_webhook',
           params,
         );
+        return {
+          data: (data as ConfirmWebhookResult | null) ?? null,
+          error: error ? { message: error.message, code: error.code } : null,
+        };
+      },
+      recordUnappliedPaymentRpc: async (params: RecordUnappliedPaymentParams) => {
+        const { data, error } = await serviceClient.rpc('record_unapplied_provider_payment', params);
         return {
           data: (data as ConfirmWebhookResult | null) ?? null,
           error: error ? { message: error.message } : null,
