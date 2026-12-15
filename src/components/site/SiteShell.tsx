@@ -30,7 +30,6 @@ import {
   Send,
   LayoutDashboard,
   Instagram,
-  MessageCircle,
 } from 'lucide-react';
 import {
   CurrencyProvider,
@@ -55,6 +54,31 @@ import { formatCompactNaira, formatNaira } from '@/lib/pricing';
 import { stayPath } from '@/lib/stayRoutes';
 
 const HAMLET_WHATSAPP_NUMBER = '2348104363712';
+
+function WhatsAppIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M20.1 11.9a8.1 8.1 0 0 1-11.95 7.1L4 20l1.05-4.02A8.1 8.1 0 1 1 20.1 11.9Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9.05 8.15c.2-.45.42-.46.68-.47h.58c.18 0 .4.07.52.38l.72 1.72c.09.22.07.4-.06.58l-.52.64c-.16.18-.13.36-.02.55.55.9 1.28 1.6 2.2 2.12.2.11.38.1.53-.08l.7-.83c.17-.2.35-.24.58-.14l1.64.77c.27.13.4.26.4.45 0 .2-.12 1.1-.68 1.55-.48.4-1.12.6-1.8.48-1.1-.2-2.42-.84-3.65-1.93-1.02-.9-1.77-2.02-2.18-3.03-.42-1.02-.03-2.15.36-2.76Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
 const HAMLET_WHATSAPP_URL = (message: string) =>
   `https://wa.me/${HAMLET_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
@@ -67,7 +91,7 @@ function FloatingWhatsAppSupport() {
       aria-label="Chat with HAMLET support on WhatsApp"
       className="fixed bottom-5 right-4 z-40 inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 bg-ink-950 px-4 py-3 text-sm font-bold text-white shadow-xl transition hover:-translate-y-0.5 hover:bg-ink-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-400 sm:bottom-7 sm:right-7"
     >
-      <MessageCircle size={18} aria-hidden="true" />
+      <WhatsAppIcon size={19} />
       <span>WhatsApp support</span>
     </a>
   );
@@ -674,7 +698,7 @@ export function SiteHeader() {
               onClick={() => setDrawerOpen(false)}
               className="hm-drawer-horatio"
             >
-              <span className="inline-flex items-center gap-2"><MessageCircle size={17} aria-hidden="true" /> WhatsApp the HAMLET team</span>
+              <span className="inline-flex items-center gap-2"><WhatsAppIcon size={17} /> WhatsApp the HAMLET team</span>
               <ArrowRight size={18} aria-hidden="true" />
             </a>
 
@@ -772,7 +796,7 @@ export function SiteFooter() {
               <p className="mb-3 text-xs leading-relaxed text-white/70">Talk to our team about a stay, your shortlet business or becoming a HAMLET partner.</p>
               <div className="flex flex-col gap-2 text-sm font-semibold">
                 <a className="inline-flex items-center gap-2 text-white hover:text-brass-300" href={HAMLET_WHATSAPP_URL('Hello HAMLET, I need help finding a shortlet or with an existing booking.')} target="_blank" rel="noopener noreferrer">
-                  <MessageCircle size={15} aria-hidden="true" /> Guest &amp; booking support
+                  <WhatsAppIcon size={15} /> Guest &amp; booking support
                 </a>
                 <a className="inline-flex items-center gap-2 text-white hover:text-brass-300" href={HAMLET_WHATSAPP_URL('Hello HAMLET, I own or manage a shortlet and would like to list or manage it on HAMLET.')} target="_blank" rel="noopener noreferrer">
                   <Building2 size={15} aria-hidden="true" /> Owners &amp; property managers
