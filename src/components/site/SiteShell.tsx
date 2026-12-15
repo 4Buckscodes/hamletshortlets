@@ -372,6 +372,7 @@ export function SiteProviders({ children }: { children: ReactNode }) {
     <CurrencyProvider exchangeRates={rates}>
       <NextHoratioContext.Provider value={horatioCtx}>
         {children}
+        <FloatingWhatsAppSupport />
         <NextHoratioDrawer
           open={horatioOpen}
           onClose={closeHoratio}
