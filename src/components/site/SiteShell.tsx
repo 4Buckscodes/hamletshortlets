@@ -60,22 +60,12 @@ function WhatsAppIcon({ size = 18 }: { size?: number }) {
     <svg
       width={size}
       height={size}
-      viewBox="0 0 24 24"
-      fill="none"
+      viewBox="0 0 32 32"
+      fill="currentColor"
       aria-hidden="true"
       focusable="false"
     >
-      <path
-        d="M20.1 11.9a8.1 8.1 0 0 1-11.95 7.1L4 20l1.05-4.02A8.1 8.1 0 1 1 20.1 11.9Z"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M9.05 8.15c.2-.45.42-.46.68-.47h.58c.18 0 .4.07.52.38l.72 1.72c.09.22.07.4-.06.58l-.52.64c-.16.18-.13.36-.02.55.55.9 1.28 1.6 2.2 2.12.2.11.38.1.53-.08l.7-.83c.17-.2.35-.24.58-.14l1.64.77c.27.13.4.26.4.45 0 .2-.12 1.1-.68 1.55-.48.4-1.12.6-1.8.48-1.1-.2-2.42-.84-3.65-1.93-1.02-.9-1.77-2.02-2.18-3.03-.42-1.02-.03-2.15.36-2.76Z"
-        fill="currentColor"
-      />
+      <path d="M16.02 2.67A13.27 13.27 0 0 0 4.63 22.76L2.8 29.33l6.73-1.76A13.27 13.27 0 1 0 16.02 2.67Zm0 24.1c-2.05 0-4.06-.55-5.82-1.6l-.42-.25-3.99 1.04 1.06-3.88-.27-.43a10.55 10.55 0 1 1 9.44 5.12Zm5.8-7.9c-.32-.16-1.88-.93-2.17-1.03-.29-.11-.5-.16-.71.16-.21.32-.82 1.03-1.01 1.24-.18.21-.37.24-.69.08-.32-.16-1.34-.49-2.55-1.56-.94-.83-1.57-1.86-1.75-2.18-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.55.16-.18.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.71-1.72-.98-2.36-.26-.62-.52-.54-.71-.55l-.61-.01c-.21 0-.56.08-.85.4-.29.32-1.11 1.08-1.11 2.63s1.14 3.05 1.3 3.26c.16.21 2.24 3.42 5.43 4.8.76.33 1.35.53 1.81.68.76.24 1.45.21 2 .13.61-.09 1.88-.77 2.14-1.51.26-.74.26-1.37.18-1.51-.08-.13-.29-.21-.61-.37Z" />
     </svg>
   );
 }
@@ -791,7 +781,7 @@ export function SiteFooter() {
             <p>
               Contact: <a href="mailto:hello@hamlet.rest">hello@hamlet.rest</a>
             </p>
-            <div className="mt-5 rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="mt-5 rounded-2xl border border-ink-800 bg-ink-950 p-4 shadow-lg">
               <p className="mb-1 text-sm font-bold text-white">How can HAMLET help?</p>
               <p className="mb-3 text-xs leading-relaxed text-white/70">Talk to our team about a stay, your shortlet business or becoming a HAMLET partner.</p>
               <div className="flex flex-col gap-2 text-sm font-semibold">
@@ -799,10 +789,10 @@ export function SiteFooter() {
                   <WhatsAppIcon size={15} /> Guest &amp; booking support
                 </a>
                 <a className="inline-flex items-center gap-2 text-white hover:text-brass-300" href={HAMLET_WHATSAPP_URL('Hello HAMLET, I own or manage a shortlet and would like to list or manage it on HAMLET.')} target="_blank" rel="noopener noreferrer">
-                  <Building2 size={15} aria-hidden="true" /> Owners &amp; property managers
+                  <WhatsAppIcon size={15} /> Owners &amp; property managers
                 </a>
                 <a className="inline-flex items-center gap-2 text-white hover:text-brass-300" href={HAMLET_WHATSAPP_URL('Hello HAMLET, I am a real estate or shortlet agent interested in joining the HAMLET partner network.')} target="_blank" rel="noopener noreferrer">
-                  <User size={15} aria-hidden="true" /> Agents &amp; partners
+                  <WhatsAppIcon size={15} /> Agents &amp; partners
                 </a>
               </div>
             </div>
