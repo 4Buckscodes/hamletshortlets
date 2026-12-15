@@ -80,9 +80,12 @@ function FloatingWhatsAppSupport() {
       rel="noopener noreferrer"
       aria-label="Chat with HAMLET support on WhatsApp"
       title="WhatsApp HAMLET support"
-      className="fixed bottom-6 right-5 z-40 inline-flex h-12 w-12 items-center justify-center bg-transparent text-[#25D366] transition hover:scale-110 focus-visible:rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#25D366] sm:bottom-7 sm:right-7"
+      className="group fixed bottom-6 right-5 z-40 inline-flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-transparent px-0 text-[#25D366] transition-all duration-200 ease-out active:scale-95 active:bg-ink-950 active:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#25D366] sm:bottom-7 sm:right-7 sm:hover:h-12 sm:hover:w-auto sm:hover:justify-start sm:hover:gap-2 sm:hover:bg-ink-950 sm:hover:px-4 sm:hover:text-white sm:hover:shadow-lg"
     >
-      <WhatsAppIcon size={40} />
+      <WhatsAppIcon size={36} />
+      <span className="hidden whitespace-nowrap text-sm font-semibold opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:inline sm:max-w-0 sm:overflow-hidden sm:group-hover:max-w-40">
+        WhatsApp support
+      </span>
     </a>
   );
 }
