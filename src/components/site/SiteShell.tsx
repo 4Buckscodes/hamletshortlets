@@ -30,6 +30,7 @@ import {
   Send,
   LayoutDashboard,
   Instagram,
+  MessageCircle,
 } from 'lucide-react';
 import {
   CurrencyProvider,
@@ -52,6 +53,25 @@ import {
 import type { ExchangeRateConfig } from '@/lib/types';
 import { formatCompactNaira, formatNaira } from '@/lib/pricing';
 import { stayPath } from '@/lib/stayRoutes';
+
+const HAMLET_WHATSAPP_NUMBER = '2348104363712';
+const HAMLET_WHATSAPP_URL = (message: string) =>
+  `https://wa.me/${HAMLET_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+function FloatingWhatsAppSupport() {
+  return (
+    <a
+      href={HAMLET_WHATSAPP_URL('Hello HAMLET, I need help with a shortlet or booking.')}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat with HAMLET support on WhatsApp"
+      className="fixed bottom-5 right-4 z-40 inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 bg-ink-950 px-4 py-3 text-sm font-bold text-white shadow-xl transition hover:-translate-y-0.5 hover:bg-ink-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-400 sm:bottom-7 sm:right-7"
+    >
+      <MessageCircle size={18} aria-hidden="true" />
+      <span>WhatsApp support</span>
+    </a>
+  );
+}
 
 interface SessionSummary {
   userId: string;
@@ -646,6 +666,17 @@ export function SiteHeader() {
               <ArrowRight size={18} aria-hidden="true" />
             </button>
 
+            <a
+              href={HAMLET_WHATSAPP_URL('Hello HAMLET, I need help.')}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setDrawerOpen(false)}
+              className="hm-drawer-horatio"
+            >
+              <span className="inline-flex items-center gap-2"><MessageCircle size={17} aria-hidden="true" /> WhatsApp the HAMLET team</span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </a>
+
             <div className="hm-drawer-actions">
               {session ? (
                 <>
@@ -735,6 +766,21 @@ export function SiteFooter() {
             <p>
               Contact: <a href="mailto:hello@hamlet.rest">hello@hamlet.rest</a>
             </p>
+            <div className="mt-5 rounded-2xl border border-white/10 bg-white/5 p-4">
+              <p className="mb-1 text-sm font-bold text-white">How can HAMLET help?</p>
+              <p className="mb-3 text-xs leading-relaxed text-white/70">Talk to our team about a stay, your shortlet business or becoming a HAMLET partner.</p>
+              <div className="flex flex-col gap-2 text-sm font-semibold">
+                <a className="inline-flex items-center gap-2 text-white hover:text-brass-300" href={HAMLET_WHATSAPP_URL('Hello HAMLET, I need help finding a shortlet or with an existing booking.')} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle size={15} aria-hidden="true" /> Guest &amp; booking support
+                </a>
+                <a className="inline-flex items-center gap-2 text-white hover:text-brass-300" href={HAMLET_WHATSAPP_URL('Hello HAMLET, I own or manage a shortlet and would like to list or manage it on HAMLET.')} target="_blank" rel="noopener noreferrer">
+                  <Building2 size={15} aria-hidden="true" /> Owners &amp; property managers
+                </a>
+                <a className="inline-flex items-center gap-2 text-white hover:text-brass-300" href={HAMLET_WHATSAPP_URL('Hello HAMLET, I am a real estate or shortlet agent interested in joining the HAMLET partner network.')} target="_blank" rel="noopener noreferrer">
+                  <User size={15} aria-hidden="true" /> Agents &amp; partners
+                </a>
+              </div>
+            </div>
             <p><CookieSettingsButton className="hm-footer-cookie" /></p>
             <p className="hm-footer-social">
               <a href="https://www.instagram.com/hamletrest/" target="_blank" rel="me noopener noreferrer" aria-label="HAMLET on Instagram (opens in a new tab)">
