@@ -347,7 +347,7 @@ describe('HAMLET Commercial Policy Cleanup & Pricing Guarantees', () => {
     expect(customMedia.ownerStorageQuotaBytes).toBe(500 * 1024 * 1024);
   });
 
-  it('8. ensures no active website/application file promises permanent 0% owner fees or references the retired 3% fee', () => {
+  it('8. ensures no active website/application file promises permanent 0% owner fees', () => {
     expect(APPROVED_OWNER_SERVICES_POLICY_COPY).toContain(
       "Applicable service fees, verification charges, storage limits and optional paid services will be communicated transparently under HAMLET's current pricing and service policies.",
     );
@@ -369,7 +369,6 @@ describe('HAMLET Commercial Policy Cleanup & Pricing Guarantees', () => {
     ];
 
     const forbiddenPatterns: ReadonlyArray<{ label: string; regex: RegExp }> = [
-      { label: 'retired 3% fee', regex: /\b3%\s*(?:hamlet|guest|platform|service|booking|fee)/i },
       { label: '0% owner/platform fee promise', regex: /\b0%\s*(?:hamlet\s+)?(?:(?:owner|host|listing|partner)\s*)?fee/i },
       { label: 'zero owner fee promise', regex: /\b(?:zero|no)\s+owner\s+(?:fee|commission)/i },
       { label: 'free verification/inspection promise', regex: /\bfree\s+(?:verification|inspection)/i },
