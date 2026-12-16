@@ -35,7 +35,7 @@ const promises = [
 ];
 
 const EASE = [0.2, 0.7, 0.2, 1] as const;
-const HERO_HEADLINE = 'Find your place to belong.';
+const HERO_HEADLINE = 'Find a place where you belong.';
 
 /** Smaller cards fit more on the page: up to this many stays show on the homepage, mixing our own with partner stays. */
 const HOME_CARDS = 24;
@@ -107,25 +107,32 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   }
   return (
     <div className="hp">
-      <section className="hp-hero hp-hero-compact" aria-labelledby="home-title">
+      <section className="hp-hero hp-hero-compact hp-hero-editorial" aria-labelledby="home-title">
         <HeroDepth />
-        <div className="hp-shell">
-          <h1 id="home-title">{HERO_HEADLINE}</h1>
-          <p className="hp-sub">Shortlets across Lagos</p>
+        <div className="hp-shell hp-hero-editorial-grid">
+          <div className="hp-hero-editorial-copy">
+            <p className="hp-note">HAMLET · YOUR STAY, SORTED</p>
+            <h1 id="home-title">{HERO_HEADLINE}</h1>
+            <p className="hp-sub">Good places. Clear prices. Easy booking.</p>
+            <Link href="/partners/apply" className="hp-list-link">List your shortlet <ArrowRight size={14} aria-hidden="true" /></Link>
+          </div>
+          <div className="hp-hero-search-panel" id="find-your-stay">
+            <div className="hp-hero-search-heading"><span>PLAN YOUR STAY</span><button type="button" onClick={() => setSearchOpen(true)} aria-haspopup="dialog">More search options</button></div>
+            {searchForm('inline')}
+            <button type="button" className="hp-pill hp-hero-mobile-pill" onClick={() => setSearchOpen(true)} aria-haspopup="dialog" aria-label="Search Lagos shortlets: choose area, dates and guests">
+              <span className="hp-pill-text"><b>{area.trim() || 'Anywhere in Lagos'}</b><span>{pillDates} · {guests} {guests === '1' ? 'guest' : 'guests'}</span></span>
+              <span className="hp-pill-icon" aria-hidden="true"><Search size={18} /></span>
+            </button>
+          </div>
         </div>
       </section>
 
-      <section className="hp-search" id="find-your-stay" aria-label="Search for a shortlet">
+      <section className="hp-search hp-area-discovery" aria-label="Browse shortlets by Lagos area">
         <div className="hp-shell">
           <div className="hp-search-head">
-            <h2 className="hp-h2">Where to?</h2>
-            <Link href="/partners/apply" className="hp-list-link">List your shortlet<ArrowRight size={14} aria-hidden="true" /></Link>
+            <h2 className="hp-h2">Explore by area</h2>
+            <Link href="/stays" className="hp-list-link">See all stays <ArrowRight size={14} aria-hidden="true" /></Link>
           </div>
-          <button type="button" className="hp-pill" onClick={() => setSearchOpen(true)} aria-haspopup="dialog" aria-label="Search Lagos shortlets: choose area, dates and guests">
-            <span className="hp-pill-text"><b>{area.trim() || 'Anywhere in Lagos'}</b><span>{pillDates} · {guests} {guests === '1' ? 'guest' : 'guests'}</span></span>
-            <span className="hp-pill-icon" aria-hidden="true"><Search size={18} /></span>
-          </button>
-          {searchForm('inline')}
           <HomeAreaRail />
         </div>
         <FocusedDrawer open={searchOpen} onClose={() => setSearchOpen(false)} title="Find a shortlet" subtitle="Where, when and how many">
