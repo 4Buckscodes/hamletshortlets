@@ -72,23 +72,6 @@ function WhatsAppIcon({ size = 18 }: { size?: number }) {
 const HAMLET_WHATSAPP_URL = (message: string) =>
   `https://wa.me/${HAMLET_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
-function FloatingWhatsAppSupport() {
-  return (
-    <a
-      href={HAMLET_WHATSAPP_URL('Hello HAMLET, I need help with a shortlet or booking.')}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Chat with HAMLET support on WhatsApp"
-      title="WhatsApp HAMLET support"
-      className="group fixed bottom-6 right-5 z-40 inline-flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-transparent px-0 text-ink-950 transition-all duration-200 ease-out active:scale-95 active:bg-ink-950 active:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#25D366] sm:bottom-7 sm:right-7 sm:hover:h-12 sm:hover:w-auto sm:hover:justify-start sm:hover:gap-2 sm:hover:bg-ink-950 sm:hover:px-4 sm:hover:text-white sm:hover:shadow-lg"
-    >
-      <WhatsAppIcon size={36} />
-      <span className="hidden whitespace-nowrap text-sm font-semibold opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:inline sm:max-w-0 sm:overflow-hidden sm:group-hover:max-w-40">
-        WhatsApp support
-      </span>
-    </a>
-  );
-}
 
 interface SessionSummary {
   userId: string;
@@ -389,8 +372,7 @@ export function SiteProviders({ children }: { children: ReactNode }) {
     <CurrencyProvider exchangeRates={rates}>
       <NextHoratioContext.Provider value={horatioCtx}>
         {children}
-        <FloatingWhatsAppSupport />
-        <NextHoratioDrawer
+          <NextHoratioDrawer
           open={horatioOpen}
           onClose={closeHoratio}
           initialPrompt={initialPrompt}
