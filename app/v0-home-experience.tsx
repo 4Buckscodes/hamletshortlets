@@ -145,6 +145,14 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
 
       <section className="hp-section hp-listings" aria-label="Available shortlets">
         <div className="hp-shell">
+          <div className="hp-listings-heading">
+            <div>
+              <p className="hp-section-kicker">FIND YOUR STAY</p>
+              <h2 className="hp-h2">Shortlets to explore</h2>
+              <p className="hp-section-intro">Browse places available for your next stay in Lagos.</p>
+            </div>
+            <Link href="/stays" className="hp-list-link">View all shortlets <ArrowRight size={14} aria-hidden="true" /></Link>
+          </div>
           {featured.length > 0 || rayPropStays.length > 0 ? (
             <div className="hp-stays">
               {staysWithLinks}
@@ -157,7 +165,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
 
       <section className="hp-section hp-section-ruled" aria-label="Lagos neighbourhoods">
         <div className="hp-shell">
-          <div className="hp-head"><div><h2 className="hp-h2" id="pace-title">Every place has its feeling.</h2></div><p className="hm-body hp-head-aside">From the energy of the city to a quieter escape, choose the setting that feels right.</p></div>
+          <div className="hp-head"><div><p className="hp-section-kicker">GET TO KNOW LAGOS</p><h2 className="hp-h2" id="pace-title">Choose the part of Lagos that suits you.</h2></div><p className="hm-body hp-head-aside">Stay close to work, the places you love, or somewhere quieter.</p></div>
           <ul className="hp-places">
             {destinations.map(place => (
               <li key={place.name} data-hamlet-reveal>
