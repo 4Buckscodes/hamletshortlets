@@ -652,6 +652,47 @@ describe('HAMLET Share Engine — PostgreSQL Schema, Attribution, Ledger & Priva
     expect(ownerEnquiryRows[0].guest_email).toBe('private.guest@example.com');
   });
 
+  it('Rate limit: caps anonymous share-link visits per partner per hour without creating rejected sessions', async () => {
+    const token = await asUser(db, closingPartnerId, async tx => {
+      const { rows } = await tx.query<{ r: { share_token: string } }>(
+        `select public.get_or_create_partner_share_link($1) as r`,
+        [approvedPropertyId],
+      );
+      return rows[0].r.share_token;
+    });
+
+    const results: Array<{ valid: boolean; reason?: string }> = [];
+    await asAnon(db, async tx => {
+      for (let i = 0; i < 301; i += 1) {
+        const { rows } = await tx.query<{ res: { valid: boolean; reason?: string } }>(
+          `select public.record_share_link_visit($1, $2, $3) as res`,
+          [token, `vsess_throttle_${String(i).padStart(4, '0')}`, `visit_throttle_${String(i).padStart(4, '0')}`],
+        );
+        results.push(rows[0].res);
+      }
+    });
+
+    expect(results.slice(0, 300).every(result => result.valid)).toBe(true);
+    expect(results[300]).toMatchObject({ valid: false, reason: 'rate_limited' });
+
+    const counts = await asServiceRole(db, async tx => {
+      const events = await tx.query<{ count: string }>(
+        `select count(*)::text as count from public.property_share_events
+         where partner_id = $1 and event_type = 'link_visited'`,
+        [closingPartnerId],
+      );
+      const sessions = await tx.query<{ count: string }>(
+        `select count(*)::text as count from public.share_attribution_sessions
+         where partner_id = $1`,
+        [closingPartnerId],
+      );
+      return { events: Number(events.rows[0].count), sessions: Number(sessions.rows[0].count) };
+    });
+
+    expect(counts.events).toBe(300);
+    expect(counts.sessions).toBe(300);
+  });
+
   it('Rollback Path: documented rollback SQL drops all Share Engine objects cleanly while preserving core properties and bookings', async () => {
     await db.exec(`
       begin;
