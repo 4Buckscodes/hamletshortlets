@@ -22,6 +22,22 @@ describe('fx-rates-refresh', () => {
     expect(res.status).toBe(401);
   });
 
+  it('rejects a same-length incorrect dispatch secret without invoking the provider', async () => {
+    let providerCalled = false;
+    const wrongSecret = 'y'.repeat(SECRET.length);
+    const res = await handleFxRatesRefresh(req(wrongSecret), {
+      apiKey: 'k',
+      internalDispatchSecret: SECRET,
+      fetchImpl: (async () => {
+        providerCalled = true;
+        return new Response('{}');
+      }) as typeof fetch,
+      applyRate: async () => ({ error: null }),
+    });
+    expect(res.status).toBe(401);
+    expect(providerCalled).toBe(false);
+  });
+
   it('stores USD, GBP and EUR rates from the provider', async () => {
     const applied: Array<[string, number]> = [];
     const res = await handleFxRatesRefresh(req(), {
