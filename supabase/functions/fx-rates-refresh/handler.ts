@@ -20,6 +20,19 @@ export interface FxRefreshDeps {
   }) => Promise<{ error: { message: string } | null }>;
 }
 
+/** Compare internal dispatch secrets without an early-exit string comparison. */
+function timingSafeStringEqual(expected: string, supplied: string): boolean {
+  const encoder = new TextEncoder();
+  const left = encoder.encode(expected);
+  const right = encoder.encode(supplied);
+  if (left.length !== right.length) return false;
+  let difference = 0;
+  for (let index = 0; index < left.length; index += 1) {
+    difference |= left[index] ^ right[index];
+  }
+  return difference === 0;
+}
+
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -42,7 +55,7 @@ export async function handleFxRatesRefresh(req: Request, deps: FxRefreshDeps): P
 
   const expected = deps.internalDispatchSecret?.trim() ?? '';
   const supplied = req.headers.get('x-hamlet-internal-secret')?.trim() ?? '';
-  let authorized = expected.length >= 32 && supplied === expected;
+  let authorized = expected.length >= 32 && supplied.length >= 32 && timingSafeStringEqual(expected, supplied);
   if (!authorized && supplied.length >= 32 && deps.verifyVaultDispatchSecret) {
     try {
       authorized = await deps.verifyVaultDispatchSecret(supplied);
