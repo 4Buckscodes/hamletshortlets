@@ -21,6 +21,19 @@ import {
  * Called by the scheduled job (secret header); guests and visitors cannot reach it.
  */
 
+/** Compare internal dispatch secrets without an early-exit string comparison. */
+function timingSafeStringEqual(expected: string, supplied: string): boolean {
+  const encoder = new TextEncoder();
+  const left = encoder.encode(expected);
+  const right = encoder.encode(supplied);
+  if (left.length !== right.length) return false;
+  let difference = 0;
+  for (let index = 0; index < left.length; index += 1) {
+    difference |= left[index] ^ right[index];
+  }
+  return difference === 0;
+}
+
 function json(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -43,7 +56,7 @@ Deno.serve(async (req: Request) => {
   // Same caller check as the other scheduled jobs.
   const supplied = req.headers.get('x-hamlet-internal-secret')?.trim() ?? '';
   const expected = Deno.env.get('HAMLET_INTERNAL_DISPATCH_SECRET')?.trim() ?? '';
-  let authorized = expected.length >= 32 && supplied === expected;
+  let authorized = expected.length >= 32 && supplied.length >= 32 && timingSafeStringEqual(expected, supplied);
   if (!authorized && supplied.length >= 32) {
     const { data, error } = await db.rpc('verify_hamlet_email_dispatch_secret', { candidate_secret: supplied });
     authorized = !error && data === true;
