@@ -1,5 +1,5 @@
 /* HAMLET editorial experience refresh — built on the existing navy, ivory, gold and type system. */
-.hp-hero-editorial { position:relative; overflow:visible; isolation:isolate; border-bottom:0; background:var(--hm-page); }
+.hp-hero-editorial { position:relative; z-index:5; overflow:visible; isolation:isolate; border-bottom:0; background:var(--hm-page); }
 .hp-hero-editorial::before { content:""; position:absolute; z-index:-2; inset:0 0 0 48%; background-image:linear-gradient(90deg,var(--hm-page) 0%,rgba(10,22,42,.18) 38%,rgba(10,22,42,.08) 100%),linear-gradient(0deg,rgba(10,22,42,.48),transparent 52%),url('/images/prop/penthouse.jpg'); background-size:cover; background-position:center 48%; }
 .hp-hero-editorial::after { content:""; position:absolute; z-index:-1; inset:0 0 0 42%; background:linear-gradient(90deg,var(--hm-page) 0%,transparent 36%); pointer-events:none; }
 .hp-hero-editorial .hp-depth { opacity:.28; }
@@ -23,14 +23,14 @@
 .hp-hero-search-panel .hp-search-dates-guests { display:contents; }
 .hp-hero-search-panel .hp-search-range { grid-column:1; min-width:0; }
 .hp-hero-search-panel .hp-search-range .hamlet-date-range__trigger { min-height:48px; border:0; background:transparent; }
-.hp-hero-search-panel .hp-search-dates-guests > .hp-field { grid-column:2; }
+.hp-hero-search-panel .hp-search-dates-guests > .hp-field { position:relative; z-index:45; grid-column:2; }
 .hp-hero-search-panel .cloth-select { z-index:45; }
 .hp-hero-search-panel .cloth-select__trigger { min-height:48px; border:0; background:transparent; }
 .hp-hero-search-panel .hp-search-submit { grid-column:1/-1!important; min-height:48px; margin:0; border-radius:12px; background:var(--hm-text); box-shadow:0 8px 18px rgba(12,25,45,.18); font-weight:700; }
 .hp-hero-search-panel .psearch { z-index:55; }
 .hp-hero-search-panel .psearch__body { z-index:100; }
 .hp-hero-mobile-pill { display:none!important; }
-.hp-area-discovery { padding-block:clamp(24px,3vw,38px); border-bottom:0; }
+.hp-area-discovery { position:relative; z-index:1; padding-block:clamp(24px,3vw,38px); border-bottom:0; }
 .hp-area-discovery .hp-search-head { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:18px; }
 .hp-area-discovery .hp-h2 { margin:0; font-size:clamp(24px,3vw,34px); }
 .hp-area-discovery .hp-rail-wrap { margin-top:0; }
