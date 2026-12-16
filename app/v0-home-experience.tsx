@@ -114,6 +114,9 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
             <p className="hp-note">HAMLET · YOUR STAY, SORTED</p>
             <h1 id="home-title">{HERO_HEADLINE}</h1>
             <p className="hp-sub">Good places. Clear prices. Easy booking.</p>
+            <Link href="/partners/apply" className="hp-list-link">List your shortlet <ArrowRight size={14} aria-hidden="true" /></Link>
+          </div>
+          <div className="hp-hero-editorial-visual">
             <div className="hp-hero-search-panel" id="find-your-stay">
               <div className="hp-hero-search-heading"><span>PLAN YOUR STAY</span><button type="button" onClick={() => setSearchOpen(true)} aria-haspopup="dialog">More options</button></div>
               {searchForm('inline')}
@@ -122,9 +125,6 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
                 <span className="hp-pill-icon" aria-hidden="true"><Search size={18} /></span>
               </button>
             </div>
-            <Link href="/partners/apply" className="hp-list-link">List your shortlet <ArrowRight size={14} aria-hidden="true" /></Link>
-          </div>
-          <div className="hp-hero-editorial-visual" aria-hidden="true">
             <div className="hp-hero-image-caption"><span>LAGOS · YOUR NEXT STAY</span><b>Room to feel at home.</b></div>
           </div>
         </div>
