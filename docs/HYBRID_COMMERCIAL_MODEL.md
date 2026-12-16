@@ -1,6 +1,6 @@
 # HAMLET Hybrid Commercial Model — Implementation Contract
 
-**Status:** Founder-selected commercial architecture; detailed fee payer and operational custody policy remain subject to explicit approval.
+**Status:** Founder-selected commercial architecture; the 20% guest service-fee model is approved. Operational custody policy remains subject to explicit approval.
 **Applies to:** New bookings after a versioned cutover only. Existing bookings retain their stored pricing and allocation snapshots.
 
 ## 1. Decision
@@ -23,7 +23,7 @@ The current production contract in `src/lib/pricing.ts` is `v2_20pct_markup_10pc
 - International quote buffer: 10% on the converted stay price; refundable caution deposits are excluded from the buffer.
 - Caution deposits are not accommodation revenue, service-fee base, agent commission base, referral reward base or HAMLET revenue.
 
-Do not reinterpret the 20% as a new additional platform charge. Do not add a separate 3% fee on top of the current model. The 2–3% effective platform revenue target in market-validation planning is a business target, not sufficient authority to introduce another guest charge.
+The 20% guest service fee is the sole guest accommodation service-fee model. Do not add another percentage-based guest platform charge on top of it.
 
 ## 3. Owner-defined deal calculation
 
@@ -54,7 +54,7 @@ Example, purely illustrative:
 
 The 20% fee is included once. Checkout must not add it again. International currency conversion/buffer is calculated on the stay total only. Deposit conversion is separate and has no buffer.
 
-The 3% platform-fee question is not activated by this decision. If the founder later approves a separate 3% fee, the policy must state payer, base, timing, tax/processor treatment and whether it replaces or supplements another fee. It must never be inferred from the hybrid selection.
+No additional percentage-based guest platform fee is authorised by this contract.
 
 ## 5. Caution-deposit state and custody
 
@@ -96,7 +96,6 @@ The existing `booking_caution_deposits` table and `transition_caution_deposit` R
 
 ## 8. Launch blockers requiring explicit founder / legal / payment approval
 
-- Who bears any separately approved 3% platform fee (guest, owner, or a disclosed split) and whether it replaces another fee.
 - Actual deposit collection/custody route, refund deadline and who holds funds.
 - Cancellation, no-show, early-checkout, recovered-night and damage-deduction rules.
 - Whether owner-agent deals can be fixed per stay, percentage, or both at launch (this implementation contract supports both).
