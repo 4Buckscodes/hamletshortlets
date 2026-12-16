@@ -20,6 +20,43 @@
 .hp-hero-search-panel .hp-search-form-inline { position:relative; z-index:41; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; gap:10px; overflow:visible; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
 .hp-hero-search-panel .hp-field { min-width:0; min-height:64px; padding:9px 12px; border:1px solid rgba(20,43,75,.12)!important; border-radius:14px; background:#fff; color:#142b4b; box-shadow:inset 0 1px 0 rgba(255,255,255,.9); }
 .hp-hero-search-panel .hp-field-wide { grid-column:1/-1!important; }
+
+/* Equal-contrast date and guest controls: light surfaces inside the navy booking shell. */
+.hp-hero-search-panel .hp-search-range,
+.hp-hero-search-panel .hp-search-dates-guests > .hp-field {
+  min-width:0!important;
+  min-height:64px!important;
+  padding:7px 10px!important;
+  border:1px solid #d8e0eb!important;
+  border-radius:14px!important;
+  background:#f8fafc!important;
+  color:#142b4b!important;
+  box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(4,18,38,.06)!important;
+}
+.hp-hero-search-panel .hamlet-date-range { display:block; width:100%; color:#142b4b!important; }
+.hp-hero-search-panel .hamlet-date-range__label { display:block; margin:0 0 3px 2px; color:#53657d!important; font-size:10px; font-weight:700; }
+.hp-hero-search-panel .hamlet-date-range__trigger {
+  display:flex; width:100%; min-height:34px!important; padding:0 2px!important;
+  border:0!important; border-radius:0!important; background:transparent!important;
+  color:#142b4b!important; box-shadow:none!important;
+}
+.hp-hero-search-panel .hamlet-date-range__trigger > svg { color:#b18d45!important; flex:none; }
+.hp-hero-search-panel .hamlet-date-range__values { min-width:0; color:#142b4b!important; }
+.hp-hero-search-panel .hamlet-date-range__values small { color:#65758a!important; font-size:10px; }
+.hp-hero-search-panel .hamlet-date-range__values b { color:#142b4b!important; font-size:12px; font-weight:700; }
+.hp-hero-search-panel .hamlet-date-range__values i { color:#9aa8b9!important; }
+.hp-hero-search-panel .cloth-select { width:100%; min-height:34px; background:transparent!important; }
+.hp-hero-search-panel .cloth-select__trigger {
+  display:flex; width:100%; min-height:34px!important; padding:0 2px!important;
+  border:0!important; border-radius:0!important; background:transparent!important;
+  color:#142b4b!important; box-shadow:none!important;
+}
+.hp-hero-search-panel .cloth-select__trigger svg { color:#b18d45!important; }
+.hp-hero-search-panel .cloth-select__trigger span { color:#142b4b!important; font-size:13px!important; font-weight:700; }
+.hp-hero-search-panel .cloth-select__menu { z-index:110!important; border-color:#d8e0eb!important; background:#fff!important; color:#142b4b!important; }
+.hp-hero-search-panel .cloth-select__menu > b { color:#65758a!important; }
+.hp-hero-search-panel .cloth-select__option { color:#142b4b!important; }
+
 .hp-hero-search-panel .hp-field label,.hp-hero-search-panel .hp-field>span { color:#53657d; }
 .hp-hero-search-panel .hp-search-dates-guests { display:contents; }
 .hp-hero-search-panel .hp-search-range { grid-column:1; min-width:0; }
