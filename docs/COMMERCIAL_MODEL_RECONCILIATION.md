@@ -5,7 +5,7 @@
 **Status:** Commercial decision approved; documentation reconciliation PR prepared; integration and payment-ledger verification remain in progress.
 
 ## Approved decision
-1. Retire the legacy 3% guest-only HAMLET service-fee model.
+1. Apply the approved 20% guest service-fee model consistently to every new booking.
 2. Add a 20% pool to the owner's listed accommodation base (B).
 3. Calculate direct referrer reward as 2.5 percentage points of (B).
 4. With an eligible direct referrer: closing agent 10% of (B), referrer 2.5%, HAMLET 5%, reserve 2.5%.
@@ -16,7 +16,7 @@
 9. The 2.5% reserve is an internal budget, not the actual provider fee. Provider-fee pass-through remains a separate launch decision.
 
 ## Source inspection
-The central TypeScript pricing engine implements the 20% pool and allocation constants. Its unit tests cover the standard eligible-referrer and no-referrer examples for B = ₦200,000. The Next.js rebuild plan and some historical database/test descriptions still contained references to the retired 3% model; those references must be distinguished from executable logic and cleaned up without rewriting already-deployed historical migrations.
+The central TypeScript pricing engine implements the 20% pool and allocation constants. Its unit tests cover the standard eligible-referrer and no-referrer examples for B = ₦200,000. The repository's active pricing contract is the 20% guest service-fee model. Already-deployed migration files are immutable history; the current database function and all new bookings must follow the approved contract.
 
 ## Reconciliation checklist
 - [x] Locate the correct repository and inspect the main branch.
