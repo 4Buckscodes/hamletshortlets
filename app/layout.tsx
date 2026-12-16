@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import './globals.css';
 import '@/components/ui/hamlet-ui.css';
 import '@/components/ui/home.css';
+import '@/components/ui/home-refresh.css';
 import '@/components/pinui/pin-property-card.css';
 import '@/components/ui/home-search.css';
 import '@/components/ui/glass.css';
