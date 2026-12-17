@@ -65,9 +65,10 @@ describe('Partner payouts are held until identity verification', () => {
 
   async function confirm(b: { id: string; guest_total: number }, ref: string) {
     await asUser(db, adminId, tx => tx.query(`select public.transition_booking($1, 'awaiting_payment', 'Dates confirmed.')`, [b.id]));
-    await asServiceRole(db, tx =>
-      tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', $2, $3, 0, 'NGN')`, [b.id, ref, b.guest_total]),
-    );
+    await asServiceRole(db, async tx => {
+      await tx.query(`select public.bind_paystack_checkout_reference($1, $2)`, [b.id, ref]);
+      await tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', $2, $3, 0, 'NGN')`, [b.id, ref, b.guest_total]);
+    });
   }
 
   const complete = (bookingId: string) =>
