@@ -25,6 +25,7 @@ export interface RecordUnappliedPaymentParams {
 
 export interface PaystackWebhookDeps {
   paystackSecretKey: string | undefined;
+  verifyCheckoutReference?: (bookingId: string, providerReference: string) => Promise<boolean>;
   confirmPaymentRpc: (params: ConfirmWebhookParams) => Promise<{
     data: ConfirmWebhookResult | null;
     /** `code` is the Postgres SQLSTATE; P0001 marks a business-rule refusal (not a transient fault). */
@@ -195,6 +196,17 @@ export async function handlePaystackWebhook(
   const currencyCode = typeof data.currency === 'string' ? data.currency.trim().toUpperCase() : '';
   if (currencyCode !== 'NGN') {
     return jsonResponse({ ok: false, error: 'Unsupported or missing Paystack payment currency. HAMLET currently accepts NGN settlement only.' }, 400);
+  }
+
+  if (deps.verifyCheckoutReference) {
+    try {
+      const bound = await deps.verifyCheckoutReference(metadataBookingId, providerRef);
+      if (!bound) {
+        return jsonResponse({ ok: false, error: 'Paystack reference is not bound to this booking.' }, 409);
+      }
+    } catch {
+      return jsonResponse({ ok: false, error: 'Could not verify the Paystack checkout reference.' }, 503);
+    }
   }
 
   let rpcResult: ConfirmWebhookResult | null = null;
