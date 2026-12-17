@@ -140,6 +140,18 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
     const rawBody = JSON.stringify(bodyObj);
     const signature = overrideSignature ?? (await computePaystackHmacSha512(rawBody, secret));
 
+    // A real checkout initialization binds the provider reference before Paystack can call back.
+    // Valid-signature test cases model that preceding step; forged signatures must not bind anything.
+    if (!overrideSignature) {
+      const data = bodyObj.data as { reference?: string; metadata?: { booking_id?: string } } | undefined;
+      if (data?.reference && data.metadata?.booking_id) {
+        await asServiceRole(db, tx => tx.query(
+          `select public.bind_paystack_checkout_reference($1, $2)`,
+          [data.metadata.booking_id, data.reference],
+        ));
+      }
+    }
+
     const req = new Request('https://hamlet.test/functions/v1/paystack-webhook', {
       method: 'POST',
       headers: {
