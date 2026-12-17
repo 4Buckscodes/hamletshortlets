@@ -10,6 +10,7 @@ set search_path = ''
 as $function$
 begin
   if new.status = 'confirmed'
+     and old.status is distinct from 'confirmed'
      and upper(btrim(coalesce(new.payment_provider, ''))) = 'PAYSTACK' then
     if nullif(btrim(coalesce(new.payment_reference, '')), '') is null then
       raise exception 'Paystack booking confirmation requires a bound checkout reference.';
