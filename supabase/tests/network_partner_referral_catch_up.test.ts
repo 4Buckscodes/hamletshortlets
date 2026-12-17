@@ -168,12 +168,13 @@ describe('Network partner referrals and closing-agent attribution (catch-up)', (
     await asUser(db, adminId, tx =>
       tx.query(`select public.transition_booking($1, 'awaiting_payment', 'Dates confirmed.')`, [bookingId]),
     );
-    await asServiceRole(db, tx =>
-      tx.query(
+    await asServiceRole(db, async tx => {
+      await tx.query(`select public.bind_paystack_checkout_reference($1, $2)`, [bookingId, providerRef]);
+      await tx.query(
         `select public.confirm_booking_payment_webhook($1, 'Paystack', $2, $3, 0, 'NGN')`,
         [bookingId, providerRef, guestTotal],
-      ),
-    );
+      );
+    });
     await asUser(db, adminId, tx =>
       tx.query(`select public.transition_booking($1, 'completed', 'Stay completed cleanly.')`, [bookingId]),
     );
