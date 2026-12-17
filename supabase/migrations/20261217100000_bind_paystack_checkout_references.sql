@@ -2,6 +2,10 @@
 -- This is additive: historical migrations remain immutable.
 begin;
 
+create unique index if not exists bookings_payment_reference_unique_idx
+  on public.bookings (payment_reference)
+  where payment_reference is not null;
+
 create or replace function public.bind_paystack_checkout_reference(
   target_booking_id text,
   provider_ref text
