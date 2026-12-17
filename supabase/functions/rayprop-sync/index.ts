@@ -1,3 +1,4 @@
+import { timingSafeStringEqual } from '../_shared/internal-secret.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import {
   SYNC_MAX_PAGES,
@@ -21,18 +22,6 @@ import {
  * Called by the scheduled job (secret header); guests and visitors cannot reach it.
  */
 
-/** Compare internal dispatch secrets without an early-exit string comparison. */
-function timingSafeStringEqual(expected: string, supplied: string): boolean {
-  const encoder = new TextEncoder();
-  const left = encoder.encode(expected);
-  const right = encoder.encode(supplied);
-  if (left.length !== right.length) return false;
-  let difference = 0;
-  for (let index = 0; index < left.length; index += 1) {
-    difference |= left[index] ^ right[index];
-  }
-  return difference === 0;
-}
 
 function json(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
