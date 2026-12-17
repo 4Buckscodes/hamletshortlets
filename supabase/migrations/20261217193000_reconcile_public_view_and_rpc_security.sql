@@ -1,6 +1,5 @@
 -- Reconcile production security posture using the live public_properties view shape.
--- This migration is intentionally schema-compatible with the live database, where the
--- location fields are projected through to_jsonb(properties.*), not physical columns.
+-- Location fields are projected through to_jsonb(properties.*), not physical columns.
 
 DO $$
 BEGIN
@@ -12,6 +11,7 @@ $$;
 
 ALTER ROLE hamlet_public_view_owner NOLOGIN NOINHERIT NOBYPASSRLS;
 GRANT USAGE ON SCHEMA public TO hamlet_public_view_owner;
+GRANT CREATE ON SCHEMA public TO hamlet_public_view_owner;
 
 -- The view owner can read only the base columns referenced by public_properties.
 GRANT SELECT (
@@ -31,6 +31,7 @@ CREATE POLICY "HAMLET public view owner reads approved properties"
 
 -- Preserve the existing view definition and output contract; change only its execution owner.
 ALTER VIEW public.public_properties OWNER TO hamlet_public_view_owner;
+REVOKE CREATE ON SCHEMA public FROM hamlet_public_view_owner;
 GRANT SELECT ON public.public_properties TO anon, authenticated;
 
 -- These RPCs are intentionally callable by guests or signed-in users. Remove the implicit
