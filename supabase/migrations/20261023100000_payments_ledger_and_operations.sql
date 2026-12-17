@@ -486,7 +486,7 @@ begin
     paid_amount_naira,
     clean_ref,
     case when amount_variance = 0 then 'reconciled' else 'flagged' end,
-    'Guest payment verified via webhook (' || stay_nights || ' nights + mandatory charges + 3% HAMLET guest fee)',
+    'Guest payment verified via webhook (' || stay_nights || ' nights + mandatory charges + 20% HAMLET guest service fee)',
     amount_variance,
     case when amount_variance = 0 then null else 'Overpayment variance recorded for manual reconciliation.' end,
     operator_label
