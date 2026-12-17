@@ -12,7 +12,7 @@ import SearchCard from '@/components/pinui/SearchCard';
 import DateRangeField from '@/components/pinui/DateRangeField';
 import ClothSelect from '@/components/pinui/ClothSelect';
 import { lagosIsoDateOffset } from '@/lib/pricing';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { m } from '@/components/ui/motion';
 import { shuffle } from '@/lib/shuffle';
@@ -89,7 +89,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   const partnerCards = rayPicks.map((stay, index) => (
     <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />
   ));
-  const cards: React.ReactNode[] = [];
+  const cards: ReactNode[] = [];
   for (let index = 0; cards.length < HOME_CARDS && (index < ownCards.length || index < partnerCards.length); index += 1) {
     if (partnerCards[index]) cards.push(partnerCards[index]);
     if (ownCards[index] && cards.length < HOME_CARDS) cards.push(ownCards[index]);
