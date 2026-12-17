@@ -170,13 +170,6 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
       }),
       {
         paystackSecretKey: WEBHOOK_SECRET,
-        verifyCheckoutReference: async (bookingId, providerReference) => asServiceRole(db, async tx => {
-          const { rows } = await tx.query<{ bound: boolean }>(
-            `select public.verify_paystack_checkout_reference($1, $2) as bound`,
-            [bookingId, providerReference],
-          );
-          return rows[0]?.bound === true;
-        }),
         confirmPaymentRpc: async params =>
           asServiceRole(db, async tx => {
             const { rows } = await tx.query<{ result: ConfirmWebhookResult }>(
