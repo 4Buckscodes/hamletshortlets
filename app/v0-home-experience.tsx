@@ -81,11 +81,19 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   // A plain text link to a ready-made search sits between the stays, after every row (every two on phones).
   const columns = useSyncExternalStore(watchGridColumns, gridColumns, () => 3);
   const links = getFeaturedLinks();
-  const cards = [
-    ...featured.slice(0, 6).map(({ stay }, index) => <PinPropertyCard key={stay.id} stay={stay} priority={index === 0} />),
-    ...rayPicks.map((stay, index) => <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />),
-    ...featured.slice(6, HOME_CARDS - rayPicks.length).map(({ stay }) => <PinPropertyCard key={stay.id} stay={stay} />),
-  ];
+  // Interleave provider and HAMLET inventory from the first row so guests see the full marketplace immediately.
+  // Keep the total card count bounded and gracefully fill with HAMLET stays when provider inventory is smaller.
+  const ownCards = featured.slice(0, HOME_CARDS).map(({ stay }, index) => (
+    <PinPropertyCard key={stay.id} stay={stay} priority={index === 0} />
+  ));
+  const partnerCards = rayPicks.map((stay, index) => (
+    <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />
+  ));
+  const cards: React.ReactNode[] = [];
+  for (let index = 0; cards.length < HOME_CARDS && (index < ownCards.length || index < partnerCards.length); index += 1) {
+    if (partnerCards[index]) cards.push(partnerCards[index]);
+    if (ownCards[index] && cards.length < HOME_CARDS) cards.push(ownCards[index]);
+  }
   const every = columns >= 3 ? columns : 2;
   // Only whole rows of stays show, so the fan below always sits on a row of its own.
   const rowsOfCards = Math.floor(cards.length / columns) * columns;
