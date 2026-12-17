@@ -143,7 +143,7 @@ async function searchLive(key: string, search: Search): Promise<Answer> {
     const hasMore = payload?.meta?.hasMore === true || (payload?.meta?.hasMore == null && projected.length === search.limit);
     return respond({
       ok: true,
-      environment: 'sandbox',
+      environment: Deno.env.get('RAYPROP_API_KEY') ? 'live' : 'sandbox',
       source: 'live',
       data: projected,
       returned: projected.length,
