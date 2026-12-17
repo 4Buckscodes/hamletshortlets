@@ -28,12 +28,11 @@ export type CacheRow = {
 export function normalizeLagosState(value: string | undefined): string | null {
   const normalized = (value ?? '')
     .normalize('NFKC')
-    .replace(/[\\u200B-\\u200D\\uFEFF]/g, '')
     .trim()
     .toLowerCase()
     .replace(/[.,]/g, '')
-    .replace(/\\s+state$/, '')
-    .replace(/\\s+/g, ' ');
+    .replace(/\s+state$/, '')
+    .replace(/\s+/g, ' ');
   return normalized === 'lagos' ? 'Lagos' : null;
 }
 
