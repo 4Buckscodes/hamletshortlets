@@ -1,10 +1,22 @@
 import { hasProviderStayPhoto } from '@/lib/stayPhotos';
 import type { RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
 
+/** Validate the public catalogue contract without coupling consumers to the provider credential mode. */
+export function isRayPropCataloguePayload(
+  payload: unknown,
+): payload is { ok: true; data: RayPropListingSummary[]; total_listings?: number; has_more?: boolean; next_page?: number | null } {
+  return Boolean(
+    payload &&
+    typeof payload === 'object' &&
+    (payload as { ok?: unknown }).ok === true &&
+    Array.isArray((payload as { data?: unknown }).data),
+  );
+}
+
 /** HAMLET area names that RayProp spells differently as a "city". */
 const RAYPROP_CITY_FOR_AREA: Record<string, string> = { 'Lekki Phase 1': 'Lekki' };
 
-/** Read-only RayProp sandbox catalogue. Partner inventory is never written into HAMLET property tables. */
+/** Read-only RayProp provider catalogue. Partner inventory is never written into HAMLET property tables. */
 export async function getRayPropPublicListings(
   filters: { state?: string; city?: string; neighborhood?: string } = {},
   limit = 12,
@@ -21,8 +33,6 @@ export async function getRayPropPublicListings(
         apikey: publishableKey,
         Authorization: `Bearer ${publishableKey}`,
       },
-      // RayProp "city" values are neighbourhoods (Yaba, Ikeja, Maryland...), so a city called
-      // "Lagos" matches nothing. Search the whole state unless a specific city is asked for.
       body: JSON.stringify(
         filters.city
           ? { city: RAYPROP_CITY_FOR_AREA[filters.city] ?? filters.city, neighborhood: filters.neighborhood || undefined }
@@ -32,20 +42,16 @@ export async function getRayPropPublicListings(
       signal: AbortSignal.timeout(12000),
     });
     if (!response.ok) return [];
-    const payload = await response.json();
-    if (!payload?.ok || payload?.environment !== 'sandbox' || !Array.isArray(payload.data)) return [];
-    // HAMLET launches in Lagos only; a state search can still return other states' stays.
-    const lagosOnly = (payload.data as RayPropListingSummary[]).filter(
+    const payload: unknown = await response.json();
+    if (!isRayPropCataloguePayload(payload)) return [];
+    const lagosOnly = payload.data.filter(
       stay => (stay.state || '').trim().toLowerCase() === 'lagos',
     );
-    // A listing with no photo is not shown.
     return lagosOnly.filter(hasProviderStayPhoto).slice(0, limit);
   } catch {
-    // A partner catalogue outage must never take HAMLET-owned inventory offline.
     return [];
   }
 }
-
 
 async function postCatalogue(body: Record<string, unknown>): Promise<{ data: RayPropListingSummary[]; total: number; hasMore: boolean } | null> {
   const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -60,9 +66,9 @@ async function postCatalogue(body: Record<string, unknown>): Promise<{ data: Ray
       signal: AbortSignal.timeout(12000),
     });
     if (!response.ok) return null;
-    const payload = await response.json();
-    if (!payload?.ok || payload?.environment !== 'sandbox' || !Array.isArray(payload.data)) return null;
-    return { data: payload.data as RayPropListingSummary[], total: Number(payload.total_listings) || 0, hasMore: payload.has_more === true };
+    const payload: unknown = await response.json();
+    if (!isRayPropCataloguePayload(payload)) return null;
+    return { data: payload.data, total: Number(payload.total_listings) || 0, hasMore: payload.has_more === true };
   } catch {
     return null;
   }
@@ -74,7 +80,6 @@ async function postCatalogue(body: Record<string, unknown>): Promise<{ data: Ray
  * Listings without a photo are left out, as everywhere else.
  */
 export async function getRayPropAreaListings(cities: readonly string[], limit = 400): Promise<RayPropListingSummary[]> {
-  // The catalogue answers up to 100 listings a page, so a busy city (Ikeja, Lekki) is read page by page.
   const readCity = async (city: string): Promise<RayPropListingSummary[]> => {
     const rows: RayPropListingSummary[] = [];
     for (let page = 1; page <= 6; page += 1) {
