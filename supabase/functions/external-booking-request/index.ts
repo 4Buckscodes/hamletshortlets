@@ -31,7 +31,7 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-  const providerKey = Deno.env.get('RAYPROP_SANDBOX_API_KEY') ?? '';
+  const providerKey = Deno.env.get('RAYPROP_API_KEY') ?? Deno.env.get('RAYPROP_SANDBOX_API_KEY') ?? '';
   if (!supabaseUrl || !serviceKey || !providerKey) {
     return json({ ok: false, error: 'Booking requests are temporarily unavailable.' }, 503);
   }
