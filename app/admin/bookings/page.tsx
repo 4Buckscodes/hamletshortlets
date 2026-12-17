@@ -37,6 +37,17 @@ type AdminBooking = {
   profiles?: { full_name?: string; phone?: string } | null;
 };
 
+type RayPropNotificationStatus = {
+  request_id: string;
+  email_status: string | null;
+  email_attempts: number | null;
+  email_sent_at: string | null;
+  email_error: string | null;
+  whatsapp_status: string | null;
+  whatsapp_attempts: number | null;
+  whatsapp_error: string | null;
+};
+
 type ExternalAdminBookingRequestRow = {
   id: string;
   reference: string;
@@ -60,6 +71,7 @@ export default function AdminBookingsPage() {
   const db = useMemo(() => getBrowserSupabase(), []);
   const [allowed, setAllowed] = useState(false);
   const [items, setItems] = useState<AdminBooking[]>([]);
+  const [rayPropDelivery, setRayPropDelivery] = useState<Record<string, RayPropNotificationStatus>>({});
   const [selected, setSelected] = useState<AdminBooking | null>(null);
   const [mode, setMode] = useState<'transition' | 'refund'>('transition');
   const [nextStatus, setNextStatus] = useState('checking');
@@ -100,7 +112,7 @@ export default function AdminBookingsPage() {
     }
     setAllowed(true);
 
-    const [{ data, error: queryError }, { data: providerData }] = await Promise.all([
+    const [{ data, error: queryError }, { data: providerData }, { data: deliveryData }] = await Promise.all([
       db
       .from('bookings')
       .select(
@@ -108,11 +120,14 @@ export default function AdminBookingsPage() {
       )
       .order('created_at', { ascending: false }),
       db.rpc('admin_list_external_booking_requests'),
+      db.rpc('admin_list_rayprop_notification_status'),
     ]);
 
     if (queryError) {
       setError('Could not load bookings.');
     } else {
+      const deliveryRows = (deliveryData ?? []) as RayPropNotificationStatus[];
+      setRayPropDelivery(Object.fromEntries(deliveryRows.map(row => [row.request_id, row])));
       const providerRows = (providerData ?? []) as ExternalAdminBookingRequestRow[];
       const providerItems: AdminBooking[] = providerRows.map(row => ({
         id: row.id,
@@ -254,6 +269,18 @@ export default function AdminBookingsPage() {
                     Guest: {b.profiles?.full_name || 'Guest'} · {b.check_in} → {b.check_out} · {b.booking_source === 'external' ? 'Guest price: quote pending' : `Stay total: ₦${Number(b.guest_total || 0).toLocaleString('en-NG')}`}
                   </p>
                   {b.booking_source === 'external' && <p className="m-0 mt-1 text-xs font-semibold text-brass-700">Internal source: RayProp API · Listing {b.provider_listing_id}</p>}
+                  {b.booking_source === 'external' && (() => {
+                    const delivery = rayPropDelivery[b.id];
+                    return (
+                      <p className="m-0 mt-1 text-xs text-ink-600">
+                        RayProp email: <strong>{delivery?.email_status || 'Status unavailable'}</strong>
+                        {delivery?.email_attempts ? ' · ' + delivery.email_attempts + ' attempt(s)' : ''}
+                        {' · '}WhatsApp: <strong>{delivery?.whatsapp_status || 'Status unavailable'}</strong>
+                        {delivery?.email_error ? <span className="block text-red-700">Email issue: {delivery.email_error}</span> : null}
+                        {delivery?.whatsapp_error ? <span className="block text-red-700">WhatsApp issue: {delivery.whatsapp_error}</span> : null}
+                      </p>
+                    );
+                  })()}
                   {b.special_requests && <p className="m-0 mt-1 max-w-2xl text-xs text-ink-600">Guest note: {b.special_requests}</p>}
                 </div>
 
