@@ -5,7 +5,7 @@ import { LAGOS_AREA_GUIDES } from './lagosAreaGuides';
 const photo = [{ image_url: 'https://example.com/a.jpg', is_primary: true }];
 const stay = (id: string, city: string) => ({ id, city, state: 'Lagos', neighborhood: city, title: id, listing_images: photo });
 
-function mockCatalogue(byCity: Record<string, { data: unknown[]; total: number }>) {
+function mockCatalogue(byCity: Record<string, { data: unknown[]; total: number }>, environment: 'sandbox' | 'live' = 'sandbox') {
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'key');
   const calls: Array<Record<string, unknown>> = [];
@@ -13,7 +13,7 @@ function mockCatalogue(byCity: Record<string, { data: unknown[]; total: number }
     const body = JSON.parse(init.body);
     calls.push(body);
     const hit = byCity[body.city] ?? { data: [], total: 0 };
-    return { ok: true, json: async () => ({ ok: true, environment: 'sandbox', data: hit.data, total_listings: hit.total }) };
+    return { ok: true, json: async () => ({ ok: true, environment, data: hit.data, total_listings: hit.total }) };
   }));
   return calls;
 }
@@ -21,6 +21,12 @@ function mockCatalogue(byCity: Record<string, { data: unknown[]; total: number }
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 describe('partner stays for a Lagos guide', () => {
+  it('accepts the live credential mode while validating the public response contract', async () => {
+    mockCatalogue({ Yaba: { data: [stay('live-a', 'Yaba')], total: 1 } }, 'live');
+    expect((await getRayPropAreaListings(['Yaba'])).map(item => item.id)).toEqual(['live-a']);
+    expect(await getRayPropCityTotals(['Yaba'])).toEqual({ yaba: 1 });
+  });
+
   it('asks for every city a guide covers and merges them without duplicates', async () => {
     const calls = mockCatalogue({
       Gbagada: { data: [stay('a', 'Gbagada'), stay('b', 'Gbagada')], total: 2 },
