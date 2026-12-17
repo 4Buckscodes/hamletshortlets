@@ -34,7 +34,7 @@ if (runtime) runtime.serve(async (req: Request) => {
   const resendKey = runtime.env.get('RESEND_API_KEY')?.trim() ?? '';
   const sender = runtime.env.get('RESEND_FROM_EMAIL')?.trim() ?? '';
   const recipient = runtime.env.get('RAYPROP_BOOKING_EMAIL')?.trim() ?? '';
-  if (!db || !resendKey || !sender || !recipient || /[\\r\\n]/.test(sender + recipient)) {
+  if (!db || !resendKey || !sender || !recipient || /[\r\n]/.test(sender + recipient)) {
     return json({ ok: false, error: 'RayProp email dispatch is not configured. No queue items were claimed.' }, 503);
   }
 
@@ -97,7 +97,7 @@ if (runtime) runtime.serve(async (req: Request) => {
     } catch (error) {
       failed += 1;
       const message = (error instanceof Error ? error.message : 'Notification delivery failed.')
-        .replace(/Bearer\\s+\\S+/gi, 'Bearer [REDACTED]').replace(/re_[A-Za-z0-9_]+/g, '[REDACTED]').replace(/[\\r\\n\\t]+/g, ' ').slice(0, 450);
+        .replace(/Bearer\s+\S+/gi, 'Bearer [REDACTED]').replace(/re_[A-Za-z0-9_]+/g, '[REDACTED]').replace(/[\r\n\t]+/g, ' ').slice(0, 450);
       await db.rpc('complete_rayprop_booking_notification', {
         target_id: job.id, next_status: 'failed', error_detail: message,
         retry_after_seconds: Math.min(60 * (2 ** Math.max(0, Number(job.attempt_count) - 1)), 3600),
