@@ -21,6 +21,8 @@ export interface RenderedRayPropNotification {
 
 function clean(value: unknown, max = 500): string {
   if (typeof value !== 'string') return '';
+  // Strip control characters from untrusted guest/property text before email or WhatsApp rendering.
+  // eslint-disable-next-line no-control-regex
   return value.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
