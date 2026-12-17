@@ -42,7 +42,9 @@ begin
 end;
 $$;
 
-revoke all on function public.enqueue_rayprop_booking_notifications() from public, anon, authenticated;\n\ndrop trigger if exists trg_enqueue_rayprop_booking_notifications on public.external_booking_requests;
+revoke all on function public.enqueue_rayprop_booking_notifications() from public, anon, authenticated;
+
+drop trigger if exists trg_enqueue_rayprop_booking_notifications on public.external_booking_requests;
 create trigger trg_enqueue_rayprop_booking_notifications
 after insert on public.external_booking_requests
 for each row execute function public.enqueue_rayprop_booking_notifications();
