@@ -21,7 +21,7 @@ begin
           'x-hamlet-internal-secret',
             (select decrypted_secret from vault.decrypted_secrets where name = 'hamlet_email_dispatch_secret')
         ),
-        body := '{"batchLimit":20}'::jsonb,
+        body := '{"batchLimit":5}'::jsonb,
         timeout_milliseconds := 45000
       );
     $job$
