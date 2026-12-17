@@ -68,3 +68,6 @@ verify_jwt = true
 
 [functions.rayprop-sync]
 verify_jwt = false
+
+[functions.rayprop-booking-notifications]
+verify_jwt = false
