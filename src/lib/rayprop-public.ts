@@ -4,7 +4,7 @@ import type { RayPropListingSummary } from '@/components/site/DiscoveryMarketpla
 /** HAMLET area names that RayProp spells differently as a "city". */
 const RAYPROP_CITY_FOR_AREA: Record<string, string> = { 'Lekki Phase 1': 'Lekki' };
 
-/** Read-only RayProp sandbox catalogue. Partner inventory is never written into HAMLET property tables. */
+/** Read-only RayProp catalogue. Partner inventory is never written into HAMLET property tables. */
 export async function getRayPropPublicListings(
   filters: { state?: string; city?: string; neighborhood?: string } = {},
   limit = 12,
@@ -33,7 +33,7 @@ export async function getRayPropPublicListings(
     });
     if (!response.ok) return [];
     const payload = await response.json();
-    if (!payload?.ok || payload?.environment !== 'sandbox' || !Array.isArray(payload.data)) return [];
+    if (!payload?.ok || !(payload?.environment === 'sandbox' || payload?.environment === 'live') || !Array.isArray(payload.data)) return [];
     // HAMLET launches in Lagos only; a state search can still return other states' stays.
     const lagosOnly = (payload.data as RayPropListingSummary[]).filter(
       stay => (stay.state || '').trim().toLowerCase() === 'lagos',
@@ -61,7 +61,7 @@ async function postCatalogue(body: Record<string, unknown>): Promise<{ data: Ray
     });
     if (!response.ok) return null;
     const payload = await response.json();
-    if (!payload?.ok || payload?.environment !== 'sandbox' || !Array.isArray(payload.data)) return null;
+    if (!payload?.ok || !(payload?.environment === 'sandbox' || payload?.environment === 'live') || !Array.isArray(payload.data)) return null;
     return { data: payload.data as RayPropListingSummary[], total: Number(payload.total_listings) || 0, hasMore: payload.has_more === true };
   } catch {
     return null;
