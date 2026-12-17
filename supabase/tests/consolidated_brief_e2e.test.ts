@@ -189,6 +189,63 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
     );
   }
 
+  it('Paystack confirmation requires the exact reference durably bound before confirmation', async () => {
+    const propertyId = await seedApprovedListing({
+      titleSuffix: 'paystack-reference-boundary',
+      ownerUserId: ownerPartnerId,
+      nightlyRate: 100_000,
+      cleaningFee: 0,
+      mandatoryCharges: [],
+      refundableDeposit: 0,
+      capacity: 2,
+    });
+    const bookingId = await asUser(db, guestId, async tx => {
+      const { rows } = await tx.query<{ id: string }>(
+        `insert into public.bookings (
+           reference, property_id, guest_id, check_in, check_out, guest_count
+         ) values ('HML-PSK-BOUNDARY', $1, $2::uuid, $3::date, $4::date, 1)
+         returning id`,
+        [propertyId, guestId, addDaysIso(todayIso, 8), addDaysIso(todayIso, 10)],
+      );
+      return rows[0].id;
+    });
+    await asUser(db, ownerPartnerId, tx =>
+      tx.query(`select public.transition_booking($1, 'awaiting_payment')`, [bookingId]),
+    );
+
+    await expect(
+      asServiceRole(db, tx => tx.query(
+        `update public.bookings
+         set status = 'confirmed', payment_provider = 'Paystack',
+             payment_reference = 'PSK_UNBOUND_REFERENCE'
+         where id = $1`,
+        [bookingId],
+      )),
+    ).rejects.toThrow(/bound before payment/i);
+
+    await asServiceRole(db, tx =>
+      tx.query(`select public.bind_paystack_checkout_reference($1, $2)`, [
+        bookingId,
+        'PSK_BOUND_REFERENCE',
+      ]),
+    );
+
+    const confirmed = await asServiceRole(db, async tx => {
+      const { rows } = await tx.query<{ status: string; payment_reference: string }>(
+        `update public.bookings
+         set status = 'confirmed'
+         where id = $1
+         returning status, payment_reference`,
+        [bookingId],
+      );
+      return rows[0];
+    });
+    expect(confirmed).toEqual({
+      status: 'confirmed',
+      payment_reference: 'PSK_BOUND_REFERENCE',
+    });
+  });
+
   it('§12.1 decouples property publication from calendar occupancy, approves occupied homes, manages blocks/pauses, and blocks overlapping dates', async () => {
     const firstAvail = addDaysIso(todayIso, 5);
     const blockStart = addDaysIso(todayIso, 12);
