@@ -66,6 +66,7 @@ describe('API role table privileges', () => {
       'external_booking_request_sources',
       'provider_listings',
       'provider_sync_runs',
+      'rayprop_booking_notification_outbox',
     ]);
   });
 
