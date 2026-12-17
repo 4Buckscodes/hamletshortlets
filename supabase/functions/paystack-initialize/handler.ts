@@ -357,8 +357,15 @@ export async function handlePaystackInitialize(
 
   // Do not expose the provider checkout URL until its unique reference is durably
   // bound to this booking. The signed webhook independently verifies this binding.
-  const binding = await deps.bindPaymentReference(booking.id, initialized.reference);
-  if (binding.error) {
+  try {
+    const binding = await deps.bindPaymentReference(booking.id, initialized.reference);
+    if (binding.error) {
+      return jsonResponse(
+        { ok: false, code: 'checkout_reference_binding_failed', error: 'Checkout could not be securely linked to this booking. Please retry or contact HAMLET support.' },
+        503,
+      );
+    }
+  } catch {
     return jsonResponse(
       { ok: false, code: 'checkout_reference_binding_failed', error: 'Checkout could not be securely linked to this booking. Please retry or contact HAMLET support.' },
       503,
