@@ -67,6 +67,33 @@ type ExternalAdminBookingRequestRow = {
   created_at: string;
 };
 
+function buildBookingWhatsAppMessage(booking: AdminBooking): string {
+  const guestName = booking.profiles?.full_name?.trim() || 'Guest';
+  const propertyName = booking.properties?.title?.trim() || 'HAMLET stay';
+  const location = booking.properties?.area?.trim();
+  const source = booking.booking_source === 'external' ? 'RayProp partner request' : 'HAMLET property booking';
+  const lines = [
+    'Hello, this is HAMLET.',
+    '',
+    'We have received a new shortlet booking request and need your confirmation.',
+    '',
+    `Reference: ${booking.reference}`,
+    `Property: ${propertyName}${location ? ` (${location})` : ''}`,
+    `Guest: ${guestName}`,
+    `Check-in: ${booking.check_in}`,
+    `Check-out: ${booking.check_out}`,
+    `Guests: ${booking.guest_count}`,
+    `Request type: ${source}`,
+    ...(booking.booking_source === 'external'
+      ? ['Availability: Please confirm availability and current price with the provider.']
+      : ['Availability: Please confirm that the property is available for these dates.']),
+    ...(booking.special_requests?.trim() ? [`Guest requests: ${booking.special_requests.trim()}`] : []),
+    '',
+    'Please reply with availability and any relevant details. Thank you.',
+  ];
+  return lines.join('\n');
+}
+
 export default function AdminBookingsPage() {
   const db = useMemo(() => getBrowserSupabase(), []);
   const [allowed, setAllowed] = useState(false);
@@ -426,6 +453,18 @@ export default function AdminBookingsPage() {
                   />
                 )}
               </FormField>
+
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(buildBookingWhatsAppMessage(selected))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="secondary-button flex min-h-[48px] w-full items-center justify-center gap-2"
+              >
+                Prepare WhatsApp message
+              </a>
+              <p className="m-0 text-xs leading-5 text-ink-500">
+                WhatsApp opens with the request pre-filled. Select the relevant property partner or RayProp contact and tap Send. HAMLET does not send it automatically.
+              </p>
 
               <button
                 type="submit"
