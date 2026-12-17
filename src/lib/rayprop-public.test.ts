@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getRayPropAreaListings, getRayPropCityTotals } from './rayprop-public';
+import { getRayPropAreaListings, getRayPropCityTotals, getRayPropPublicListings } from './rayprop-public';
 import { LAGOS_AREA_GUIDES } from './lagosAreaGuides';
 
 const photo = [{ image_url: 'https://example.com/a.jpg', is_primary: true }];
@@ -50,6 +50,25 @@ describe('partner stays for a Lagos guide', () => {
     const stays = await getRayPropAreaListings(['Ikeja']);
     expect(pages).toEqual([1, 2]);
     expect(stays.map(s => s.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('accepts live-mode catalogue responses for area inventory', async () => {
+    const calls = mockCatalogue({});
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: { body: string }) => {
+      calls.push(JSON.parse(init.body));
+      return { ok: true, json: async () => ({ ok: true, environment: 'live', data: [stay('live-a', 'Yaba')], total_listings: 1 }) };
+    }));
+    expect((await getRayPropAreaListings(['Yaba'])).map(item => item.id)).toEqual(['live-a']);
+  });
+
+  it('accepts live-mode catalogue responses for homepage inventory', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'key');
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ ok: true, environment: 'live', data: [stay('live-home', 'Ikeja')] }),
+    })));
+    expect((await getRayPropPublicListings({ state: 'Lagos' }, 24)).map(item => item.id)).toEqual(['live-home']);
   });
 
   it('reports the catalogue total per city', async () => {
