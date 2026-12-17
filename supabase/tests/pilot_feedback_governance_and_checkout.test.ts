@@ -589,6 +589,7 @@ describe('HAMLET Release 1 — partner suspension, property corrections, private
         {
           paystackSecretKey: undefined,
           getAuthenticatedUser: async () => ({ id: guestId, email: 'guest1@hamlet.test' }),
+          bindPaymentReference: async () => ({ error: null }),
           loadBookingSnapshot: loadSnapshot,
         },
       );
@@ -604,6 +605,7 @@ describe('HAMLET Release 1 — partner suspension, property corrections, private
         {
           paystackSecretKey: TEST_SECRET,
           getAuthenticatedUser: async () => ({ id: otherGuestId, email: 'guest2@hamlet.test' }),
+          bindPaymentReference: async () => ({ error: null }),
           loadBookingSnapshot: loadSnapshot,
         },
       );
@@ -611,6 +613,7 @@ describe('HAMLET Release 1 — partner suspension, property corrections, private
 
       // 3. Valid guest initializes Paystack with authoritative guest_total * 100 kobo (ignoring any client-supplied amount)
       let capturedGatewayCall: PaystackInitializeGatewayParams | null = null;
+      let capturedBinding: { bookingId: string; providerReference: string } | null = null;
       const validInitRes = await handlePaystackInitialize(
         new Request('https://hamlet.test/functions/v1/paystack-initialize', {
           method: 'POST',
@@ -625,6 +628,10 @@ describe('HAMLET Release 1 — partner suspension, property corrections, private
           paystackSecretKey: TEST_SECRET,
           hamletAppUrl: 'https://hamlet.rest',
           getAuthenticatedUser: async () => ({ id: guestId, email: 'guest1@hamlet.test' }),
+          bindPaymentReference: async (bookingId, providerReference) => {
+            capturedBinding = { bookingId, providerReference };
+            return { error: null };
+          },
           loadBookingSnapshot: loadSnapshot,
           initializeTransaction: async params => {
             capturedGatewayCall = params;
@@ -643,6 +650,7 @@ describe('HAMLET Release 1 — partner suspension, property corrections, private
       expect(validInitRes.status).toBe(200);
       // 2 nights × 150,000 = 300,000 + 15,000 mandatory + 60,000 (20% markup on B) = 375,000 NGN -> 37,500,000 kobo
       expect(booking.guest_total).toBe(375_000);
+      expect(capturedBinding).toEqual({ bookingId: booking.id, providerReference: 'PSK_INIT_REF_001' });
       expect(capturedGatewayCall).toEqual({
         secretKey: TEST_SECRET,
         email: 'guest1@hamlet.test',
