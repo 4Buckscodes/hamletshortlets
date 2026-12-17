@@ -395,12 +395,13 @@ describe('Endpoint Bugfixes, Draft Lifecycle, Attribution Summary & FX Email Par
     expect(rendered.text).toContain('₦466,400');
 
     // Confirm payment via service_role webhook and verify Closing Agent attribution summary RPC!
-    await asServiceRole(db, tx =>
-      tx.query(
+    await asServiceRole(db, async tx => {
+      await tx.query(`select public.bind_paystack_checkout_reference($1, $2)`, [bookingId, 'PSK_FX_TEST_001']);
+      await tx.query(
         `select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_FX_TEST_001', 466400, 2000, 'NGN')`,
         [bookingId],
-      ),
-    );
+      );
+    });
 
     // Closing Agent (who does NOT manage propId) calls get_my_partner_attribution_summary()
     const agentSummary = await asUser(db, agentId, async tx => {
