@@ -63,7 +63,7 @@ if (runtime) runtime.serve(async (req: Request) => {
         db.auth.admin.getUserById(request.guest_id),
       ]);
       const guestEmail = authUser?.user?.email ?? '';
-      if (!profile || !guestEmail) throw new Error('Guest contact details are incomplete.');
+      if (!profile || !guestEmail || !authUser?.user?.email_confirmed_at) throw new Error('Guest contact details are incomplete.');
       const rendered = renderRayPropBookingRequest({
         reference: request.reference,
         propertyTitle: request.property_title,
