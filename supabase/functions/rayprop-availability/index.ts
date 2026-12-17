@@ -29,7 +29,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ ok: false, error: 'POST required.' }, 405);
 
-  const key = Deno.env.get('RAYPROP_SANDBOX_API_KEY') ?? '';
+  const key = Deno.env.get('RAYPROP_API_KEY') ?? Deno.env.get('RAYPROP_SANDBOX_API_KEY') ?? '';
   if (!key) return json({ ok: false, error: 'Availability checking is temporarily unavailable.' }, 503);
 
   let input: Record<string, unknown>;
