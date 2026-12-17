@@ -159,6 +159,13 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
 
   async function sendSignedWebhook(payload: unknown): Promise<Response> {
     const rawBody = JSON.stringify(payload);
+    const event = payload as { data?: { reference?: string; metadata?: { booking_id?: string } } };
+    if (event.data?.reference && event.data.metadata?.booking_id) {
+      await asServiceRole(db, tx => tx.query(
+        `select public.bind_paystack_checkout_reference($1, $2)`,
+        [event.data!.metadata!.booking_id, event.data!.reference],
+      ));
+    }
     return handlePaystackWebhook(
       new Request('https://hamlet.test/functions/v1/paystack-webhook', {
         method: 'POST',
