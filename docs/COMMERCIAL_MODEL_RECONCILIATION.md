@@ -21,7 +21,7 @@ The central TypeScript pricing engine implements the 20% pool and allocation con
 ## Reconciliation checklist
 - [x] Locate the correct repository and inspect the main branch.
 - [x] Inspect central pricing source and allocation tests.
-- [x] Update MVP specification and retire the 3% model as active policy.
+- [x] Update MVP specification and establish the 20% guest service-fee model as the sole active policy.
 - [x] Update pricing/payment contract to state the approved 20% model.
 - [x] Update README and release-readiness summary.
 - [x] Add this commercial decision record.
