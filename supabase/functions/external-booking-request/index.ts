@@ -27,7 +27,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ ok: false, error: 'POST required.' }, 405);
 
-  const token = (req.headers.get('Authorization') ?? '').match(/^Bearer\\s+(.+)$/i)?.[1]?.trim();
+  const token = (req.headers.get('Authorization') ?? '').match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
   if (!token) return json({ ok: false, error: 'Sign in to send a booking request.' }, 401);
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
