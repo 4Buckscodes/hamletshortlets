@@ -387,6 +387,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
       {
         paystackSecretKey: undefined,
         getAuthenticatedUser: async () => null,
+        bindPaymentReference: async () => ({ error: null }),
         loadBookingSnapshot: async () => ({ data: null, error: null }),
       },
     );
@@ -399,6 +400,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
       {
         paystackSecretKey: 'sk_test_live_secret_123',
         getAuthenticatedUser: async () => null,
+        bindPaymentReference: async () => ({ error: null }),
         loadBookingSnapshot: async () => ({ data: null, error: null }),
       },
     );
@@ -413,6 +415,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
       {
         paystackSecretKey: 'sk_test_replace_with_your_paystack_secret_key',
         getAuthenticatedUser: async () => ({ id: 'guest-uuid-1', email: 'g@test.com' }),
+        bindPaymentReference: async () => ({ error: null }),
         loadBookingSnapshot: async () => ({ data: baseSnapshot, error: null }),
       },
     );
@@ -429,6 +432,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
         {
           paystackSecretKey: 'sk_test_valid_secret_key',
           getAuthenticatedUser: async () => ({ id: 'guest-uuid-1', email: 'g@test.com' }),
+          bindPaymentReference: async () => ({ error: null }),
           loadBookingSnapshot: async () => ({ data: baseSnapshot, error: null }),
         },
       );
@@ -446,6 +450,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
         paystackSecretKey: 'sk_test_valid_secret_key',
         now: () => new Date('2026-10-23T12:00:00.000Z'),
         getAuthenticatedUser: async () => ({ id: 'guest-uuid-1', email: 'g@test.com' }),
+        bindPaymentReference: async () => ({ error: null }),
         loadBookingSnapshot: async () => ({
           data: { ...baseSnapshot, check_in: '2026-10-22' },
           error: null,
@@ -469,6 +474,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
         paystackSecretKey: 'sk_test_valid_secret_key',
         now: () => new Date('2026-10-23T12:00:00.000Z'),
         getAuthenticatedUser: async () => ({ id: 'guest-uuid-1', email: 'g@test.com' }),
+        bindPaymentReference: async () => ({ error: null }),
         loadBookingSnapshot: async () => ({
           data: { ...baseSnapshot, guest_account_status: 'suspended' },
           error: null,
@@ -489,6 +495,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
           paystackSecretKey: 'sk_test_valid_secret_key',
           now: () => new Date('2026-10-23T12:00:00.000Z'),
           getAuthenticatedUser: async () => ({ id: 'guest-uuid-1', email: 'g@test.com' }),
+          bindPaymentReference: async () => ({ error: null }),
           loadBookingSnapshot: async () => ({
             data: { ...baseSnapshot, guest_identity_status },
             error: null,
