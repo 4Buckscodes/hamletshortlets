@@ -161,10 +161,19 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
     const rawBody = JSON.stringify(payload);
     const event = payload as { data?: { reference?: string; metadata?: { booking_id?: string } } };
     if (event.data?.reference && event.data.metadata?.booking_id) {
-      await asServiceRole(db, tx => tx.query(
-        `select public.bind_paystack_checkout_reference($1, $2)`,
-        [event.data!.metadata!.booking_id, event.data!.reference],
-      ));
+      await asServiceRole(db, async tx => {
+        const { rows } = await tx.query<{ status: string; payment_reference: string | null }>(
+          `select status, payment_reference from public.bookings where id = $1`,
+          [event.data!.metadata!.booking_id],
+        );
+        const booking = rows[0];
+        if (booking?.status === 'awaiting_payment' && !booking.payment_reference) {
+          await tx.query(
+            `select public.bind_paystack_checkout_reference($1, $2)`,
+            [event.data!.metadata!.booking_id, event.data!.reference],
+          );
+        }
+      });
     }
     return handlePaystackWebhook(
       new Request('https://hamlet.test/functions/v1/paystack-webhook', {
