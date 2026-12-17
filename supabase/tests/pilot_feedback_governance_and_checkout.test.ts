@@ -125,6 +125,10 @@ describe('HAMLET Release 1 — partner suspension, property corrections, private
       },
     });
     const sig = await computePaystackHmacSha512(rawBody, TEST_SECRET);
+    await asServiceRole(db, tx => tx.query(
+      `select public.bind_paystack_checkout_reference($1, $2)`,
+      [bookingId, providerRef],
+    ));
     const res = await handlePaystackWebhook(
       new Request('https://hamlet.test/functions/v1/paystack-webhook', {
         method: 'POST',
