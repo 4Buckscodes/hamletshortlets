@@ -52,6 +52,13 @@ if (denoRuntime) {
         if (error || !data.user || !data.user.email) return null;
         return { id: data.user.id, email: data.user.email };
       },
+      bindPaymentReference: async (bookingId: string, providerReference: string) => {
+        const { error } = await serviceClient.rpc('bind_paystack_checkout_reference', {
+          target_booking_id: bookingId,
+          provider_ref: providerReference,
+        });
+        return { error: error ? { message: error.message } : null };
+      },
       loadBookingSnapshot: async (bookingId: string) => {
         const { data: bookingRow, error: bookingError } = await serviceClient
           .from('bookings')
