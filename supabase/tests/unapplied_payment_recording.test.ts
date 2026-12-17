@@ -18,11 +18,22 @@ describe('Unapplied provider payment recording', () => {
   let seq = 0;
 
   const confirm = (bookingId: string, ref: string, amount: number) =>
-    asServiceRole(db, tx =>
-      tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', $2, $3, 0, 'NGN') as r`, [
+    asServiceRole(db, async tx => {
+      const { rows } = await tx.query<{ status: string; payment_reference: string | null; window_open: boolean }>(
+        `select status, payment_reference, payment_deadline > now() as window_open
+         from public.bookings where id = $1`,
+        [bookingId],
+      );
+      const booking = rows[0];
+      // Model checkout initialization only while payment is still available.
+      // Expired, cancelled, and already-paid bookings must not acquire a new reference.
+      if (booking?.status === 'awaiting_payment' && booking.window_open) {
+        await tx.query(`select public.bind_paystack_checkout_reference($1, $2)`, [bookingId, ref]);
+      }
+      return tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', $2, $3, 0, 'NGN') as r`, [
         bookingId, ref, amount,
-      ]),
-    );
+      ]);
+    });
 
   const record = (bookingId: string, ref: string, amount: number, currency = 'NGN') =>
     asServiceRole(db, async tx => {
