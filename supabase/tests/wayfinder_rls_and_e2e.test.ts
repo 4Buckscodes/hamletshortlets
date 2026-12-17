@@ -406,13 +406,16 @@ describe('HAMLET Wayfinder — Supabase RLS, Secrets Isolation, Snapshot Integri
       }),
     ).rejects.toThrow(/confirmed/i);
 
-    // Step 4: Payment confirmed -> booking becomes `confirmed`
+    // Step 4: Model the checkout reference being bound before the signed
+    // Paystack confirmation callback is applied.
     await asServiceRole(db, async tx => {
       await tx.query(
-        `update public.bookings
-         set status = 'confirmed', payment_reference = 'PSK-WF-E2E-001', payment_provider = 'Paystack'
-         where id = $1`,
-        [bookingId],
+        `select public.bind_paystack_checkout_reference($1, $2)`,
+        [bookingId, 'PSK-WF-E2E-001'],
+      );
+      await tx.query(
+        `select public.confirm_booking_payment_webhook($1, 'Paystack', $2, 1290000, 0, 'NGN')`,
+        [bookingId, 'PSK-WF-E2E-001'],
       );
     });
 
