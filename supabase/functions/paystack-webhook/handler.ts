@@ -202,7 +202,22 @@ export async function handlePaystackWebhook(
     try {
       const bound = await deps.verifyCheckoutReference(metadataBookingId, providerRef);
       if (!bound) {
-        return jsonResponse({ ok: false, error: 'Paystack reference is not bound to this booking.' }, 409);
+        // A signed, successful charge with an unexpected reference is still real money.
+        // Record it as unapplied against the metadata booking so operations can reconcile it.
+        if (deps.recordUnappliedPaymentRpc) {
+          const recorded = await deps.recordUnappliedPaymentRpc({
+            target_booking_id: metadataBookingId,
+            provider_name: 'Paystack',
+            provider_ref: providerRef,
+            paid_amount_naira: paidAmountNaira,
+            currency_code: currencyCode,
+            failure_note: 'Verified Paystack charge did not match the booking checkout reference.',
+          });
+          if (!recorded.error && recorded.data) {
+            return jsonResponse({ ok: true, result: recorded.data }, 200);
+          }
+        }
+        return jsonResponse({ ok: false, error: 'Paystack reference could not be matched or recorded for reconciliation.' }, 422);
       }
     } catch {
       return jsonResponse({ ok: false, error: 'Could not verify the Paystack checkout reference.' }, 503);
