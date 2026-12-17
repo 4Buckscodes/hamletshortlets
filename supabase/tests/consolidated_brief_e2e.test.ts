@@ -170,6 +170,13 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
       }),
       {
         paystackSecretKey: WEBHOOK_SECRET,
+        verifyCheckoutReference: async (bookingId, providerReference) => asServiceRole(db, async tx => {
+          const { rows } = await tx.query<{ bound: boolean }>(
+            `select public.verify_paystack_checkout_reference($1, $2) as bound`,
+            [bookingId, providerReference],
+          );
+          return rows[0]?.bound === true;
+        }),
         confirmPaymentRpc: async params =>
           asServiceRole(db, async tx => {
             const { rows } = await tx.query<{ result: ConfirmWebhookResult }>(
@@ -746,6 +753,7 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
         paystackSecretKey: INIT_SECRET,
         now: () => futureTimeAfterExpiry,
         getAuthenticatedUser: async () => ({ id: guestId, email: 'guest.one@hamlet.test' }),
+        bindPaymentReference: async () => ({ error: null }),
         loadBookingSnapshot: loadCheckoutSnapshot,
       },
     );
@@ -768,6 +776,17 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
       {
         paystackSecretKey: INIT_SECRET,
         getAuthenticatedUser: async () => ({ id: guestId, email: 'guest.one@hamlet.test' }),
+        bindPaymentReference: async (bookingId, providerReference) => {
+          try {
+            await asServiceRole(db, tx => tx.query(
+              `select public.bind_paystack_checkout_reference($1, $2)`,
+              [bookingId, providerReference],
+            ));
+            return { error: null };
+          } catch (error) {
+            return { error: { message: error instanceof Error ? error.message : 'binding failed' } };
+          }
+        },
         loadBookingSnapshot: loadCheckoutSnapshot,
         initializeTransaction: async params => {
           capturedInits.push(params);
