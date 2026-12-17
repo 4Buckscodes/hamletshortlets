@@ -216,6 +216,40 @@ describe('Paystack webhook authentication and confirmation flow', () => {
     expect(calls).toHaveLength(0);
   });
 
+  it('does not confirm an unbound reference and records a signed charge for reconciliation', async () => {
+    const recorded: unknown[] = [];
+    const { deps, calls } = makeDeps({
+      verifyCheckoutReference: async () => false,
+      recordUnappliedPaymentRpc: async params => {
+        recorded.push(params);
+        return {
+          data: { status: 'flagged_unapplied_payment', booking_id: 'booking-123', reference: 'HML-1', variance: 0 },
+          error: null,
+        };
+      },
+    });
+    const res = await handlePaystackWebhook(await signedRequest(okCharge), deps);
+    expect(res.status).toBe(200);
+    expect(calls).toHaveLength(0);
+    expect(recorded).toEqual([{
+      target_booking_id: 'booking-123',
+      provider_name: 'Paystack',
+      provider_ref: 'PSK_REF_1',
+      paid_amount_naira: 240000,
+      currency_code: 'NGN',
+      failure_note: 'Verified Paystack charge did not match the booking checkout reference.',
+    }]);
+  });
+
+  it('fails retryably when an unbound charge cannot be recorded for reconciliation', async () => {
+    const { deps } = makeDeps({
+      verifyCheckoutReference: async () => false,
+      recordUnappliedPaymentRpc: async () => ({ data: null, error: { message: 'booking not found' } }),
+    });
+    const res = await handlePaystackWebhook(await signedRequest(okCharge), deps);
+    expect(res.status).toBe(422);
+  });
+
   it('converts kobo to whole naira and forwards the verified reference, fee and booking id', async () => {
     const { deps, calls } = makeDeps();
     const res = await handlePaystackWebhook(await signedRequest(okCharge), deps);
