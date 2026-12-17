@@ -13,14 +13,10 @@ ALTER ROLE hamlet_public_view_owner NOLOGIN NOINHERIT NOBYPASSRLS;
 GRANT USAGE ON SCHEMA public TO hamlet_public_view_owner;
 GRANT CREATE ON SCHEMA public TO hamlet_public_view_owner;
 
--- The view owner can read only the base columns referenced by public_properties.
-GRANT SELECT (
-  id, title, property_type, area, public_address, nightly_rate, mandatory_charges,
-  cleaning_fee, refundable_deposit, bedrooms, bathrooms, capacity, bed_setup,
-  amenities, image_urls, house_rules, status, verification, trust_label,
-  first_available_date, availability_confirmation_status, created_at, updated_at,
-  tour_video_provider, tour_video_id, slug
-) ON TABLE public.properties TO hamlet_public_view_owner;
+-- The current view uses to_jsonb(p.*) for forward-compatible optional location fields.
+-- PostgreSQL checks whole-row access, so grant table SELECT to this NOLOGIN role; RLS
+-- limits its visible rows to approved properties and the view exposes only its fixed projection.
+GRANT SELECT ON TABLE public.properties TO hamlet_public_view_owner;
 
 DROP POLICY IF EXISTS "HAMLET public view owner reads approved properties" ON public.properties;
 CREATE POLICY "HAMLET public view owner reads approved properties"
