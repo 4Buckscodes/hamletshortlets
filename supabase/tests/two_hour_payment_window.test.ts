@@ -108,7 +108,15 @@ describe('Two-hour payment window', () => {
 
   const confirmPayment = (booking: { id: string; guest_total: number }, providerRef: string) =>
     asServiceRole(db, async tx => {
-      await tx.query(`select public.bind_paystack_checkout_reference($1, $2)`, [booking.id, providerRef]);
+      const { rows } = await tx.query<{ status: string; payment_reference: string | null; window_open: boolean }>(
+        `select status, payment_reference, payment_deadline > now() as window_open
+         from public.bookings where id = $1`,
+        [booking.id],
+      );
+      const current = rows[0];
+      if (current?.status === 'awaiting_payment' && !current.payment_reference && current.window_open) {
+        await tx.query(`select public.bind_paystack_checkout_reference($1, $2)`, [booking.id, providerRef]);
+      }
       await tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', $2, $3, 0, 'NGN')`, [
         booking.id,
         providerRef,
@@ -148,6 +156,9 @@ describe('Two-hour payment window', () => {
 
   it('confirms a payment that lands within the 15-minute verification grace, and rejects one after it', async () => {
     const inGrace = await acceptedBooking('HML-2H-GRACE', 14);
+    await asServiceRole(db, tx =>
+      tx.query(`select public.bind_paystack_checkout_reference($1, $2)`, [inGrace.id, 'PSK_2H_GRACE']),
+    );
     await setDeadline(inGrace.id, '-5 minutes');
     await confirmPayment(inGrace, 'PSK_2H_GRACE');
     expect(await status(inGrace.id)).toBe('confirmed');
