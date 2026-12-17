@@ -68,7 +68,10 @@ begin
     select q.id
     from public.rayprop_booking_notification_outbox q
     where q.channel = 'email'
-      and q.delivery_status in ('pending', 'failed')
+      and (
+        q.delivery_status in ('pending', 'failed')
+        or (q.delivery_status = 'processing' and q.claimed_at < now() - interval '10 minutes')
+      )
       and q.attempt_count < q.max_attempts
       and q.next_attempt_at <= now()
     order by q.created_at
