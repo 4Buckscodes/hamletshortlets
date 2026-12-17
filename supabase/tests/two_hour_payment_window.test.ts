@@ -107,13 +107,14 @@ describe('Two-hour payment window', () => {
     ).rows.map(row => row.recipient_type);
 
   const confirmPayment = (booking: { id: string; guest_total: number }, providerRef: string) =>
-    asServiceRole(db, tx =>
-      tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', $2, $3, 0, 'NGN')`, [
+    asServiceRole(db, async tx => {
+      await tx.query(`select public.bind_paystack_checkout_reference($1, $2)`, [booking.id, providerRef]);
+      await tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', $2, $3, 0, 'NGN')`, [
         booking.id,
         providerRef,
         booking.guest_total,
-      ]),
-    );
+      ]);
+    });
 
   beforeAll(async () => {
     db = await createMigratedTestDb();
