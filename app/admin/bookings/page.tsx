@@ -80,7 +80,7 @@ function buildBookingWhatsAppMessage(booking: AdminBooking): string {
     '',
     'Please reply with availability and any relevant details. Thank you.',
   ];
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 
 export default function AdminBookingsPage() {
