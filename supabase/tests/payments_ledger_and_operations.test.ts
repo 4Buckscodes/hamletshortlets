@@ -145,10 +145,21 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
     if (!overrideSignature) {
       const data = bodyObj.data as { reference?: string; metadata?: { booking_id?: string } } | undefined;
       if (data?.reference && data.metadata?.booking_id) {
-        await asServiceRole(db, tx => tx.query(
-          `select public.bind_paystack_checkout_reference($1, $2)`,
-          [data.metadata.booking_id, data.reference],
-        ));
+        await asServiceRole(db, async tx => {
+          const { rows } = await tx.query<{ status: string; payment_reference: string | null }>(
+            `select status, payment_reference from public.bookings where id = $1`,
+            [data.metadata!.booking_id],
+          );
+          const booking = rows[0];
+          if (booking?.status === 'awaiting_payment') {
+            await tx.query(
+              `select public.bind_paystack_checkout_reference($1, $2)`,
+              [data.metadata!.booking_id, data.reference],
+            );
+          } else if (booking?.payment_reference !== data.reference) {
+            throw new Error('Cannot model Paystack checkout: booking is not awaiting payment with this reference.');
+          }
+        });
       }
     }
 
