@@ -9,6 +9,7 @@ import { prioritiseIkateProperties } from '@/lib/property-priority';
 import { lagosIsoDateOffset } from '@/lib/pricing';
 import { shuffle } from '@/lib/shuffle';
 import { hasOwnStayPhoto, hasProviderStayPhoto } from '@/lib/stayPhotos';
+import { isRayPropCataloguePayload } from '@/lib/rayprop-public';
 import {
   buildPropertyListingPageSchema,
   buildPublicPageMetadata,
@@ -61,7 +62,6 @@ export default async function StaysCataloguePage({
     if (error) {
       queryError = true;
     } else {
-      // New random order on every visit, so the same HAMLET stays are not always first.
       approvedStays = shuffle(
         prioritiseIkateProperties(
           (data ?? []).map(row => toPublicStayRecord(row as Record<string, unknown>)).filter(hasOwnStayPhoto),
@@ -92,8 +92,6 @@ export default async function StaysCataloguePage({
     }
   }
 
-  // Public provider inventory is requested independently from the larger state catalogue.
-  // A slow state scan must never prevent the stays themselves from appearing.
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (supabaseUrl && publishableKey) {
@@ -147,10 +145,10 @@ export default async function StaysCataloguePage({
             signal: AbortSignal.timeout(12000),
           });
           if (!response.ok) return { data: [], nextPage: null, total: null };
-          const payload = await response.json();
-          if (payload?.ok && payload?.environment === 'sandbox' && Array.isArray(payload.data)) {
+          const payload: unknown = await response.json();
+          if (isRayPropCataloguePayload(payload)) {
             return {
-              data: payload.data as import('@/components/site/DiscoveryMarketplace').RayPropListingSummary[],
+              data: payload.data,
               nextPage: typeof payload.next_page === 'number' ? payload.next_page : null,
               total: typeof payload.total_listings === 'number' ? payload.total_listings : null,
             };
@@ -162,14 +160,12 @@ export default async function StaysCataloguePage({
       })(),
     ]);
     rayPropStates = loadedStates;
-    // New random order on every visit, so the same partner stays are not always first.
     rayPropStays = shuffle(loadedListings.data.filter(hasProviderStayPhoto));
     rayPropNextPage = loadedListings.nextPage;
     rayPropTotal = loadedListings.total;
   }
 
   const staysPageSchema = buildPropertyListingPageSchema({ approvedStays });
-
   const liveCount = approvedStays.length + (rayPropTotal ?? rayPropStays.length);
   const heroPhoto = approvedStays.find(stay => (stay.image_urls ?? []).some(url => url.trim()));
   const heroSrc = heroPhoto?.image_urls?.find(url => url.trim())?.trim();
@@ -178,7 +174,6 @@ export default async function StaysCataloguePage({
     <div className="hm-page" style={{ display: 'flex', flexDirection: 'column' }}>
       <SiteHeader />
       <JsonLd id="hamlet-stays-jsonld" data={staysPageSchema} />
-
       <main className="hm-main" style={{ flex: 1 }}>
         <PageBand
           className="hm-band-compact"
@@ -201,7 +196,6 @@ export default async function StaysCataloguePage({
           }}
           footer={<AreaTicker />}
         />
-
         <div className="hm-shell hm-section-tight">
           <StaysExplorer
             approvedStays={approvedStays}
@@ -216,7 +210,6 @@ export default async function StaysCataloguePage({
           />
         </div>
       </main>
-
       <SiteFooter />
     </div>
   );
