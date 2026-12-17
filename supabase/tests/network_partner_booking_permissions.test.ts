@@ -138,12 +138,13 @@ describe('Network partner booking permissions', () => {
   it('keeps admin-only transitions admin-only for network members', async () => {
     const booking = await requestBooking(guestId, propertyId, 'HML-PERM-ADMIN', 14);
     await transition(ownerId, booking.id, 'awaiting_payment');
-    await asServiceRole(db, tx =>
-      tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_PERM_1', $2, 0, 'NGN')`, [
+    await asServiceRole(db, async tx => {
+      await tx.query(`select public.bind_paystack_checkout_reference($1, $2)`, [booking.id, 'PSK_PERM_1']);
+      await tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_PERM_1', $2, 0, 'NGN')`, [
         booking.id,
         booking.guest_total,
-      ]),
-    );
+      ]);
+    });
     expect(await status(booking.id)).toBe('confirmed');
     await expect(transition(ownerId, booking.id, 'completed', 'Stay completed.')).rejects.toThrow(/Invalid booking transition/);
     await expect(transition(ownerId, booking.id, 'cancelled', 'Owner wants to cancel.')).rejects.toThrow(/Invalid booking transition/);
@@ -180,12 +181,13 @@ describe('Network partner booking permissions', () => {
   it('lets the managing member update booking issues and submit caution-deposit inspections like a partner', async () => {
     const booking = await requestBooking(guestId, propertyId, 'HML-PERM-ISSUE', 14);
     await transition(ownerId, booking.id, 'awaiting_payment');
-    await asServiceRole(db, tx =>
-      tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_PERM_2', $2, 0, 'NGN')`, [
+    await asServiceRole(db, async tx => {
+      await tx.query(`select public.bind_paystack_checkout_reference($1, $2)`, [booking.id, 'PSK_PERM_2']);
+      await tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_PERM_2', $2, 0, 'NGN')`, [
         booking.id,
         booking.guest_total,
-      ]),
-    );
+      ]);
+    });
 
     const issueId = await asUser(db, guestId, async tx => {
       const { rows } = await tx.query<{ id: string }>(
