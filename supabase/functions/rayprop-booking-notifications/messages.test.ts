@@ -23,7 +23,7 @@ describe('RayProp booking request messages', () => {
     expect(result.text).toContain('This message is a request for confirmation');
     expect(result.html).toContain('&lt;Luxury&gt;');
     expect(result.html).not.toContain('<Luxury>');
-    expect(result.whatsappText).toContain('Reply AVAILABLE or UNAVAILABLE');
+    expect(result.whatsappText).toContain('reply AVAILABLE or UNAVAILABLE');
     expect(result.whatsappText).toContain(valid.reference);
     expect(result.whatsappText).toContain('No reservation or payment has been made.');
   });
