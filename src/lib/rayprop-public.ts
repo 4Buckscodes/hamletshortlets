@@ -34,10 +34,13 @@ export async function getRayPropPublicListings(
     if (!response.ok) return [];
     const payload = await response.json();
     if (!payload?.ok || !(payload?.environment === 'sandbox' || payload?.environment === 'live') || !Array.isArray(payload.data)) return [];
-    // HAMLET launches in Lagos only; a state search can still return other states' stays.
-    const lagosOnly = (payload.data as RayPropListingSummary[]).filter(
-      stay => (stay.state || '').trim().toLowerCase() === 'lagos',
-    );
+    // The catalogue query is already scoped to Lagos. RayProp may label the returned state
+    // as "Lagos", "Lagos State", or "Lagos, Nigeria"; do not silently drop valid homepage
+    // inventory because of a display-format difference. Exclude only explicit non-Lagos states.
+    const lagosOnly = (payload.data as RayPropListingSummary[]).filter(stay => {
+      const state = (stay.state || '').trim().toLowerCase().replace(/,\s*nigeria$/, '').replace(/\s+state$/, '');
+      return !state || state === 'lagos';
+    });
     // A listing with no photo is not shown.
     return lagosOnly.filter(hasProviderStayPhoto).slice(0, limit);
   } catch {
