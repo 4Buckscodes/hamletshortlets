@@ -61,6 +61,16 @@ describe('partner stays for a Lagos guide', () => {
     expect((await getRayPropAreaListings(['Yaba'])).map(item => item.id)).toEqual(['live-a']);
   });
 
+  it('keeps homepage listings when RayProp labels the state as Lagos State', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'key');
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ ok: true, environment: 'live', data: [{ ...stay('state-label', 'Ikeja'), state: 'Lagos State' }] }),
+    })));
+    expect((await getRayPropPublicListings({ state: 'Lagos' }, 24)).map(item => item.id)).toEqual(['state-label']);
+  });
+
   it('accepts live-mode catalogue responses for homepage inventory', async () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'key');
