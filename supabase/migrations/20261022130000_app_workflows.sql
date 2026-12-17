@@ -104,7 +104,7 @@ begin
     from jsonb_array_elements(charges) as item(charge)
   ), 0);
   accommodation_total := stay_nights * listing.nightly_rate;
-  guest_fee := round(accommodation_total * 0.03);
+  guest_fee := round(accommodation_total * 0.20);
 
   new.accommodation_subtotal := accommodation_total;
   new.mandatory_charges := charges;
