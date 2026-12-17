@@ -24,17 +24,31 @@ export type CacheRow = {
  * Turns one provider listing into a cache row. Returns null for anything HAMLET does not show:
  * listings with no id, and listings outside Lagos (HAMLET launches in Lagos only).
  */
+/** Canonicalise common provider variants before applying HAMLET's Lagos-only launch filter. */
+export function normalizeLagosState(value: string | undefined): string | null {
+  const normalized = (value ?? '')
+    .normalize('NFKC')
+    .replace(/[\\u200B-\\u200D\\uFEFF]/g, '')
+    .trim()
+    .toLowerCase()
+    .replace(/[.,]/g, '')
+    .replace(/\\s+state$/, '')
+    .replace(/\\s+/g, ' ');
+  return normalized === 'lagos' ? 'Lagos' : null;
+}
+
 export function toCacheRow(raw: unknown, position: number, seenAt: string): CacheRow | null {
   if (!raw || typeof raw !== 'object') return null;
   const summary = projectListing(raw as Record<string, unknown>);
   const listingId = (summary.id || summary.unique_listing_id || '').trim().slice(0, 80);
   if (!listingId) return null;
-  if ((summary.state || '').trim().toLowerCase() !== 'lagos') return null;
+  const canonicalState = normalizeLagosState(summary.state);
+  if (!canonicalState) return null;
   return {
     provider: 'rayprop',
     listing_id: listingId,
     position,
-    state: summary.state?.trim() || null,
+    state: canonicalState,
     city: summary.city?.trim() || null,
     neighborhood: summary.neighborhood?.trim() || null,
     bedrooms: typeof summary.bedrooms === 'number' && Number.isFinite(summary.bedrooms) ? Math.trunc(summary.bedrooms) : null,
