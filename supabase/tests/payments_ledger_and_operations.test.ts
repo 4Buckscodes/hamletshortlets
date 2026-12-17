@@ -156,9 +156,10 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
               `select public.bind_paystack_checkout_reference($1, $2)`,
               [data.metadata!.booking_id, data.reference],
             );
-          } else if (booking?.payment_reference !== data.reference) {
-            throw new Error('Cannot model Paystack checkout: booking is not awaiting payment with this reference.');
           }
+          // A distinct callback for an already-paid booking represents a second
+          // provider charge, not a new valid checkout. Leave it unbound so the
+          // webhook records it for reconciliation instead of applying it twice.
         });
       }
     }
