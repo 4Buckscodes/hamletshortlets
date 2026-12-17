@@ -52,7 +52,17 @@ describe('partner stays for a Lagos guide', () => {
     expect(stays.map(s => s.id)).toEqual(['a', 'b', 'c']);
   });
 
-  it('accepts live-mode catalogue responses as well as sandbox responses', async () => {\n    const calls = mockCatalogue({ Yaba: { data: [stay('live-a', 'Yaba')], total: 1 } });\n    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: { body: string }) => {\n      const body = JSON.parse(init.body);\n      calls.push(body);\n      return { ok: true, json: async () => ({ ok: true, environment: 'live', data: [stay('live-a', 'Yaba')], total_listings: 1 }) };\n    }));\n    expect((await getRayPropAreaListings(['Yaba'])).map(item => item.id)).toEqual(['live-a']);\n  });\n\n  it('reports the catalogue total per city', async () => {
+  it('accepts live-mode catalogue responses as well as sandbox responses', async () => {
+    const calls = mockCatalogue({ Yaba: { data: [stay('live-a', 'Yaba')], total: 1 } });
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: { body: string }) => {
+      const body = JSON.parse(init.body);
+      calls.push(body);
+      return { ok: true, json: async () => ({ ok: true, environment: 'live', data: [stay('live-a', 'Yaba')], total_listings: 1 }) };
+    }));
+    expect((await getRayPropAreaListings(['Yaba'])).map(item => item.id)).toEqual(['live-a']);
+  });
+
+  it('reports the catalogue total per city', async () => {
     mockCatalogue({ Yaba: { data: [], total: 66 }, Surulere: { data: [], total: 89 } });
     expect(await getRayPropCityTotals(['Yaba', 'Surulere', 'Yaba'])).toEqual({ yaba: 66, surulere: 89 });
   });
