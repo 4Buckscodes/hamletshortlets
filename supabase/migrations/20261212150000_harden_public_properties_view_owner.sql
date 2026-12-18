@@ -31,7 +31,6 @@ grant select (
   id, title, property_type, area, public_address, nightly_rate, cleaning_fee,
   mandatory_charges, refundable_deposit, bedrooms, bathrooms, capacity, bed_setup,
   amenities, image_urls, house_rules, status, verification, trust_label,
-  city, public_location_summary, public_landmarks, location_accuracy, wayfinder_status,
   first_available_date, availability_confirmation_status, created_at, updated_at,
   tour_video_provider, tour_video_id, slug
 ) on public.properties to hamlet_public_view_owner;
@@ -45,7 +44,8 @@ create policy "HAMLET public view owner reads approved properties"
 
 -- Rebuild the view with explicit source columns. In particular, do not use to_jsonb(p.*):
 -- that would require broad row access and could silently start serialising newly added
--- private columns. The public Wayfinder fields are included explicitly in the allowlist.
+-- private columns. Optional location columns are not present in the current production
+-- properties table, so preserve the public 31-column contract with typed NULL placeholders.
 create or replace view public.public_properties
 with (security_barrier = true)
 as
@@ -97,11 +97,11 @@ select
   p.trust_label,
   p.first_available_date,
   p.availability_confirmation_status,
-  p.city,
-  p.public_location_summary,
-  p.public_landmarks,
-  p.location_accuracy,
-  p.wayfinder_status,
+  NULL::text as city,
+  NULL::text as public_location_summary,
+  NULL::text[] as public_landmarks,
+  NULL::text as location_accuracy,
+  NULL::text as wayfinder_status,
   p.created_at,
   p.updated_at,
   p.tour_video_provider,
