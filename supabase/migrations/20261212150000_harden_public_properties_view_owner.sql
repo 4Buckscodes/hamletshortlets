@@ -31,7 +31,6 @@ grant select (
   id, title, property_type, area, public_address, nightly_rate, cleaning_fee,
   mandatory_charges, refundable_deposit, bedrooms, bathrooms, capacity, bed_setup,
   amenities, image_urls, house_rules, status, verification, trust_label,
-  city, public_location_summary, public_landmarks, location_accuracy, wayfinder_status,
   first_available_date, availability_confirmation_status, created_at, updated_at,
   tour_video_provider, tour_video_id, slug
 ) on public.properties to hamlet_public_view_owner;
@@ -45,7 +44,32 @@ create policy "HAMLET public view owner reads approved properties"
 
 -- Rebuild the view with explicit source columns. In particular, do not use to_jsonb(p.*):
 -- that would require broad row access and could silently start serialising newly added
--- private columns. The public Wayfinder fields are included explicitly in the allowlist.
+-- private columns.
+-- The optional Wayfinder location columns exist in some environments and not in others (production
+-- does not have them). Project them when present and as typed NULLs otherwise, so the public view
+-- keeps one 31-column contract everywhere and the owner role only ever needs explicit column grants.
+do $view$
+declare
+  loc_cols text[] := array['city', 'public_location_summary', 'public_landmarks', 'location_accuracy', 'wayfinder_status'];
+  loc_types text[] := array['text', 'text', 'text[]', 'text', 'text'];
+  exprs text[] := '{}';
+  col text;
+  i integer;
+begin
+  for i in 1 .. array_length(loc_cols, 1) loop
+    col := loc_cols[i];
+    if exists (
+      select 1 from information_schema.columns
+      where table_schema = 'public' and table_name = 'properties' and column_name = col
+    ) then
+      execute format('grant select (%I) on public.properties to hamlet_public_view_owner', col);
+      exprs := exprs || format('p.%I', col);
+    else
+      exprs := exprs || format('NULL::%s as %I', loc_types[i], col);
+    end if;
+  end loop;
+
+  execute format($sql$
 create or replace view public.public_properties
 with (security_barrier = true)
 as
@@ -97,11 +121,11 @@ select
   p.trust_label,
   p.first_available_date,
   p.availability_confirmation_status,
-  p.city,
-  p.public_location_summary,
-  p.public_landmarks,
-  p.location_accuracy,
-  p.wayfinder_status,
+  %s,
+  %s,
+  %s,
+  %s,
+  %s,
   p.created_at,
   p.updated_at,
   p.tour_video_provider,
@@ -109,6 +133,9 @@ select
   p.slug
 from public.properties p
 where p.status = 'approved';
+$sql$, exprs[1], exprs[2], exprs[3], exprs[4], exprs[5]);
+end
+$view$;
 
 -- Supabase's migration role is not necessarily a superuser. Grant it temporary
 -- membership so PostgreSQL permits the ownership transfer, then remove that membership.
