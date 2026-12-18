@@ -1,4 +1,4 @@
-import { timingSafeStringEqual } from '../_shared/internal-secret';
+import { timingSafeStringEqual } from '../_shared/internal-secret.ts';
 // Pulls live NGN exchange rates from ExchangeRate-API and stores them for quoting.
 // A bad or missing response never overwrites a good rate: the stored rate simply
 // expires after 48 hours and guests then see Naira prices.
