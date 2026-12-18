@@ -83,6 +83,7 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const propertyId = searchParams.get('propertyId')?.trim() || '';
+    const isRayProp = searchParams.get('source') === 'rayprop';
     if (!propertyId) {
       return NextResponse.json({ error: 'propertyId is required.' }, { status: 400 });
     }
@@ -94,7 +95,10 @@ export async function GET(request: Request) {
     const imageIndex = Math.max(0, Number(searchParams.get('imageIndex') || 0) || 0);
     const showAmenities = searchParams.get('showAmenities') !== '0';
     const showCapacity = searchParams.get('showCapacity') !== '0';
-    const includeQr = searchParams.get('includeQr') !== '0';
+    const includeQr = !isRayProp && searchParams.get('includeQr') !== '0';
+    if (isRayProp && cardType !== 'guest') {
+      return NextResponse.json({ error: 'Provider listings can only be shared in guest-facing format.' }, { status: 400 });
+    }
     const download = searchParams.get('download') === '1';
     // warm=1: build the flyer ahead of time so the next download is quick; nothing is sent back or recorded.
     const warm = searchParams.get('warm') === '1' && !download;
@@ -110,24 +114,20 @@ export async function GET(request: Request) {
         .select('status')
         .eq('user_id', authData.user.id)
         .maybeSingle(),
-      db
-        .from('public_properties')
-        .select(
-          'id,title,area,property_type,bedrooms,bathrooms,capacity,guest_nightly_ngn,amenities,image_urls,status,verification',
-        )
-        .eq('id', propertyId)
-        .eq('status', 'approved')
-        .maybeSingle(),
-      db.rpc(download ? 'record_partner_share_action' : 'get_or_create_partner_share_link', {
-        target_property_id: propertyId,
-        ...(download
-          ? {
-              action_type: 'card_generated',
-              event_metadata: { cardType, format, theme },
-              client_idempotency_key: null,
-            }
-          : {}),
-      }),
+      isRayProp
+        ? Promise.resolve({ data: null, error: null })
+        : db
+            .from('public_properties')
+            .select('id,title,area,property_type,bedrooms,bathrooms,capacity,guest_nightly_ngn,amenities,image_urls,status,verification')
+            .eq('id', propertyId)
+            .eq('status', 'approved')
+            .maybeSingle(),
+      isRayProp
+        ? Promise.resolve({ data: null, error: null })
+        : db.rpc(download ? 'record_partner_share_action' : 'get_or_create_partner_share_link', {
+            target_property_id: propertyId,
+            ...(download ? { action_type: 'card_generated', event_metadata: { cardType, format, theme }, client_idempotency_key: null } : {}),
+          }),
     ]);
 
     if (
@@ -143,14 +143,49 @@ export async function GET(request: Request) {
       );
     }
 
-    if (!stayRes.data) {
-      return NextResponse.json(
-        { error: 'This stay is unavailable or not currently approved.' },
-        { status: 404 },
-      );
+    let stayData: PropertyOgInput & { amenities?: string[] | null } | null = stayRes.data as (PropertyOgInput & { amenities?: string[] | null }) | null;
+    if (isRayProp) {
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+      if (!supabaseUrl || !publishableKey) {
+        return NextResponse.json({ error: 'The provider catalogue is unavailable.' }, { status: 503 });
+      }
+      const providerResponse = await fetch(`${supabaseUrl.replace(/\\/$/, '')}/functions/v1/rayprop-public-listings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: publishableKey, Authorization: `Bearer ${publishableKey}` },
+        body: JSON.stringify({ listing_id: propertyId, page: 1, limit: 1 }),
+        cache: 'no-store',
+        signal: AbortSignal.timeout(12000),
+      });
+      const providerPayload = await providerResponse.json().catch(() => null);
+      const providerListing = Array.isArray(providerPayload?.data) ? providerPayload.data[0] : null;
+      if (!providerResponse.ok || !providerPayload?.ok || !providerListing) {
+        return NextResponse.json({ error: 'This provider stay is unavailable in the current catalogue.' }, { status: 404 });
+      }
+      const imageUrls = Array.isArray(providerListing.listing_images)
+        ? providerListing.listing_images.flatMap((photo: { image_url?: unknown }) => typeof photo?.image_url === 'string' && /^https:\\/\\//i.test(photo.image_url) ? [photo.image_url] : [])
+        : [];
+      const providerPrice = Number(providerListing.price_per_night);
+      stayData = {
+        id: propertyId,
+        title: String(providerListing.title || 'Shortlet apartment'),
+        area: [providerListing.neighborhood, providerListing.city].filter(Boolean).map(String).join(', '),
+        property_type: String(providerListing.property_category || 'Shortlet'),
+        bedrooms: Number.isFinite(Number(providerListing.bedrooms)) ? Number(providerListing.bedrooms) : null,
+        bathrooms: Number.isFinite(Number(providerListing.bathrooms)) ? Number(providerListing.bathrooms) : null,
+        capacity: Number.isFinite(Number(providerListing.max_guests)) ? Number(providerListing.max_guests) : null,
+        guest_nightly_ngn: Number.isFinite(providerPrice) && providerPrice > 0 ? Math.round(providerPrice / 100) : null,
+        amenities: Array.isArray(providerListing.amenities) ? providerListing.amenities.filter((item: unknown): item is string => typeof item === 'string') : [],
+        image_urls: imageUrls,
+        status: 'approved',
+        verification: null,
+      };
+    }
+    if (!stayData) {
+      return NextResponse.json({ error: 'This stay is unavailable or not currently approved.' }, { status: 404 });
     }
 
-    if (linkRes.error || !linkRes.data) {
+    if (!isRayProp && (linkRes.error || !linkRes.data)) {
       return NextResponse.json(
         {
           error:
@@ -161,12 +196,10 @@ export async function GET(request: Request) {
       );
     }
 
-    const linkPayload = linkRes.data as {
-      share_token: string;
-      deal_terms: PartnerDealTerms;
-    };
-
-    const targetUrl = buildPartnerPropertyTrackingUrl(propertyId, linkPayload.share_token);
+    const linkPayload = !isRayProp ? linkRes.data as { share_token: string; deal_terms: PartnerDealTerms } : null;
+    const targetUrl = linkPayload
+      ? buildPartnerPropertyTrackingUrl(propertyId, linkPayload.share_token)
+      : new URL(`/stays/${encodeURIComponent(propertyId)}`, request.url).toString();
 
     // The sharer's business or display name appears on guest flyers too ("by Amaka Homes"):
     // it gives the guest a person to trust and the partner credit for the share.
@@ -180,8 +213,8 @@ export async function GET(request: Request) {
     const cacheKey = JSON.stringify([
       authData.user.id,
       propertyId,
-      stayRes.data,
-      linkPayload.share_token,
+      stayData,
+      linkPayload?.share_token ?? null,
       cardType,
       format,
       theme,
@@ -195,7 +228,7 @@ export async function GET(request: Request) {
     const png =
       readRenderCache(cacheKey) ??
       (await renderMarketingCardBuffer({
-        stay: stayRes.data as PropertyOgInput & { amenities?: string[] | null },
+        stay: stayData,
         cardType,
         format,
         theme,
@@ -205,7 +238,7 @@ export async function GET(request: Request) {
         showCapacity,
         includeQr,
         partnerDisplayName,
-        dealTerms: cardType === 'partner' ? linkPayload.deal_terms : null,
+        dealTerms: !isRayProp && cardType === 'partner' ? linkPayload?.deal_terms ?? null : null,
       }));
     writeRenderCache(cacheKey, png);
     if (warm) return new NextResponse(null, { status: 204, headers: { 'Cache-Control': 'private, no-store' } });
