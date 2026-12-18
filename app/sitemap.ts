@@ -67,11 +67,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site}/contact`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${site}/legal`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${site}/partners/apply`, changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${site}/llms.txt`, changeFrequency: 'weekly', priority: 0.4 },
-    { url: `${site}/llms-full.txt`, changeFrequency: 'weekly', priority: 0.4 },
-    { url: `${site}/llms-stays.txt`, ...(latestInventoryDate ? { lastModified: latestInventoryDate } : {}), changeFrequency: 'hourly', priority: 0.5 },
-    { url: `${site}/llms.md`, changeFrequency: 'weekly', priority: 0.3 },
-    { url: `${site}/llms-full.md`, changeFrequency: 'weekly', priority: 0.3 },
   ];
 
   for (const post of BLOG_POSTS) {
