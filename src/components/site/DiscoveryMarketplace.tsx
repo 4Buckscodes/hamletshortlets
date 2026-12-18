@@ -2,6 +2,7 @@
 
 import { optimizedImageProps } from '@/lib/optimizedImage';
 import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
+import { PartnerSharePropertyButton } from '@/components/pinui/PartnerSharePropertyButton';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -919,6 +920,7 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
           </div>
         </div>
       </Link>
+      {listingId ? <PartnerSharePropertyButton propertyId={`rayprop:${listingId}`} /> : null}
     </article>
   );
 }
