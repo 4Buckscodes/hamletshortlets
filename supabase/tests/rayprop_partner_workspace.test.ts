@@ -61,6 +61,9 @@ describe('RayProp partner workspace', () => {
       ),
     ).rejects.toThrow(/Administrator access required/);
     await expect(assign(guestId)).rejects.toThrow(/active HAMLET Partner Network member/);
+    // A partner role without an active network membership is not enough.
+    await db.query(`update public.partner_network_memberships set status = 'suspended' where user_id = $1`, [partnerId]);
+    await expect(assign(partnerId)).rejects.toThrow(/active HAMLET Partner Network member/);
   });
 
   it('shows requests only to the assigned partner, including ones made after assignment', async () => {

@@ -47,10 +47,10 @@ begin
       from public.profiles
       where id = target_partner_user_id
         and account_status = 'active'
-        and (role = 'partner' or exists (
+        and exists (
           select 1 from public.partner_network_memberships m
           where m.user_id = target_partner_user_id and m.status = 'active'
-        ));
+        );
     if not found then
       raise exception 'The selected account must be an active HAMLET Partner Network member.';
     end if;
