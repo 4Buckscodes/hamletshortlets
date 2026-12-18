@@ -51,7 +51,10 @@ export function RayPropBookingQueue() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
 
   async function respond(request: RayPropRequest, availability: 'available' | 'unavailable') {
     const db = getBrowserSupabase();
