@@ -23,57 +23,10 @@ GRANT SELECT (
   tour_video_provider, tour_video_id, slug
 ) ON TABLE public.properties TO hamlet_public_view_owner;
 
-CREATE OR REPLACE VIEW public.public_properties WITH (security_barrier = true) AS
-SELECT
-  p.id,
-  p.title,
-  p.property_type,
-  p.area,
-  p.public_address,
-  (p.nightly_rate::bigint + floor((p.nightly_rate::bigint * 2000 + 5000)::numeric / 10000::numeric)::bigint)::integer AS guest_nightly_ngn,
-  p.cleaning_fee,
-  COALESCE((
-    SELECT jsonb_agg(
-      jsonb_build_object(
-        'label', COALESCE(NULLIF(btrim(charge.value ->> 'label'), ''), 'Mandatory charge'),
-        'amount', GREATEST(0, COALESCE(NULLIF(charge.value ->> 'amount', '')::integer, 0))
-      ) ORDER BY charge.ordinality
-    )
-    FROM jsonb_array_elements(
-      CASE WHEN jsonb_typeof(p.mandatory_charges) = 'array' THEN p.mandatory_charges ELSE '[]'::jsonb END
-    ) WITH ORDINALITY charge(value, ordinality)
-    WHERE jsonb_typeof(charge.value) = 'object'
-  ), '[]'::jsonb) AS mandatory_charges,
-  p.refundable_deposit,
-  p.bedrooms,
-  p.bathrooms,
-  p.capacity,
-  p.bed_setup,
-  p.amenities,
-  p.image_urls,
-  p.house_rules,
-  p.status,
-  jsonb_build_object(
-    'ownership', p.verification ->> 'ownership',
-    'identity', p.verification ->> 'identity',
-    'authority', p.verification ->> 'authority',
-    'inspection', p.verification ->> 'inspection'
-  ) AS verification,
-  p.trust_label,
-  p.first_available_date,
-  p.availability_confirmation_status,
-  NULL::text AS city,
-  NULL::text AS public_location_summary,
-  NULL::text[] AS public_landmarks,
-  NULL::text AS location_accuracy,
-  NULL::text AS wayfinder_status,
-  p.created_at,
-  p.updated_at,
-  p.tour_video_provider,
-  p.tour_video_id,
-  p.slug
-FROM public.properties p
-WHERE p.status = 'approved';
+-- The preceding hardening migration creates the view and transfers its owner.
+-- Do not CREATE OR REPLACE it here: once owned by the dedicated role, postgres
+-- is intentionally no longer allowed to replace it.
+
 
 DROP POLICY IF EXISTS "HAMLET public view owner reads approved properties" ON public.properties;
 CREATE POLICY "HAMLET public view owner reads approved properties"
