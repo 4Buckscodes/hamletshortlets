@@ -48,7 +48,7 @@ function countLabel(count: number) {
 }
 
 export const metadata: Metadata = buildPublicPageMetadata({
-  title: 'Shortlets in Lagos: Island and Mainland Guide',
+  title: 'Where to Stay in Lagos: Area Guide',
   description:
     'Shortlets across Lagos Island (Victoria Island, Ikoyi, Lekki, Ajah) and Lagos Mainland (Yaba, Surulere, Gbagada, Ikeja GRA). Verified listings on HAMLET.REST.',
   pathname: '/lagos',
