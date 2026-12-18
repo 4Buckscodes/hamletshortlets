@@ -150,7 +150,7 @@ export async function GET(request: Request) {
       if (!supabaseUrl || !publishableKey) {
         return NextResponse.json({ error: 'The provider catalogue is unavailable.' }, { status: 503 });
       }
-      const providerResponse = await fetch(`${supabaseUrl.replace(/\\/$/, '')}/functions/v1/rayprop-public-listings`, {
+      const providerResponse = await fetch(`${supabaseUrl.replace(/\/$/, '')}/functions/v1/rayprop-public-listings`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: publishableKey, Authorization: `Bearer ${publishableKey}` },
         body: JSON.stringify({ listing_id: propertyId, page: 1, limit: 1 }),
@@ -163,7 +163,7 @@ export async function GET(request: Request) {
         return NextResponse.json({ error: 'This provider stay is unavailable in the current catalogue.' }, { status: 404 });
       }
       const imageUrls = Array.isArray(providerListing.listing_images)
-        ? providerListing.listing_images.flatMap((photo: { image_url?: unknown }) => typeof photo?.image_url === 'string' && /^https:\\/\\//i.test(photo.image_url) ? [photo.image_url] : [])
+        ? providerListing.listing_images.flatMap((photo: { image_url?: unknown }) => typeof photo?.image_url === 'string' && photo.image_url.startsWith('https://') ? [photo.image_url] : [])
         : [];
       const providerPrice = Number(providerListing.price_per_night);
       stayData = {
@@ -223,7 +223,7 @@ export async function GET(request: Request) {
       showCapacity,
       includeQr,
       partnerDisplayName,
-      cardType === 'partner' ? linkPayload.deal_terms : null,
+      cardType === 'partner' ? linkPayload?.deal_terms ?? null : null,
     ]);
     const png =
       readRenderCache(cacheKey) ??
