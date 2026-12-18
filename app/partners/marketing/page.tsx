@@ -231,7 +231,7 @@ function PartnerMarketingContent() {
   }, [load]);
 
   const selectedStay = useMemo(
-    () => stays.find(s => s.id === selectedPropertyId) || stays[0] || null,
+    () => stays.find(s => s.id === selectedPropertyId) || (searchParams.get('property') ? null : stays[0] || null),
     [stays, selectedPropertyId],
   );
 
@@ -693,12 +693,7 @@ function PartnerMarketingContent() {
               {studioTab === 'card' ? (
                 selectedStay && flyerLayout ? (
                   <ShareStudio
-                    stays={stays}
                     selected={selectedStay}
-                    onSelectStay={id => {
-                      setSelectedPropertyId(id);
-                      setImageIndex(0);
-                    }}
                     cardType={cardType}
                     onCardType={setCardType}
                     format={format}
