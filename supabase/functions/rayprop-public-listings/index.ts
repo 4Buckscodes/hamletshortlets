@@ -95,7 +95,7 @@ async function searchCopy(db: Db, search: Search): Promise<Answer> {
   const listings = (data ?? []).map(row => (row as { summary: unknown }).summary);
   return respond({
     ok: true,
-    environment: 'sandbox',
+    environment: Deno.env.get('RAYPROP_API_KEY') ? 'live' : 'sandbox',
     source: 'copy',
     data: listings,
     returned: listings.length,
@@ -143,7 +143,7 @@ async function searchLive(key: string, search: Search): Promise<Answer> {
     const hasMore = payload?.meta?.hasMore === true || (payload?.meta?.hasMore == null && projected.length === search.limit);
     return respond({
       ok: true,
-      environment: 'sandbox',
+      environment: Deno.env.get('RAYPROP_API_KEY') ? 'live' : 'sandbox',
       source: 'live',
       data: projected,
       returned: projected.length,
@@ -187,7 +187,7 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-  const providerKey = Deno.env.get('RAYPROP_SANDBOX_API_KEY') ?? '';
+  const providerKey = Deno.env.get('RAYPROP_API_KEY') ?? Deno.env.get('RAYPROP_SANDBOX_API_KEY') ?? '';
   const db = supabaseUrl && serviceKey
     ? createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
     : null;

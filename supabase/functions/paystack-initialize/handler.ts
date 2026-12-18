@@ -40,6 +40,12 @@ export interface PaystackInitializeGatewayResult {
   reference: string;
 }
 
+export interface BindPaystackCheckoutReferenceResult {
+  ok: boolean;
+  booking_id: string;
+  provider_reference: string;
+}
+
 export interface PaystackInitializeDeps {
   paystackSecretKey: string | undefined;
   hamletAppUrl?: string | undefined;
@@ -47,6 +53,10 @@ export interface PaystackInitializeDeps {
   getAuthenticatedUser: (bearerToken: string) => Promise<AuthenticatedCheckoutUser | null>;
   loadBookingSnapshot: (bookingId: string) => Promise<{
     data: CheckoutBookingSnapshot | null;
+    error: { message: string } | null;
+  }>;
+  bindPaymentReference: (bookingId: string, providerReference: string) => Promise<{
+    data: BindPaystackCheckoutReferenceResult | null;
     error: { message: string } | null;
   }>;
   initializeTransaction?: (
@@ -71,6 +81,17 @@ function jsonResponse(body: Record<string, unknown>, status = 200): Response {
       'content-type': 'application/json; charset=utf-8',
     },
   });
+}
+
+function checkoutReferenceBindingFailure(): Response {
+  return jsonResponse(
+    {
+      ok: false,
+      code: 'checkout_reference_binding_failed',
+      error: 'Checkout could not be securely linked to this booking. Please retry or contact HAMLET support.',
+    },
+    503,
+  );
 }
 
 function buildTrustedCallbackUrl(appUrl: string | undefined, bookingReference: string): string {
@@ -326,6 +347,11 @@ export async function handlePaystackInitialize(
     );
   }
 
+  // Avoid creating an orphaned provider transaction if the secure database binder was not wired.
+  if (typeof deps.bindPaymentReference !== 'function') {
+    return checkoutReferenceBindingFailure();
+  }
+
   const authoritativeNgnAmount =
     typeof booking.settlement_total_ngn === 'number' &&
     Number.isInteger(booking.settlement_total_ngn) &&
@@ -354,12 +380,31 @@ export async function handlePaystackInitialize(
     );
   }
 
+  const checkoutReference = initialized.reference.trim();
+  if (!checkoutReference || checkoutReference.length > 255) {
+    return checkoutReferenceBindingFailure();
+  }
+
+  try {
+    const binding = await deps.bindPaymentReference(booking.id, checkoutReference);
+    if (
+      binding.error ||
+      binding.data?.ok !== true ||
+      binding.data.booking_id !== booking.id ||
+      binding.data.provider_reference !== checkoutReference
+    ) {
+      return checkoutReferenceBindingFailure();
+    }
+  } catch {
+    return checkoutReferenceBindingFailure();
+  }
+
   return jsonResponse(
     {
       ok: true,
       authorization_url: initialized.authorization_url,
       access_code: initialized.access_code,
-      reference: initialized.reference,
+      reference: checkoutReference,
       amount_naira: authoritativeNgnAmount,
       settlement_currency: 'NGN',
       quote_currency: quoteCurrency,

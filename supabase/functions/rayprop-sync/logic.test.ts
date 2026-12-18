@@ -31,17 +31,21 @@ describe('toCacheRow', () => {
 
   it('skips listings outside Lagos, without an id, or that are not objects', () => {
     expect(toCacheRow(lagos({ state: 'FCT', city: 'Abuja' }), 0, NOW)).toBeNull();
+    expect(toCacheRow(lagos({ state: 'Ogun' }), 0, NOW)).toBeNull();
     expect(toCacheRow(lagos({ state: undefined }), 0, NOW)).toBeNull();
     expect(toCacheRow(lagos({ id: undefined, unique_listing_id: undefined }), 0, NOW)).toBeNull();
     expect(toCacheRow(null, 0, NOW)).toBeNull();
     expect(toCacheRow('x', 0, NOW)).toBeNull();
   });
 
-  it('accepts the state in any letter case and falls back to unique_listing_id', () => {
-    const row = toCacheRow(lagos({ id: undefined, unique_listing_id: 'U9', state: ' LAGOS ' }), 0, NOW);
-    expect(row?.listing_id).toBe('U9');
-    expect(row?.state).toBe('LAGOS');
-  });
+  it.each(['Lagos', 'lagos', 'LAGOS', 'Lagos State', 'lagos state', ' Lagos State. '])(
+    'normalises provider state label %s and falls back to unique_listing_id',
+    state => {
+      const row = toCacheRow(lagos({ id: undefined, unique_listing_id: 'U9', state }), 0, NOW);
+      expect(row?.listing_id).toBe('U9');
+      expect(row?.state).toBe('Lagos');
+    },
+  );
 
   it('leaves bedrooms empty when the provider gives none', () => {
     expect(toCacheRow(lagos({ bedrooms: undefined }), 0, NOW)?.bedrooms).toBeNull();

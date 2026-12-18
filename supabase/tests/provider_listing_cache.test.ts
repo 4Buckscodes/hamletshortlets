@@ -10,7 +10,7 @@ describe('provider listing cache', () => {
     db = await createMigratedTestDb();
   });
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
   beforeEach(async () => {
     await resetTestData(db);

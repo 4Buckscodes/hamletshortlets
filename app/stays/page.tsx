@@ -148,7 +148,7 @@ export default async function StaysCataloguePage({
           });
           if (!response.ok) return { data: [], nextPage: null, total: null };
           const payload = await response.json();
-          if (payload?.ok && payload?.environment === 'sandbox' && Array.isArray(payload.data)) {
+          if (payload?.ok && (payload?.environment === 'sandbox' || payload?.environment === 'live') && Array.isArray(payload.data)) {
             return {
               data: payload.data as import('@/components/site/DiscoveryMarketplace').RayPropListingSummary[],
               nextPage: typeof payload.next_page === 'number' ? payload.next_page : null,

@@ -30,6 +30,11 @@ import { seedProperties } from '../../src/lib/seed.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../..');
+const bindTestCheckoutReference = async (bookingId: string, providerReference: string) => ({
+  data: { ok: true, booking_id: bookingId, provider_reference: providerReference },
+  error: null,
+});
+const verifyTestCheckoutReference = async () => true;
 
 function futureIsoDate(daysAhead: number): string {
   const d = new Date();
@@ -107,7 +112,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   it('executes every loadSupabaseState table & RPC endpoint cleanly across anon, guest, partner, suspended partner, admin, and service_role', async () => {
@@ -386,6 +391,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
       new Request('https://edge.test/functions/v1/paystack-initialize', { method: 'OPTIONS' }),
       {
         paystackSecretKey: undefined,
+        bindPaymentReference: bindTestCheckoutReference,
         getAuthenticatedUser: async () => null,
         loadBookingSnapshot: async () => ({ data: null, error: null }),
       },
@@ -398,6 +404,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
       new Request('https://edge.test/functions/v1/paystack-initialize', { method: 'GET' }),
       {
         paystackSecretKey: 'sk_test_live_secret_123',
+        bindPaymentReference: bindTestCheckoutReference,
         getAuthenticatedUser: async () => null,
         loadBookingSnapshot: async () => ({ data: null, error: null }),
       },
@@ -412,6 +419,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
       }),
       {
         paystackSecretKey: 'sk_test_replace_with_your_paystack_secret_key',
+        bindPaymentReference: bindTestCheckoutReference,
         getAuthenticatedUser: async () => ({ id: 'guest-uuid-1', email: 'g@test.com' }),
         loadBookingSnapshot: async () => ({ data: baseSnapshot, error: null }),
       },
@@ -428,6 +436,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
         }),
         {
           paystackSecretKey: 'sk_test_valid_secret_key',
+          bindPaymentReference: bindTestCheckoutReference,
           getAuthenticatedUser: async () => ({ id: 'guest-uuid-1', email: 'g@test.com' }),
           loadBookingSnapshot: async () => ({ data: baseSnapshot, error: null }),
         },
@@ -444,6 +453,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
       }),
       {
         paystackSecretKey: 'sk_test_valid_secret_key',
+        bindPaymentReference: bindTestCheckoutReference,
         now: () => new Date('2026-10-23T12:00:00.000Z'),
         getAuthenticatedUser: async () => ({ id: 'guest-uuid-1', email: 'g@test.com' }),
         loadBookingSnapshot: async () => ({
@@ -467,6 +477,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
       }),
       {
         paystackSecretKey: 'sk_test_valid_secret_key',
+        bindPaymentReference: bindTestCheckoutReference,
         now: () => new Date('2026-10-23T12:00:00.000Z'),
         getAuthenticatedUser: async () => ({ id: 'guest-uuid-1', email: 'g@test.com' }),
         loadBookingSnapshot: async () => ({
@@ -487,6 +498,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
         }),
         {
           paystackSecretKey: 'sk_test_valid_secret_key',
+          bindPaymentReference: bindTestCheckoutReference,
           now: () => new Date('2026-10-23T12:00:00.000Z'),
           getAuthenticatedUser: async () => ({ id: 'guest-uuid-1', email: 'g@test.com' }),
           loadBookingSnapshot: async () => ({
@@ -525,6 +537,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
       new Request('https://edge.test/functions/v1/paystack-webhook', { method: 'OPTIONS' }),
       {
         paystackSecretKey: webhookSecret,
+        verifyCheckoutReference: verifyTestCheckoutReference,
         confirmPaymentRpc: async () => ({ data: null, error: null }),
       },
     );
@@ -534,6 +547,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
       new Request('https://edge.test/functions/v1/paystack-webhook', { method: 'GET' }),
       {
         paystackSecretKey: webhookSecret,
+        verifyCheckoutReference: verifyTestCheckoutReference,
         confirmPaymentRpc: async () => ({ data: null, error: null }),
       },
     );
@@ -549,6 +563,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
       }),
       {
         paystackSecretKey: webhookSecret,
+        verifyCheckoutReference: verifyTestCheckoutReference,
         confirmPaymentRpc: async () => ({ data: null, error: null }),
       },
     );
@@ -568,6 +583,7 @@ describe('Comprehensive Endpoint Audit (PostgREST Tables, RPCs, Edge Functions &
       }),
       {
         paystackSecretKey: webhookSecret,
+        verifyCheckoutReference: verifyTestCheckoutReference,
         confirmPaymentRpc: async (): Promise<{
           data: ConfirmWebhookResult | null;
           error: { message: string } | null;

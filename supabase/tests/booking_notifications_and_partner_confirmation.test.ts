@@ -207,7 +207,7 @@ describe('Booking Notifications, Partner Dashboard Confirmation & Resend Integra
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   it('creates booking request + enqueues and sends Guest, Partner, and HAMLET Operations emails with required copy and links', async () => {

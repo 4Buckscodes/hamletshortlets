@@ -51,7 +51,7 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   beforeEach(async () => {
@@ -170,6 +170,8 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
       }),
       {
         paystackSecretKey: WEBHOOK_SECRET,
+        // Test the payment ledger independently; reference persistence has its own proposal suite.
+        verifyCheckoutReference: async () => true,
         confirmPaymentRpc: async params =>
           asServiceRole(db, async tx => {
             const { rows } = await tx.query<{ result: ConfirmWebhookResult }>(
@@ -744,6 +746,10 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
       }),
       {
         paystackSecretKey: INIT_SECRET,
+        bindPaymentReference: async (bookingId, providerReference) => ({
+          data: { ok: true, booking_id: bookingId, provider_reference: providerReference },
+          error: null,
+        }),
         now: () => futureTimeAfterExpiry,
         getAuthenticatedUser: async () => ({ id: guestId, email: 'guest.one@hamlet.test' }),
         loadBookingSnapshot: loadCheckoutSnapshot,
@@ -769,6 +775,10 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
         paystackSecretKey: INIT_SECRET,
         getAuthenticatedUser: async () => ({ id: guestId, email: 'guest.one@hamlet.test' }),
         loadBookingSnapshot: loadCheckoutSnapshot,
+        bindPaymentReference: async (bookingId, providerReference) => ({
+          data: { ok: true, booking_id: bookingId, provider_reference: providerReference },
+          error: null,
+        }),
         initializeTransaction: async params => {
           capturedInits.push(params);
           return {

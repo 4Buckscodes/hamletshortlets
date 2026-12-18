@@ -133,7 +133,7 @@ describe('One-time 30-minute payment extension', () => {
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   it('lets the guest ask once, emails the partner, and moves the deadline 30 minutes when the owner approves', async () => {

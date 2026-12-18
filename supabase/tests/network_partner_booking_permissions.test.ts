@@ -111,7 +111,7 @@ describe('Network partner booking permissions', () => {
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   it('lets a network-member owner check, accept and decline requests on their own listing', async () => {

@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import {
   handlePaystackInitialize,
+  type BindPaystackCheckoutReferenceResult,
   type CheckoutBookingSnapshot,
 } from './handler.ts';
 
@@ -148,6 +149,16 @@ if (denoRuntime) {
           guest_identity_status: (identityRow?.status as string | undefined) ?? 'none',
         };
         return { data: snapshot, error: null };
+      },
+      bindPaymentReference: async (bookingId: string, providerReference: string) => {
+        const { data, error } = await serviceClient.rpc('bind_paystack_checkout_reference', {
+          target_booking_id: bookingId,
+          provider_ref: providerReference,
+        });
+        return {
+          data: (data as BindPaystackCheckoutReferenceResult | null) ?? null,
+          error: error ? { message: error.message } : null,
+        };
       },
     });
   });

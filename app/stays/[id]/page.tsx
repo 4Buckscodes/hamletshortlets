@@ -89,7 +89,7 @@ async function getRayPropStayDetail(
     });
     if (!response.ok) return null;
     const payload = await response.json();
-    if (!payload?.ok || payload?.environment !== 'sandbox' || !Array.isArray(payload.data)) return null;
+    if (!payload?.ok || !(payload?.environment === 'sandbox' || payload?.environment === 'live') || !Array.isArray(payload.data)) return null;
     return (payload.data as RayPropStayDetail[]).find(item =>
       item.id === listingId || item.unique_listing_id === listingId,
     ) ?? null;

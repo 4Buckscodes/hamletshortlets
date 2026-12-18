@@ -5,6 +5,13 @@ import { useHamlet } from '../../lib/store';
 import { useToast } from '../../lib/toast';
 import { LedgerStatusPill } from '../../components/Badges';
 import type { LedgerEntry, LedgerStatus, LedgerType, PayoutStatus } from '../../lib/types';
+import {
+  isCommissionPayoutType,
+  isManualLedgerAdjustmentType,
+  isPayoutableLedgerType,
+  PAYOUT_STATUS_OPTIONS,
+  payoutBeneficiaryDescription,
+} from '../../lib/payoutGovernance';
 import { formatNaira, formatDateTime, lagosIsoDateOffset, reconcilePaymentReserveVsActualFee } from '../../lib/pricing';
 import { downloadCsvFile } from '../../lib/csv';
 
@@ -27,6 +34,7 @@ const TYPE_META: Record<LedgerType, { label: string; cls: string }> = {
   commission_reversal: { label: 'Commission reversal', cls: 'text-red-300 border-red-500/30 bg-red-500/10' },
   referral_reversal: { label: 'Referral reversal', cls: 'text-red-300 border-red-500/30 bg-red-500/10' },
   refund: { label: 'Booking refund', cls: 'text-red-300 border-red-500/30 bg-red-500/10' },
+  unapplied_payment: { label: 'Unapplied payment (review)', cls: 'text-red-200 border-red-400/40 bg-red-500/15' },
 };
 
 const SUMMARY_TYPES: LedgerType[] = [
@@ -65,6 +73,8 @@ export default function AdminLedger() {
   const [adjSaving, setAdjSaving] = useState(false);
 
   const entries = state.ledger.filter(l => filter === 'all' || l.type === filter);
+  const selectedIsPayoutable = selected ? isPayoutableLedgerType(selected.type) : false;
+  const selectedPayoutOptions = selected?.payoutStatus === 'paid' ? (['paid'] as const) : PAYOUT_STATUS_OPTIONS;
   const totals = useMemo(() => {
     const sum = (t: LedgerType) => state.ledger.filter(l => l.type === t).reduce((s, l) => s + l.amount, 0);
     const paymentReserve = sum('payment_reserve');
@@ -79,7 +89,11 @@ export default function AdminLedger() {
   const openReconcile = (entry: LedgerEntry) => {
     setSelected(entry);
     setNextStatus(entry.status === 'recorded' ? 'reconciled' : entry.status);
-    setNextPayoutStatus(entry.payoutStatus ?? 'not_applicable');
+    const currentPayout = entry.payoutStatus
+      && (PAYOUT_STATUS_OPTIONS as readonly string[]).includes(entry.payoutStatus)
+      ? entry.payoutStatus
+      : 'pending';
+    setNextPayoutStatus(isPayoutableLedgerType(entry.type) ? currentPayout : 'not_applicable');
     setNextVariance(entry.variance);
     setReconcileNote(entry.note ?? '');
   };
@@ -93,7 +107,10 @@ export default function AdminLedger() {
         variance: nextVariance,
         note: reconcileNote.trim() || undefined,
       });
-      if (nextPayoutStatus !== (selected.payoutStatus ?? 'not_applicable') && nextPayoutStatus !== 'not_applicable') {
+      if (
+        isPayoutableLedgerType(selected.type)
+        && nextPayoutStatus !== (selected.payoutStatus ?? 'not_applicable')
+      ) {
         await updatePayoutStatus(selected.id, nextPayoutStatus, reconcileNote.trim() || undefined);
       }
       toast(`Ledger line ${selected.bookingRef} updated.`);
@@ -206,7 +223,7 @@ export default function AdminLedger() {
             onChange={e => setFilter(e.target.value as 'all' | LedgerType)}
           >
             <option value="all">All ledger concepts</option>
-            {(Object.keys(TYPE_META) as LedgerType[]).filter(t => t !== 'owner_agent_deal_commission').map(t => (
+            {(Object.keys(TYPE_META) as LedgerType[]).map(t => (
               <option key={t} value={t}>{TYPE_META[t].label}</option>
             ))}
           </select>
@@ -226,7 +243,16 @@ export default function AdminLedger() {
                 <td className="td whitespace-nowrap text-[10.5px] font-semibold text-ink-300">{formatDateTime(l.at)}</td>
                 <td className="td font-mono text-[10.5px] font-bold text-brass-300">{l.bookingRef}</td>
                 <td className="td"><span className={`chip border !px-2 !py-0.5 text-[9.5px] ${TYPE_META[l.type]?.cls ?? ''}`}>{TYPE_META[l.type]?.label ?? l.type}</span></td>
-                <td className="td max-w-[260px] text-[11px] leading-snug text-ink-200">{l.description}{l.note && <span className="block text-[10px] leading-snug text-ink-400">{l.note}</span>}</td>
+                <td className="td max-w-[260px] text-[11px] leading-snug text-ink-200">
+                  {l.description}
+                  {isPayoutableLedgerType(l.type) && (
+                    <span className={`block text-[10px] leading-snug ${isCommissionPayoutType(l.type) && !l.beneficiaryUserId ? 'text-red-300' : 'text-ink-400'}`}>
+                      {payoutBeneficiaryDescription(l.type)}
+                      {l.beneficiaryUserId ? ` · ${l.beneficiaryUserId}` : isCommissionPayoutType(l.type) ? ' · missing beneficiary; payout blocked' : ''}
+                    </span>
+                  )}
+                  {l.note && <span className="block text-[10px] leading-snug text-ink-400">{l.note}</span>}
+                </td>
                 <td className="td max-w-[120px] truncate font-mono text-[10px] text-ink-400">{l.providerRef ?? '—'}</td>
                 <td className="td text-right tabular-nums font-bold text-ink-50">{formatNaira(l.amount)}</td>
                 <td className={`td text-right tabular-nums font-bold ${l.variance !== 0 ? 'text-red-400' : 'text-jade-400'}`}>{l.variance === 0 ? '—' : formatNaira(l.variance)}</td>
@@ -263,6 +289,17 @@ export default function AdminLedger() {
                 <button onClick={() => setSelected(null)} disabled={saving} className="shrink-0 rounded-lg p-1.5 text-ink-400 hover:bg-ink-800 hover:text-white" aria-label="Close"><X size={18} /></button>
               </div>
               <p className="mt-2 break-words text-[11.5px] font-medium text-ink-300">{selected.description} · <strong className="tabular-nums text-ink-50">{formatNaira(selected.amount)}</strong></p>
+              {selectedIsPayoutable && (
+                <div className="mt-2 rounded-xl border border-ink-700 bg-ink-800/60 p-3 text-[10.5px] text-ink-300">
+                  <p className="m-0">Expected recipient: {payoutBeneficiaryDescription(selected.type)}.</p>
+                  {selected.beneficiaryUserId
+                    ? <p className="m-0 mt-1 break-all font-mono">Beneficiary user ID: {selected.beneficiaryUserId}</p>
+                    : isCommissionPayoutType(selected.type)
+                      ? <p className="m-0 mt-1 text-red-300">No beneficiary is recorded; approval and payment will be blocked.</p>
+                      : null}
+                  {selected.payoutStatus === 'paid' && <p className="m-0 mt-1 text-amber-300">Paid is terminal in this updater.</p>}
+                </div>
+              )}
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <label>
@@ -273,14 +310,25 @@ export default function AdminLedger() {
                     ))}
                   </select>
                 </label>
-                <label>
-                  <span className="label-dark">Payout status</span>
-                  <select className="input-dark" value={nextPayoutStatus} onChange={e => setNextPayoutStatus(e.target.value as PayoutStatus)}>
-                    {(['not_applicable', 'pending', 'approved', 'paid', 'withheld', 'reversed'] as const).map(s => (
-                      <option key={s} value={s}>{s.replace('_', ' ')}</option>
-                    ))}
-                  </select>
-                </label>
+                {selectedIsPayoutable ? (
+                  <label>
+                    <span className="label-dark">Payout status</span>
+                    <select
+                      className="input-dark"
+                      value={nextPayoutStatus}
+                      disabled={selected?.payoutStatus === 'paid'}
+                      onChange={e => setNextPayoutStatus(e.target.value as PayoutStatus)}
+                    >
+                      {selectedPayoutOptions.map(s => (
+                        <option key={s} value={s}>{s.replace('_', ' ')}</option>
+                      ))}
+                    </select>
+                  </label>
+                ) : (
+                  <p className="sm:col-span-2 m-0 rounded-xl border border-ink-700 bg-ink-800/60 p-3 text-[11px] text-ink-300">
+                    This ledger concept is not payout-eligible. Manual adjustments cannot create beneficiary-backed commission rows.
+                  </p>
+                )}
                 <label className="sm:col-span-2">
                   <span className="label-dark">Variance (₦, 0 = clean)</span>
                   <input type="number" className="input-dark" value={nextVariance} onChange={e => setNextVariance(Number(e.target.value))} />
@@ -328,7 +376,7 @@ export default function AdminLedger() {
                 <label>
                   <span className="label-dark">Concept / type</span>
                   <select className="input-dark" value={adjType} onChange={e => setAdjType(e.target.value as LedgerType)}>
-                    {(Object.keys(TYPE_META) as LedgerType[]).map(t => (
+                    {(Object.keys(TYPE_META) as LedgerType[]).filter(isManualLedgerAdjustmentType).map(t => (
                       <option key={t} value={t}>{TYPE_META[t].label}</option>
                     ))}
                   </select>

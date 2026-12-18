@@ -118,7 +118,7 @@ describe('Partner payouts are held until identity verification', () => {
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   it('holds an unverified partner commission at completion and refuses admin approval or payment', async () => {

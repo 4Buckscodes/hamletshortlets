@@ -16,7 +16,7 @@ describe('Euro (EUR) quotes', () => {
     today = (await db.query<{ d: string }>(`select current_date::text as d`)).rows[0].d;
   });
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   beforeEach(async () => {
@@ -100,7 +100,7 @@ describe('apply_fx_rate_refresh', () => {
     db = await createMigratedTestDb();
   });
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   it('stores an expiring rate and blocks a sudden 25% jump from the same source', async () => {

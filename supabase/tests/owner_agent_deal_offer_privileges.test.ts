@@ -10,7 +10,7 @@ describe('owner-agent deal offer API privileges', () => {
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   it('grants authenticated only the RLS-governed read and write operations', async () => {
