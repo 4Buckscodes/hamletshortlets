@@ -127,7 +127,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     slug: 'backup-power-in-lagos-shortlets',
     title: 'Backup Power in Lagos Shortlets',
     description:
-      'Compare estate power, inverters and generators in Lagos shortlets. Check the listing's stated backup before you request.',
+      'Compare estate power, inverters and generators in Lagos shortlets. Check the listing’s stated backup before you request.',
     category: 'Booking guide',
     datePublished: '2026-12-09',
     readingMinutes: 3,
@@ -375,7 +375,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     slug: 'shortlets-in-yaba-lagos-guide',
     title: 'Shortlets in Yaba, Lagos',
     description:
-      'Find shortlets in Yaba and nearby areas. Check the property's location, guest limit and amenities before requesting.',
+      'Find shortlets in Yaba and nearby areas. Check the property’s location, guest limit and amenities before requesting.',
     category: 'Lagos areas',
     datePublished: '2026-12-03',
     readingMinutes: 4,
