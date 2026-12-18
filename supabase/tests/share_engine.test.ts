@@ -355,6 +355,30 @@ describe('HAMLET Share Engine — PostgreSQL Schema, Attribution, Ledger & Priva
     expect(perfReversed.financials.earnings_reversed_ngn).toBe(45_000);
   });
 
+  it('Read-only resolver: validates a share link for QR generation without recording a visit or session', async () => {
+    const token = await asUser(db, closingPartnerId, async tx => {
+      const { rows } = await tx.query<{ r: { share_token: string } }>(
+        `select public.get_or_create_partner_share_link($1) as r`,
+        [approvedPropertyId],
+      );
+      return rows[0].r.share_token;
+    });
+    const before = await db.query<{ n: number }>(`select count(*)::int as n from public.share_attribution_sessions`);
+    const resolve = (value: string) =>
+      asAnon(db, async tx => {
+        const { rows } = await tx.query<{ r: { valid: boolean; property_id?: string } }>(
+          `select public.resolve_public_share_link($1) as r`,
+          [value],
+        );
+        return rows[0].r;
+      });
+    expect(await resolve(token)).toEqual({ valid: true, property_id: approvedPropertyId });
+    expect(await resolve('hsl_doesnotexist0000000000')).toEqual({ valid: false });
+    expect(await resolve('not-a-token')).toEqual({ valid: false });
+    const after = await db.query<{ n: number }>(`select count(*)::int as n from public.share_attribution_sessions`);
+    expect(after.rows[0].n).toBe(before.rows[0].n);
+  });
+
   it('Attribution Precedence: never silently overwrites an active eligible partner attribution on subsequent link visits', async () => {
     const tokenA = await asUser(db, closingPartnerId, async tx => {
       const { rows } = await tx.query<{ r: { share_token: string } }>(
