@@ -177,6 +177,49 @@ function PartnerMarketingContent() {
       setError(rpcRes.error.message || 'Could not load shareable stays.');
     }
 
+    // Add cached RayProp supply to the guest-facing flyer catalogue. Provider records are
+    // deliberately namespaced and never receive HAMLET partner share tokens or deal terms.
+    try {
+      const { data: providerRes, error: providerError } = await db.functions.invoke('rayprop-public-listings', {
+        body: { city: 'Lagos', limit: 50, page: 1 },
+      });
+      if (providerError) throw providerError;
+      if (providerRes?.ok && Array.isArray(providerRes.data)) {
+        const providerRows: ShareablePropertyRow[] = providerRes.data.flatMap((item: Record<string, unknown>) => {
+          const rawId = String(item.id || item.unique_listing_id || '').trim();
+          if (!rawId) return [];
+          const images = Array.isArray(item.listing_images)
+            ? item.listing_images.flatMap((photo: unknown) => {
+                if (!photo || typeof photo !== 'object') return [];
+                const url = (photo as { image_url?: unknown }).image_url;
+                return typeof url === 'string' && /^https:\/\//i.test(url) ? [url] : [];
+              })
+            : [];
+          const price = Number(item.price_per_night);
+          return [{
+            id: `rayprop:${rawId}`,
+            title: String(item.title || 'Shortlet apartment'),
+            area: [item.neighborhood, item.city].filter(Boolean).map(String).join(', ') || null,
+            property_type: String(item.property_category || 'Shortlet'),
+            bedrooms: Number.isFinite(Number(item.bedrooms)) ? Number(item.bedrooms) : null,
+            bathrooms: Number.isFinite(Number(item.bathrooms)) ? Number(item.bathrooms) : null,
+            capacity: Number.isFinite(Number(item.max_guests)) ? Number(item.max_guests) : null,
+            guest_nightly_ngn: Number.isFinite(price) && price > 0 ? Math.round(price / 100) : 0,
+            amenities: Array.isArray(item.amenities) ? item.amenities.filter((x): x is string => typeof x === 'string') : [],
+            image_urls: images,
+            trust_label: 'Provider listing',
+            verification: null,
+            allow_partner_sharing: false,
+            share_token: null,
+            deal_terms: null,
+          }];
+        });
+        setStays(current => [...current, ...providerRows]);
+      }
+    } catch (providerError) {
+      console.warn('RayProp catalogue unavailable in Share Studio', providerError);
+    }
+
     setLoading(false);
   }, [db]);
 
@@ -233,7 +276,7 @@ function PartnerMarketingContent() {
   );
   const flyerPhotoUrl = selectedStay?.image_urls?.[imageIndex] ?? selectedStay?.image_urls?.[0] ?? null;
   const flyerQrTarget =
-    selectedStay && includeQr
+    selectedStay && includeQr && !selectedStay.id.startsWith('rayprop:')
       ? buildPartnerPropertyTrackingUrl(selectedStay.id, selectedStay.share_token || '')
       : null;
 
