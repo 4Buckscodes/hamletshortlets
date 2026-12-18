@@ -1,3 +1,4 @@
+import { timingSafeStringEqual } from '../_shared/internal-secret';
 // Pulls live NGN exchange rates from ExchangeRate-API and stores them for quoting.
 // A bad or missing response never overwrites a good rate: the stored rate simply
 // expires after 48 hours and guests then see Naira prices.
@@ -19,6 +20,7 @@ export interface FxRefreshDeps {
     validHours: number;
   }) => Promise<{ error: { message: string } | null }>;
 }
+
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -42,7 +44,7 @@ export async function handleFxRatesRefresh(req: Request, deps: FxRefreshDeps): P
 
   const expected = deps.internalDispatchSecret?.trim() ?? '';
   const supplied = req.headers.get('x-hamlet-internal-secret')?.trim() ?? '';
-  let authorized = expected.length >= 32 && supplied === expected;
+  let authorized = expected.length >= 32 && supplied.length >= 32 && timingSafeStringEqual(expected, supplied);
   if (!authorized && supplied.length >= 32 && deps.verifyVaultDispatchSecret) {
     try {
       authorized = await deps.verifyVaultDispatchSecret(supplied);

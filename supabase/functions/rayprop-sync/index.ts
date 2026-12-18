@@ -1,3 +1,4 @@
+import { timingSafeStringEqual } from '../_shared/internal-secret.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import {
   SYNC_MAX_PAGES,
@@ -21,6 +22,7 @@ import {
  * Called by the scheduled job (secret header); guests and visitors cannot reach it.
  */
 
+
 function json(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -43,7 +45,7 @@ Deno.serve(async (req: Request) => {
   // Same caller check as the other scheduled jobs.
   const supplied = req.headers.get('x-hamlet-internal-secret')?.trim() ?? '';
   const expected = Deno.env.get('HAMLET_INTERNAL_DISPATCH_SECRET')?.trim() ?? '';
-  let authorized = expected.length >= 32 && supplied === expected;
+  let authorized = expected.length >= 32 && supplied.length >= 32 && timingSafeStringEqual(expected, supplied);
   if (!authorized && supplied.length >= 32) {
     const { data, error } = await db.rpc('verify_hamlet_email_dispatch_secret', { candidate_secret: supplied });
     authorized = !error && data === true;
