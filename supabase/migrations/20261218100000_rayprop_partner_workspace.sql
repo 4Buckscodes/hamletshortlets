@@ -90,6 +90,30 @@ $$;
 revoke all on function public.admin_assign_provider_partner(text, uuid, boolean) from public, anon;
 grant execute on function public.admin_assign_provider_partner(text, uuid, boolean) to authenticated;
 
+
+create or replace function public.admin_list_rayprop_partner_accounts()
+returns table(user_id uuid, full_name text, company text, is_assigned boolean)
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if (select auth.uid()) is null or not public.has_role('admin') or not public.is_account_active() then
+    raise exception 'Administrator access required.';
+  end if;
+  return query
+  select p.id, p.full_name, coalesce(m.company, p.company, 'HAMLET Partner'),
+         coalesce(a.active and a.partner_user_id = p.id, false)
+  from public.profiles p
+  join public.partner_network_memberships m on m.user_id = p.id and m.status = 'active'
+  left join public.provider_partner_assignments a on a.provider = 'rayprop' and a.active
+  where p.account_status = 'active'
+  order by p.full_name;
+end;
+$;
+revoke all on function public.admin_list_rayprop_partner_accounts() from public, anon;
+grant execute on function public.admin_list_rayprop_partner_accounts() to authenticated;
+
 -- Partner sees only the RayProp queue assigned to their own active account.
 create or replace function public.partner_list_rayprop_booking_requests()
 returns table(
