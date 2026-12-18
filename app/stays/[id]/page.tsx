@@ -195,7 +195,7 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
 }
 
 
-export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   if (!isValidStayRef(id)) {
     return { title: 'Stay unavailable', robots: { index: false, follow: false } };
