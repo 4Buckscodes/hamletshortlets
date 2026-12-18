@@ -145,6 +145,8 @@ describe('Static crawler files (robots.txt, sitemap.xml, site.webmanifest) & ver
     const layout = readFileSync(join(ROOT, 'app', 'layout.tsx'), 'utf8');
     expect(layout).toContain("apple: { url: '/apple-touch-icon.png'");
     expect(layout).toContain("url: '/favicon.ico'");
+    expect(layout).toContain('NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION');
+    expect(layout).toContain('verification:');
   });
 
   it('uses Next.js routing without the legacy Vite SPA rewrite and serves UTF-8 Content-Type headers', () => {
