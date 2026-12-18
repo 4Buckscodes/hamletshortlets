@@ -93,4 +93,13 @@ describe('RayProp partner workspace', () => {
     await db.query(`update public.external_booking_requests set status = 'cancelled' where id = $1`, [requestId]);
     await expect(respond(partnerId, 'available')).rejects.toThrow(/no longer awaiting/);
   });
+
+  it('lets admins list partner accounts for the assignment picker', async () => {
+    await assign(partnerId);
+    const { rows } = await asUser(db, adminId, tx =>
+      tx.query<{ user_id: string; is_assigned: boolean }>(`select * from public.admin_list_rayprop_partner_accounts()`),
+    );
+    expect(rows.find(r => r.user_id === partnerId)?.is_assigned).toBe(true);
+    expect(rows.find(r => r.user_id === otherPartnerId)?.is_assigned).toBe(false);
+  });
 });
