@@ -455,15 +455,15 @@ export default function AdminBookingsPage() {
               </FormField>
 
               <a
-                href={`https://wa.me/?text=${encodeURIComponent(buildBookingWhatsAppMessage(selected))}`}
+                href={`https://wa.me/${selected.booking_source === 'external' ? '2349113349815' : ''}?text=${encodeURIComponent(buildBookingWhatsAppMessage(selected))}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="secondary-button flex min-h-[48px] w-full items-center justify-center gap-2"
               >
-                Prepare WhatsApp message
+                {selected.booking_source === 'external' ? 'Prepare RayProp WhatsApp message' : 'Prepare WhatsApp message'}
               </a>
               <p className="m-0 text-xs leading-5 text-ink-500">
-                WhatsApp opens with the request pre-filled. Select the relevant property partner or RayProp contact and tap Send. HAMLET does not send it automatically.
+                {selected.booking_source === 'external' ? 'WhatsApp opens directly to HAMLET’s internal RayProp contact with the request pre-filled. Review it and tap Send. This number is never shown to guests, and HAMLET does not send automatically.' : 'WhatsApp opens with the request pre-filled. Select the relevant property partner and tap Send. HAMLET does not send it automatically.'}
               </p>
 
               <button
