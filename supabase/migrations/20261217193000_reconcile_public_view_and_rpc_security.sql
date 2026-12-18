@@ -84,7 +84,7 @@ CREATE POLICY "HAMLET public view owner reads approved properties"
 
 -- Preserve the existing view definition and output contract. Earlier migration history may
 -- already have transferred ownership, so only transfer when the current migration role owns it.
-DO $
+DO $$
 DECLARE
   current_view_owner name;
 BEGIN
@@ -104,7 +104,7 @@ BEGIN
       current_user, current_view_owner;
   END IF;
 END
-$;
+$$;
 REVOKE CREATE ON SCHEMA public FROM hamlet_public_view_owner;
 GRANT SELECT ON public.public_properties TO anon, authenticated;
 
@@ -133,7 +133,7 @@ BEGIN
     GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA net TO postgres, supabase_functions_admin, service_role;
   END IF;
 END
-$;
+$$;
 
 -- Prevent future functions created by either production migration owner from inheriting
 -- broad API-role EXECUTE grants. Existing application RPC grants are left untouched.
