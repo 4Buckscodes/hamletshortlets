@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 const items = [
   { href: '/partners', label: 'Overview', match: (p: string) => p === '/partners' },
@@ -14,19 +15,43 @@ const items = [
   { href: '/partners/profile', label: 'Profile & payout', match: (p: string) => p.startsWith('/partners/profile') },
 ];
 
-const workspacePaths = items.map(item => item.href);
+const workspacePrefixes = ['/partners/marketing', '/partners/analytics', '/partners/bookings', '/partners/availability', '/partners/deals', '/partners/earnings', '/partners/profile'];
 
 export function PartnerDeskFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || '/partners';
-  const isWorkspace = workspacePaths.some(path => path === pathname) ||
-    ['/partners/marketing', '/partners/analytics', '/partners/bookings', '/partners/availability', '/partners/deals', '/partners/earnings', '/partners/profile'].some(path => pathname.startsWith(path));
+  const [menuOpen, setMenuOpen] = useState(false);
+  const isWorkspace = pathname === '/partners' || workspacePrefixes.some(path => pathname.startsWith(path));
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   if (!isWorkspace) return <div className="hm-partner-desk">{children}</div>;
 
   return (
     <div className="hm-partner-desk hm-partner-desk-frame">
-      <aside className="pd-sidebar" aria-label="Partner Desk">
+      <div className="pd-mobilebar">
         <Link className="pd-brand" href="/partners" aria-label="HAMLET Partner Desk home">
+          <span className="pd-brand-mark">H</span>
+          <span>HAMLET<span className="pd-brand-sub">PARTNER DESK</span></span>
+        </Link>
+        <button className="pd-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="pd-navigation" onClick={() => setMenuOpen(value => !value)}>
+          <span className="pd-menu-icon" aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
+          <span>{menuOpen ? 'Close' : 'Menu'}</span>
+        </button>
+      </div>
+      <button className={`pd-scrim${menuOpen ? ' is-open' : ''}`} type="button" aria-label="Close navigation menu" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)} />
+      <aside id="pd-navigation" className={`pd-sidebar${menuOpen ? ' is-open' : ''}`} aria-label="Partner Desk">
+        <Link className="pd-brand pd-desktop-brand" href="/partners" aria-label="HAMLET Partner Desk home">
           <span className="pd-brand-mark">H</span>
           <span>HAMLET<span className="pd-brand-sub">PARTNER DESK</span></span>
         </Link>
