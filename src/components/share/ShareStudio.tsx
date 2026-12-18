@@ -106,6 +106,7 @@ export function ShareStudio({
   onLinkOnly: () => void;
 }) {
   const spec = getMarketingFormatSpec(format);
+  const isProviderListing = selected.id.startsWith('rayprop:');
   const photos = (selected.image_urls ?? []).slice(0, 8);
   const earning =
     selected.deal_terms?.authorised && (selected.deal_terms.estimated_per_night_ngn ?? 0) > 0
@@ -164,7 +165,7 @@ export function ShareStudio({
         <Card className="ss-group">
           <p className="ss-group-title">2. Who is it for</p>
           <div className="ss-options" role="group" aria-label="Flyer audience">
-            {AUDIENCES.map(item => (
+            {AUDIENCES.filter(item => !isProviderListing || item.id === 'guest').map(item => (
               <button key={item.id} type="button" className="ss-option" aria-pressed={cardType === item.id} onClick={() => onCardType(item.id)}>
                 <b>{item.title}</b>
                 <small>{item.summary}</small>
@@ -217,8 +218,9 @@ export function ShareStudio({
           <ChipRow label="Flyer details">
             <Chip pressed={showAmenities} onClick={() => onShowAmenities(!showAmenities)}>Amenities</Chip>
             <Chip pressed={showCapacity} onClick={() => onShowCapacity(!showCapacity)}>Guests and bedrooms</Chip>
-            <Chip pressed={includeQr} onClick={() => onIncludeQr(!includeQr)}>Booking QR code</Chip>
+            {!isProviderListing ? <Chip pressed={includeQr} onClick={() => onIncludeQr(!includeQr)}>Booking QR code</Chip> : null}
           </ChipRow>
+          {isProviderListing ? <p className="ss-hint">RayProp supply listing. Guest flyer only; HAMLET booking QR and partner commission are not available for this source.</p> : null}
           <Field label="Your name on the flyer (shown as “by …”)" hint="Guests see who shared the stay with them.">
             <SelectInput value={identity} onChange={event => onIdentity(event.target.value as PartnerIdentityDisplay)}>
               <option value="company">{names.company ? `My business: ${names.company}` : 'My business name (add one in Profile)'}</option>
