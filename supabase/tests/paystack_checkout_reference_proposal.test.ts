@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
 import {
+  asAnon,
   asServiceRole,
   asUser,
   createMigratedTestDb,
@@ -236,8 +237,14 @@ describe('isolated Paystack checkout-reference migration proposal', () => {
       service_role: true,
     });
 
+    // Clients can never read the bindings; only the server-side role (and the definer functions) can.
+    for (const asRole of [asAnon, (d: PGlite, fn: (tx: Parameters<typeof asAnon>[1] extends (t: infer T) => unknown ? T : never) => Promise<unknown>) => asUser(d, guestId, fn)]) {
+      await expect(
+        asRole(db, tx => tx.query('select * from public.paystack_checkout_references')),
+      ).rejects.toThrow(/permission denied/i);
+    }
     await expect(
       asServiceRole(db, tx => tx.query('select * from public.paystack_checkout_references')),
-    ).rejects.toThrow(/permission denied/i);
+    ).resolves.toBeDefined();
   });
 });

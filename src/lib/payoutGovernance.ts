@@ -45,12 +45,13 @@ export const COMMISSION_PAYOUT_LEDGER_TYPES = [
   ...EXTENSION_PAYOUTABLE_LEDGER_TYPES,
 ] as const satisfies readonly LedgerType[];
 
-/** Manual adjustment remains available for accounting records, not commissions. */
+/**
+ * Manual adjustment remains available for accounting records. Payable lines (commissions and
+ * owner settlements) are created only by their workflows, so they are never manual types.
+ */
 export const MANUAL_LEDGER_ADJUSTMENT_TYPES = [
   'guest_charge',
   'guest_service_fee',
-  'accommodation_revenue',
-  'mandatory_charges',
   'provider_charge',
   'hamlet_allocation',
   'payment_reserve',
@@ -90,6 +91,9 @@ export function isManualLedgerAdjustmentType(type: LedgerType | string): type is
 export function assertPayoutStatusCanChange(current: PayoutStatus | null | undefined, next: PayoutStatus): void {
   if (current === 'paid' && next !== 'paid') {
     throw new Error('A paid payout is terminal and cannot change to another payout status.');
+  }
+  if (current === 'reversed' && next !== 'reversed') {
+    throw new Error('A reversed payout is terminal and cannot change to another payout status.');
   }
 }
 

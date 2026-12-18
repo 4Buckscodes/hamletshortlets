@@ -46,8 +46,12 @@ describe('payout governance surface', () => {
     expect(isPayoutableLedgerType('provider_charge')).toBe(false);
   });
 
-  it('keeps beneficiary-backed commissions out of manual adjustments while retaining accounting corrections', () => {
+  it('keeps every payable ledger type out of manual adjustments while retaining accounting corrections', () => {
     for (const type of COMMISSION_PAYOUT_LEDGER_TYPES) {
+      expect(isManualLedgerAdjustmentType(type)).toBe(false);
+      expect(MANUAL_LEDGER_ADJUSTMENT_TYPES).not.toContain(type);
+    }
+    for (const type of ['accommodation_revenue', 'mandatory_charges'] as const) {
       expect(isManualLedgerAdjustmentType(type)).toBe(false);
       expect(MANUAL_LEDGER_ADJUSTMENT_TYPES).not.toContain(type);
     }
@@ -64,5 +68,12 @@ describe('payout governance surface', () => {
     }
     expect(() => assertPayoutStatusCanChange('paid', 'paid')).not.toThrow();
     expect(() => assertPayoutStatusCanChange('pending', 'paid')).not.toThrow();
+  });
+
+  it('keeps reversed terminal for every other payout status and permits an idempotent reversed request', () => {
+    for (const next of PAYOUT_STATUS_OPTIONS.filter(status => status !== 'reversed')) {
+      expect(() => assertPayoutStatusCanChange('reversed', next)).toThrow(/reversed payout is terminal/i);
+    }
+    expect(() => assertPayoutStatusCanChange('reversed', 'reversed')).not.toThrow();
   });
 });

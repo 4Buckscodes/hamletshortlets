@@ -608,6 +608,72 @@ describe('Phase 3B payout and beneficiary integrity', () => {
     expect(referralRewardLock).toBeGreaterThan(bookingLock);
     expect(ledgerLock).toBeGreaterThan(referralRewardLock);
   });
+  async function completedMatrixBooking(reference: string) {
+    await approveApplication(agentId, 'Amaka Agent', 'agent@hamlet.test');
+    await approveApplication(cohostId, 'Bisi Cohost', 'cohost@hamlet.test');
+    await approveApplication(referrerId, 'Seyi Referrer', 'referrer@hamlet.test');
+    await grantPartnerCommission(cohostId);
+    await createActiveReferral(referrerId, agentId, referrerCode);
+    const b = await booking(reference, 40);
+    await confirm(b);
+    await complete(b.id);
+    return b;
+  }
+
+  it('does not let a manually recorded owner settlement line be created or paid', async () => {
+    const b = await completedMatrixBooking('HML-REVIEW-MANUAL');
+    for (const type of ['accommodation_revenue', 'mandatory_charges']) {
+      await expect(asUser(db, adminId, tx =>
+        tx.query(
+          `select public.record_ledger_adjustment($1, $2, 1350000, 'recorded', 'Manual duplicate settlement')`,
+          [b.id, type],
+        ),
+      )).rejects.toThrow(/created by the booking payment workflow/i);
+    }
+    const real = await line(b.id, 'accommodation_revenue');
+    await setPayout(real.id, 'paid');
+
+    // Defence in depth: even a duplicate row written outside the RPC cannot be paid a second time.
+    const duplicate = await asServiceRole(db, tx =>
+      tx.query<{ id: string }>(
+        `insert into public.booking_payment_records (booking_id, record_type, amount, status, description)
+         values ($1, 'accommodation_revenue', $2, 'recorded', 'Legacy manual duplicate') returning id::text as id`,
+        [b.id, real.amount * 3],
+      ),
+    );
+    await expect(setPayout((duplicate as { rows: Array<{ id: string }> }).rows[0].id, 'paid')).rejects.toThrow(/already approved or paid/i);
+  });
+
+  it('keeps the ledger note when a payout moves through approved and paid with a payout note', async () => {
+    const b = await completedMatrixBooking('HML-REVIEW-NOTE');
+    const commission = await line(b.id, 'partner_commission');
+    const before = (await db.query<{ note: string | null }>(
+      `select note from public.booking_payment_records where id = $1`, [commission.id],
+    )).rows[0].note;
+    await setPayout(commission.id, 'approved'); // setPayout passes the note 'Ops payout run'
+    await setPayout(commission.id, 'paid');
+    const after = (await db.query<{ note: string | null; payout_status: string }>(
+      `select note, payout_status from public.booking_payment_records where id = $1`, [commission.id],
+    )).rows[0];
+    expect(after.payout_status).toBe('paid');
+    expect(after.note).toBe(before);
+    const audit = await db.query<{ detail: string }>(
+      `select detail from public.admin_audit_log where action = 'payout_approved' and target = $1`, [b.id],
+    );
+    expect(audit.rows[0].detail).toContain('Ops payout run');
+  });
+
+  it('keeps a reversed payout terminal and allows an idempotent reversed request', async () => {
+    const b = await completedMatrixBooking('HML-REVIEW-REVERSED');
+    const real = await line(b.id, 'accommodation_revenue');
+    await setPayout(real.id, 'reversed');
+    for (const status of ['pending', 'approved', 'paid', 'withheld']) {
+      await expect(setPayout(real.id, status)).rejects.toThrow(/reversed payout is terminal/i);
+    }
+    await setPayout(real.id, 'reversed');
+    expect((await line(b.id, 'accommodation_revenue')).payout_status).toBe('reversed');
+  });
+
 });
 
 describe('Phase 3B core payout migration without owner-agent schema', () => {

@@ -63,7 +63,7 @@ export default function AdminLedger() {
   // Manual ledger adjustment modal state
   const [showAdd, setShowAdd] = useState(false);
   const [adjBookingId, setAdjBookingId] = useState('');
-  const [adjType, setAdjType] = useState<LedgerType>('accommodation_revenue');
+  const [adjType, setAdjType] = useState<LedgerType>('provider_charge');
   const [adjAmount, setAdjAmount] = useState<number>(0);
   const [adjStatus, setAdjStatus] = useState<LedgerStatus>('settled');
   const [adjDesc, setAdjDesc] = useState('');

@@ -96,3 +96,18 @@ it('B4: a reversed owner settlement must not be payable again', async () => {
   await expect(setPayout(real.id, 'paid')).rejects.toThrow(); // currently succeeds
 });
 ```
+
+---
+
+## Addendum: findings addressed on 2026-12-18 (not yet independently re-reviewed)
+
+| Finding | Status | Evidence |
+| --- | --- | --- |
+| B1 duplicate owner settlement payable | Fixed in code and tests | Three regression tests in `supabase/tests/payout_integrity.test.ts`; they fail on the old migration and pass on the fix |
+| B2 Paystack binding not deployable | Fixed as an additive migration `20261218110000`; the trigger remains a later proposal | `paystack_checkout_reference_migration.test.ts` (4 tests) |
+| B3 payout note overwrote the ledger note | Fixed | regression test |
+| B4 reversed was not terminal | Fixed | regression test; `payoutGovernance.test.ts` |
+| P4 rollback SQL | Added | `supabase/rollbacks/20261218100000_*`, `20261218110000_*` |
+| Stale 2026-10-23 dates and superseded hashes in the package docs | Hashes superseded; recompute before sign-off | see `PHASE_3B_RELEASE_RUNBOOK.md` |
+
+The verdict stays CHANGES REQUESTED until a reviewer other than the author re-checks the fixed migration and signs off. Nothing has been applied to production. See `docs/production-readiness/PHASE_3B_RELEASE_RUNBOOK.md`.

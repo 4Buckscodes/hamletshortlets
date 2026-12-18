@@ -263,9 +263,15 @@ begin
     raise exception 'Beneficiary-backed commissions must be created by their verified attribution workflow, not a manual ledger adjustment.';
   end if;
 
+  -- Owner settlement lines are payable. Only the booking payment workflow may create them,
+  -- so a manual entry can never become a payout (a duplicate or inflated settlement).
+  if entry_type in ('accommodation_revenue', 'mandatory_charges') then
+    raise exception 'Owner settlement lines are created by the booking payment workflow, not a manual ledger adjustment.';
+  end if;
+
   if entry_type is null or entry_type not in (
-    'guest_charge', 'guest_service_fee', 'accommodation_revenue',
-    'mandatory_charges', 'provider_charge', 'hamlet_allocation',
+    'guest_charge', 'guest_service_fee',
+    'provider_charge', 'hamlet_allocation',
     'payment_reserve', 'international_buffer', 'deposit_hold',
     'caution_refund', 'caution_deduction', 'commission_reversal',
     'referral_reversal', 'refund'
@@ -512,6 +518,15 @@ begin
     return;
   end if;
 
+  -- Reversed is also terminal through this ordinary updater: a reversal (cancellation,
+  -- refund) must not be undone by moving the same line back to approved or paid.
+  if entry_row.payout_status = 'reversed' then
+    if next_payout_status <> 'reversed' then
+      raise exception 'A reversed payout is terminal and cannot change to another payout status.';
+    end if;
+    return;
+  end if;
+
   if next_payout_status in ('approved', 'paid') then
     if booking_row.status <> 'completed' then
       raise exception 'A payout can only be approved after the booking stay is completed.';
@@ -527,6 +542,19 @@ begin
     if entry_row.record_type in ('accommodation_revenue', 'mandatory_charges')
       and entry_row.beneficiary_user_id is not null then
       raise exception 'Owner settlement lines cannot carry an unvalidated partner beneficiary.';
+    end if;
+
+    -- The booking row is locked above, so concurrent approvals serialize here.
+    if entry_row.record_type in ('accommodation_revenue', 'mandatory_charges')
+      and exists (
+        select 1
+        from public.booking_payment_records o
+        where o.booking_id = entry_row.booking_id
+          and o.record_type = entry_row.record_type
+          and o.id <> entry_row.id
+          and o.payout_status in ('approved', 'paid')
+      ) then
+      raise exception 'Another % settlement line for this booking is already approved or paid.', entry_row.record_type;
     end if;
 
     if entry_row.record_type in (
@@ -626,7 +654,6 @@ begin
   update public.booking_payment_records
   set payout_status = next_payout_status,
       status = case when next_payout_status = 'paid' then 'settled' else status end,
-      note = coalesce(clean_note, note),
       updated_at = now()
   where id = target_entry_id;
 
@@ -655,10 +682,10 @@ revoke all on function public.update_payout_status(uuid, text, text) from public
 grant execute on function public.update_payout_status(uuid, text, text) to authenticated;
 
 comment on function public.update_payout_status(uuid, text, text) is
-  'Core active-admin payout updater. Only established owner settlements and attributable commission lines are payable. Approval/payment require a completed booking and verified matching beneficiary; paid is terminal through this RPC. Extension types require a private, separately installed attribution handler.';
+  'Core active-admin payout updater. Only established owner settlements and attributable commission lines are payable. Approval/payment require a completed booking and verified matching beneficiary; paid and reversed are terminal through this RPC. The payout note is recorded in the audit log, not on the ledger row. Extension types require a private, separately installed attribution handler.';
 
 comment on function public.record_ledger_adjustment(text, text, integer, text, text, text, integer, text) is
-  'Active-admin, audit-logged manual accounting entry. Beneficiary-backed commissions are created only through verified attribution workflows.';
+  'Active-admin, audit-logged manual accounting entry. Payable lines (commissions and owner settlements) are created only by their verified workflows.';
 
 comment on function public.is_payout_extension_type(text) is
   'Private default-deny hook for independently reviewed payout extensions; false in the core schema unless a guarded extension replaces it.';
