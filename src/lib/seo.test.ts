@@ -97,9 +97,11 @@ describe('Static crawler files (robots.txt, sitemap.xml, site.webmanifest) & ver
     expect(sitemap).toContain("from('public_properties')");
     expect(sitemap).toContain(".eq('status', 'approved')");
     expect(sitemap).toContain('HAMLET_CANONICAL_ORIGIN');
-    expect(sitemap).toContain('/llms-stays.txt');
-    expect(sitemap).toContain('/llms.md');
-    expect(sitemap).toContain('/llms-full.md');
+    // AI discovery feeds remain available through robots.txt and direct links, but are non-indexable
+    // and therefore must not be submitted as search-result URLs in the XML sitemap.
+    for (const feed of ['/llms.txt', '/llms-full.txt', '/llms-stays.txt', '/llms.md', '/llms-full.md']) {
+      expect(sitemap).not.toContain(feed);
+    }
     expect(sitemap).toContain('{ url: site,');
     expect(sitemap).toContain('parseValidDate');
     expect(sitemap).not.toContain('STATIC_BASELINE_LAST_MODIFIED');
