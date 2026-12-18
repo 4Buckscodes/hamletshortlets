@@ -104,3 +104,14 @@ caps and namespaced idempotency keys for the anonymous enquiry and share-visit R
 live definitions in place and fails loudly if an anchor is missing, so it is safe whether or not the
 Dec-12 helper repointing is applied. Needs the same approvals as above before production. Tests:
 `supabase/tests/public_rpc_hardening.test.ts`. `resolve_referral_code` still needs edge-level rate limiting.
+
+## Follow-up (drafted, NOT applied): public_properties view owner
+
+`20261212150000_harden_public_properties_view_owner.sql` would fail on production: it reads five
+Wayfinder columns production does not have. `supabase/operations/proposals/public_properties_view_owner_production_safe.sql`
+is a production-safe variant (optional columns become typed NULLs; the owner role gets column grants only
+for columns that exist). Rollback: `supabase/rollbacks/public_properties_view_owner_production_safe.rollback.sql`.
+Tests: `supabase/tests/public_properties_view_production_safe.test.ts` (with and without the Wayfinder columns).
+Needs a rehearsal first: it creates a role and transfers view ownership, which PGlite cannot prove works
+for the `postgres` role on Supabase. The `pg_net` ACL restriction is intentionally not included: the `net`
+schema is owned by `supabase_admin`, so the postgres role cannot revoke from it.
