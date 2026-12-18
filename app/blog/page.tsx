@@ -6,7 +6,7 @@ import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { BLOG_POSTS, formatBlogDate } from '@/lib/blogPosts';
 import { buildInformationalPageSchema, buildPublicPageMetadata } from '@/lib/structured-data';
 
-const TITLE = 'HAMLET Blog: Lagos Shortlet Guides and Travel Tips';
+const TITLE = 'Lagos Shortlet Guides & Travel Tips';
 const DESCRIPTION =
   'Practical guides for booking shortlets in Lagos: neighbourhoods, pricing, verification, power backup and what to expect on HAMLET.REST.';
 
