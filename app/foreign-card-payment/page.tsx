@@ -5,7 +5,7 @@ import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { buildInformationalPageSchema, buildPublicPageMetadata } from '@/lib/structured-data';
 
 export const metadata: Metadata = buildPublicPageMetadata({
-  title: 'International Payments & Foreign Currency Quotes | HAMLET',
+  title: 'Foreign Card Payments & FX',
   description: 'How HAMLET displays USD, GBP and EUR shortlet quotes for international guests, including the FX buffer and naira settlement.',
   pathname: '/foreign-card-payment',
 });
