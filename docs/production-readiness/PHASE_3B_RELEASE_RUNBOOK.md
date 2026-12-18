@@ -95,3 +95,12 @@ Never delete or reverse financial rows as part of a function rollback.
 - RayProp live API: the sandbox is hard-coded in code, so it needs its own change.
 - Owner assignments, inventory floor, launch date, trademark and domain check.
 - A named human reviewer sign-off, which only a human can give.
+
+## Follow-up (drafted, NOT applied): public RPC abuse limits
+
+`supabase/migrations/20261218120000_harden_public_enquiry_and_share_visit_limits.sql` (rollback in
+`supabase/rollbacks/`) adds per-property enquiry caps, a real email check, per-link new-session
+caps and namespaced idempotency keys for the anonymous enquiry and share-visit RPCs. It patches the
+live definitions in place and fails loudly if an anchor is missing, so it is safe whether or not the
+Dec-12 helper repointing is applied. Needs the same approvals as above before production. Tests:
+`supabase/tests/public_rpc_hardening.test.ts`. `resolve_referral_code` still needs edge-level rate limiting.
