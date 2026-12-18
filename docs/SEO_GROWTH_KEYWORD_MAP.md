@@ -6,7 +6,7 @@
 
 ## Purpose and guardrails
 
-This map assigns one primary search intent to each important page so HAMLET does not make its own pages compete with one another. It is a research-backed starting point, not a claim about monthly search volume or ranking difficulty. No search-volume figures are included because a connected keyword-data source has not yet been used.
+This map assigns one primary search intent to each important page so HAMLET does not make its own pages compete with one another. Search-volume figures below are third-party estimates for Nigeria in English, not Google Search Console impressions or guaranteed demand. Ranking difficulty and intent labels are directional only; validate them against actual search results and HAMLET's own Search Console data.
 
 Prioritise queries that indicate a real accommodation need. Keep copy useful to a guest, not written for a crawler. Never publish an area page simply to target another neighbourhood name if it has no distinct local guidance or useful inventory.
 
@@ -15,8 +15,8 @@ Prioritise queries that indicate a real accommodation need. Keep copy useful to 
 | Page | Primary intent / target phrase | Supporting topics |
 |---|---|---|
 | `/` | HAMLET shortlets / HAMLET.REST | Brand, booking confidence, Lagos stays |
-| `/stays` | shortlet apartments in Lagos | furnished apartments, serviced apartments, nightly stays, compare stays |
-| `/lagos` | shortlets in Lagos | Lagos Island vs Mainland, area selection, live inventory |
+| `/stays` | shortlets in Lagos | shortlet apartments, serviced apartments, nightly stays, area and amenity filters |
+| `/lagos` | where to stay in Lagos / Lagos area guide | Lagos Island vs Mainland, area selection, neighbourhood comparison |
 | `/lagos/lekki` | shortlets in Lekki | Lekki Phase 1, Oniru, Ikate, amenities, access |
 | `/lagos/victoria-island` | shortlets in Victoria Island Lagos | business trips, conferences, central Island stays |
 | `/lagos/ikoyi` | shortlets in Ikoyi Lagos | quiet residential stays, Banana Island, longer stays |
@@ -30,6 +30,33 @@ Prioritise queries that indicate a real accommodation need. Keep copy useful to 
 | `/foreign-card-payment` | pay for a Lagos shortlet with a foreign card | USD, GBP, EUR quote, NGN settlement, card issuer caveats |
 
 Do not target every variant on every page. Keep the catalogue as the main transactional landing page and let neighbourhood pages serve location-specific discovery.
+
+## Keyword data snapshot
+
+OpenSEO / DataForSEO estimates for Nigeria (English), checked 18 December 2026. These are approximate monthly search-volume estimates, not Search Console clicks or impressions.
+
+| Query | Estimated monthly searches | Keyword difficulty | Priority note |
+|---|---:|---:|---|
+| shortlets in Lagos | 480 | 10 | Main transactional target for `/stays` |
+| serviced apartments Lagos | 390 | 0 | Important synonym; verify live SERP intent before targeting separately |
+| shortlets in Ikeja | 390 | 0 | Strong area-page opportunity for `/lagos/ikeja` |
+| shortlets in Lekki | 210 | 22 | High-value area query with visible specialist competition |
+| shortlets in Ikoyi | 70 | 0 | Lower volume, focused location intent |
+| shortlets in Victoria Island | 70 | 0 | Lower volume, focused business/Island intent |
+| shortlet apartments Lagos | 20 | 4 | Variant worth including naturally in catalogue copy |
+| shortlets in Ajah | 20 | n/a | Smaller estimated demand; build only with useful local context and inventory |
+
+The provider's intent labels were not always consistent with the live SERPs. For example, broad Lagos and Lekki queries returned local packs and property-listing pages. Use the observed result types to distinguish transactional catalogue pages from informational neighbourhood guides.
+
+### Live SERP competitor snapshot
+
+A desktop Google SERP sample for Nigeria showed these recurring domains:
+
+- **Lagos-wide:** Nigeria Property Centre, PropertyPro, GidiStays, ShortletHomes, HeriStays, Krent and Jiji.
+- **Lekki:** LekkiShortlets, Jiji, PropertyPro, HeriStays, Safari Hills, ShortletHomes and Nigeria Property Centre.
+- **Victoria Island:** Booking.com, Nigeria Property Centre, PropertyPro, Eko Shortlets, Aceintelng, ShortletHomes and HeriStays.
+
+SERPs vary by location, device and date. This is a competitor discovery list, not a stable ranking report. Recheck before making decisions about content or partnerships.
 
 ## Content clusters to build next
 
