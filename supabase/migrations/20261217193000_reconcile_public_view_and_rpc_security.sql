@@ -77,7 +77,7 @@ GRANT EXECUTE ON FUNCTION public.submit_property_enquiry(text, text, text, text,
 
 -- net is an internal HTTP extension schema. It is absent in lightweight PGlite tests,
 -- so apply these restrictions only where the extension schema is installed.
-DO $
+DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'net') THEN
     REVOKE ALL ON SCHEMA net FROM PUBLIC, anon, authenticated;
