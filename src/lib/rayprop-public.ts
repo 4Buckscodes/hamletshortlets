@@ -28,8 +28,8 @@ export async function getRayPropPublicListings(
           ? { city: RAYPROP_CITY_FOR_AREA[filters.city] ?? filters.city, neighborhood: filters.neighborhood || undefined }
           : { state: filters.state || 'Lagos', neighborhood: filters.neighborhood || undefined },
       ),
-      cache: 'no-store',
-      signal: AbortSignal.timeout(12000),
+      next: { revalidate: 120 },
+      signal: AbortSignal.timeout(6000),
     });
     if (!response.ok) return [];
     const payload = await response.json();
@@ -59,8 +59,8 @@ async function postCatalogue(body: Record<string, unknown>): Promise<{ data: Ray
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: publishableKey, Authorization: `Bearer ${publishableKey}` },
       body: JSON.stringify(body),
-      cache: 'no-store',
-      signal: AbortSignal.timeout(12000),
+      next: { revalidate: 120 },
+      signal: AbortSignal.timeout(6000),
     });
     if (!response.ok) return null;
     const payload = await response.json();

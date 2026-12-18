@@ -143,8 +143,8 @@ export default async function StaysCataloguePage({
               neighborhood: initialFilters.area || undefined,
               bedrooms: initialFilters.minBedrooms > 0 ? initialFilters.minBedrooms : undefined,
             }),
-            cache: 'no-store',
-            signal: AbortSignal.timeout(12000),
+            next: { revalidate: 120 },
+            signal: AbortSignal.timeout(8000),
           });
           if (!response.ok) return { data: [], nextPage: null, total: null };
           const payload = await response.json();
