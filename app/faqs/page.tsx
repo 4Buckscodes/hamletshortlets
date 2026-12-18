@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { JsonLd } from '@/components/seo/JsonLd';
 import {
   buildFaqPageSchema,
@@ -75,6 +76,11 @@ const FAQ_ITEMS: readonly FaqEntry[] = [
     a: 'Use My Account → Report Issue. In an emergency, contact local emergency services first.',
     category: 'trust',
   },
+  {
+    q: '13. Can I pay with a foreign-issued card?',
+    a: 'HAMLET can display eligible prices in USD, GBP or EUR, but payment settles in Nigerian naira through Paystack. Whether a foreign-issued card is accepted depends on the payment method available at checkout and the card issuer. HAMLET cannot guarantee acceptance of every international card. Your bank may also apply its own foreign-transaction charges.',
+    category: 'pricing',
+  },
 ];
 
 export default function FaqsPage() {
@@ -96,6 +102,14 @@ export default function FaqsPage() {
         </section>
 
         <FaqExplorer items={FAQ_ITEMS} />
+        <section className="hm-shell hm-section-tight border-t border-ink-100">
+          <p className="hm-label">More booking details</p>
+          <div className="mt-4 flex flex-wrap gap-4">
+            <Link href="/fees" className="hm-link">Guest fees and pricing</Link>
+            <Link href="/pay-after-host-confirms" className="hm-link">When payment is due</Link>
+            <Link href="/foreign-card-payment" className="hm-link">International payments</Link>
+          </div>
+        </section>
       </main>
 
       <SiteFooter />

@@ -208,6 +208,9 @@ describe('index.html head tags & Schema.org structured data', () => {
     expect(isNoIndexPath('/stays/prop-1')).toBe(false);
     expect(isNoIndexPath('/lagos')).toBe(false);
     expect(isNoIndexPath('/faqs')).toBe(false);
+    expect(isNoIndexPath('/fees')).toBe(false);
+    expect(isNoIndexPath('/pay-after-host-confirms')).toBe(false);
+    expect(isNoIndexPath('/foreign-card-payment')).toBe(false);
     expect(isNoIndexPath('/legal/pricing')).toBe(false);
     expect(isNoIndexPath('/partner/register')).toBe(false);
 
@@ -248,5 +251,57 @@ describe('index.html head tags & Schema.org structured data', () => {
       { name: 'Yaba & Environs', body: 'Tech & campus stays.', href: '/stays?area=Yaba' },
     ]) as { '@type': string };
     expect(lagosSchema['@type']).toBe('CollectionPage');
+  });
+});
+
+
+describe('HAMLET AEO guest answer pages', () => {
+  it('publishes dedicated, canonical pages for guest fees, host acceptance and international payments', () => {
+    const fees = readFileSync(join(ROOT, 'app', 'fees', 'page.tsx'), 'utf8');
+    const payment = readFileSync(join(ROOT, 'app', 'pay-after-host-confirms', 'page.tsx'), 'utf8');
+    const international = readFileSync(join(ROOT, 'app', 'foreign-card-payment', 'page.tsx'), 'utf8');
+
+    expect(fees).toContain("pathname: '/fees'");
+    expect(fees).toContain('20% guest service fee');
+    expect(fees).toContain('10% FX buffer');
+    expect(fees).toContain('refundable caution deposit');
+
+    expect(payment).toContain("pathname: '/pay-after-host-confirms'");
+    expect(payment).toContain('does not charge your card');
+    expect(payment).toContain('two hours');
+    expect(payment).toContain('30-minute extension');
+    expect(payment).toContain('Paystack');
+
+    expect(international).toContain("pathname: '/foreign-card-payment'");
+    expect(international).toContain('foreign-issued card');
+    expect(international).toContain('does not guarantee');
+    expect(international).toContain('settles in NGN');
+  });
+
+  it('links detailed guest policies from the booking guide and FAQs', () => {
+    const howItWorks = readFileSync(join(ROOT, 'app', 'how-it-works', 'page.tsx'), 'utf8');
+    const faqs = readFileSync(join(ROOT, 'app', 'faqs', 'page.tsx'), 'utf8');
+
+    for (const route of ['/fees', '/pay-after-host-confirms', '/foreign-card-payment']) {
+      expect(howItWorks).toContain(route);
+      expect(faqs).toContain(route);
+    }
+    expect(faqs).toContain('foreign-issued card');
+  });
+
+  it('includes the new pages and every configured Lagos area guide in the dynamic sitemap', () => {
+    const sitemap = readFileSync(join(ROOT, 'app', 'sitemap.ts'), 'utf8');
+    expect(sitemap).toContain('/fees');
+    expect(sitemap).toContain('/pay-after-host-confirms');
+    expect(sitemap).toContain('/foreign-card-payment');
+    expect(sitemap).toContain('for (const guide of LAGOS_AREA_GUIDES)');
+  });
+
+  it('keeps private auth and partner workspace paths out of crawler results while allowing the public partner application', () => {
+    const robots = readFileSync(join(ROOT, 'app', 'robots.ts'), 'utf8');
+    for (const route of ["'/signup'", "'/wayfinder'", "'/partner'", "'/partner/'", "'/account'", "'/admin'"]) {
+      expect(robots).toContain(route);
+    }
+    expect(robots).toContain("'/partner/register'");
   });
 });
