@@ -99,6 +99,11 @@ export default function HowItWorksPage() {
             </Link>
             <Link href="/faqs" className="hm-link">Read the FAQs</Link>
           </div>
+          <nav aria-label="Booking and payment details" className="flex flex-wrap gap-4 border-t border-ink-200 pt-5">
+            <Link href="/pay-after-host-confirms" className="hm-link">Why payment comes after host acceptance</Link>
+            <Link href="/fees" className="hm-link">Guest fees and pricing</Link>
+            <Link href="/foreign-card-payment" className="hm-link">International payments</Link>
+          </nav>
         </div>
       </main>
 
