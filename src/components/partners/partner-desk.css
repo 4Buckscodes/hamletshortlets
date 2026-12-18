@@ -75,3 +75,33 @@
 .hm-partner-desk-frame .pd-nav-group{display:grid;gap:5px}
 .hm-partner-desk-frame .pd-nav-group-label{margin:7px 10px 3px;color:#77869c;font-size:10px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
 @media(max-width:980px){.hm-partner-desk-frame .pd-nav{gap:15px}.hm-partner-desk-frame .pd-nav-group{gap:5px}}
+
+/* Typography and shared controls, matching the standalone Partner Desk system. */
+@font-face{font-family:"HAMLET Hanken";src:url("/partner-desk/assets/fonts/hanken-grotesk-latin-wght.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:"HAMLET Newsreader";src:url("/partner-desk/assets/fonts/newsreader-latin-wght.woff2") format("woff2");font-style:normal;font-weight:200 800;font-display:swap}
+@font-face{font-family:"HAMLET Newsreader";src:url("/partner-desk/assets/fonts/newsreader-italic-latin-wght.woff2") format("woff2");font-style:italic;font-weight:200 800;font-display:swap}
+.hm-partner-desk-frame{--pd-sans:"HAMLET Hanken",var(--hm-sans,Arial,sans-serif);--pd-serif:"HAMLET Newsreader",var(--hm-serif,Georgia,serif);font-family:var(--pd-sans)}
+.hm-partner-desk-frame .pd-brand,.hm-partner-desk-frame .hm-workspace h1,.hm-partner-desk-frame .hm-workspace h2,.hm-partner-desk-frame .hm-workspace .po-h,.hm-partner-desk-frame .hm-workspace .pf-h{font-family:var(--pd-serif)}
+.hm-partner-desk-frame .hm-workspace{font-family:var(--pd-sans);font-size:15px;line-height:1.55}
+.hm-partner-desk-frame .hm-workspace .hm-shell{max-width:1320px}
+.hm-partner-desk-frame .hm-workspace .hm-band{background:linear-gradient(112deg,#101d31 0%,#14243c 58%,#101d31 100%);border-bottom:1px solid rgba(235,227,211,.06)}
+.hm-partner-desk-frame .hm-workspace .hm-band-inner{padding-top:42px;padding-bottom:28px}
+.hm-partner-desk-frame .hm-workspace .hm-eyebrow,.hm-partner-desk-frame .hm-workspace .po-kicker,.hm-partner-desk-frame .hm-workspace .pf-kicker{color:var(--pd-gold);letter-spacing:.13em}
+.hm-partner-desk-frame .hm-workspace .hm-h1{font-family:var(--pd-serif);font-size:clamp(38px,4.2vw,58px);font-weight:480;line-height:1.04;letter-spacing:-.035em}
+.hm-partner-desk-frame .hm-workspace .hm-body,.hm-partner-desk-frame .hm-workspace .hm-meta{color:var(--pd-muted)}
+.hm-partner-desk-frame .hm-workspace .hm-surface,.hm-partner-desk-frame .hm-workspace .hm-card,.hm-partner-desk-frame .hm-workspace .po-card,.hm-partner-desk-frame .hm-workspace .pf-card{box-shadow:0 22px 55px -42px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.025)}
+.hm-partner-desk-frame .hm-workspace .hm-btn,.hm-partner-desk-frame .hm-workspace button.hm-btn,.hm-partner-desk-frame .hm-workspace a.hm-btn{min-height:42px;border-radius:9px;font-family:var(--pd-sans);font-weight:750;transition:transform .16s ease,background .16s ease,border-color .16s ease}
+.hm-partner-desk-frame .hm-workspace .hm-btn-lime,.hm-partner-desk-frame .hm-workspace .hm-btn-primary{background:var(--pd-gold);border-color:var(--pd-gold);color:#111d2c}
+.hm-partner-desk-frame .hm-workspace .hm-btn-lime:hover,.hm-partner-desk-frame .hm-workspace .hm-btn-primary:hover{background:#ecd193;border-color:#ecd193;transform:translateY(-1px)}
+.hm-partner-desk-frame .hm-workspace input,.hm-partner-desk-frame .hm-workspace select,.hm-partner-desk-frame .hm-workspace textarea{border-color:var(--pd-line);border-radius:9px;background:#09182a;color:var(--pd-cream);accent-color:var(--pd-gold)}
+.hm-partner-desk-frame .hm-workspace input::placeholder,.hm-partner-desk-frame .hm-workspace textarea::placeholder{color:#77869c}
+.hm-partner-desk-frame .hm-workspace :focus-visible{outline:2px solid #ecd193;outline-offset:3px}
+.hm-partner-desk-frame .hm-workspace table{border-collapse:separate;border-spacing:0}
+.hm-partner-desk-frame .hm-workspace th{background:#12243a;color:#aeb9c9;font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.hm-partner-desk-frame .hm-workspace td{color:var(--pd-cream);border-color:var(--pd-line)}
+.hm-partner-desk-frame .hm-workspace hr{border:0;border-top:1px solid var(--pd-line)}
+.hm-partner-desk-frame .pd-nav-group+.pd-nav-group{margin-top:8px}
+.hm-partner-desk-frame .pd-nav-group-label{font-family:var(--pd-sans)}
+@media(max-width:980px){.hm-partner-desk-frame .hm-workspace .hm-shell{width:min(100% - 36px,1320px)}.hm-partner-desk-frame .hm-workspace .hm-band-inner{padding-top:30px;padding-bottom:22px}}
+@media(max-width:640px){.hm-partner-desk-frame .hm-workspace .hm-h1{font-size:clamp(34px,9vw,46px)}.hm-partner-desk-frame .hm-workspace .hm-shell{width:calc(100% - 30px)}.hm-partner-desk-frame .hm-workspace .po-section,.hm-partner-desk-frame .hm-workspace .pf-section{margin-top:24px;gap:12px}}
+@media(prefers-reduced-motion:reduce){.hm-partner-desk-frame *{scroll-behavior:auto!important;transition:none!important}}
