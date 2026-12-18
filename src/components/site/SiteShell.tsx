@@ -1,5 +1,6 @@
 'use client';
 
+import { CookieSettingsButton } from '@/components/site/AnalyticsConsent';
 import { HamletMark } from '@/components/Logo';
 import { HoverImage } from '@/components/ui/motion';
 import Link from 'next/link';
@@ -51,6 +52,26 @@ import {
 import type { ExchangeRateConfig } from '@/lib/types';
 import { formatCompactNaira, formatNaira } from '@/lib/pricing';
 import { stayPath } from '@/lib/stayRoutes';
+
+const HAMLET_WHATSAPP_NUMBER = '2348104363712';
+
+function WhatsAppIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M16.02 2.67A13.27 13.27 0 0 0 4.63 22.76L2.8 29.33l6.73-1.76A13.27 13.27 0 1 0 16.02 2.67Zm0 24.1c-2.05 0-4.06-.55-5.82-1.6l-.42-.25-3.99 1.04 1.06-3.88-.27-.43a10.55 10.55 0 1 1 9.44 5.12Zm5.8-7.9c-.32-.16-1.88-.93-2.17-1.03-.29-.11-.5-.16-.71.16-.21.32-.82 1.03-1.01 1.24-.18.21-.37.24-.69.08-.32-.16-1.34-.49-2.55-1.56-.94-.83-1.57-1.86-1.75-2.18-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.55.16-.18.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.71-1.72-.98-2.36-.26-.62-.52-.54-.71-.55l-.61-.01c-.21 0-.56.08-.85.4-.29.32-1.11 1.08-1.11 2.63s1.14 3.05 1.3 3.26c.16.21 2.24 3.42 5.43 4.8.76.33 1.35.53 1.81.68.76.24 1.45.21 2 .13.61-.09 1.88-.77 2.14-1.51.26-.74.26-1.37.18-1.51-.08-.13-.29-.21-.61-.37Z" />
+    </svg>
+  );
+}
+const HAMLET_WHATSAPP_URL = (message: string) =>
+  `https://wa.me/${HAMLET_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
 
 interface SessionSummary {
   userId: string;
@@ -351,7 +372,7 @@ export function SiteProviders({ children }: { children: ReactNode }) {
     <CurrencyProvider exchangeRates={rates}>
       <NextHoratioContext.Provider value={horatioCtx}>
         {children}
-        <NextHoratioDrawer
+          <NextHoratioDrawer
           open={horatioOpen}
           onClose={closeHoratio}
           initialPrompt={initialPrompt}
@@ -645,6 +666,17 @@ export function SiteHeader() {
               <ArrowRight size={18} aria-hidden="true" />
             </button>
 
+            <a
+              href={HAMLET_WHATSAPP_URL('Hello HAMLET, I need help.')}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setDrawerOpen(false)}
+              className="hm-drawer-horatio"
+            >
+              <span className="inline-flex items-center gap-2"><WhatsAppIcon size={17} /> WhatsApp the HAMLET team</span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </a>
+
             <div className="hm-drawer-actions">
               {session ? (
                 <>
@@ -734,6 +766,22 @@ export function SiteFooter() {
             <p>
               Contact: <a href="mailto:hello@hamlet.rest">hello@hamlet.rest</a>
             </p>
+            <div className="mt-5 rounded-2xl border border-ink-800 bg-ink-950 p-4 shadow-lg">
+              <p className="mb-1 text-sm font-bold text-white">How can HAMLET help?</p>
+              <p className="mb-3 text-xs leading-relaxed text-white/70">Talk to our team about a stay, your shortlet business or becoming a HAMLET partner.</p>
+              <div className="flex flex-col gap-2 text-sm font-semibold">
+                <a className="inline-flex items-center gap-2 text-white hover:text-brass-300" href={HAMLET_WHATSAPP_URL('Hello HAMLET, I need help finding a shortlet or with an existing booking.')} target="_blank" rel="noopener noreferrer">
+                  <WhatsAppIcon size={15} /> Guest &amp; booking support
+                </a>
+                <a className="inline-flex items-center gap-2 text-white hover:text-brass-300" href={HAMLET_WHATSAPP_URL('Hello HAMLET, I own or manage a shortlet and would like to list or manage it on HAMLET.')} target="_blank" rel="noopener noreferrer">
+                  <WhatsAppIcon size={15} /> Owners &amp; property managers
+                </a>
+                <a className="inline-flex items-center gap-2 text-white hover:text-brass-300" href={HAMLET_WHATSAPP_URL('Hello HAMLET, I am a real estate or shortlet agent interested in joining the HAMLET partner network.')} target="_blank" rel="noopener noreferrer">
+                  <WhatsAppIcon size={15} /> Agents &amp; partners
+                </a>
+              </div>
+            </div>
+            <p><CookieSettingsButton className="hm-footer-cookie" /></p>
             <p className="hm-footer-social">
               <a href="https://www.instagram.com/hamletrest/" target="_blank" rel="me noopener noreferrer" aria-label="HAMLET on Instagram (opens in a new tab)">
                 <Instagram size={20} aria-hidden="true" />

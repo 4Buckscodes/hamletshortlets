@@ -19,7 +19,7 @@ describe('Google / OIDC OAuth Sign-Up Profile Metadata & Referral Claiming', () 
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   it('populates profiles.full_name from Google OIDC `name` or `given_name` + `family_name` claims and respects admin_bootstrap_emails', async () => {

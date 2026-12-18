@@ -1,5 +1,6 @@
 'use client';
 
+import { optimizedImageProps } from '@/lib/optimizedImage';
 import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -862,7 +863,7 @@ export function DiscoveryMarketplace({
   );
 }
 
-export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, tripParams = '' }: { stay: RayPropListingSummary; areaFilter?: string; bedroomFilter?: number; tripParams?: string }) {
+export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, tripParams = '', priority = false }: { stay: RayPropListingSummary; areaFilter?: string; bedroomFilter?: number; tripParams?: string; priority?: boolean }) {
   const { broken, photoRef, onPhotoError } = useHideBrokenPhoto();
   const image = stay.listing_images?.find(item => item.is_primary)?.image_url || stay.listing_images?.[0]?.image_url || '';
   const providerBaseNightlyNgn = typeof stay.price_per_night === 'number' && stay.price_per_night > 0
@@ -898,7 +899,7 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
       <Link href={detailHref} className="pin-property-card-link" aria-label={`View ${stay.title || 'shortlet apartment'} in ${location || 'Nigeria'}`}>
         <div className="pin-property-media">
           {image ? (
-            <img ref={photoRef} onError={onPhotoError} className="pin-property-cover" src={image} alt={`${stay.title || 'Shortlet apartment'} in ${location || 'Nigeria'}`} loading="lazy" decoding="async" />
+            <img ref={photoRef} onError={onPhotoError} className="pin-property-cover" {...optimizedImageProps(image)} alt={`${stay.title || 'Shortlet apartment'} in ${location || 'Nigeria'}`} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} decoding="async" />
           ) : (
             <span className="pin-property-empty">Property photo coming soon</span>
           )}

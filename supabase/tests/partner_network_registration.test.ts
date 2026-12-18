@@ -20,7 +20,7 @@ describe('Immediate Partner Network Registration & Admin Moderation RPCs', () =>
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   it('provisions an active partner membership from partner signup metadata before the first dashboard request', async () => {

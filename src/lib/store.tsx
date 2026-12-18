@@ -32,6 +32,7 @@ import {
   buildPartnerReferralCode, evaluateReferralOnBookingCompletion, normalizeReferralCode,
 } from './referrals';
 import { extractEdgeFunctionError, isSupabaseConfigured, supabase } from './supabase';
+import { assertPayoutStatusCanChange, isPayoutableLedgerType } from './payoutGovernance';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 
 const PARTNER_REF_STORAGE_KEY = 'hamlet_partner_ref_code_v1';
@@ -2092,7 +2093,8 @@ function reducer(state: DBState, action: Action): DBState {
     }
     case 'UPDATE_PAYOUT_STATUS': {
       const entry = state.ledger.find(l => l.id === action.entryId);
-      if (!entry) return state;
+      if (!entry || !isPayoutableLedgerType(entry.type)) return state;
+      if (entry.payoutStatus === 'paid' && action.payoutStatus !== 'paid') return state;
       return {
         ...state,
         ledger: state.ledger.map(l =>
@@ -4403,6 +4405,11 @@ export function HamletProvider({ children }: { children: ReactNode }) {
         dispatch({ type: 'HYDRATE', state: await loadSupabaseState(authData.user) });
         return;
       }
+      const localEntry = state.ledger.find(entry => entry.id === entryId);
+      if (!localEntry || !isPayoutableLedgerType(localEntry.type)) {
+        throw new Error('Only supported settlement or commission ledger entries can enter payout.');
+      }
+      assertPayoutStatusCanChange(localEntry.payoutStatus, payoutStatus);
       dispatch({
         type: 'UPDATE_PAYOUT_STATUS',
         entryId,

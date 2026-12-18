@@ -22,9 +22,9 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-  const raypropKey = Deno.env.get('RAYPROP_SANDBOX_API_KEY') ?? '';
+  const raypropKey = Deno.env.get('RAYPROP_API_KEY') ?? Deno.env.get('RAYPROP_SANDBOX_API_KEY') ?? '';
   if (!supabaseUrl || !serviceKey || !raypropKey) {
-    return json({ ok: false, error: 'The sandbox connection is not configured on the server yet.' }, 503);
+    return json({ ok: false, error: 'The RayProp connection is not configured on the server yet.' }, 503);
   }
 
   const admin = createClient(supabaseUrl, serviceKey, {
@@ -74,7 +74,7 @@ Deno.serve(async (req: Request) => {
       ok: true,
       data,
       meta: payload?.meta ?? null,
-      environment: 'sandbox',
+      environment: Deno.env.get('RAYPROP_API_KEY') ? 'live' : 'sandbox',
       returned: data.length,
     });
   } catch (error) {

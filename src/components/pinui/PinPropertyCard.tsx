@@ -1,5 +1,6 @@
 'use client';
 
+import { optimizedImageProps } from '@/lib/optimizedImage';
 import Link from 'next/link';
 import type { PublicStayRecord } from '@/lib/next-supabase';
 import { getStayTrustStatus } from '@/lib/discovery';
@@ -11,9 +12,12 @@ import { useHideBrokenPhoto } from './useHideBrokenPhoto';
 export function PinPropertyCard({
   stay,
   querySuffix = '',
+  priority = false,
 }: {
   stay: PublicStayRecord;
   querySuffix?: string;
+  /** Load this photo eagerly with high priority (use for the first card above the fold). */
+  priority?: boolean;
   /** @deprecated Preview cards intentionally render a single cover image. */
   photoCount?: number;
 }) {
@@ -40,7 +44,7 @@ export function PinPropertyCard({
       <Link href={href} className="pin-property-card-link" aria-label={`View ${stay.title} in ${location}`}>
         <div className="pin-property-media">
           {image ? (
-            <img ref={photoRef} onError={onPhotoError} className="pin-property-cover" src={image} alt={`${stay.title} in ${location}`} loading="lazy" decoding="async" />
+            <img ref={photoRef} onError={onPhotoError} className="pin-property-cover" {...optimizedImageProps(image)} alt={`${stay.title} in ${location}`} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} decoding="async" />
           ) : (
             <span className="pin-property-empty">Property photo coming soon</span>
           )}

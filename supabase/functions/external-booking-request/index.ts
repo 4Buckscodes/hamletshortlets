@@ -1,12 +1,13 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { availabilityFromProvider, newReference, parseExternalRequest } from './logic.ts';
+import { newReference, parseExternalRequest } from './logic.ts';
 
 /**
- * Creates a booking request for provider-backed (API) inventory.
+ * Creates a request for provider-backed inventory.
  *
- * This is the only way such a request gets recorded: it signs the guest in, confirms the listing
- * and dates with the provider, and then writes through a database function that guests cannot
- * call themselves. Nothing here quotes, holds, reserves or charges anything with the provider.
+ * Browsing and request submission do not call RayProp availability. Provider inventory is
+ * discovery data, not a live availability guarantee. The request is recorded as needing
+ * confirmation so HAMLET operations can obtain an explicit provider response before any hold,
+ * guest payment, or reservation is attempted.
  */
 
 const corsHeaders = {
@@ -31,8 +32,7 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-  const providerKey = Deno.env.get('RAYPROP_SANDBOX_API_KEY') ?? '';
-  if (!supabaseUrl || !serviceKey || !providerKey) {
+  if (!supabaseUrl || !serviceKey) {
     return json({ ok: false, error: 'Booking requests are temporarily unavailable.' }, 503);
   }
 
@@ -65,34 +65,6 @@ Deno.serve(async (req: Request) => {
   if (!parsed.ok) return json({ ok: false, error: parsed.error }, 400);
   const input = parsed.value;
 
-  // Confirm with the provider that this listing exists and is free for these dates.
-  const url = new URL('https://api.rayprop.io/functions/v1/complete-api/availability');
-  url.searchParams.set('listing_id', input.listingId);
-  url.searchParams.set('check_in', input.checkIn);
-  url.searchParams.set('check_out', input.checkOut);
-
-  let available: boolean | null;
-  try {
-    const upstream = await fetch(url, {
-      method: 'GET',
-      headers: { 'x-api-key': providerKey, Accept: 'application/json' },
-      signal: AbortSignal.timeout(12000),
-    });
-    const payload = await upstream.json().catch(() => null);
-    if (!upstream.ok) {
-      return json(
-        { ok: false, error: 'We could not check this stay for those dates. Refresh the listing and try again.' },
-        upstream.status >= 500 ? 503 : 400,
-      );
-    }
-    available = availabilityFromProvider(payload);
-  } catch {
-    return json({ ok: false, error: 'We could not reach the availability service. Please try again.' }, 503);
-  }
-  if (available === false) {
-    return json({ ok: false, error: 'Those dates are no longer available. Please choose different dates.' }, 409);
-  }
-
   const { data: rows, error: insertError } = await db.rpc('create_external_booking_request', {
     requested_guest_id: auth.user.id,
     requested_reference: newReference(crypto.getRandomValues(new Uint8Array(10))),
@@ -103,14 +75,13 @@ Deno.serve(async (req: Request) => {
     requested_check_out: input.checkOut,
     requested_guest_count: input.guests,
     requested_special_requests: input.specialRequests,
-    requested_availability_status: available === true ? 'available' : 'needs_confirmation',
+    requested_availability_status: 'needs_confirmation',
     requested_share_session_key: input.shareSessionKey,
     requested_share_token_input: input.shareToken,
   });
   const created = Array.isArray(rows) ? rows[0] : rows;
   if (insertError || !created) {
     const message = insertError?.message ?? '';
-    // Limit messages are written for guests; everything else stays generic.
     const friendly = /open requests|Daily request limit/.test(message)
       ? message
       : 'We could not save your booking request. Please try again.';
@@ -123,5 +94,7 @@ Deno.serve(async (req: Request) => {
     request_id: created.request_id,
     reference: created.booking_reference,
     status: created.request_status,
+    availability: 'pending_confirmation',
+    message: 'Your request has been received. HAMLET will confirm availability before asking you to pay.',
   }, 201);
 });

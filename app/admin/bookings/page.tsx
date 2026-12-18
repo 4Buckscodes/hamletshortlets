@@ -37,6 +37,17 @@ type AdminBooking = {
   profiles?: { full_name?: string; phone?: string } | null;
 };
 
+type RayPropNotificationStatus = {
+  request_id: string;
+  email_status: string | null;
+  email_attempts: number | null;
+  email_sent_at: string | null;
+  email_error: string | null;
+  whatsapp_status: string | null;
+  whatsapp_attempts: number | null;
+  whatsapp_error: string | null;
+};
+
 type ExternalAdminBookingRequestRow = {
   id: string;
   reference: string;
@@ -56,10 +67,38 @@ type ExternalAdminBookingRequestRow = {
   created_at: string;
 };
 
+function buildBookingWhatsAppMessage(booking: AdminBooking): string {
+  const guestName = booking.profiles?.full_name?.trim() || 'Guest';
+  const propertyName = booking.properties?.title?.trim() || 'HAMLET stay';
+  const location = booking.properties?.area?.trim();
+  const source = booking.booking_source === 'external' ? 'RayProp partner request' : 'HAMLET property booking';
+  const lines = [
+    'Hello, this is HAMLET.',
+    '',
+    'We have received a new shortlet booking request and need your confirmation.',
+    '',
+    `Reference: ${booking.reference}`,
+    `Property: ${propertyName}${location ? ` (${location})` : ''}`,
+    `Guest: ${guestName}`,
+    `Check-in: ${booking.check_in}`,
+    `Check-out: ${booking.check_out}`,
+    `Guests: ${booking.guest_count}`,
+    `Request type: ${source}`,
+    ...(booking.booking_source === 'external'
+      ? ['Availability: Please confirm availability and current price with the provider.']
+      : ['Availability: Please confirm that the property is available for these dates.']),
+    ...(booking.special_requests?.trim() ? [`Guest requests: ${booking.special_requests.trim()}`] : []),
+    '',
+    'Please reply with availability and any relevant details. Thank you.',
+  ];
+  return lines.join('\\n');
+}
+
 export default function AdminBookingsPage() {
   const db = useMemo(() => getBrowserSupabase(), []);
   const [allowed, setAllowed] = useState(false);
   const [items, setItems] = useState<AdminBooking[]>([]);
+  const [rayPropDelivery, setRayPropDelivery] = useState<Record<string, RayPropNotificationStatus>>({});
   const [selected, setSelected] = useState<AdminBooking | null>(null);
   const [mode, setMode] = useState<'transition' | 'refund'>('transition');
   const [nextStatus, setNextStatus] = useState('checking');
@@ -100,7 +139,7 @@ export default function AdminBookingsPage() {
     }
     setAllowed(true);
 
-    const [{ data, error: queryError }, { data: providerData }] = await Promise.all([
+    const [{ data, error: queryError }, { data: providerData }, { data: deliveryData }] = await Promise.all([
       db
       .from('bookings')
       .select(
@@ -108,11 +147,14 @@ export default function AdminBookingsPage() {
       )
       .order('created_at', { ascending: false }),
       db.rpc('admin_list_external_booking_requests'),
+      db.rpc('admin_list_rayprop_notification_status'),
     ]);
 
     if (queryError) {
       setError('Could not load bookings.');
     } else {
+      const deliveryRows = (deliveryData ?? []) as RayPropNotificationStatus[];
+      setRayPropDelivery(Object.fromEntries(deliveryRows.map(row => [row.request_id, row])));
       const providerRows = (providerData ?? []) as ExternalAdminBookingRequestRow[];
       const providerItems: AdminBooking[] = providerRows.map(row => ({
         id: row.id,
@@ -254,6 +296,18 @@ export default function AdminBookingsPage() {
                     Guest: {b.profiles?.full_name || 'Guest'} · {b.check_in} → {b.check_out} · {b.booking_source === 'external' ? 'Guest price: quote pending' : `Stay total: ₦${Number(b.guest_total || 0).toLocaleString('en-NG')}`}
                   </p>
                   {b.booking_source === 'external' && <p className="m-0 mt-1 text-xs font-semibold text-brass-700">Internal source: RayProp API · Listing {b.provider_listing_id}</p>}
+                  {b.booking_source === 'external' && (() => {
+                    const delivery = rayPropDelivery[b.id];
+                    return (
+                      <p className="m-0 mt-1 text-xs text-ink-600">
+                        RayProp email: <strong>{delivery?.email_status || 'Status unavailable'}</strong>
+                        {delivery?.email_attempts ? ' · ' + delivery.email_attempts + ' attempt(s)' : ''}
+                        {' · '}WhatsApp: <strong>{delivery?.whatsapp_status || 'Status unavailable'}</strong>
+                        {delivery?.email_error ? <span className="block text-red-700">Email issue: {delivery.email_error}</span> : null}
+                        {delivery?.whatsapp_error ? <span className="block text-red-700">WhatsApp issue: {delivery.whatsapp_error}</span> : null}
+                      </p>
+                    );
+                  })()}
                   {b.special_requests && <p className="m-0 mt-1 max-w-2xl text-xs text-ink-600">Guest note: {b.special_requests}</p>}
                 </div>
 
@@ -399,6 +453,18 @@ export default function AdminBookingsPage() {
                   />
                 )}
               </FormField>
+
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(buildBookingWhatsAppMessage(selected))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="secondary-button flex min-h-[48px] w-full items-center justify-center gap-2"
+              >
+                Prepare WhatsApp message
+              </a>
+              <p className="m-0 text-xs leading-5 text-ink-500">
+                WhatsApp opens with the request pre-filled. Select the relevant property partner or RayProp contact and tap Send. HAMLET does not send it automatically.
+              </p>
 
               <button
                 type="submit"

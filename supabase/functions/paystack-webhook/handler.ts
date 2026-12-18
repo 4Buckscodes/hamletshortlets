@@ -8,15 +8,35 @@ export interface ConfirmWebhookParams {
 }
 
 export interface ConfirmWebhookResult {
-  status: 'confirmed' | 'already_confirmed' | 'flagged_underpayment';
+  status: 'confirmed' | 'already_confirmed' | 'flagged_underpayment' | 'flagged_unapplied_payment';
   booking_id: string;
   reference: string;
   variance: number;
 }
 
+export interface RecordUnappliedPaymentParams {
+  target_booking_id: string;
+  provider_name: string;
+  provider_ref: string;
+  paid_amount_naira: number;
+  currency_code: string;
+  failure_note: string;
+}
+
 export interface PaystackWebhookDeps {
   paystackSecretKey: string | undefined;
+  /** Must be wired to the service-role verification RPC; a missing verifier fails closed. */
+  verifyCheckoutReference: (bookingId: string, providerReference: string) => Promise<boolean>;
   confirmPaymentRpc: (params: ConfirmWebhookParams) => Promise<{
+    data: ConfirmWebhookResult | null;
+    /** `code` is the Postgres SQLSTATE; P0001 marks a business-rule refusal (not a transient fault). */
+    error: { message: string; code?: string } | null;
+  }>;
+  /**
+   * Records a verified payment that the database refused to apply (late, cancelled, already paid...)
+   * so the money is never invisible. Optional: without it the old retry-only behaviour remains.
+   */
+  recordUnappliedPaymentRpc?: (params: RecordUnappliedPaymentParams) => Promise<{
     data: ConfirmWebhookResult | null;
     error: { message: string } | null;
   }>;
@@ -179,8 +199,38 @@ export async function handlePaystackWebhook(
     return jsonResponse({ ok: false, error: 'Unsupported or missing Paystack payment currency. HAMLET currently accepts NGN settlement only.' }, 400);
   }
 
+  if (typeof deps.verifyCheckoutReference !== 'function') {
+    return jsonResponse({ ok: false, error: 'Payment reference verification is not configured.' }, 503);
+  }
+
+  try {
+    const referenceIsBound = await deps.verifyCheckoutReference(metadataBookingId, providerRef);
+    if (!referenceIsBound) {
+      // A verified charge with an unexpected reference is real money, but it must never confirm
+      // this booking. Record it for reconciliation if possible; otherwise keep the webhook retryable.
+      if (deps.recordUnappliedPaymentRpc) {
+        const recorded = await deps.recordUnappliedPaymentRpc({
+          target_booking_id: metadataBookingId,
+          provider_name: 'Paystack',
+          provider_ref: providerRef,
+          paid_amount_naira: paidAmountNaira,
+          currency_code: currencyCode,
+          failure_note: 'Verified Paystack charge did not match a bound checkout reference.',
+        });
+        if (!recorded.error && recorded.data) {
+          return jsonResponse({ ok: true, result: recorded.data }, 200);
+        }
+      }
+
+      return jsonResponse({ ok: false, error: 'Paystack reference could not be matched or recorded for reconciliation.' }, 503);
+    }
+  } catch {
+    // Never fall through to confirmation if reference verification is unavailable or throws.
+    return jsonResponse({ ok: false, error: 'Could not verify the Paystack checkout reference.' }, 503);
+  }
+
   let rpcResult: ConfirmWebhookResult | null = null;
-  let error: { message: string } | null = null;
+  let error: { message: string; code?: string } | null = null;
   try {
     const rpcOutcome = await deps.confirmPaymentRpc({
       target_booking_id: metadataBookingId,
@@ -197,6 +247,26 @@ export async function handlePaystackWebhook(
       { ok: false, error: err instanceof Error ? err.message : 'Payment confirmation RPC failed.' },
       500,
     );
+  }
+
+  if (error && error.code === 'P0001' && deps.recordUnappliedPaymentRpc) {
+    // The payment is genuine (signature verified) but the booking cannot take it any more.
+    // Keep an auditable record, then acknowledge so the provider stops retrying.
+    try {
+      const recorded = await deps.recordUnappliedPaymentRpc({
+        target_booking_id: metadataBookingId,
+        provider_name: 'Paystack',
+        provider_ref: providerRef,
+        paid_amount_naira: paidAmountNaira,
+        currency_code: currencyCode,
+        failure_note: error.message,
+      });
+      if (!recorded.error && recorded.data) {
+        return jsonResponse({ ok: true, result: recorded.data }, 200);
+      }
+    } catch {
+      // fall through: an unrecorded payment must keep failing so the provider retries
+    }
   }
 
   if (error || !rpcResult) {

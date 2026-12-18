@@ -95,7 +95,7 @@ describe('Release 1 — PR #76 Communications Centre, PR #74 Exclusion & Non-Des
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   it('excludes PR #74 schema objects while retaining PR #73 Share Engine and PR #76 Communications Centre objects', async () => {

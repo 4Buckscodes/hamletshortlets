@@ -17,7 +17,7 @@ describe('Readable property slugs', () => {
     db = await createMigratedTestDb();
   });
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   beforeEach(async () => {

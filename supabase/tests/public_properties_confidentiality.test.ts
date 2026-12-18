@@ -65,7 +65,7 @@ describe('Public properties view — anonymous commercial confidentiality', () =
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   it('blocks anonymous direct access to public.properties, including a rate-only projection', async () => {

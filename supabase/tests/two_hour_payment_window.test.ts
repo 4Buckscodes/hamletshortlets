@@ -129,7 +129,7 @@ describe('Two-hour payment window', () => {
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   it('starts a 2-hour payment deadline the moment availability is confirmed', async () => {

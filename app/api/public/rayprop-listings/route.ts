@@ -59,7 +59,7 @@ export async function POST(request: Request) {
     );
 
     const payload = await response.json().catch(() => null);
-    if (!response.ok || !payload?.ok || payload?.environment !== 'sandbox' || !Array.isArray(payload.data)) {
+    if (!response.ok || !payload?.ok || !Array.isArray(payload.data)) {
       return NextResponse.json({
         ok: false,
         error: typeof payload?.error === 'string'

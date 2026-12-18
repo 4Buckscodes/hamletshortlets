@@ -58,7 +58,7 @@ describe('Network partner referrals and closing-agent attribution (catch-up)', (
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   /** A guest account that joins the network (optionally with a referral code). */

@@ -14,10 +14,13 @@ insert into auth.users (
   ('10000000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'booking-partner@example.test', '',
     '{"provider":"email","providers":["email"]}', '{"full_name":"Booking Partner"}', now(), now(), now()),
   ('10000000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'other-partner@example.test', '',
-    '{"provider":"email","providers":["email"]}', '{"full_name":"Other Partner"}', now(), now(), now());
+    '{"provider":"email","providers":["email"]}', '{"full_name":"Other Partner"}', now(), now(), now()),
+  ('10000000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'booking-admin@example.test', '',
+    '{"provider":"email","providers":["email"]}', '{"full_name":"Booking Admin"}', now(), now(), now());
 
 update public.profiles set role = 'partner'
 where id in ('10000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000003');
+update public.profiles set role = 'admin' where id = '10000000-0000-4000-8000-000000000004';
 
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000002', true);
 
@@ -134,7 +137,7 @@ set payment_deadline = now() - interval '1 minute'
 where id = 'booking-lifecycle-c';
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
+select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000004', true);
 select is(
   public.expire_overdue_bookings(),
   0,
@@ -152,7 +155,7 @@ set payment_deadline = now() - interval '20 minutes'
 where id = 'booking-lifecycle-c';
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
+select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000004', true);
 select is(
   public.expire_overdue_bookings(),
   1,

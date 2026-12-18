@@ -429,7 +429,8 @@ export type LedgerType =
   | 'caution_deduction'
   | 'commission_reversal'
   | 'referral_reversal'
-  | 'refund';
+  | 'refund'
+  | 'unapplied_payment';
 
 export type LedgerStatus = 'recorded' | 'reconciled' | 'settled' | 'pending' | 'flagged';
 

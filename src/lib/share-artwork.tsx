@@ -1,3 +1,4 @@
+import { isAllowedArtworkPhotoUrl, readBodyWithLimit } from './artworkPhotoPolicy';
 import React from 'react';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -361,7 +362,8 @@ export async function resolveArtworkPhotoDataUrl(
     };
   }
 
-  if (/^https?:\/\//i.test(trimmed)) {
+  // Only fetch photos from hosts we trust (see artworkPhotoPolicy); anything else falls back to the stock photo.
+  if (isAllowedArtworkPhotoUrl(trimmed)) {
     // A partner changes theme, format and options many times on one stay; fetching and resizing the
     // same photo on every render was the slowest step, so keep recent ones.
     const cached = readRemotePhotoCache(trimmed);
@@ -369,10 +371,11 @@ export async function resolveArtworkPhotoDataUrl(
     try {
       const response = await fetch(trimmed, {
         signal: AbortSignal.timeout(6000),
+        redirect: 'error',
       });
-      if (response.ok) {
-        const arrayBuf = await response.arrayBuffer();
-        const normalized = await normalizePhotoBytesForSatori(Buffer.from(arrayBuf));
+      const photoBytes = response.ok ? await readBodyWithLimit(response) : null;
+      if (photoBytes) {
+        const normalized = await normalizePhotoBytesForSatori(Buffer.from(photoBytes));
         if (normalized) {
           writeRemotePhotoCache(trimmed, normalized);
           return {
