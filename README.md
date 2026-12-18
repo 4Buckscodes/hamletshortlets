@@ -31,6 +31,7 @@ npm run test:e2e
 - [Release Readiness](docs/RELEASE_READINESS.md) — evidence-based production gates.
 - [Route Parity](docs/ROUTE_PARITY.md) — legacy to Next.js parity.
 - [Database Release Checklist](docs/DATABASE_RELEASE_CHECKLIST.md) — migration review and verification.
+- [Partner Desk prototype](public/partner-desk/README.md) — standalone interactive redesign of the partner workspace for Abdul-Rasheed's desk, served at `/partner-desk/index.html` (prototype only; sample analytics, no backend).
 - [Deployment & Rollback](docs/DEPLOYMENT_AND_ROLLBACK.md) — deployment and rollback procedure.
 
 A successful build alone does not establish production readiness. Real approved inventory, production provider configuration, payment tests, legal/operations sign-off and reconciled financial records remain necessary.

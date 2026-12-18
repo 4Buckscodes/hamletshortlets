@@ -1,0 +1,175 @@
+/* ==========================================================================
+   Partner Desk — additions & fit refinements (loaded last)
+   ========================================================================== */
+
+.brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brand-row .brand { flex: 1; min-width: 0; }
+.side-close { display: none; flex: none; }
+
+.palette-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 17px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted-2);
+}
+.palette-foot span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.palette-foot kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.notif-pop { max-height: min(540px, calc(100vh - 84px)); overflow-y: auto; overscroll-behavior: contain; }
+.notif-head .count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #0b1626;
+  font-size: 10px;
+  font-weight: 750;
+  vertical-align: 1px;
+}
+
+.pipe-invite {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-soft);
+  font-size: 11.6px;
+  font-weight: 600;
+  min-width: 0;
+}
+.pipe-invite > span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pipe-invite small { flex: none; font-size: 10px; color: var(--muted-2); }
+.pipe-invite svg { flex: none; color: var(--gold); }
+
+.chart-focus, .chart-cursor { pointer-events: none; }
+
+.stay-actions { flex-wrap: wrap; justify-content: flex-end; }
+.stay-actions .btn { white-space: nowrap; }
+.stay-actions .icon-btn { flex: none; }
+
+.char-count.is-over { color: var(--bad); font-weight: 650; }
+.studio-textarea.is-over { border-color: rgba(255, 155, 139, 0.6); }
+
+/* --------------------------------------------------------------------------
+   Share & Studio paper card — keeps copy and visual clear of each other
+   -------------------------------------------------------------------------- */
+.share-copy { width: 62%; }
+.share-text { max-width: 236px; }
+.mini-flyer { right: 26px; }
+.mini-flyer-text { left: 9px; right: 6px; }
+.mini-flyer-text strong { font-size: 11px; }
+
+/* --------------------------------------------------------------------------
+   Overview: pulse chart, mini-calendar facts, funnel footer
+   -------------------------------------------------------------------------- */
+.pulse-chart { display: flex; align-items: center; }
+.pulse-chart .chart-wrap { width: 100%; height: auto; }
+
+.minical-facts { margin-top: 14px; padding-top: 2px; border-top: 1px solid var(--line); }
+.minical-facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 31px;
+  font-size: 11.5px;
+  color: var(--muted-2);
+}
+.minical-facts > div + div { border-top: 1px solid rgba(235, 227, 211, 0.055); }
+.minical-facts b { font-weight: 650; color: var(--text-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.funnel-card { display: flex; flex-direction: column; }
+.funnel-card .funnel-note { margin-top: auto; }
+.funnel-list { margin-bottom: 17px; }
+
+/* Donut legend: shorter labels, allow wrapping if space is tight */
+.donut-wrap { gap: 16px; }
+.donut { width: 120px; height: 120px; }
+.donut::before { inset: 15px; }
+.donut-center strong { font-size: 24px; }
+.legend-row { grid-template-columns: 9px minmax(0, 1fr) auto; gap: 8px; font-size: 12px; }
+.legend-row .legend-label { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+.legend-row .legend-val { white-space: nowrap; }
+
+/* --------------------------------------------------------------------------
+   Desktop fit bands
+   -------------------------------------------------------------------------- */
+@media (min-width: 1301px) and (max-width: 1400px) {
+  .share-copy { width: 66%; }
+  .share-title { font-size: 29px; max-width: 200px; margin-top: 14px; }
+  .share-text { max-width: 200px; font-size: 12.3px; line-height: 1.58; margin-top: 8px; }
+  .share-visual { width: 36%; }
+  .mini-flyer { right: 34px; top: 56px; width: 112px; height: 158px; }
+  .mini-flyer-text strong { font-size: 10px; }
+  .mini-flyer-brand { font-size: 9.5px; }
+  .mini-qr { right: 4px; bottom: 24px; width: 70px; padding: 6px 6px 5px; }
+  .mini-qr-cap { font-size: 5.8px; }
+  .share-proof { font-size: 10.2px; gap: 6px; }
+  .share-actions .btn { font-size: 12px; padding-left: 12px; padding-right: 12px; }
+}
+
+@media (min-width: 761px) and (max-width: 1300px) {
+  .share-text { max-width: 290px; }
+  .mini-flyer { right: 84px; top: 30px; }
+  .mini-qr { right: 42px; bottom: 20px; }
+}
+
+@media (min-width: 761px) and (max-width: 1400px) {
+  .stat-card { padding: 14px 14px 13px; }
+  .stat-top { gap: 6px; }
+  .stat-label { font-size: 11.6px; gap: 6px; }
+  .stat-label span { white-space: normal; line-height: 1.2; }
+  .stat-ic { width: 24px; height: 24px; border-radius: 7px; }
+  .stat-flag { font-size: 9.2px; letter-spacing: 0.03em; gap: 4px; }
+  .stat-value { font-size: 36px; }
+}
+
+@media (max-width: 1080px) {
+  .side-close { display: grid; }
+  .palette-foot { display: none; }
+}
+
+@media (max-width: 760px) {
+  .stay-actions { justify-content: flex-start; }
+  .funnel-list { margin-bottom: 17px; }
+  .modal-foot .btn { flex: 1 1 auto; justify-content: center; }
+  .modal-foot .btn-gold { flex-basis: 100%; }
+  /* Performance table: keep the stay, rate and views; the rest lives in the KPIs above */
+  .perf-table-card .table th:nth-child(2),
+  .perf-table-card .table td:nth-child(2),
+  .perf-table-card .table th:nth-child(n + 5),
+  .perf-table-card .table td:nth-child(n + 5) { display: none; }
+  .perf-table-card .table th,
+  .perf-table-card .table td { padding-left: 10px; padding-right: 10px; }
+  .perf-table-card .table th:first-child,
+  .perf-table-card .table td:first-child { padding-left: 0; }
+  .perf-table-card .table th:last-child,
+  .perf-table-card .table td:last-child { padding-right: 0; }
+  .perf-table-thumb img { width: 40px; height: 40px; }
+  .perf-table-thumb strong { font-size: 12.4px; }
+  .perf-table-thumb span { font-size: 10.6px; }
+}
