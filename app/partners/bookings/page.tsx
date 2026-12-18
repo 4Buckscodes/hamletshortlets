@@ -16,6 +16,7 @@ import {
 import { Button, Card, Chip, ChipRow } from '@/components/ui';
 import '@/components/partners/bookings.css';
 import { PartnerNav } from '../partner-nav';
+import { RayPropBookingQueue } from '@/components/partners/RayPropBookingQueue';
 
 type Booking = {
   id: string;
@@ -289,6 +290,8 @@ export default function PartnerBookingsPage() {
             {notice}
           </p>
         )}
+
+        {role === 'partner' && <RayPropBookingQueue />}
 
         {loading ? (
           <p className="mt-8 text-sm text-ink-600">Loading booking requests…</p>
