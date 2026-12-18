@@ -50,9 +50,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     BLOG_POSTS.map(post => parseValidDate(post.dateModified ?? post.datePublished)),
   );
 
+  // The homepage and /stays also mix provider inventory whose source timestamps are not exposed.
+  // Omit lastModified rather than implying the HAMLET-owned inventory timestamp covers the whole page.
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: site, changeFrequency: 'daily', priority: 1 },
-    { url: `${site}/stays`, ...(latestInventoryDate ? { lastModified: latestInventoryDate } : {}), changeFrequency: 'hourly', priority: 0.95 },
+    { url: `${site}/stays`, changeFrequency: 'hourly', priority: 0.95 },
     { url: `${site}/lagos`, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${site}/blog`, ...(latestBlogDate ? { lastModified: latestBlogDate } : {}), changeFrequency: 'weekly', priority: 0.7 },
     { url: `${site}/how-it-works`, changeFrequency: 'monthly', priority: 0.7 },
