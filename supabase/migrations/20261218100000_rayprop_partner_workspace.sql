@@ -237,7 +237,7 @@ begin
   update public.external_booking_request_sources s
     set assigned_partner_id = a.partner_user_id
     from public.provider_partner_assignments a
-    where s.request_id = new.id
+    where s.request_id = new.request_id
       and s.provider = a.provider
       and a.provider = 'rayprop'
       and a.active;
@@ -246,7 +246,7 @@ end;
 $$;
 
 revoke all on function public.assign_new_rayprop_request_to_partner() from public, anon, authenticated;
-drop trigger if exists trg_assign_new_rayprop_request_to_partner on public.external_booking_requests;
+drop trigger if exists trg_assign_new_rayprop_request_to_partner on public.external_booking_request_sources;
 create trigger trg_assign_new_rayprop_request_to_partner
-after insert on public.external_booking_requests
+after insert on public.external_booking_request_sources
 for each row execute function public.assign_new_rayprop_request_to_partner();
