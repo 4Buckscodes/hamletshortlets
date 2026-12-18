@@ -25,8 +25,29 @@ CREATE POLICY "HAMLET public view owner reads approved properties"
   TO hamlet_public_view_owner
   USING (status = 'approved');
 
--- Preserve the existing view definition and output contract; change only its execution owner.
-ALTER VIEW public.public_properties OWNER TO hamlet_public_view_owner;
+-- Preserve the existing view definition and output contract. Earlier migration history may
+-- already have transferred ownership, so only transfer when the current migration role owns it.
+DO $
+DECLARE
+  current_view_owner name;
+BEGIN
+  SELECT pg_get_userbyid(c.relowner)::name
+    INTO current_view_owner
+  FROM pg_class c
+  WHERE c.oid = 'public.public_properties'::regclass;
+
+  IF current_view_owner = 'hamlet_public_view_owner' THEN
+    NULL; -- already hardened
+  ELSIF current_view_owner = current_user THEN
+    GRANT hamlet_public_view_owner TO CURRENT_USER;
+    ALTER VIEW public.public_properties OWNER TO hamlet_public_view_owner;
+    REVOKE hamlet_public_view_owner FROM CURRENT_USER;
+  ELSE
+    RAISE NOTICE 'Skipping public_properties ownership transfer: migration role % does not own view (owner is %)',
+      current_user, current_view_owner;
+  END IF;
+END
+$;
 REVOKE CREATE ON SCHEMA public FROM hamlet_public_view_owner;
 GRANT SELECT ON public.public_properties TO anon, authenticated;
 
@@ -44,11 +65,18 @@ GRANT EXECUTE ON FUNCTION public.record_share_link_visit(text, text, text) TO an
 GRANT EXECUTE ON FUNCTION public.resolve_referral_code(text) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.submit_property_enquiry(text, text, text, text, text, text, text) TO anon, authenticated, service_role;
 
--- net is an internal HTTP extension schema. API roles do not need direct schema access.
-REVOKE ALL ON SCHEMA net FROM PUBLIC, anon, authenticated;
-GRANT USAGE ON SCHEMA net TO postgres, supabase_admin, supabase_functions_admin, service_role;
-REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA net FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA net TO postgres, supabase_functions_admin, service_role;
+-- net is an internal HTTP extension schema. It is absent in lightweight PGlite tests,
+-- so apply these restrictions only where the extension schema is installed.
+DO $
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'net') THEN
+    REVOKE ALL ON SCHEMA net FROM PUBLIC, anon, authenticated;
+    GRANT USAGE ON SCHEMA net TO postgres, supabase_admin, supabase_functions_admin, service_role;
+    REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA net FROM PUBLIC, anon, authenticated;
+    GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA net TO postgres, supabase_functions_admin, service_role;
+  END IF;
+END
+$;
 
 -- Prevent future functions created by either production migration owner from inheriting
 -- broad API-role EXECUTE grants. Existing application RPC grants are left untouched.
