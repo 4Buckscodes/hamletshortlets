@@ -1,0 +1,13 @@
+/* HAMLET Partner Desk visual layer. Scoped to the existing authenticated workspace. */
+.hm-partner-desk{--pd-bg:#07111f;--pd-surface:#0d1b2f;--pd-line:rgba(235,227,211,.12);--pd-text:#f1ecdf;--pd-muted:#9ba7b9;--pd-gold:#d4b268;color:var(--pd-text)}
+.hm-partner-desk .hm-workspace{background:radial-gradient(900px 380px at 85% 0%,rgba(212,178,104,.09),transparent 65%),linear-gradient(135deg,#07111f,#0a1728);border:1px solid var(--pd-line);border-radius:24px;padding:clamp(18px,3vw,34px);box-shadow:0 24px 60px -45px #000}
+.hm-partner-desk .hm-partner-tabs{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;max-width:100%;overflow-x:auto;padding:7px;background:rgba(5,13,24,.72);border:1px solid var(--pd-line);border-radius:15px;scrollbar-width:thin}
+.hm-partner-desk .hm-partner-tabs a{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:38px;padding:8px 12px;border:1px solid transparent;border-radius:10px;color:#aeb9c9;font-size:13px;font-weight:600;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.hm-partner-desk .hm-partner-tabs a:hover{background:rgba(255,255,255,.06);color:#fff}
+.hm-partner-desk .hm-partner-tabs a[aria-current=page]{background:linear-gradient(90deg,rgba(212,178,104,.2),rgba(212,178,104,.07));border-color:rgba(212,178,104,.25);color:#fff5df}
+.hm-partner-desk .hm-partner-tabs .hm-partner-tabs-add{margin-left:auto;background:var(--pd-gold);color:#0e1f3b;border-color:var(--pd-gold);font-weight:750}
+.hm-partner-desk .hm-partner-tabs .hm-partner-tabs-add:hover{background:#ecd193;color:#0e1f3b}
+.hm-partner-desk .hm-workspace h1,.hm-partner-desk .hm-workspace h2{letter-spacing:-.025em}
+.hm-partner-desk .hm-workspace .hm-card,.hm-partner-desk .hm-workspace [class*=card]{border-color:var(--pd-line)}
+@media(max-width:760px){.hm-partner-desk .hm-workspace{padding:18px 14px;border-radius:18px}.hm-partner-desk .hm-partner-tabs{margin-inline:-2px}.hm-partner-desk .hm-partner-tabs a{font-size:12px;padding:8px 10px}.hm-partner-desk .hm-partner-tabs .hm-partner-tabs-add{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.hm-partner-desk *{scroll-behavior:auto!important;transition:none!important}}
