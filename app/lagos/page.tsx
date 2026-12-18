@@ -50,7 +50,7 @@ function countLabel(count: number) {
 export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Where to Stay in Lagos: Area Guide',
   description:
-    'Shortlets across Lagos Island (Victoria Island, Ikoyi, Lekki, Ajah) and Lagos Mainland (Yaba, Surulere, Gbagada, Ikeja GRA). Verified listings on HAMLET.REST.',
+    'Compare Lagos Island and Mainland neighbourhoods, from Lekki and Ikoyi to Yaba and Ikeja, and choose an area for your stay.',
   pathname: '/lagos',
 });
 
