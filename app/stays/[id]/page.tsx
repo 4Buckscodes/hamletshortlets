@@ -57,10 +57,7 @@ type RayPropStayDetail = {
   listing_images?: Array<{ image_url?: string; is_primary?: boolean }>;
 };
 
-async function getRayPropStayDetail(
-  listingId: string,
-  filters?: StaySearchParams,
-): Promise<RayPropStayDetail | null> {
+async function getRayPropStayDetail(listingId: string): Promise<RayPropStayDetail | null> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!supabaseUrl || !publishableKey) return null;
@@ -206,8 +203,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
   const db = getPublicSupabase();
   if (!db) {
-    const filters = searchParams ? await searchParams : undefined;
-    const listing = await getRayPropStayDetail(id, filters);
+    const listing = await getRayPropStayDetail(id);
     if (!listing) return { title: 'Stay unavailable', robots: { index: false, follow: false } };
     const place = [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ');
     return {
@@ -224,8 +220,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     .maybeSingle();
 
   if (!data) {
-    const filters = searchParams ? await searchParams : undefined;
-    const listing = await getRayPropStayDetail(id, filters);
+    const listing = await getRayPropStayDetail(id);
     if (!listing) return { title: 'Stay unavailable', robots: { index: false, follow: false } };
     const place = [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ');
     return {
@@ -292,8 +287,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
   const db = getPublicSupabase();
 
   if (!db) {
-    const filters = searchParams ? await searchParams : undefined;
-    const listing = await getRayPropStayDetail(id, filters);
+    const listing = await getRayPropStayDetail(id);
     if (listing) return <RayPropStayDetailPage listing={listing} listingId={id} />;
     notFound();
   }
@@ -306,8 +300,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
     .maybeSingle();
 
   if (error || !data) {
-    const filters = searchParams ? await searchParams : undefined;
-    const listing = await getRayPropStayDetail(id, filters);
+    const listing = await getRayPropStayDetail(id);
     if (listing) return <RayPropStayDetailPage listing={listing} listingId={id} />;
     notFound();
   }
