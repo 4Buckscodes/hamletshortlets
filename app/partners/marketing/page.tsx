@@ -181,7 +181,7 @@ function PartnerMarketingContent() {
     // deliberately namespaced and never receive HAMLET partner share tokens or deal terms.
     try {
       const { data: providerRes, error: providerError } = await db.functions.invoke('rayprop-public-listings', {
-        body: { city: 'Lagos', limit: 50, page: 1 },
+        body: { state: 'Lagos', limit: 100, page: 1 },
       });
       if (providerError) throw providerError;
       if (providerRes?.ok && Array.isArray(providerRes.data)) {
@@ -231,7 +231,7 @@ function PartnerMarketingContent() {
   }, [load]);
 
   const selectedStay = useMemo(
-    () => stays.find(s => s.id === selectedPropertyId) || (searchParams.get('property') ? null : stays[0] || null),
+    () => stays.find(s => s.id === selectedPropertyId) || (selectedPropertyId ? null : stays[0] || null),
     [stays, selectedPropertyId],
   );
 
@@ -691,7 +691,9 @@ function PartnerMarketingContent() {
               </div>
 
               {studioTab === 'card' ? (
-                selectedStay && flyerLayout ? (
+                selectedPropertyId && !selectedStay && !loading ? (
+                  <p role="alert" className="hm-notice hm-notice-warn">That property is not available in the share catalogue right now. Return to Explore and choose a currently listed property.</p>
+                ) : selectedStay && flyerLayout ? (
                   <ShareStudio
                     selected={selectedStay}
                     cardType={cardType}
