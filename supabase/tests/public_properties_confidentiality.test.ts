@@ -68,6 +68,18 @@ describe('Public properties view — anonymous commercial confidentiality', () =
     await db?.close();
   });
 
+  it('runs the public view as a restricted owner that can only see approved rows', async () => {
+    const { rows } = await db.query<{ owner: string; bypass: boolean; can_login: boolean }>(
+      `select pg_get_userbyid(c.relowner) as owner, r.rolbypassrls as bypass, r.rolcanlogin as can_login
+         from pg_class c
+         join pg_roles r on r.oid = c.relowner
+        where c.oid = 'public.public_properties'::regclass`,
+    );
+    expect(rows[0]).toEqual({ owner: 'hamlet_public_view_owner', bypass: false, can_login: false });
+    const anon = await asAnon(db, tx => tx.query<{ id: string }>('select id from public.public_properties'));
+    expect(anon.rows.map(r => r.id)).toEqual([approvedPropertyId]);
+  });
+
   it('blocks anonymous direct access to public.properties, including a rate-only projection', async () => {
     await expect(
       asAnon(db, async tx => tx.query('select id,nightly_rate from public.properties')),
