@@ -11,7 +11,7 @@ import { ArrowRight } from 'lucide-react';
 export const metadata: Metadata = buildPublicPageMetadata({
   title: 'How HAMLET Works — Book a Lagos Shortlet',
   description:
-    'Four clear steps to find, request, confirm, and check into a verified Lagos shortlet on HAMLET.REST — with upfront pricing and server-verified Paystack checkout.',
+    'How to find, request, confirm and check into a Lagos shortlet on HAMLET, with clear prices and Paystack checkout.',
   pathname: '/how-it-works',
 });
 
