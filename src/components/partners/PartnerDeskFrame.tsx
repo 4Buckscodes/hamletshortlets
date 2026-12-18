@@ -5,14 +5,14 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 const items = [
-  { href: '/partners', label: 'Overview', match: (p: string) => p === '/partners' },
-  { href: '/partners/marketing', label: 'Share & Studio', match: (p: string) => p.startsWith('/partners/marketing') },
-  { href: '/partners/analytics', label: 'Performance', match: (p: string) => p.startsWith('/partners/analytics') },
-  { href: '/partners/bookings', label: 'Booking requests', match: (p: string) => p.startsWith('/partners/bookings') },
-  { href: '/partners/availability', label: 'Calendar', match: (p: string) => p.startsWith('/partners/availability') },
-  { href: '/partners/deals', label: 'Owner-agent deals', match: (p: string) => p.startsWith('/partners/deals') },
-  { href: '/partners/earnings', label: 'Earnings & referrals', match: (p: string) => p.startsWith('/partners/earnings') },
-  { href: '/partners/profile', label: 'Profile & payout', match: (p: string) => p.startsWith('/partners/profile') },
+  { href: '/partners', label: 'Overview', group: 'Workspace', match: (p: string) => p === '/partners' },
+  { href: '/partners/marketing', label: 'Share & Studio', group: 'Workspace', match: (p: string) => p.startsWith('/partners/marketing') },
+  { href: '/partners/analytics', label: 'Performance', group: 'Workspace', match: (p: string) => p.startsWith('/partners/analytics') },
+  { href: '/partners/bookings', label: 'Booking requests', group: 'Workspace', match: (p: string) => p.startsWith('/partners/bookings') },
+  { href: '/partners/availability', label: 'Calendar', group: 'Grow', match: (p: string) => p.startsWith('/partners/availability') },
+  { href: '/partners/deals', label: 'Owner-agent deals', group: 'Grow', match: (p: string) => p.startsWith('/partners/deals') },
+  { href: '/partners/earnings', label: 'Earnings & referrals', group: 'Grow', match: (p: string) => p.startsWith('/partners/earnings') },
+  { href: '/partners/profile', label: 'Profile & payout', group: 'Account', match: (p: string) => p.startsWith('/partners/profile') },
 ];
 
 const workspacePrefixes = ['/partners/marketing', '/partners/analytics', '/partners/bookings', '/partners/availability', '/partners/deals', '/partners/earnings', '/partners/profile'];
@@ -53,12 +53,17 @@ export function PartnerDeskFrame({ children }: { children: React.ReactNode }) {
         </Link>
         <p className="pd-nav-label">WORKSPACE</p>
         <nav className="pd-nav" aria-label="Partner workspace">
-          {items.map(item => {
-            const active = item.match(pathname);
-            return <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} aria-current={active ? 'page' : undefined}>
-              <span className="pd-nav-dot" aria-hidden="true" />{item.label}
-            </Link>;
-          })}
+          {(['Workspace', 'Grow', 'Account'] as const).map(group => (
+            <div className="pd-nav-group" key={group}>
+              <p className="pd-nav-group-label">{group}</p>
+              {items.filter(item => item.group === group).map(item => {
+                const active = item.match(pathname);
+                return <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} aria-current={active ? 'page' : undefined}>
+                  <span className="pd-nav-dot" aria-hidden="true" />{item.label}
+                </Link>;
+              })}
+            </div>
+          ))}
         </nav>
         <div className="pd-sidebar-bottom">
           <Link className="pd-add-listing" href="/partners/properties/new">＋ Add a listing</Link>
