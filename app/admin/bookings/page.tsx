@@ -229,13 +229,59 @@ export default function AdminBookingsPage() {
             });
         if (rpcError) throw new Error(rpcError.message);
         if (selected.booking_source !== 'external') void triggerBookingNotificationDispatchBestEffort(db, selected.id);
+        setItems(current => current.map(item =>
+          item.id === selected.id ? { ...item, status: nextStatus } : item,
+        ));
         setNotice(`Booking ${selected.reference} moved to ${nextStatus}.`);
       }
       setSelected(null);
       setNote('');
-      await load();
+      if (mode === 'refund') await load();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Action failed.');
+      const message = caught instanceof Error ? caught.message : String(caught);
+      const networkFailure =
+        caught instanceof TypeError ||
+        /load failed|failed to fetch|networkerror|network request failed/i.test(message);
+
+      // A dropped response does not prove that the database rejected the write. Re-read the
+      // authoritative request before asking an admin to retry, otherwise a successful decline
+      // could be submitted a second time or shown as still awaiting a response.
+      if (networkFailure && selected.booking_source === 'external' && mode === 'transition') {
+        try {
+          const { data, error: refreshError } = await db.rpc('admin_list_external_booking_requests');
+          if (!refreshError) {
+            const refreshedRow = ((data ?? []) as ExternalAdminBookingRequestRow[])
+              .find(row => row.id === selected.id);
+            if (refreshedRow) {
+              const refreshedBooking = { ...selected, status: refreshedRow.status };
+              setItems(current => current.map(item =>
+                item.id === selected.id ? refreshedBooking : item,
+              ));
+              if (refreshedRow.status === nextStatus) {
+                setSelected(null);
+                setNote('');
+                setError('');
+                setNotice(
+                  `HAMLET confirms ${selected.reference} is now ${nextStatus}. The original response was interrupted, but the change was saved.`,
+                );
+                return;
+              }
+              setSelected(refreshedBooking);
+              setError(
+                `The request is still ${refreshedRow.status}. HAMLET did not confirm the change; check your connection and try again.`,
+              );
+              return;
+            }
+          }
+        } catch {
+          // Keep the drawer open and explain that the write outcome is unknown.
+        }
+        setError(
+          'Connection was interrupted while updating this request. HAMLET could not verify whether the change saved. Refresh the bookings list before retrying.',
+        );
+      } else {
+        setError(message || 'Action failed.');
+      }
     } finally {
       setBusy(false);
     }
@@ -320,7 +366,9 @@ export default function AdminBookingsPage() {
                     onClick={() => {
                       setSelected(b);
                       setMode('transition');
-                      setNextStatus('checking');
+                      // External requests must open on their persisted status. Defaulting every
+                      // request to "checking" can accidentally submit a stale/invalid transition.
+                      setNextStatus(b.booking_source === 'external' ? b.status : 'checking');
                       setRefundAmount(Number(b.guest_total || 0));
                       setRefundRef('');
                       setNote('');
