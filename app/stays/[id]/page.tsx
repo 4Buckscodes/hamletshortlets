@@ -65,12 +65,6 @@ async function getRayPropStayDetail(
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!supabaseUrl || !publishableKey) return null;
 
-  const state = typeof filters?.state === 'string' ? filters.state : '';
-  const city = typeof filters?.city === 'string' ? filters.city : '';
-  const neighborhood = typeof filters?.area === 'string' ? filters.area : '';
-  const bedroomsRaw = typeof filters?.bedrooms === 'string' ? filters.bedrooms : '';
-  const bedrooms = /^\d+$/.test(bedroomsRaw) ? Number(bedroomsRaw) : undefined;
-
   try {
     const response = await fetch(`${supabaseUrl.replace(/\/$/, '')}/functions/v1/rayprop-public-listings`, {
       method: 'POST',
