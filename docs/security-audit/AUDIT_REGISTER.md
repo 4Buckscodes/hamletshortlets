@@ -1,6 +1,6 @@
 # HAMLET security audit register (working document)
 
-Local register update: 2026-10-23. Current branch `arena/3c14da5f-hamletshortlets`. The Phase 3B production baseline was refreshed through read-only catalog queries in this continuation; no production writes, migrations, function invocations, or deployments occurred. All production observations must be reconfirmed before any future change window.
+As of 2026-12-18. Phase 3B payout hardening was independently reviewed (`docs/production-readiness/PHASE_3B_INDEPENDENT_REVIEW.md`) and the blocking findings fixed on branch `claude/focused-cori-kcqsrd`. Production was inspected **read-only**; nothing in production was changed. All production observations must be reconfirmed before any change window.
 Status words: FIXED (on branch, not in production) · TESTED-FAILED (reproduced, no fix yet) · OPEN · ACCEPTED/NO CHANGE · NOT TESTED.
 
 | ID | Area | Finding | Severity | Evidence | Status | Recommended action |
