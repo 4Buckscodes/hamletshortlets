@@ -1,13 +1,18 @@
 # HAMLET.REST — Controlled Domain Cutover & Instant Rollback Runbook
 
-**Audited Date:** 2026-10-26  
+**Historical baseline date:** 2026-10-26 (the infrastructure table and cutover gates below describe the state observed on that date)  
 **Vercel Team:** `team_EVVwpTVS7thd1NVD0JQGEdaV` (`jfolawaley-8796's projects`)  
-**Supabase Production Project:** `jopnnevqnwrpldrojmdu`  
-**Current Custom Domain Status:** **UNCHANGED** (`hamlet.rest` & `www.hamlet.rest` remain attached to legacy Vite project `hamletshortlets` until all Go/No-Go gates in Section 3 are cleared and approved by the owner)
+**Supabase Production Project:** `jopnnevqnwrpldrojmdu`
+
+> **Current status verified 2026-12-18:** The custom domains are no longer on the legacy Vite project. Vercel confirms `hamlet.rest` and `www.hamlet.rest` are verified on the Next.js project `hamletshortlets-jonn` (`prj_gOpkzI7txouBf1VfdgelVwdVYNLa`). The `www` host redirects to `hamlet.rest` with HTTP 308. The current production deployment is `dpl_6NfwnRoUV9hyGfkpFyVyE1yyUP5o`, built from `main` commit `deb034e06273225c337e8057555b7c2c0c3110c8`. The canonical origin in the Next.js application is the apex host, `https://hamlet.rest`.
+>
+> **Remaining environment alignment:** Vercel's `NEXT_PUBLIC_SITE_URL` is still set to `https://www.hamlet.rest` for Production and Preview (and Development). Align it to `https://hamlet.rest` and redeploy so generated share-artwork links use the canonical host directly. The Supabase Auth Site URL and redirect allow-list have not been re-queried in this update; verify them separately before changing authentication settings.
+>
+> The sections below are retained as a historical cutover record and must not be treated as a live description of the current domain assignment.
 
 ---
 
-## 1. Audited Live Infrastructure & Deployment Baseline
+## 1. Historical Infrastructure & Cutover Baseline
 
 | Layer | Resource | Live Identifier | Current Audited Status |
 | --- | --- | --- | --- |
