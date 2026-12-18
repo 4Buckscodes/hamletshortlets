@@ -96,7 +96,7 @@ returns table(user_id uuid, full_name text, company text, is_assigned boolean)
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $rayprop$
 begin
   if (select auth.uid()) is null or not public.has_role('admin') or not public.is_account_active() then
     raise exception 'Administrator access required.';
@@ -110,7 +110,7 @@ begin
   where p.account_status = 'active'
   order by p.full_name;
 end;
-$;
+$rayprop$;
 revoke all on function public.admin_list_rayprop_partner_accounts() from public, anon;
 grant execute on function public.admin_list_rayprop_partner_accounts() to authenticated;
 
