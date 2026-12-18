@@ -23,10 +23,6 @@ export function PartnerDeskFrame({ children }: { children: React.ReactNode }) {
   const isWorkspace = pathname === '/partners' || workspacePrefixes.some(path => pathname.startsWith(path));
 
   useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
     if (!menuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMenuOpen(false);
@@ -59,7 +55,7 @@ export function PartnerDeskFrame({ children }: { children: React.ReactNode }) {
         <nav className="pd-nav" aria-label="Partner workspace">
           {items.map(item => {
             const active = item.match(pathname);
-            return <Link key={item.href} href={item.href} aria-current={active ? 'page' : undefined}>
+            return <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} aria-current={active ? 'page' : undefined}>
               <span className="pd-nav-dot" aria-hidden="true" />{item.label}
             </Link>;
           })}
