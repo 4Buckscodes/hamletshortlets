@@ -4,7 +4,15 @@ import { renderLlmMain } from '@/lib/llm-discovery';
 export const revalidate = 900;
 
 export function GET() {
-  return new NextResponse(renderLlmMain(), {
+  const discovery = renderLlmMain();
+  const answerPages = `
+## Direct Answers for Common Guest Questions
+
+- [Pay only after the host confirms](/pay-after-host-confirms): A booking request does not take payment. The host accepts first; guests then have two hours to pay through Paystack. One 30-minute extension may be requested from the host.
+- [Guest fees and pricing](/fees): The domestic nightly price includes HAMLET's 20% guest service fee. Cleaning charges are itemised separately when applicable. Refundable caution deposits are separate from accommodation charges.
+- [International payments and foreign cards](/foreign-card-payment): USD, GBP and EUR quotes include one 10% FX buffer, are valid for 30 minutes and settle in NGN through Paystack. Acceptance of a foreign-issued card is not guaranteed; available methods are shown at checkout.
+`;
+  return new NextResponse(`${discovery.trim()}\n\n${answerPages}`, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=3600',
