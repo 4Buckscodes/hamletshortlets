@@ -7,6 +7,9 @@ describe('Lagos area guides', () => {
     expect(new Set(slugs).size).toBe(slugs.length);
     for (const guide of LAGOS_AREA_GUIDES) {
       expect(guide.summary.length).toBeGreaterThan(20);
+      expect(guide.visitorFit.length).toBeGreaterThan(40);
+      expect(guide.areaContext.length).toBeGreaterThan(40);
+      expect(guide.bookingChecks.length).toBeGreaterThanOrEqual(3);
       for (const near of guide.nearby) expect(getLagosAreaGuide(near)).toBeDefined();
       expect(guide.nearby).not.toContain(guide.slug);
     }

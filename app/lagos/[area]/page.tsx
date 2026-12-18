@@ -88,7 +88,7 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
   if (!guide) return { title: 'Area not found', robots: { index: false, follow: false } };
   const meta = buildPublicPageMetadata({
     title: `Shortlets in ${guide.name}, Lagos`,
-    description: searchDescription(`Shortlets in ${guide.name}, Lagos (${guide.subareas.replaceAll(' · ', ', ')}). ${guide.summary} Request a shortlet and pay only once the partner accepts.`),
+    description: searchDescription(`Shortlets in ${guide.name}, Lagos (${guide.subareas.replaceAll(' · ', ', ')}). ${guide.visitorFit} Browse stays and check the exact location before requesting.`),
     pathname: `/lagos/${guide.slug}`,
   });
   // Area guides carry their own editorial copy and are listed in the sitemap, so they stay indexable
@@ -178,6 +178,16 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
               <div><dt>Booking</dt><dd>Send a request first. You pay only once the partner accepts, and the exact address unlocks after a confirmed, paid booking.</dd></div>
               <div><dt>Price</dt><dd>The nightly price already includes HAMLET&apos;s service fee. Cleaning and the refundable caution deposit are shown separately before you request.</dd></div>
             </dl>
+          </section>
+
+          <section aria-labelledby="area-planning" className="hm-area-facts">
+            <h2 className="hp-h2" id="area-planning">Is {guide.name} right for your stay?</h2>
+            <p className="hm-body">{guide.visitorFit}</p>
+            <p className="hm-body" style={{ marginTop: 12 }}>{guide.areaContext}</p>
+            <h3 className="mt-6 text-base font-semibold text-ink-900">What to check before you request</h3>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-ink-700">
+              {guide.bookingChecks.map(check => <li key={check}>{check}</li>)}
+            </ul>
           </section>
 
           <section aria-labelledby="area-nearby">
