@@ -43,9 +43,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // Sitemap lastmod values must reflect source timestamps, never the date this file was edited.
-  const latestInventoryDate = latestDate(
-    approvedRows.map(row => parseValidDate(row.updated_at) ?? parseValidDate(row.created_at)),
-  );
   const latestBlogDate = latestDate(
     BLOG_POSTS.map(post => parseValidDate(post.dateModified ?? post.datePublished)),
   );
