@@ -4,6 +4,11 @@ import { HAMLET_CANONICAL_ORIGIN } from '@/lib/structured-data';
 const PRIVATE_ROUTES = [
   '/account',
   '/account/',
+  '/signup',
+  '/wayfinder',
+  '/wayfinder/',
+  '/partner',
+  '/partner/',
   '/admin',
   '/admin/',
   '/partners/analytics',
@@ -63,12 +68,12 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/api/og/'],
+        allow: ['/', '/api/og/', '/partner/register'],
         disallow: PRIVATE_ROUTES,
       },
       {
         userAgent: AI_DISCOVERY_BOTS,
-        allow: PUBLIC_AI_ROUTES,
+        allow: [...PUBLIC_AI_ROUTES, '/partner/register'],
         disallow: PRIVATE_ROUTES,
       },
     ],
