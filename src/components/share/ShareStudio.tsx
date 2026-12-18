@@ -43,9 +43,7 @@ const AUDIENCES: Array<{ id: MarketingCardType; title: string; summary: string }
  * partner does with it (send on WhatsApp, download, copy the link) always in reach.
  */
 export function ShareStudio({
-  stays,
   selected,
-  onSelectStay,
   cardType,
   onCardType,
   format,
@@ -74,9 +72,7 @@ export function ShareStudio({
   onCopy,
   onLinkOnly,
 }: {
-  stays: ShareStudioStay[];
   selected: ShareStudioStay;
-  onSelectStay: (id: string) => void;
   cardType: MarketingCardType;
   onCardType: (next: MarketingCardType) => void;
   format: MarketingCardFormat;
@@ -150,20 +146,7 @@ export function ShareStudio({
 
       <div className="ss-controls">
         <Card className="ss-group">
-          <p className="ss-group-title">1. Which stay</p>
-          <Field label="Approved stays you can share">
-            <SelectInput value={selected.id} onChange={event => onSelectStay(event.target.value)}>
-              {stays.map(stay => (
-                <option key={stay.id} value={stay.id}>
-                  {stay.title} · {stay.area || 'Lagos'} · {formatNaira(stay.guest_nightly_ngn)}/night
-                </option>
-              ))}
-            </SelectInput>
-          </Field>
-        </Card>
-
-        <Card className="ss-group">
-          <p className="ss-group-title">2. Who is it for</p>
+          <p className="ss-group-title">1. Who is it for</p>
           <div className="ss-options" role="group" aria-label="Flyer audience">
             {AUDIENCES.filter(item => !isProviderListing || item.id === 'guest').map(item => (
               <button key={item.id} type="button" className="ss-option" aria-pressed={cardType === item.id} onClick={() => onCardType(item.id)}>
@@ -182,7 +165,7 @@ export function ShareStudio({
         </Card>
 
         <Card className="ss-group">
-          <p className="ss-group-title">3. Shape and look</p>
+          <p className="ss-group-title">2. Shape and look</p>
           <div className="ss-options" role="group" aria-label="Flyer shape">
             {MARKETING_CARD_FORMATS.map(item => (
               <button key={item.id} type="button" className="ss-option" aria-pressed={format === item.id} onClick={() => onFormat(item.id)}>
@@ -214,7 +197,7 @@ export function ShareStudio({
         </Card>
 
         <Card className="ss-group">
-          <p className="ss-group-title">4. Details on the flyer</p>
+          <p className="ss-group-title">3. Details on the flyer</p>
           <ChipRow label="Flyer details">
             <Chip pressed={showAmenities} onClick={() => onShowAmenities(!showAmenities)}>Amenities</Chip>
             <Chip pressed={showCapacity} onClick={() => onShowCapacity(!showCapacity)}>Guests and bedrooms</Chip>
