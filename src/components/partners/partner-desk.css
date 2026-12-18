@@ -70,3 +70,8 @@
  .hm-partner-desk-frame .hm-workspace .po-card-body{padding:16px}
 }
 @media(prefers-reduced-motion:reduce){.hm-partner-desk-frame *{scroll-behavior:auto!important;transition:none!important}}
+
+.hm-partner-desk-frame .pd-nav{gap:15px}
+.hm-partner-desk-frame .pd-nav-group{display:grid;gap:5px}
+.hm-partner-desk-frame .pd-nav-group-label{margin:7px 10px 3px;color:#77869c;font-size:10px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
+@media(max-width:980px){.hm-partner-desk-frame .pd-nav{gap:15px}.hm-partner-desk-frame .pd-nav-group{gap:5px}}
