@@ -13,10 +13,67 @@ ALTER ROLE hamlet_public_view_owner NOLOGIN NOINHERIT NOBYPASSRLS;
 GRANT USAGE ON SCHEMA public TO hamlet_public_view_owner;
 GRANT CREATE ON SCHEMA public TO hamlet_public_view_owner;
 
--- The current view uses to_jsonb(p.*) for forward-compatible optional location fields.
--- PostgreSQL checks whole-row access, so grant table SELECT to this NOLOGIN role; RLS
--- limits its visible rows to approved properties and the view exposes only its fixed projection.
-GRANT SELECT ON TABLE public.properties TO hamlet_public_view_owner;
+-- Rebuild the public projection using only columns that exist in production.
+-- Optional location fields are typed NULLs until the matching columns are deployed.
+GRANT SELECT (
+  id, title, property_type, area, public_address, nightly_rate, cleaning_fee,
+  mandatory_charges, refundable_deposit, bedrooms, bathrooms, capacity, bed_setup,
+  amenities, image_urls, house_rules, status, verification, trust_label,
+  first_available_date, availability_confirmation_status, created_at, updated_at,
+  tour_video_provider, tour_video_id, slug
+) ON TABLE public.properties TO hamlet_public_view_owner;
+
+CREATE OR REPLACE VIEW public.public_properties WITH (security_barrier = true) AS
+SELECT
+  p.id,
+  p.title,
+  p.property_type,
+  p.area,
+  p.public_address,
+  (p.nightly_rate::bigint + floor((p.nightly_rate::bigint * 2000 + 5000)::numeric / 10000::numeric)::bigint)::integer AS guest_nightly_ngn,
+  p.cleaning_fee,
+  COALESCE((
+    SELECT jsonb_agg(
+      jsonb_build_object(
+        'label', COALESCE(NULLIF(btrim(charge.value ->> 'label'), ''), 'Mandatory charge'),
+        'amount', GREATEST(0, COALESCE(NULLIF(charge.value ->> 'amount', '')::integer, 0))
+      ) ORDER BY charge.ordinality
+    )
+    FROM jsonb_array_elements(
+      CASE WHEN jsonb_typeof(p.mandatory_charges) = 'array' THEN p.mandatory_charges ELSE '[]'::jsonb END
+    ) WITH ORDINALITY charge(value, ordinality)
+    WHERE jsonb_typeof(charge.value) = 'object'
+  ), '[]'::jsonb) AS mandatory_charges,
+  p.refundable_deposit,
+  p.bedrooms,
+  p.bathrooms,
+  p.capacity,
+  p.bed_setup,
+  p.amenities,
+  p.image_urls,
+  p.house_rules,
+  p.status,
+  jsonb_build_object(
+    'ownership', p.verification ->> 'ownership',
+    'identity', p.verification ->> 'identity',
+    'authority', p.verification ->> 'authority',
+    'inspection', p.verification ->> 'inspection'
+  ) AS verification,
+  p.trust_label,
+  p.first_available_date,
+  p.availability_confirmation_status,
+  NULL::text AS city,
+  NULL::text AS public_location_summary,
+  NULL::text[] AS public_landmarks,
+  NULL::text AS location_accuracy,
+  NULL::text AS wayfinder_status,
+  p.created_at,
+  p.updated_at,
+  p.tour_video_provider,
+  p.tour_video_id,
+  p.slug
+FROM public.properties p
+WHERE p.status = 'approved';
 
 DROP POLICY IF EXISTS "HAMLET public view owner reads approved properties" ON public.properties;
 CREATE POLICY "HAMLET public view owner reads approved properties"
