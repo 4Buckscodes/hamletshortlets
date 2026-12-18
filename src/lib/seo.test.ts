@@ -100,6 +100,10 @@ describe('Static crawler files (robots.txt, sitemap.xml, site.webmanifest) & ver
     expect(sitemap).toContain('/llms-stays.txt');
     expect(sitemap).toContain('/llms.md');
     expect(sitemap).toContain('/llms-full.md');
+    expect(sitemap).toContain('{ url: site,');
+    expect(sitemap).toContain('parseValidDate');
+    expect(sitemap).not.toContain('STATIC_BASELINE_LAST_MODIFIED');
+    expect(sitemap).not.toContain('/partners/apply/form');
     expect(sitemap).not.toMatch(EXCLUDED_CITIES_RE);
     expect(existsSync(join(ROOT, 'public', 'sitemap.xml'))).toBe(false);
     expect(existsSync(join(ROOT, 'public', 'robots.txt'))).toBe(false);
