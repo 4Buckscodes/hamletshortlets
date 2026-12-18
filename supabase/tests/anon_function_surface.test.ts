@@ -9,6 +9,7 @@ const ANON_CALLABLE_DEFINER_FUNCTIONS = [
   'get_public_property_calendar',
   'get_unavailable_property_ids',
   'record_share_link_visit',
+  'resolve_public_share_link',
   'resolve_referral_code',
   'submit_property_enquiry',
 ];
