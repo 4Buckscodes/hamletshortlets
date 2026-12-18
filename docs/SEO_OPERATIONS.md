@@ -10,6 +10,7 @@ This runbook separates code already present in the application from external sea
 
 - https://hamlet.rest is the canonical origin used by Next.js metadata, structured data, sitemap and robots generation.
 - Vercel has both hamlet.rest and www.hamlet.rest verified on the Next.js project. www.hamlet.rest redirects to the apex with HTTP 308.
+- Vercel's NEXT_PUBLIC_SITE_URL is still set to www.hamlet.rest in all environments; align it to https://hamlet.rest and redeploy so generated share-artwork links use the canonical host directly.
 - https://hamlet.rest/robots.txt advertises the XML sitemap and defines crawler access.
 - https://hamlet.rest/sitemap.xml is generated dynamically. Approved HAMLET-owned properties are sourced from the approved-only public_properties view.
 - Property detail URLs use /stays/{slug}. Legacy ID URLs redirect to the readable slug and preserve query parameters.
