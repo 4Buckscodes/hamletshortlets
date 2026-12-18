@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { AdminNav } from '../admin-nav';
+import { RayPropPartnerAssignment } from '@/components/admin/RayPropPartnerAssignment';
 
 type AdminNotification = {
   id: string;
@@ -147,6 +148,7 @@ export default function AdminCommunicationsPage() {
           <p className="mt-8 text-sm text-red-800">Administrator access required.</p>
         ) : (
           <>
+            <RayPropPartnerAssignment />
             <section className="mt-7 rounded-3xl border border-ink-100 bg-white p-5 shadow-sm sm:p-7">
               <p className="eyebrow">Direct email</p>
               <h2 className="serif mt-1 text-2xl font-medium text-ink-900">Send an email as HAMLET</h2>
