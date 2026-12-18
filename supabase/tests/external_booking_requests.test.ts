@@ -97,6 +97,76 @@ describe('external (API-backed) booking requests', () => {
     await expect(asUser(db, guestId, tx => tx.query(`select * from public.admin_list_external_booking_requests()`))).rejects.toThrow(/Administrator access required/);
   });
 
+  it('lets an admin decline an open request and records the reason in its audit timeline', async () => {
+    const created = await create(guestId, refFor(201));
+    const requestId = created.rows[0].request_id as string;
+    const reason = 'Apartment does not accept one-night bookings.';
+
+    await asUser(db, adminId, tx =>
+      tx.query(
+        `select public.transition_external_booking_request($1::uuid, $2, $3)`,
+        [requestId, 'declined', reason],
+      ),
+    );
+
+    const request = await db.query(
+      `select status from public.external_booking_requests where id = $1`,
+      [requestId],
+    );
+    expect(request.rows[0].status).toBe('declined');
+
+    const source = await db.query(
+      `select operator_note, timeline from public.external_booking_request_sources where request_id = $1`,
+      [requestId],
+    );
+    expect(source.rows[0].operator_note).toBe(reason);
+    expect(source.rows[0].timeline).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          label: 'Booking request declined by HAMLET',
+          detail: reason,
+        }),
+      ]),
+    );
+
+    const audit = await db.query(
+      `select action, target from public.admin_audit_log where target = $1`,
+      [refFor(201)],
+    );
+    expect(audit.rows).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ action: 'external_booking_declined', target: refFor(201) }),
+      ]),
+    );
+  });
+
+  it('does not allow a declined request to be reopened through an invalid transition', async () => {
+    const created = await create(guestId, refFor(202));
+    const requestId = created.rows[0].request_id as string;
+
+    await asUser(db, adminId, tx =>
+      tx.query(
+        `select public.transition_external_booking_request($1::uuid, $2, $3)`,
+        [requestId, 'declined', 'Minimum stay not met.'],
+      ),
+    );
+
+    await expect(
+      asUser(db, adminId, tx =>
+        tx.query(
+          `select public.transition_external_booking_request($1::uuid, $2, $3)`,
+          [requestId, 'requested', 'Attempt to reopen a declined request.'],
+        ),
+      ),
+    ).rejects.toThrow(/Invalid booking request transition/i);
+
+    const request = await db.query(
+      `select status from public.external_booking_requests where id = $1`,
+      [requestId],
+    );
+    expect(request.rows[0].status).toBe('declined');
+  });
+
   it('rejects past dates and malformed references', async () => {
     await expect(create(guestId, refFor(1), 'listing-1', -3)).rejects.toThrow(/invalid/);
     await expect(create(guestId, 'HML-short')).rejects.toThrow(/invalid/);
