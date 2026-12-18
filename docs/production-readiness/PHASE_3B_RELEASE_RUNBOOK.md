@@ -115,3 +115,26 @@ Tests: `supabase/tests/public_properties_view_production_safe.test.ts` (with and
 Needs a rehearsal first: it creates a role and transfers view ownership, which PGlite cannot prove works
 for the `postgres` role on Supabase. The `pg_net` ACL restriction is intentionally not included: the `net`
 schema is owned by `supabase_admin`, so the postgres role cannot revoke from it.
+
+## Parked: rehearse the public_properties view-owner proposal (revisit in ~10 days)
+
+Status: **deferred by the owner on cost grounds** (a Supabase preview branch bills hourly compute, and
+the budget is not available yet). No branch was created; the attempt to create one timed out waiting
+for cost confirmation and was abandoned.
+
+What is outstanding:
+- The proposal `supabase/operations/proposals/public_properties_view_owner_production_safe.sql` is
+  drafted and tested on PGlite only. Nobody has proved the `postgres` role on the real Supabase project
+  can create the owner role and transfer the view's ownership.
+- Until it is applied, the Supabase security advisor keeps reporting `public.public_properties` as a
+  SECURITY DEFINER view (ERROR). The view itself was reviewed on 2026-12-18 and exposes only approved
+  rows and an explicit column list, so this is a hardening item, not a known leak.
+
+When revisited, either (a) create a Supabase branch named `rehearsal-view-owner`, run the proposal and
+the rollback on it, check the advisor, then delete the branch the same day to limit cost; or
+(b) apply the proposal directly to production inside its own transaction (it rolls back whole on any
+failure), with the owner's approval and the rollback file ready.
+
+Other open items carried from the same review: leaked-password protection toggle (Supabase dashboard,
+Auth), `pg_net` ACL (needs `supabase_admin`, ask Supabase support), `resolve_referral_code` rate limiting
+at the edge, and the unreviewed `rayprop_partner_workspace` migration that appeared on production on 2026-12-18.
