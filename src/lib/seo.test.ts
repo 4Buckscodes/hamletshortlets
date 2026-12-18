@@ -173,6 +173,17 @@ describe('Static crawler files (robots.txt, sitemap.xml, site.webmanifest) & ver
   });
 });
 
+describe('SEO landing page intent and trust copy', () => {
+  it('keeps the catalogue transactional and the Lagos area page informational', () => {
+    const staysPage = readFileSync(join(ROOT, 'app', 'stays', 'page.tsx'), 'utf8');
+    const lagosPage = readFileSync(join(ROOT, 'app', 'lagos', 'page.tsx'), 'utf8');
+
+    expect(staysPage).toContain("title: 'Shortlets in Lagos'");
+    expect(lagosPage).toContain("title: 'Where to Stay in Lagos: Area Guide'");
+    expect(lagosPage).not.toContain('Verified listings on HAMLET.REST');
+  });
+});
+
 describe('index.html head tags & Schema.org structured data', () => {
   it('includes canonical, llms.txt alternates, raster Open Graph / Twitter Card tags, geo tags, and valid base JSON-LD', () => {
     const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
