@@ -466,7 +466,7 @@ async function advanceWizardToPhotoStep(page: Page) {
   await expect(page.getByRole('heading', { name: /Submit a Lagos stay/i })).toBeVisible();
 
   await page.getByLabel('Listing title').fill('Bright 2-Bedroom Apartment in Ikoyi');
-  await page.getByLabel(/Lagos neighbourhood/i).selectOption({ index: 1 });
+  await page.getByLabel(/Lagos neighbourhood/i).selectOption({ label: 'Ikoyi' });
   await page
     .getByLabel(/Public street, estate or landmark summary/i)
     .fill('Off Bourdillon Road, Old Ikoyi, Lagos');
@@ -711,7 +711,7 @@ test.describe('HAMLET Automatic Property Image Optimisation — Mobile & Desktop
 
     // Navigate back to Step 3 and select all 20 photos at once
     await page.getByLabel('Listing title').fill('Spacious 4-Bedroom Terrace in Lekki Phase 1');
-    await page.getByLabel(/Lagos neighbourhood/i).selectOption({ index: 1 });
+    await page.getByLabel(/Lagos neighbourhood/i).selectOption({ label: 'Lekki Phase 1' });
     await page
       .getByLabel(/Public street, estate or landmark summary/i)
       .fill('Off Admiralty Way, Lekki Phase 1, Lagos');
