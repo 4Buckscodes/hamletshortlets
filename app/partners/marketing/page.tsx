@@ -224,7 +224,7 @@ function PartnerMarketingContent() {
     }
 
     setLoading(false);
-  }, [db]);
+  }, [db, selectedPropertyId]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -317,16 +317,18 @@ function PartnerMarketingContent() {
         return `/api/share/qr?${params.toString()}`;
       }
 
+      const isRayProp = selectedStay.id.startsWith('rayprop:');
       const params = new URLSearchParams({
-        propertyId: selectedStay.id,
-        cardType,
+        propertyId: isRayProp ? selectedStay.id.slice('rayprop:'.length) : selectedStay.id,
+        ...(isRayProp ? { source: 'rayprop' } : {}),
+        cardType: isRayProp ? 'guest' : cardType,
         format,
         theme,
         identity: effectiveIdentity,
         imageIndex: String(imageIndex),
         showAmenities: showAmenities ? '1' : '0',
         showCapacity: showCapacity ? '1' : '0',
-        includeQr: includeQr ? '1' : '0',
+        includeQr: !isRayProp && includeQr ? '1' : '0',
         ...(download ? { download: '1' } : {}),
       });
       return `/api/partner/share/card?${params.toString()}`;
@@ -486,9 +488,12 @@ function PartnerMarketingContent() {
     try {
       const origin =
         typeof window !== 'undefined' ? window.location.origin : 'https://hamlet.rest';
-      let targetUrl = buildPropertyCanonicalShareUrl(selectedStay.id, origin);
+      const isRayProp = selectedStay.id.startsWith('rayprop:');
+      let targetUrl = isRayProp
+        ? new URL(`/stays/${encodeURIComponent(selectedStay.id.slice('rayprop:'.length))}`, origin).toString()
+        : buildPropertyCanonicalShareUrl(selectedStay.id, origin);
 
-      if (qrTracked) {
+      if (qrTracked && !isRayProp) {
         const { data } = await db.rpc('record_partner_share_action', {
           target_property_id: selectedStay.id,
           action_type: 'link_copied',
@@ -514,6 +519,23 @@ function PartnerMarketingContent() {
   async function handleStudioWhatsAppShare() {
     if (!selectedStay || !db) return;
     try {
+      if (selectedStay.id.startsWith('rayprop:')) {
+        const origin = window.location.origin;
+        const listingUrl = new URL(`/stays/${encodeURIComponent(selectedStay.id.slice('rayprop:'.length))}`, origin).toString();
+        const message = buildWhatsAppPropertyShareMessage({
+          title: selectedStay.title,
+          area: selectedStay.area,
+          propertyType: selectedStay.property_type,
+          bedrooms: selectedStay.bedrooms,
+          capacity: selectedStay.capacity,
+          guestNightlyNgn: selectedStay.guest_nightly_ngn,
+          trackingUrl: listingUrl,
+        });
+        const waUrl = buildWhatsAppClickToChatUrl(message);
+        const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
+        if (!popup) window.location.assign(waUrl);
+        return;
+      }
       await db.rpc('record_partner_share_action', {
         target_property_id: selectedStay.id,
         action_type: 'share_initiated',
@@ -562,6 +584,30 @@ function PartnerMarketingContent() {
     setSending(true);
     setPreviewError('');
     try {
+      if (selectedStay.id.startsWith('rayprop:')) {
+        const origin = window.location.origin;
+        const listingUrl = new URL(`/stays/${encodeURIComponent(selectedStay.id.slice('rayprop:'.length))}`, origin).toString();
+        const text = buildWhatsAppPropertyShareMessage({
+          title: selectedStay.title,
+          area: selectedStay.area,
+          propertyType: selectedStay.property_type,
+          bedrooms: selectedStay.bedrooms,
+          capacity: selectedStay.capacity,
+          guestNightlyNgn: selectedStay.guest_nightly_ngn,
+          trackingUrl: listingUrl,
+        });
+        const { blob, filename } = await fetchArtworkBlob();
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], text });
+          return;
+        }
+        saveBlobAsFile(blob, filename);
+        const waUrl = buildWhatsAppClickToChatUrl(text);
+        const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
+        if (!popup) window.location.assign(waUrl);
+        return;
+      }
       await db.rpc('record_partner_share_action', {
         target_property_id: selectedStay.id,
         action_type: 'share_initiated',
