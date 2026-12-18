@@ -8,12 +8,18 @@ import { BLOG_POSTS } from '@/lib/blogPosts';
 export const revalidate = 900;
 
 const site = HAMLET_CANONICAL_ORIGIN;
-const STATIC_BASELINE_LAST_MODIFIED = new Date('2026-12-18T00:00:00.000Z');
 
-function resolveValidDate(raw: string | null | undefined, fallback: Date): Date {
-  if (!raw) return fallback;
+function parseValidDate(raw: string | null | undefined): Date | undefined {
+  if (!raw) return undefined;
   const parsed = new Date(raw);
-  return Number.isNaN(parsed.getTime()) ? fallback : parsed;
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+}
+
+function latestDate(dates: Array<Date | undefined>): Date | undefined {
+  return dates.reduce<Date | undefined>((latest, current) => {
+    if (!current) return latest;
+    return !latest || current.getTime() > latest.getTime() ? current : latest;
+  }, undefined);
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -36,56 +42,61 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (!error && Array.isArray(data)) approvedRows = data;
   }
 
-  const latestInventoryDate =
-    approvedRows.length > 0
-      ? resolveValidDate(approvedRows[0]?.updated_at ?? approvedRows[0]?.created_at, STATIC_BASELINE_LAST_MODIFIED)
-      : STATIC_BASELINE_LAST_MODIFIED;
+  // Sitemap lastmod values must reflect source timestamps, never the date this file was edited.
+  const latestInventoryDate = latestDate(
+    approvedRows.map(row => parseValidDate(row.updated_at) ?? parseValidDate(row.created_at)),
+  );
+  const latestBlogDate = latestDate(
+    BLOG_POSTS.map(post => parseValidDate(post.dateModified ?? post.datePublished)),
+  );
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${site}/`, lastModified: latestInventoryDate, changeFrequency: 'daily', priority: 1 },
-    { url: `${site}/stays`, lastModified: latestInventoryDate, changeFrequency: 'hourly', priority: 0.95 },
-    { url: `${site}/lagos`, lastModified: STATIC_BASELINE_LAST_MODIFIED, changeFrequency: 'weekly', priority: 0.85 },
-    { url: `${site}/blog`, lastModified: resolveValidDate(BLOG_POSTS[0]?.dateModified ?? BLOG_POSTS[0]?.datePublished, STATIC_BASELINE_LAST_MODIFIED), changeFrequency: 'weekly', priority: 0.7 },
-    { url: `${site}/how-it-works`, lastModified: STATIC_BASELINE_LAST_MODIFIED, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${site}/pay-after-host-confirms`, lastModified: STATIC_BASELINE_LAST_MODIFIED, changeFrequency: 'monthly', priority: 0.75 },
-    { url: `${site}/fees`, lastModified: STATIC_BASELINE_LAST_MODIFIED, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${site}/foreign-card-payment`, lastModified: STATIC_BASELINE_LAST_MODIFIED, changeFrequency: 'monthly', priority: 0.65 },
-    { url: `${site}/safety`, lastModified: STATIC_BASELINE_LAST_MODIFIED, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${site}/faqs`, lastModified: STATIC_BASELINE_LAST_MODIFIED, changeFrequency: 'monthly', priority: 0.65 },
-    { url: `${site}/about`, lastModified: STATIC_BASELINE_LAST_MODIFIED, changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${site}/contact`, lastModified: STATIC_BASELINE_LAST_MODIFIED, changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${site}/legal`, lastModified: STATIC_BASELINE_LAST_MODIFIED, changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${site}/partners/apply`, lastModified: STATIC_BASELINE_LAST_MODIFIED, changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${site}/llms.txt`, lastModified: STATIC_BASELINE_LAST_MODIFIED, changeFrequency: 'weekly', priority: 0.4 },
-    { url: `${site}/llms-full.txt`, lastModified: STATIC_BASELINE_LAST_MODIFIED, changeFrequency: 'weekly', priority: 0.4 },
-    { url: `${site}/llms-stays.txt`, lastModified: latestInventoryDate, changeFrequency: 'hourly', priority: 0.5 },
-    { url: `${site}/llms.md`, lastModified: STATIC_BASELINE_LAST_MODIFIED, changeFrequency: 'weekly', priority: 0.3 },
-    { url: `${site}/llms-full.md`, lastModified: STATIC_BASELINE_LAST_MODIFIED, changeFrequency: 'weekly', priority: 0.3 },
+    { url: site, changeFrequency: 'daily', priority: 1 },
+    { url: `${site}/stays`, ...(latestInventoryDate ? { lastModified: latestInventoryDate } : {}), changeFrequency: 'hourly', priority: 0.95 },
+    { url: `${site}/lagos`, changeFrequency: 'weekly', priority: 0.85 },
+    { url: `${site}/blog`, ...(latestBlogDate ? { lastModified: latestBlogDate } : {}), changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${site}/how-it-works`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${site}/pay-after-host-confirms`, changeFrequency: 'monthly', priority: 0.75 },
+    { url: `${site}/fees`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${site}/foreign-card-payment`, changeFrequency: 'monthly', priority: 0.65 },
+    { url: `${site}/safety`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${site}/faqs`, changeFrequency: 'monthly', priority: 0.65 },
+    { url: `${site}/about`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${site}/contact`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${site}/legal`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${site}/partners/apply`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${site}/llms.txt`, changeFrequency: 'weekly', priority: 0.4 },
+    { url: `${site}/llms-full.txt`, changeFrequency: 'weekly', priority: 0.4 },
+    { url: `${site}/llms-stays.txt`, ...(latestInventoryDate ? { lastModified: latestInventoryDate } : {}), changeFrequency: 'hourly', priority: 0.5 },
+    { url: `${site}/llms.md`, changeFrequency: 'weekly', priority: 0.3 },
+    { url: `${site}/llms-full.md`, changeFrequency: 'weekly', priority: 0.3 },
   ];
 
   for (const post of BLOG_POSTS) {
+    const lastModified = parseValidDate(post.dateModified ?? post.datePublished);
     staticRoutes.push({
       url: `${site}/blog/${post.slug}`,
-      lastModified: resolveValidDate(post.dateModified ?? post.datePublished, STATIC_BASELINE_LAST_MODIFIED),
+      ...(lastModified ? { lastModified } : {}),
       changeFrequency: 'monthly',
       priority: 0.7,
     });
   }
 
-  // Area guides are intentionally indexable even when an area currently has no live stays.
+  // Area guides are editorial landing pages; no lastmod is emitted until their source content
+  // has an explicit reviewed/updated timestamp.
   for (const guide of LAGOS_AREA_GUIDES) {
     staticRoutes.push({
       url: `${site}/lagos/${guide.slug}`,
-      lastModified: STATIC_BASELINE_LAST_MODIFIED,
       changeFrequency: 'weekly',
       priority: 0.7,
     });
   }
 
   for (const property of approvedRows) {
+    const lastModified = parseValidDate(property.updated_at) ?? parseValidDate(property.created_at);
     staticRoutes.push({
       url: `${site}/stays/${encodeURIComponent(property.slug || property.id)}`,
-      lastModified: resolveValidDate(property.updated_at ?? property.created_at, STATIC_BASELINE_LAST_MODIFIED),
+      ...(lastModified ? { lastModified } : {}),
       changeFrequency: 'weekly',
       priority: 0.8,
     });
