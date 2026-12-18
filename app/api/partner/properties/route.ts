@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { DEFAULT_PROPERTY_MEDIA_POLICY } from '@/lib/pricing';
+import { validateLagosLocationConsistency } from '@/lib/locationValidation';
 import { TOUR_VIDEO_PROVIDER_LABEL, parseTourVideo, type TourVideo } from '@/lib/tourVideo';
 
 export const runtime = 'nodejs';
@@ -104,6 +105,13 @@ function parseAndValidatePayload(body: Payload) {
       validationError:
         'Complete the property title (8+ chars), neighbourhood, public area/street (10+ chars), and authority to list.',
     };
+  }
+
+  if (!saveAsDraft) {
+    const locationCheck = validateLagosLocationConsistency(area, address);
+    if (!locationCheck.ok) {
+      return { validationError: locationCheck.message };
+    }
   }
 
   if (

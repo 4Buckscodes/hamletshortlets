@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { HoratioListingAssistant } from './HoratioListingAssistant';
 import { StayVideo } from '@/components/site/StayVideo';
 import { ISLAND_AND_LEKKI_AREAS, MAINLAND_AREAS } from '@/lib/areas';
+import { validateLagosLocationConsistency } from '@/lib/locationValidation';
 import {
   APPROVED_OWNER_SERVICES_POLICY_COPY,
   calculateGuestPricing,
@@ -356,6 +357,10 @@ export function PropertyListingWizard({
       }
       if (values.address.trim().length < 10) {
         return 'Describe the public street, estate or landmark in at least 10 characters.';
+      }
+      if (!forDraft) {
+        const locationCheck = validateLagosLocationConsistency(values.area, values.address);
+        if (!locationCheck.ok) return locationCheck.message || 'Check that the neighbourhood matches the public address.';
       }
     }
     if (targetStep === 1) {

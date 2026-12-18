@@ -25,7 +25,7 @@ describe('Readable property slugs', () => {
     adminId = await createTestUser(db, { email: 'slug-admin@hamlet.test', fullName: 'Slug Admin', role: 'admin' });
   });
 
-  async function insertProperty(id: string, title: string, area: string, status = 'submitted', address = '14 Adeola Odeku Street, Victoria Island') {
+  async function insertProperty(id: string, title: string, area: string, status = 'submitted', address = `Test Street, ${area || 'Lagos'}`) {
     // Fixture insert as the table owner's API role: the app creates listings through RPCs, not direct writes.
     await asFixtureOwner(db, adminId, async tx => {
       await tx.query(
@@ -69,7 +69,7 @@ describe('Readable property slugs', () => {
     const id = 'cccccccc-0000-0000-0000-000000000003';
     await insertProperty(id, 'Original Title', 'Lekki Phase 1');
     const before = await slugOf(id);
-    await db.query(`update public.properties set title = 'A Completely New Title', area = 'Ajah' where id = $1`, [id]);
+    await db.query(`update public.properties set title = 'A Completely New Title', area = 'Ajah', public_address = 'Test Street, Ajah' where id = $1`, [id]);
     expect(await slugOf(id)).toBe(before);
   });
 
