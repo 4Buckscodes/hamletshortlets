@@ -3,15 +3,20 @@ import { areaSearchTerms, likeEscape, normalizeSearch, safeTerm } from './search
 
 describe('normalizeSearch', () => {
   it('applies the same defaults and limits as before', () => {
-    expect(normalizeSearch({})).toEqual({ state: '', city: '', neighborhood: '', bedrooms: undefined, page: 1, limit: 100 });
+    expect(normalizeSearch({})).toEqual({ state: '', city: '', listingId: '', neighborhood: '', bedrooms: undefined, page: 1, limit: 100 });
     expect(normalizeSearch({ state: ' Lagos ', neighborhood: 'Yaba<script>', bedrooms: 3, page: 2, limit: 20 })).toEqual({
       state: 'Lagos',
       city: '',
+      listingId: '',
       neighborhood: 'Yabascript',
       bedrooms: 3,
       page: 2,
       limit: 20,
     });
+  });
+
+  it('supports exact provider listing lookup without exposing other filters', () => {
+    expect(normalizeSearch({ listing_id: 'rayprop-listing-42', state: 'Lagos' })).toMatchObject({ listingId: 'rayprop-listing-42', state: 'Lagos' });
   });
 
   it('ignores out-of-range numbers and uses the city only without a state', () => {

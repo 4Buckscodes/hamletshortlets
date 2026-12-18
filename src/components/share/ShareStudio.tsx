@@ -43,9 +43,7 @@ const AUDIENCES: Array<{ id: MarketingCardType; title: string; summary: string }
  * partner does with it (send on WhatsApp, download, copy the link) always in reach.
  */
 export function ShareStudio({
-  stays,
   selected,
-  onSelectStay,
   cardType,
   onCardType,
   format,
@@ -74,9 +72,7 @@ export function ShareStudio({
   onCopy,
   onLinkOnly,
 }: {
-  stays: ShareStudioStay[];
   selected: ShareStudioStay;
-  onSelectStay: (id: string) => void;
   cardType: MarketingCardType;
   onCardType: (next: MarketingCardType) => void;
   format: MarketingCardFormat;
@@ -106,6 +102,7 @@ export function ShareStudio({
   onLinkOnly: () => void;
 }) {
   const spec = getMarketingFormatSpec(format);
+  const isProviderListing = selected.id.startsWith('rayprop:');
   const photos = (selected.image_urls ?? []).slice(0, 8);
   const earning =
     selected.deal_terms?.authorised && (selected.deal_terms.estimated_per_night_ngn ?? 0) > 0
@@ -149,22 +146,9 @@ export function ShareStudio({
 
       <div className="ss-controls">
         <Card className="ss-group">
-          <p className="ss-group-title">1. Which stay</p>
-          <Field label="Approved stays you can share">
-            <SelectInput value={selected.id} onChange={event => onSelectStay(event.target.value)}>
-              {stays.map(stay => (
-                <option key={stay.id} value={stay.id}>
-                  {stay.title} · {stay.area || 'Lagos'} · {formatNaira(stay.guest_nightly_ngn)}/night
-                </option>
-              ))}
-            </SelectInput>
-          </Field>
-        </Card>
-
-        <Card className="ss-group">
-          <p className="ss-group-title">2. Who is it for</p>
+          <p className="ss-group-title">1. Who is it for</p>
           <div className="ss-options" role="group" aria-label="Flyer audience">
-            {AUDIENCES.map(item => (
+            {AUDIENCES.filter(item => !isProviderListing || item.id === 'guest').map(item => (
               <button key={item.id} type="button" className="ss-option" aria-pressed={cardType === item.id} onClick={() => onCardType(item.id)}>
                 <b>{item.title}</b>
                 <small>{item.summary}</small>
@@ -181,7 +165,7 @@ export function ShareStudio({
         </Card>
 
         <Card className="ss-group">
-          <p className="ss-group-title">3. Shape and look</p>
+          <p className="ss-group-title">2. Shape and look</p>
           <div className="ss-options" role="group" aria-label="Flyer shape">
             {MARKETING_CARD_FORMATS.map(item => (
               <button key={item.id} type="button" className="ss-option" aria-pressed={format === item.id} onClick={() => onFormat(item.id)}>
@@ -213,12 +197,13 @@ export function ShareStudio({
         </Card>
 
         <Card className="ss-group">
-          <p className="ss-group-title">4. Details on the flyer</p>
+          <p className="ss-group-title">3. Details on the flyer</p>
           <ChipRow label="Flyer details">
             <Chip pressed={showAmenities} onClick={() => onShowAmenities(!showAmenities)}>Amenities</Chip>
             <Chip pressed={showCapacity} onClick={() => onShowCapacity(!showCapacity)}>Guests and bedrooms</Chip>
-            <Chip pressed={includeQr} onClick={() => onIncludeQr(!includeQr)}>Booking QR code</Chip>
+            {!isProviderListing ? <Chip pressed={includeQr} onClick={() => onIncludeQr(!includeQr)}>Booking QR code</Chip> : null}
           </ChipRow>
+          {isProviderListing ? <p className="ss-hint">RayProp supply listing. Guest flyer only; HAMLET booking QR and partner commission are not available for this source.</p> : null}
           <Field label="Your name on the flyer (shown as “by …”)" hint="Guests see who shared the stay with them.">
             <SelectInput value={identity} onChange={event => onIdentity(event.target.value as PartnerIdentityDisplay)}>
               <option value="company">{names.company ? `My business: ${names.company}` : 'My business name (add one in Profile)'}</option>
