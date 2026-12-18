@@ -69,6 +69,10 @@ export const metadata: Metadata = {
     images: ['/api/og/default'],
   },
   robots: { index: true, follow: true },
+  // Set this public token after verifying hamlet.rest in Google Search Console.
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
 };
 
 export const viewport: Viewport = {
