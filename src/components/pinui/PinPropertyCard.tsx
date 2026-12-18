@@ -8,6 +8,7 @@ import { stayPath } from '@/lib/stayRoutes';
 import { StayNightlyPrice } from '@/components/site/SiteShell';
 import { BedDouble, Bath, Users } from 'lucide-react';
 import { useHideBrokenPhoto } from './useHideBrokenPhoto';
+import { PartnerSharePropertyButton } from './PartnerSharePropertyButton';
 
 export function PinPropertyCard({
   stay,
@@ -64,6 +65,7 @@ export function PinPropertyCard({
           </div>
         </div>
       </Link>
+      <PartnerSharePropertyButton propertyId={stay.id} />
     </article>
   );
 }

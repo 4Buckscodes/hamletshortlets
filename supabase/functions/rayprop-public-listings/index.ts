@@ -69,9 +69,10 @@ async function searchCopy(db: Db, search: Search): Promise<Answer> {
   const to = from + search.limit - 1;
 
   let query = db.from('provider_listings').select('summary', { count: 'exact' }).eq('provider', 'rayprop');
-  if (search.state) query = query.ilike('state', likeEscape(search.state));
-  if (search.city) query = query.ilike('city', likeEscape(search.city));
-  const terms = areaSearchTerms(search.neighborhood);
+  if (search.listingId) query = query.eq('listing_id', search.listingId);
+  if (!search.listingId && search.state) query = query.ilike('state', likeEscape(search.state));
+  if (!search.listingId && search.city) query = query.ilike('city', likeEscape(search.city));
+  const terms = search.listingId ? [] : areaSearchTerms(search.neighborhood);
   if (terms.length > 0) {
     query = query.or(
       terms
@@ -82,7 +83,7 @@ async function searchCopy(db: Db, search: Search): Promise<Answer> {
         .join(','),
     );
   }
-  if (search.bedrooms !== undefined && search.bedrooms > 0) query = query.gte('bedrooms', search.bedrooms);
+  if (!search.listingId && search.bedrooms !== undefined && search.bedrooms > 0) query = query.gte('bedrooms', search.bedrooms);
 
   const { data, error, count } = await query.order('position', { ascending: true }).range(from, to);
   if (error) {

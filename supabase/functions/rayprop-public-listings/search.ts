@@ -3,6 +3,7 @@
 export type Search = {
   state: string;
   city: string;
+  listingId: string;
   neighborhood: string;
   bedrooms: number | undefined;
   page: number;
@@ -37,6 +38,7 @@ export function normalizeSearch(input: Record<string, unknown>): Search {
     state,
     // A city search is only meaningful on its own (the provider's "city" is a neighbourhood).
     city: state ? '' : clean(input.city),
+    listingId: clean(input.listing_id, ''),
     neighborhood: clean(input.neighborhood),
     bedrooms,
     page,

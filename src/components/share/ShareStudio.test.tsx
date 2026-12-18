@@ -28,9 +28,7 @@ const noop = () => undefined;
 function studio(cardType: 'guest' | 'partner', over: Partial<{ message: string; busy: 'send' | 'download' | null; copied: boolean }> = {}) {
   return renderToStaticMarkup(
     <ShareStudio
-      stays={[stay]}
       selected={stay}
-      onSelectStay={noop}
       cardType={cardType}
       onCardType={noop}
       format="portrait"
@@ -63,11 +61,12 @@ function studio(cardType: 'guest' | 'partner', over: Partial<{ message: string; 
 }
 
 describe('Share Studio', () => {
-  it('offers the three things a partner does with a flyer, and the controls in order', () => {
+  it('offers flyer actions and keeps the selected property outside the studio controls', () => {
     const html = studio('guest');
-    for (const text of ['Send flyer on WhatsApp', 'Download PNG', 'Copy link', 'Open WhatsApp with just the link', '1. Which stay', '2. Who is it for', '3. Shape and look', '4. Details on the flyer']) {
+    for (const text of ['Send flyer on WhatsApp', 'Download PNG', 'Copy link', 'Open WhatsApp with just the link', '1. Who is it for', '2. Shape and look', '3. Details on the flyer']) {
       expect(html).toContain(text);
     }
+    expect(html).not.toContain('Which stay');
     for (const text of ['Social preview', 'Portrait post', 'Story / Status', 'Midnight Editorial']) {
       expect(html).toContain(text);
     }

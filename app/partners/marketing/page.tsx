@@ -72,7 +72,9 @@ function PartnerMarketingContent() {
     () => searchParams.get('property') || '',
   );
   const [studioTab, setStudioTab] = useState<'card' | 'qr'>(() =>
-    searchParams.get('tab') === 'qr' ? 'qr' : 'card',
+    searchParams.get('tab') === 'qr' && !searchParams.get('property')?.startsWith('rayprop:')
+      ? 'qr'
+      : 'card',
   );
   const [cardType, setCardType] = useState<MarketingCardType>('guest');
   const [format, setFormat] = useState<MarketingCardFormat>('portrait');
@@ -177,8 +179,54 @@ function PartnerMarketingContent() {
       setError(rpcRes.error.message || 'Could not load shareable stays.');
     }
 
+    // Add cached RayProp supply to the guest-facing flyer catalogue. Provider records are
+    // deliberately namespaced and never receive HAMLET partner share tokens or deal terms.
+    try {
+      const selectedProviderId = selectedPropertyId.startsWith('rayprop:') ? selectedPropertyId.slice('rayprop:'.length) : '';
+      const { data: providerRes, error: providerError } = await db.functions.invoke('rayprop-public-listings', {
+        body: selectedProviderId
+          ? { listing_id: selectedProviderId, limit: 1, page: 1 }
+          : { state: 'Lagos', limit: 100, page: 1 },
+      });
+      if (providerError) throw providerError;
+      if (providerRes?.ok && Array.isArray(providerRes.data)) {
+        const providerRows: ShareablePropertyRow[] = providerRes.data.flatMap((item: Record<string, unknown>) => {
+          const rawId = String(item.id || item.unique_listing_id || '').trim();
+          if (!rawId) return [];
+          const images = Array.isArray(item.listing_images)
+            ? item.listing_images.flatMap((photo: unknown) => {
+                if (!photo || typeof photo !== 'object') return [];
+                const url = (photo as { image_url?: unknown }).image_url;
+                return typeof url === 'string' && /^https:\/\//i.test(url) ? [url] : [];
+              })
+            : [];
+          const price = Number(item.price_per_night);
+          return [{
+            id: `rayprop:${rawId}`,
+            title: String(item.title || 'Shortlet apartment'),
+            area: [item.neighborhood, item.city].filter(Boolean).map(String).join(', ') || null,
+            property_type: String(item.property_category || 'Shortlet'),
+            bedrooms: Number.isFinite(Number(item.bedrooms)) ? Number(item.bedrooms) : null,
+            bathrooms: Number.isFinite(Number(item.bathrooms)) ? Number(item.bathrooms) : null,
+            capacity: Number.isFinite(Number(item.max_guests)) ? Number(item.max_guests) : null,
+            guest_nightly_ngn: Number.isFinite(price) && price > 0 ? Math.round(price / 100) : 0,
+            amenities: Array.isArray(item.amenities) ? item.amenities.filter((x): x is string => typeof x === 'string') : [],
+            image_urls: images,
+            trust_label: 'Provider listing',
+            verification: null,
+            allow_partner_sharing: false,
+            share_token: null,
+            deal_terms: null,
+          }];
+        });
+        setStays(current => [...current, ...providerRows]);
+      }
+    } catch (providerError) {
+      console.warn('RayProp catalogue unavailable in Share Studio', providerError);
+    }
+
     setLoading(false);
-  }, [db]);
+  }, [db, selectedPropertyId]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -188,7 +236,7 @@ function PartnerMarketingContent() {
   }, [load]);
 
   const selectedStay = useMemo(
-    () => stays.find(s => s.id === selectedPropertyId) || stays[0] || null,
+    () => stays.find(s => s.id === selectedPropertyId) || (selectedPropertyId ? null : stays[0] || null),
     [stays, selectedPropertyId],
   );
 
@@ -233,7 +281,7 @@ function PartnerMarketingContent() {
   );
   const flyerPhotoUrl = selectedStay?.image_urls?.[imageIndex] ?? selectedStay?.image_urls?.[0] ?? null;
   const flyerQrTarget =
-    selectedStay && includeQr
+    selectedStay && includeQr && !selectedStay.id.startsWith('rayprop:')
       ? buildPartnerPropertyTrackingUrl(selectedStay.id, selectedStay.share_token || '')
       : null;
 
@@ -271,16 +319,18 @@ function PartnerMarketingContent() {
         return `/api/share/qr?${params.toString()}`;
       }
 
+      const isRayProp = selectedStay.id.startsWith('rayprop:');
       const params = new URLSearchParams({
-        propertyId: selectedStay.id,
-        cardType,
+        propertyId: isRayProp ? selectedStay.id.slice('rayprop:'.length) : selectedStay.id,
+        ...(isRayProp ? { source: 'rayprop' } : {}),
+        cardType: isRayProp ? 'guest' : cardType,
         format,
         theme,
         identity: effectiveIdentity,
         imageIndex: String(imageIndex),
         showAmenities: showAmenities ? '1' : '0',
         showCapacity: showCapacity ? '1' : '0',
-        includeQr: includeQr ? '1' : '0',
+        includeQr: !isRayProp && includeQr ? '1' : '0',
         ...(download ? { download: '1' } : {}),
       });
       return `/api/partner/share/card?${params.toString()}`;
@@ -440,9 +490,12 @@ function PartnerMarketingContent() {
     try {
       const origin =
         typeof window !== 'undefined' ? window.location.origin : 'https://hamlet.rest';
-      let targetUrl = buildPropertyCanonicalShareUrl(selectedStay.id, origin);
+      const isRayProp = selectedStay.id.startsWith('rayprop:');
+      let targetUrl = isRayProp
+        ? new URL(`/stays/${encodeURIComponent(selectedStay.id.slice('rayprop:'.length))}`, origin).toString()
+        : buildPropertyCanonicalShareUrl(selectedStay.id, origin);
 
-      if (qrTracked) {
+      if (qrTracked && !isRayProp) {
         const { data } = await db.rpc('record_partner_share_action', {
           target_property_id: selectedStay.id,
           action_type: 'link_copied',
@@ -468,6 +521,23 @@ function PartnerMarketingContent() {
   async function handleStudioWhatsAppShare() {
     if (!selectedStay || !db) return;
     try {
+      if (selectedStay.id.startsWith('rayprop:')) {
+        const origin = window.location.origin;
+        const listingUrl = new URL(`/stays/${encodeURIComponent(selectedStay.id.slice('rayprop:'.length))}`, origin).toString();
+        const message = buildWhatsAppPropertyShareMessage({
+          title: selectedStay.title,
+          area: selectedStay.area,
+          propertyType: selectedStay.property_type,
+          bedrooms: selectedStay.bedrooms,
+          capacity: selectedStay.capacity,
+          guestNightlyNgn: selectedStay.guest_nightly_ngn,
+          trackingUrl: listingUrl,
+        });
+        const waUrl = buildWhatsAppClickToChatUrl(message);
+        const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
+        if (!popup) window.location.assign(waUrl);
+        return;
+      }
       await db.rpc('record_partner_share_action', {
         target_property_id: selectedStay.id,
         action_type: 'share_initiated',
@@ -516,6 +586,30 @@ function PartnerMarketingContent() {
     setSending(true);
     setPreviewError('');
     try {
+      if (selectedStay.id.startsWith('rayprop:')) {
+        const origin = window.location.origin;
+        const listingUrl = new URL(`/stays/${encodeURIComponent(selectedStay.id.slice('rayprop:'.length))}`, origin).toString();
+        const text = buildWhatsAppPropertyShareMessage({
+          title: selectedStay.title,
+          area: selectedStay.area,
+          propertyType: selectedStay.property_type,
+          bedrooms: selectedStay.bedrooms,
+          capacity: selectedStay.capacity,
+          guestNightlyNgn: selectedStay.guest_nightly_ngn,
+          trackingUrl: listingUrl,
+        });
+        const { blob, filename } = await fetchArtworkBlob();
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], text });
+          return;
+        }
+        saveBlobAsFile(blob, filename);
+        const waUrl = buildWhatsAppClickToChatUrl(text);
+        const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
+        if (!popup) window.location.assign(waUrl);
+        return;
+      }
       await db.rpc('record_partner_share_action', {
         target_property_id: selectedStay.id,
         action_type: 'share_initiated',
@@ -637,25 +731,24 @@ function PartnerMarketingContent() {
                 >
                   Flyers
                 </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={studioTab === 'qr'}
-                  onClick={() => setStudioTab('qr')}
-                >
-                  QR codes
-                </button>
+                {!selectedStay?.id.startsWith('rayprop:') ? (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={studioTab === 'qr'}
+                    onClick={() => setStudioTab('qr')}
+                  >
+                    QR codes
+                  </button>
+                ) : null}
               </div>
 
               {studioTab === 'card' ? (
-                selectedStay && flyerLayout ? (
+                selectedPropertyId && !selectedStay && !loading ? (
+                  <p role="alert" className="hm-notice hm-notice-warn">That property is not available in the share catalogue right now. Return to Explore and choose a currently listed property.</p>
+                ) : selectedStay && flyerLayout ? (
                   <ShareStudio
-                    stays={stays}
                     selected={selectedStay}
-                    onSelectStay={id => {
-                      setSelectedPropertyId(id);
-                      setImageIndex(0);
-                    }}
                     cardType={cardType}
                     onCardType={setCardType}
                     format={format}
