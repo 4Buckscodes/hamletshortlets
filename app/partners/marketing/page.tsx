@@ -180,8 +180,11 @@ function PartnerMarketingContent() {
     // Add cached RayProp supply to the guest-facing flyer catalogue. Provider records are
     // deliberately namespaced and never receive HAMLET partner share tokens or deal terms.
     try {
+      const selectedProviderId = selectedPropertyId.startsWith('rayprop:') ? selectedPropertyId.slice('rayprop:'.length) : '';
       const { data: providerRes, error: providerError } = await db.functions.invoke('rayprop-public-listings', {
-        body: { state: 'Lagos', limit: 100, page: 1 },
+        body: selectedProviderId
+          ? { listing_id: selectedProviderId, limit: 1, page: 1 }
+          : { state: 'Lagos', limit: 100, page: 1 },
       });
       if (providerError) throw providerError;
       if (providerRes?.ok && Array.isArray(providerRes.data)) {
