@@ -43,6 +43,14 @@ if (denoRuntime) {
 
     return handlePaystackWebhook(req, {
       paystackSecretKey,
+      verifyCheckoutReference: async (bookingId: string, providerReference: string) => {
+        const { data, error } = await serviceClient.rpc('verify_paystack_checkout_reference', {
+          target_booking_id: bookingId,
+          provider_ref: providerReference,
+        });
+        if (error) throw new Error(error.message);
+        return data === true;
+      },
       confirmPaymentRpc: async (params: ConfirmWebhookParams) => {
         const { data, error } = await serviceClient.rpc(
           'confirm_booking_payment_webhook',

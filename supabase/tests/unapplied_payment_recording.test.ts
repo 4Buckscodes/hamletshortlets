@@ -71,7 +71,7 @@ describe('Unapplied provider payment recording', () => {
     db = await createMigratedTestDb();
   });
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   beforeEach(async () => {

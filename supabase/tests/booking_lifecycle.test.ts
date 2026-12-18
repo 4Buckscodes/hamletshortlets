@@ -199,7 +199,7 @@ describe('HAMLET booking lifecycle (PostgreSQL migrations, RLS & RPCs)', () => {
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   beforeEach(async () => {

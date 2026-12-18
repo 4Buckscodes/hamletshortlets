@@ -32,6 +32,7 @@ describe('Paystack webhook payload validation', () => {
 
     const response = await handlePaystackWebhook(req, {
       paystackSecretKey: SECRET,
+      verifyCheckoutReference: async () => true,
       confirmPaymentRpc: async () => {
         rpcCalls += 1;
         return { data: null, error: null };
@@ -57,6 +58,7 @@ describe('Paystack webhook payload validation', () => {
 
     const response = await handlePaystackWebhook(req, {
       paystackSecretKey: SECRET,
+      verifyCheckoutReference: async () => true,
       confirmPaymentRpc: async () => {
         rpcCalls += 1;
         return { data: null, error: null };
@@ -81,6 +83,7 @@ describe('Paystack webhook payload validation', () => {
 
     const response = await handlePaystackWebhook(req, {
       paystackSecretKey: SECRET,
+      verifyCheckoutReference: async () => true,
       confirmPaymentRpc: async () => {
         rpcCalls += 1;
         return { data: null, error: null };
@@ -107,6 +110,7 @@ describe('Paystack webhook payload validation', () => {
 
     const response = await handlePaystackWebhook(req, {
       paystackSecretKey: SECRET,
+      verifyCheckoutReference: async () => true,
       confirmPaymentRpc: async () => {
         rpcCalls += 1;
         return { data: null, error: null };
@@ -135,6 +139,7 @@ describe('Paystack webhook authentication and confirmation flow', () => {
     const calls: unknown[] = [];
     const deps = {
       paystackSecretKey: SECRET,
+      verifyCheckoutReference: async () => true,
       confirmPaymentRpc: async (params: unknown) => {
         calls.push(params);
         return {
@@ -213,6 +218,76 @@ describe('Paystack webhook authentication and confirmation flow', () => {
     );
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ ok: true, ignored: true });
+    expect(calls).toHaveLength(0);
+  });
+
+  it('fails closed when the reference verifier is not wired', async () => {
+    const { deps, calls } = makeDeps();
+    const unsafeDeps = {
+      ...deps,
+      verifyCheckoutReference: undefined,
+    } as unknown as Parameters<typeof handlePaystackWebhook>[1];
+
+    const res = await handlePaystackWebhook(await signedRequest(okCharge), unsafeDeps);
+    expect(res.status).toBe(503);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('does not confirm an unbound reference and records the signed charge for reconciliation', async () => {
+    const recorded: unknown[] = [];
+    const { deps, calls } = makeDeps({
+      verifyCheckoutReference: async (bookingId, providerReference) => {
+        expect(bookingId).toBe('booking-123');
+        expect(providerReference).toBe('PSK_REF_1');
+        return false;
+      },
+      recordUnappliedPaymentRpc: async params => {
+        recorded.push(params);
+        return {
+          data: {
+            status: 'flagged_unapplied_payment',
+            booking_id: 'booking-123',
+            reference: 'HML-1',
+            variance: 0,
+          },
+          error: null,
+        };
+      },
+    });
+
+    const res = await handlePaystackWebhook(await signedRequest(okCharge), deps);
+    expect(res.status).toBe(200);
+    expect(calls).toHaveLength(0);
+    expect(recorded).toEqual([{
+      target_booking_id: 'booking-123',
+      provider_name: 'Paystack',
+      provider_ref: 'PSK_REF_1',
+      paid_amount_naira: 240000,
+      currency_code: 'NGN',
+      failure_note: 'Verified Paystack charge did not match a bound checkout reference.',
+    }]);
+  });
+
+  it('does not confirm or acknowledge an unbound charge when reconciliation recording fails', async () => {
+    const { deps, calls } = makeDeps({
+      verifyCheckoutReference: async () => false,
+      recordUnappliedPaymentRpc: async () => ({ data: null, error: { message: 'ledger unavailable' } }),
+    });
+
+    const res = await handlePaystackWebhook(await signedRequest(okCharge), deps);
+    expect(res.status).toBe(503);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('does not call confirmation when reference verification throws', async () => {
+    const { deps, calls } = makeDeps({
+      verifyCheckoutReference: async () => {
+        throw new Error('RPC unavailable');
+      },
+    });
+
+    const res = await handlePaystackWebhook(await signedRequest(okCharge), deps);
+    expect(res.status).toBe(503);
     expect(calls).toHaveLength(0);
   });
 
@@ -300,6 +375,7 @@ describe('Paystack webhook: payments the database refuses (audit P-01)', () => {
     const recorded: unknown[] = [];
     const res = await handlePaystackWebhook(await signedRequest(charge), {
       paystackSecretKey: SECRET,
+      verifyCheckoutReference: async () => true,
       confirmPaymentRpc: async () => refusal,
       recordUnappliedPaymentRpc: async params => {
         recorded.push(params);
@@ -332,6 +408,7 @@ describe('Paystack webhook: payments the database refuses (audit P-01)', () => {
     ]) {
       const res = await handlePaystackWebhook(await signedRequest(charge), {
         paystackSecretKey: SECRET,
+        verifyCheckoutReference: async () => true,
         confirmPaymentRpc: async () => ({ data: null, error }),
         recordUnappliedPaymentRpc: async () => {
           recorderCalls += 1;
@@ -352,6 +429,7 @@ describe('Paystack webhook: payments the database refuses (audit P-01)', () => {
     ]) {
       const res = await handlePaystackWebhook(await signedRequest(charge), {
         paystackSecretKey: SECRET,
+        verifyCheckoutReference: async () => true,
         confirmPaymentRpc: async () => refusal,
         recordUnappliedPaymentRpc: recorder,
       });
@@ -362,6 +440,7 @@ describe('Paystack webhook: payments the database refuses (audit P-01)', () => {
   it('behaves as before when no recorder is wired in', async () => {
     const res = await handlePaystackWebhook(await signedRequest(charge), {
       paystackSecretKey: SECRET,
+      verifyCheckoutReference: async () => true,
       confirmPaymentRpc: async () => refusal,
     });
     expect(res.status).toBe(422);
@@ -377,6 +456,7 @@ describe('Paystack webhook: payments the database refuses (audit P-01)', () => {
       }),
       {
         paystackSecretKey: SECRET,
+        verifyCheckoutReference: async () => true,
         confirmPaymentRpc: async () => refusal,
         recordUnappliedPaymentRpc: async () => {
           recorderCalls += 1;

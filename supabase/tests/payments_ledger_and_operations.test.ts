@@ -151,6 +151,9 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
 
     return handlePaystackWebhook(req, {
       paystackSecretKey: TEST_WEBHOOK_SECRET,
+      // The dedicated proposal suite exercises persisted reference binding; these integration
+      // fixtures isolate the existing booking/payment ledger behavior.
+      verifyCheckoutReference: async () => true,
       confirmPaymentRpc: async (params: ConfirmWebhookParams) => {
         try {
           const data = await asServiceRole(db, async tx => {
@@ -183,7 +186,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   beforeEach(async () => {

@@ -133,6 +133,8 @@ describe('HAMLET Release 1 — partner suspension, property corrections, private
       }),
       {
         paystackSecretKey: TEST_SECRET,
+        // Reference persistence and matching are covered by the isolated proposal regression suite.
+        verifyCheckoutReference: async () => true,
         confirmPaymentRpc: async (params: ConfirmWebhookParams) => {
           const data = await asServiceRole(db, async tx => {
             const { rows } = await tx.query<{ result: ConfirmWebhookResult }>(
@@ -160,7 +162,7 @@ describe('HAMLET Release 1 — partner suspension, property corrections, private
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   beforeEach(async () => {
@@ -588,6 +590,10 @@ describe('HAMLET Release 1 — partner suspension, property corrections, private
         }),
         {
           paystackSecretKey: undefined,
+          bindPaymentReference: async (bookingId, providerReference) => ({
+            data: { ok: true, booking_id: bookingId, provider_reference: providerReference },
+            error: null,
+          }),
           getAuthenticatedUser: async () => ({ id: guestId, email: 'guest1@hamlet.test' }),
           loadBookingSnapshot: loadSnapshot,
         },
@@ -603,6 +609,10 @@ describe('HAMLET Release 1 — partner suspension, property corrections, private
         }),
         {
           paystackSecretKey: TEST_SECRET,
+          bindPaymentReference: async (bookingId, providerReference) => ({
+            data: { ok: true, booking_id: bookingId, provider_reference: providerReference },
+            error: null,
+          }),
           getAuthenticatedUser: async () => ({ id: otherGuestId, email: 'guest2@hamlet.test' }),
           loadBookingSnapshot: loadSnapshot,
         },
@@ -626,6 +636,10 @@ describe('HAMLET Release 1 — partner suspension, property corrections, private
           hamletAppUrl: 'https://hamlet.rest',
           getAuthenticatedUser: async () => ({ id: guestId, email: 'guest1@hamlet.test' }),
           loadBookingSnapshot: loadSnapshot,
+          bindPaymentReference: async (bookingId, providerReference) => ({
+            data: { ok: true, booking_id: bookingId, provider_reference: providerReference },
+            error: null,
+          }),
           initializeTransaction: async params => {
             capturedGatewayCall = params;
             return {

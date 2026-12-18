@@ -34,7 +34,7 @@ describe('HAMLET Wayfinder — Supabase RLS, Secrets Isolation, Snapshot Integri
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   async function seedApprovedPartnerProperty(

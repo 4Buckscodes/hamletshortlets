@@ -27,7 +27,7 @@ describe('Next.js MVP Hardening — Public Availability, Draft Listings & RLS Is
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   // The public availability list guests see (no separate overlap helper exists).

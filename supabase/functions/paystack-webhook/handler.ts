@@ -25,6 +25,8 @@ export interface RecordUnappliedPaymentParams {
 
 export interface PaystackWebhookDeps {
   paystackSecretKey: string | undefined;
+  /** Must be wired to the service-role verification RPC; a missing verifier fails closed. */
+  verifyCheckoutReference: (bookingId: string, providerReference: string) => Promise<boolean>;
   confirmPaymentRpc: (params: ConfirmWebhookParams) => Promise<{
     data: ConfirmWebhookResult | null;
     /** `code` is the Postgres SQLSTATE; P0001 marks a business-rule refusal (not a transient fault). */
@@ -195,6 +197,36 @@ export async function handlePaystackWebhook(
   const currencyCode = typeof data.currency === 'string' ? data.currency.trim().toUpperCase() : '';
   if (currencyCode !== 'NGN') {
     return jsonResponse({ ok: false, error: 'Unsupported or missing Paystack payment currency. HAMLET currently accepts NGN settlement only.' }, 400);
+  }
+
+  if (typeof deps.verifyCheckoutReference !== 'function') {
+    return jsonResponse({ ok: false, error: 'Payment reference verification is not configured.' }, 503);
+  }
+
+  try {
+    const referenceIsBound = await deps.verifyCheckoutReference(metadataBookingId, providerRef);
+    if (!referenceIsBound) {
+      // A verified charge with an unexpected reference is real money, but it must never confirm
+      // this booking. Record it for reconciliation if possible; otherwise keep the webhook retryable.
+      if (deps.recordUnappliedPaymentRpc) {
+        const recorded = await deps.recordUnappliedPaymentRpc({
+          target_booking_id: metadataBookingId,
+          provider_name: 'Paystack',
+          provider_ref: providerRef,
+          paid_amount_naira: paidAmountNaira,
+          currency_code: currencyCode,
+          failure_note: 'Verified Paystack charge did not match a bound checkout reference.',
+        });
+        if (!recorded.error && recorded.data) {
+          return jsonResponse({ ok: true, result: recorded.data }, 200);
+        }
+      }
+
+      return jsonResponse({ ok: false, error: 'Paystack reference could not be matched or recorded for reconciliation.' }, 503);
+    }
+  } catch {
+    // Never fall through to confirmation if reference verification is unavailable or throws.
+    return jsonResponse({ ok: false, error: 'Could not verify the Paystack checkout reference.' }, 503);
   }
 
   let rpcResult: ConfirmWebhookResult | null = null;

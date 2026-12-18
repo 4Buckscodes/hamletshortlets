@@ -97,7 +97,7 @@ describe('HAMLET Share Engine — PostgreSQL Schema, Attribution, Ledger & Priva
   });
 
   afterAll(async () => {
-    if (db) await db.close();
+    if (db) await db?.close();
   });
 
   beforeEach(async () => {

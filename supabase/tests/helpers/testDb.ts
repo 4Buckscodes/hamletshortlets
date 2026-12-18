@@ -102,19 +102,81 @@ alter default privileges in schema public grant all on sequences to anon, authen
 
 export type AccountRole = 'guest' | 'partner' | 'admin';
 
-export async function createMigratedTestDb(): Promise<PGlite> {
-  const db = await PGlite.create();
-  await db.exec(SUPABASE_AUTH_BOOTSTRAP_SQL);
+export interface TestMigrationScript {
+  fileName: string;
+  sql: string;
+}
 
-  const entries = await readdir(MIGRATIONS_DIR);
-  const migrationFiles = entries.filter(name => name.endsWith('.sql')).sort();
+/**
+ * Initializes an already-open PGlite instance and guarantees failed initialization does not leak
+ * its WASM database. The original migration/bootstrap error is rethrown; if cleanup also fails,
+ * both errors are retained in an AggregateError rather than hiding the initialization failure.
+ */
+export async function initializeMigratedTestDb(
+  db: PGlite,
+  migrationScripts: readonly TestMigrationScript[],
+): Promise<PGlite> {
+  try {
+    await db.exec(SUPABASE_AUTH_BOOTSTRAP_SQL);
 
-  for (const file of migrationFiles) {
-    const sql = await readFile(path.join(MIGRATIONS_DIR, file), 'utf8');
-    await db.exec(sql);
+    for (const migration of migrationScripts) {
+      try {
+        await db.exec(migration.sql);
+      } catch (error) {
+        if (error instanceof Error) {
+          error.message = `Migration ${migration.fileName} failed: ${error.message}`;
+        }
+        throw error;
+      }
+    }
+
+    return db;
+  } catch (initializationError) {
+    try {
+      await db.close();
+    } catch (cleanupError) {
+      throw new AggregateError(
+        [initializationError, cleanupError],
+        'Test database initialization failed and cleanup also failed.',
+      );
+    }
+
+    throw initializationError;
   }
+}
 
-  return db;
+async function createMigratedTestDbExcluding(excludedFiles: ReadonlySet<string>): Promise<PGlite> {
+  // Load migration files before opening the database so a filesystem error cannot leak one.
+  const entries = await readdir(MIGRATIONS_DIR);
+  const migrationFiles = entries
+    .filter(name => name.endsWith('.sql') && !excludedFiles.has(name))
+    .sort();
+  const migrationScripts = await Promise.all(
+    migrationFiles.map(async fileName => ({
+      fileName,
+      sql: await readFile(path.join(MIGRATIONS_DIR, fileName), 'utf8'),
+    })),
+  );
+
+  const db = await PGlite.create();
+  return initializeMigratedTestDb(db, migrationScripts);
+}
+
+export async function createMigratedTestDb(): Promise<PGlite> {
+  return createMigratedTestDbExcluding(new Set());
+}
+
+/**
+ * Production-shape test fixture for core payouts. It intentionally omits the
+ * owner-agent table, booking snapshot/triggers, and API-grant migrations while
+ * retaining the repository's other migrations, including core payout hardening.
+ */
+export async function createCorePayoutTestDb(): Promise<PGlite> {
+  return createMigratedTestDbExcluding(new Set([
+    '20261130140000_owner_agent_deal_offers.sql',
+    '20261130143000_hybrid_booking_commercial_snapshot.sql',
+    '20261130210000_restore_owner_agent_deal_offer_api_grants.sql',
+  ]));
 }
 
 export async function resetTestData(db: PGlite): Promise<void> {
@@ -215,13 +277,14 @@ export async function createTestUser(
     // Keep test fixtures aligned with the membership entitlement introduced by
     // the partner-network model instead of relying on profiles.role alone.
     if (input.role === 'partner') {
+      const partnerCompany = input.fullName?.trim();
       await db.query(
         `insert into public.partner_network_memberships (
            user_id, primary_role, company, phone, status
          )
          values ($1::uuid, 'property_owner', $2, '+2348000000000', 'active')
          on conflict (user_id) do nothing`,
-        [userId, input.fullName.trim().length >= 2 ? input.fullName.trim() : 'Test Partner'],
+        [userId, partnerCompany && partnerCompany.length >= 2 ? partnerCompany : 'Test Partner'],
       );
     }
   }

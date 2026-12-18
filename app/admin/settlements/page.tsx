@@ -6,6 +6,12 @@ import { StatusPill } from '@/components/ui/StatusPill';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import {
+  isCommissionPayoutType,
+  isPayoutableLedgerType,
+  PAYOUT_STATUS_OPTIONS,
+  payoutBeneficiaryDescription,
+} from '@/lib/payoutGovernance';
+import {
   FocusedDrawer,
   FormField,
   FIELD_INPUT_CLASS,
@@ -16,6 +22,7 @@ type LedgerEntry = {
   id: string;
   booking_id: string;
   record_type: string;
+  beneficiary_user_id: string | null;
   bookings?: { reference?: string } | null;
   amount: number;
   status: string;
@@ -80,6 +87,9 @@ export default function AdminSettlementsPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const selectedPayoutOptions = selectedEntry?.payout_status === 'paid'
+    ? (['paid'] as const)
+    : PAYOUT_STATUS_OPTIONS;
 
   const load = useCallback(async () => {
     if (!db) {
@@ -109,7 +119,7 @@ export default function AdminSettlementsPage() {
       db
         .from('booking_payment_records')
         .select(
-          'id,booking_id,record_type,amount,status,payout_status,provider_reference,description,created_at,variance,note,operator_name,bookings(reference)',
+          'id,booking_id,record_type,beneficiary_user_id,amount,status,payout_status,provider_reference,description,created_at,variance,note,operator_name,bookings(reference)',
         )
         .order('created_at', { ascending: false })
         .limit(100),
@@ -339,6 +349,9 @@ export default function AdminSettlementsPage() {
                         · <span className="capitalize">{(item.record_type || 'ledger entry').replace(/_/g, ' ')}</span>
                         <p className="m-0 mt-0.5 text-ink-500">
                           {item.description || 'Ledger entry'}
+                          {isPayoutableLedgerType(item.record_type)
+                            ? ` · Recipient: ${payoutBeneficiaryDescription(item.record_type)}${item.beneficiary_user_id ? ` (${item.beneficiary_user_id})` : isCommissionPayoutType(item.record_type) ? ' (missing; payout blocked)' : ''}`
+                            : ''}
                           {item.provider_reference ? ` · Ref: ${item.provider_reference}` : ''}
                           {Number(item.variance || 0) !== 0 ? ` · Variance: ₦${Number(item.variance).toLocaleString('en-NG')}` : ''}
                           {item.note ? ` · ${item.note}` : ''}
@@ -366,13 +379,15 @@ export default function AdminSettlementsPage() {
                         >
                           Reconcile record
                         </button>
-                        {['accommodation_revenue', 'mandatory_charges', 'partner_commission', 'closing_agent_commission', 'referral_reward', 'owner_agent_deal_commission'].includes(item.record_type) && (
+                        {isPayoutableLedgerType(item.record_type) && (
                           <button
                             type="button"
                             onClick={() => {
                               setSelectedEntry(item);
                               setEntryAction('payout');
-                              setNextPayoutStatus(item.payout_status || 'pending');
+                              setNextPayoutStatus(item.payout_status && (PAYOUT_STATUS_OPTIONS as readonly string[]).includes(item.payout_status)
+                                ? item.payout_status
+                                : 'pending');
                               setPayoutNote('');
                             }}
                             className="secondary-button min-h-[36px] px-3 text-xs"
@@ -467,9 +482,30 @@ export default function AdminSettlementsPage() {
               ) : (
                 <>
                   <p className="text-xs text-ink-600">Payout status does not reconcile the payment itself. Only mark paid after the bank transfer has actually completed.</p>
+                  {selectedEntry && (
+                    <div className="rounded-xl border border-ink-200 bg-ink-50 p-3 text-xs text-ink-700">
+                      <p className="m-0">Expected recipient: {payoutBeneficiaryDescription(selectedEntry.record_type)}.</p>
+                      {selectedEntry.beneficiary_user_id
+                        ? <p className="m-0 mt-1 break-all font-mono">Beneficiary user ID: {selectedEntry.beneficiary_user_id}</p>
+                        : isCommissionPayoutType(selectedEntry.record_type)
+                          ? <p className="m-0 mt-1 text-red-700">No beneficiary is recorded; approval and payment will be blocked.</p>
+                          : null}
+                      {selectedEntry.payout_status === 'paid' && <p className="m-0 mt-1 font-semibold text-amber-800">Paid is terminal in this updater.</p>}
+                    </div>
+                  )}
                   <FormField label="Beneficiary payout status">
-                    {fieldProps => <select {...fieldProps} value={nextPayoutStatus} onChange={e => setNextPayoutStatus(e.target.value)} className={FIELD_INPUT_CLASS}>
-                      <option value="pending">pending</option><option value="approved">approved (eligible for bank payout)</option><option value="paid">paid (bank transfer completed)</option><option value="withheld">withheld (under dispute)</option><option value="reversed">reversed</option>
+                    {fieldProps => <select
+                      {...fieldProps}
+                      value={nextPayoutStatus}
+                      disabled={selectedEntry?.payout_status === 'paid'}
+                      onChange={e => setNextPayoutStatus(e.target.value)}
+                      className={FIELD_INPUT_CLASS}
+                    >
+                      {selectedPayoutOptions.map(status => (
+                        <option key={status} value={status}>
+                          {status === 'approved' ? 'approved (eligible for bank payout)' : status === 'paid' ? 'paid (bank transfer completed)' : status === 'withheld' ? 'withheld (under dispute)' : status}
+                        </option>
+                      ))}
                     </select>}
                   </FormField>
                   <FormField label="Payout / bank reconciliation note" optional>

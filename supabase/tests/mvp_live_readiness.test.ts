@@ -27,7 +27,7 @@ describe('MVP Live Readiness — Admin Bootstrap, Profile Updates, Application R
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   it('automatically provisions pre-authorized admin emails at sign-up and promotes existing users via authorize_admin_email', async () => {

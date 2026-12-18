@@ -15,7 +15,7 @@ describe('API role table privileges', () => {
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   const ANON_READABLE = ['currency_exchange_rates', 'public_properties'];
@@ -64,6 +64,7 @@ describe('API role table privileges', () => {
     expect(unreadable.sort()).toEqual([
       'customer_email_notifications',
       'external_booking_request_sources',
+      'paystack_checkout_references',
       'provider_listings',
       'provider_sync_runs',
       'rayprop_booking_notification_outbox',

@@ -102,7 +102,7 @@ describe('Partner applications accept referral codes owned by network members', 
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   async function memberWithCode(): Promise<{ memberId: string; code: string }> {

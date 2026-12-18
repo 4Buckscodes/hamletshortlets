@@ -16,7 +16,7 @@ describe('Production security hardening', () => {
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   it('runs the public listing view under a dedicated non-login, non-BYPASSRLS owner', async () => {

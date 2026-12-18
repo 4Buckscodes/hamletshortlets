@@ -19,7 +19,7 @@ describe('anonymous SECURITY DEFINER surface', () => {
     db = await createMigratedTestDb();
   }, 120_000);
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   it('only the reviewed functions are callable by anon', async () => {
