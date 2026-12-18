@@ -72,7 +72,9 @@ function PartnerMarketingContent() {
     () => searchParams.get('property') || '',
   );
   const [studioTab, setStudioTab] = useState<'card' | 'qr'>(() =>
-    searchParams.get('tab') === 'qr' ? 'qr' : 'card',
+    searchParams.get('tab') === 'qr' && !searchParams.get('property')?.startsWith('rayprop:')
+      ? 'qr'
+      : 'card',
   );
   const [cardType, setCardType] = useState<MarketingCardType>('guest');
   const [format, setFormat] = useState<MarketingCardFormat>('portrait');
@@ -729,14 +731,16 @@ function PartnerMarketingContent() {
                 >
                   Flyers
                 </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={studioTab === 'qr'}
-                  onClick={() => setStudioTab('qr')}
-                >
-                  QR codes
-                </button>
+                {!selectedStay?.id.startsWith('rayprop:') ? (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={studioTab === 'qr'}
+                    onClick={() => setStudioTab('qr')}
+                  >
+                    QR codes
+                  </button>
+                ) : null}
               </div>
 
               {studioTab === 'card' ? (
