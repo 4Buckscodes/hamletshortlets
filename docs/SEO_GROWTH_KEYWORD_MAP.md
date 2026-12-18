@@ -1,0 +1,91 @@
+# HAMLET SEO Growth Keyword Map
+
+**Research snapshot:** 18 December 2026  
+**Market focus:** Lagos, Nigeria  
+**Canonical site:** https://hamlet.rest
+
+## Purpose and guardrails
+
+This map assigns one primary search intent to each important page so HAMLET does not make its own pages compete with one another. It is a research-backed starting point, not a claim about monthly search volume or ranking difficulty. No search-volume figures are included because a connected keyword-data source has not yet been used.
+
+Prioritise queries that indicate a real accommodation need. Keep copy useful to a guest, not written for a crawler. Never publish an area page simply to target another neighbourhood name if it has no distinct local guidance or useful inventory.
+
+## Primary keyword-to-page map
+
+| Page | Primary intent / target phrase | Supporting topics |
+|---|---|---|
+| `/` | HAMLET shortlets / HAMLET.REST | Brand, booking confidence, Lagos stays |
+| `/stays` | shortlet apartments in Lagos | furnished apartments, serviced apartments, nightly stays, compare stays |
+| `/lagos` | shortlets in Lagos | Lagos Island vs Mainland, area selection, live inventory |
+| `/lagos/lekki` | shortlets in Lekki | Lekki Phase 1, Oniru, Ikate, amenities, access |
+| `/lagos/victoria-island` | shortlets in Victoria Island Lagos | business trips, conferences, central Island stays |
+| `/lagos/ikoyi` | shortlets in Ikoyi Lagos | quiet residential stays, Banana Island, longer stays |
+| `/lagos/ajah` | shortlets in Ajah Lagos | Chevron, Orchid Road, Sangotedo, family stays |
+| `/lagos/ikeja` | shortlets in Ikeja Lagos | Ikeja GRA, airport access, Maryland, Magodo |
+| `/lagos/yaba` | shortlets in Yaba Lagos | Akoka, Sabo, Alagomeji, university and work trips |
+| `/lagos/surulere` | shortlets in Surulere Lagos | Bode Thomas, Adeniran Ogunsanya, central Mainland |
+| `/lagos/shomolu` | shortlets in Gbagada and Shomolu Lagos | Gbagada, Ilupeju, Palmgrove, Mainland connections |
+| `/fees` | shortlet booking fees in Nigeria | guest service fee, cleaning charge, refundable deposit |
+| `/pay-after-host-confirms` | pay after shortlet host confirms | booking request, payment deadline, Paystack |
+| `/foreign-card-payment` | pay for a Lagos shortlet with a foreign card | USD, GBP, EUR quote, NGN settlement, card issuer caveats |
+
+Do not target every variant on every page. Keep the catalogue as the main transactional landing page and let neighbourhood pages serve location-specific discovery.
+
+## Content clusters to build next
+
+### Booking confidence
+
+- How to book a shortlet in Lagos safely: request, host confirmation, payment inside HAMLET, arrival details, check-out.
+- Shortlet booking fees explained: guest service fee, cleaning charge and refundable caution deposit, with a worked example checked against the live pricing function before publication.
+- What to check before paying for a shortlet: listing photos, guest limit, amenities, house rules, payment route and cancellation terms.
+- Can you use an international card to book a shortlet in Nigeria? Explain the actual checkout methods and NGN settlement without promising every foreign-issued card will work.
+
+### Location choice
+
+- Lekki Phase 1 vs Ajah: who each area suits, what to verify in the listing, and how to choose based on the guest's destination.
+- Victoria Island vs Ikoyi: business access versus quieter residential stays, without unsupported traffic-time promises.
+- Where to stay in Lagos for a work trip: compare Island and Mainland areas using verified, current inventory.
+- Shortlets around Ikeja and the airport corridor: only claim airport proximity where the property's public location supports it.
+
+### Stay requirements
+
+- Backup power in Lagos shortlets: explain estate supply, inverter and generator, and tell guests to confirm the exact listing amenity.
+- Shortlets with pools, gyms or parking: publish only when matching, currently bookable inventory exists; counts must be dynamic.
+- Family and group shortlets in Lagos: explain maximum guests, bedrooms, house rules and deposit terms.
+- Wi-Fi and work-friendly shortlets: only make claims based on explicit listing amenities, not assumptions from property category.
+
+## Competitor observations
+
+These are visible page-pattern observations from public pages, not a complete ranking or market-share analysis:
+
+- Hotels.ng's Lagos apartment catalogue exposes area filters such as Ikeja, Lekki, Victoria Island and Ikoyi, and displays a broad inventory catalogue. HAMLET should make its area navigation and live inventory easy to crawl and understand, while avoiding unsupported competitor inventory comparisons. Source: https://hotels.ng/apartments-in-lagos
+- Shortlet.NG foregrounds trust claims, Paystack-secured payments, host plans and amenity-led discovery such as pools, 24/7 power and gyms. HAMLET should make its own verification process, payment sequence and amenity filters clear, but only claim verification for inventory that has passed HAMLET's own checks. Source: https://shortlet.com.ng/
+- City Spaces & Bookings' Lagos booking guide answers practical questions about location, power, Wi-Fi, parking, kitchens, fees, check-in and house rules. These are useful guest questions for HAMLET's FAQ and editorial coverage. Source: https://www.cityspacesandbookings.com/blog/booking-shortlets-in-lagos
+- Nigeria Property Centre's glossary covers shortlet synonyms and explains common Nigerian use cases. Use natural variants such as short let, short-stay apartment and furnished apartment where they fit, not as keyword stuffing. Source: https://nigeriapropertycentre.com/glossary/short-let
+
+## Important accuracy rules
+
+1. The homepage and catalogue mix HAMLET-owned inventory with partner-provider listings. Do not imply every listing has completed HAMLET's four-pillar verification unless the listing data proves that status.
+2. Do not show invented review counts, star ratings, live availability, amenities, property counts or exact travel times in copy or structured data.
+3. For dynamic inventory pages, keep property and area counts sourced from the live catalogue. If the data source is unavailable, do not display stale cached counts as current.
+4. The Google VacationRental rich-result feature has restricted eligibility and requires Hotel Center access and Google onboarding. Do not add VacationRental schema expecting rich results without meeting those requirements. Official documentation: https://developers.google.com/search/docs/appearance/structured-data/vacation-rental
+5. Structured data must match visible page content. Use the supported page, breadcrumb and item-list types where appropriate; validate with Google's Rich Results Test and Schema Markup Validator.
+6. Keep private account, payment, admin, partner workspace and verification routes out of the index.
+
+## Measurement plan
+
+After Google Search Console is verified and the sitemap submitted, record a baseline and review monthly:
+
+- Search Console: impressions, clicks, CTR, average position and indexed/canonical status by landing page and query.
+- GA4 (after consent-based setup): organic landing sessions, listing views, booking-request starts, submitted requests and confirmed bookings.
+- Business outcomes: qualified booking requests and confirmed stays from organic landing pages. Page views alone are not success.
+- Page quality: mobile Core Web Vitals and the percentage of important pages that return successfully and have a self-canonical.
+
+Use the first 28 days of Search Console data to choose which query clusters deserve more pages. Do not publish dozens of near-identical location pages before the baseline exists.
+
+## External setup still required
+
+- A domain owner must verify the `hamlet.rest` Domain property in Google Search Console using the DNS TXT record Google supplies.
+- Submit `https://hamlet.rest/sitemap.xml` and inspect the homepage, `/stays`, one property detail, `/lagos`, one area guide and one blog post.
+- Create a GA4 web stream and set `NEXT_PUBLIC_GA_MEASUREMENT_ID` in Vercel. The app already waits for analytics consent.
+- Connect the optional SEO research tool if keyword volumes, competitor rankings and backlink data are required. This document deliberately does not invent those metrics.
