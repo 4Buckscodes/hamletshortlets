@@ -170,7 +170,6 @@ html[data-hm-dark="on"][data-theme="dark"] {
   transition: background-color var(--hm-t-ui), border-color var(--hm-t-ui), color var(--hm-t-ui);
 }
 .hm-arrow svg { transition: transform var(--hm-t-ui) var(--hm-ease); }
-.hm-arrow-lime { border-color: transparent; background: var(--hm-lime); color: var(--hm-on-accent); }
 
 /* ---------- Chips & status ---------- */
 .hm-chip {
@@ -180,9 +179,9 @@ html[data-hm-dark="on"][data-theme="dark"] {
 }
 .hm-chip:hover { border-color: var(--hm-text); }
 .hm-chip:active { transform: scale(0.96); }
-.hm-chip[aria-pressed="true"], .hm-chip[aria-current="true"], .hm-chip-on { border-color: var(--hm-text); background: var(--hm-text); color: var(--hm-page); }
+.hm-chip[aria-pressed="true"], .hm-chip[aria-current="true"] { border-color: var(--hm-text); background: var(--hm-text); color: var(--hm-page); }
 .hm-band .hm-chip { border-color: color-mix(in srgb, var(--hm-on-band) 30%, transparent); background: transparent; color: var(--hm-on-band); }
-.hm-band .hm-chip[aria-pressed="true"], .hm-band .hm-chip-on { border-color: var(--hm-lime); background: var(--hm-lime); color: var(--hm-on-accent); }
+.hm-band .hm-chip[aria-pressed="true"] { border-color: var(--hm-lime); background: var(--hm-lime); color: var(--hm-on-accent); }
 .hm-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .hm-status { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .hm-status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
@@ -203,18 +202,8 @@ html[data-hm-dark="on"][data-theme="dark"] .hm-card-band { border-color: var(--h
 .hm-media { position: relative; overflow: hidden; border-radius: var(--hm-r-media); background: var(--hm-sand); }
 .hm-media img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--hm-photo-filter); transition: transform 900ms var(--hm-ease); }
 .hm-media-tint { position: absolute; inset: 0; background: rgba(16, 22, 20, 0.22); pointer-events: none; }
-.hm-media-tag { position: absolute; top: 12px; left: 12px; max-width: calc(100% - 24px); overflow: hidden; padding: 6px 10px; border-radius: 999px; background: rgba(16, 26, 20, 0.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); text-overflow: ellipsis; white-space: nowrap; color: #fff; font-size: 13px; font-weight: 600; letter-spacing: 0.01em; }
 
 /* ---------- Stay card ---------- */
-.hm-stay-card { display: flex; flex-direction: column; gap: 14px; color: var(--hm-text); text-decoration: none; }
-.hm-stay-card .hm-media { aspect-ratio: 4 / 3; }
-.hm-stay-card-body { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.hm-stay-card-text { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
-.hm-stay-card-price { margin: 0; font-size: 15px; font-weight: 750; }
-.hm-stay-card-price span { color: var(--hm-muted); font-size: 13px; font-weight: 500; }
-.hm-stay-card:hover .hm-media img, .hm-stay-card:focus-visible .hm-media img { transform: scale(1.05); }
-.hm-stay-card:hover .hm-arrow, .hm-stay-card:focus-visible .hm-arrow { border-color: var(--hm-lime); background: var(--hm-lime); color: var(--hm-on-accent); }
-.hm-stay-card:hover .hm-arrow svg, .hm-stay-card:focus-visible .hm-arrow svg { transform: rotate(45deg); }
 .hm-stay-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
 @media (max-width: 1024px) { .hm-stay-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .hm-stay-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 12px; } }
@@ -378,7 +367,6 @@ textarea.hm-input { min-height: 110px; padding: 12px 14px; resize: vertical; }
 @keyframes hm-tick { to { transform: translateX(-50%); } }
 
 /* ---------- Photo placeholder ---------- */
-.hm-media-placeholder { display: grid; width: 100%; height: 100%; place-items: center; background: var(--hm-sand); color: var(--hm-muted); font-size: 12px; font-weight: 600; letter-spacing: 0.01em; }
 
 /* ---------- Image rail (neighbourhood toggles) ---------- */
 .hm-rail { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 6px; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -409,10 +397,6 @@ textarea.hm-input { min-height: 110px; padding: 12px 14px; resize: vertical; }
 .hm-notice-warn { border-color: transparent; background: var(--hm-warn-soft); color: var(--hm-warn); }
 
 /* ---------- Filter panel ---------- */
-.hm-filter-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
-.hm-filter-grid .hm-input { min-height: 44px; font-size: 14px; }
-.hm-filter-grid .hm-field { min-width: 0; }
-@media (max-width: 1023px) { .hm-filter-grid { display: none; } }
 .hm-filter-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .hm-filter-toolbar .hm-sort { display: inline-flex; align-items: center; gap: 10px; color: var(--hm-muted); font-size: 13px; font-weight: 700; }
 .hm-filter-toolbar .hm-sort .hm-input { width: auto; min-height: 40px; border-radius: 999px; font-weight: 700; }
@@ -512,9 +496,6 @@ textarea.hm-input { min-height: 110px; padding: 12px 14px; resize: vertical; }
 .hm-detail-back { display: inline-flex; min-height: 40px; align-items: center; gap: 8px; align-self: flex-start; color: var(--hm-on-band-muted); font-size: 13px; font-weight: 700; text-decoration: none; }
 .hm-detail-back:hover { color: var(--hm-lime); }
 .hm-detail-title { max-width: 980px; font-size: clamp(36px, 4.6vw, 64px); line-height: 0.98; overflow-wrap: anywhere; }
-.hm-detail-trust { display: inline-flex; min-height: 32px; align-items: center; gap: 8px; align-self: flex-start; padding: 0 14px; border: 1px solid var(--hm-band-line); border-radius: 999px; color: var(--hm-on-band); font-size: 13px; font-weight: 700; }
-.hm-detail-trust-ok { border-color: color-mix(in srgb, var(--hm-accent) 50%, transparent); }
-.hm-detail-trust svg { color: var(--hm-lime); }
 .hm-detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; align-items: start; gap: 48px; }
 @media (max-width: 1023px) { .hm-detail-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
 .hm-detail-main { padding-bottom: 96px; }
@@ -523,27 +504,13 @@ textarea.hm-input { min-height: 110px; padding: 12px 14px; resize: vertical; }
 .hm-detail-specs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .hm-detail-specs li { display: inline-flex; min-height: 38px; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid var(--hm-line); border-radius: 999px; background: var(--hm-surface); font-size: 14px; font-weight: 650; }
 .hm-detail-specs svg { color: var(--hm-label); }
-.hm-detail-section { display: flex; flex-direction: column; gap: 12px; padding: 26px; border: 1px solid var(--hm-line); border-radius: var(--hm-r-card); background: var(--hm-surface); }
-.hm-detail-section .hm-h3 { display: flex; align-items: center; gap: 10px; font-size: clamp(22px, 2.4vw, 28px); }
-@media (max-width: 760px) { .hm-detail-section { padding: 18px; } }
-.hm-detail-tags, .hm-detail-amenities, .hm-detail-pillars, .hm-detail-rules { margin: 0; padding: 0; list-style: none; }
+.hm-detail-tags, .hm-detail-amenities, .hm-detail-rules { margin: 0; padding: 0; list-style: none; }
 .hm-detail-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .hm-detail-tags li { padding: 6px 12px; border-radius: 999px; background: var(--hm-sand); font-size: 13px; font-weight: 600; }
-.hm-detail-note { display: flex; align-items: flex-start; gap: 8px; }
-.hm-detail-note svg { flex: none; margin-top: 2px; color: var(--hm-label); }
 .hm-detail-amenities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
 @media (min-width: 1200px) { .hm-detail-amenities { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .hm-detail-amenities li { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.4; }
 .hm-detail-amenities svg { flex: none; margin-top: 2px; color: var(--hm-ok); }
-.hm-detail-pillars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (max-width: 640px) { .hm-detail-pillars { grid-template-columns: 1fr; } }
-.hm-detail-pillars li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid var(--hm-line-soft); border-radius: var(--hm-r-field); background: var(--hm-page); font-size: 13px; font-weight: 700; }
-.hm-detail-verified { border-color: var(--hm-band); background: var(--hm-band); color: var(--hm-on-band); }
-.hm-detail-verified .hm-label { color: var(--hm-lime); }
-.hm-detail-verified .hm-h3 svg { color: var(--hm-lime); }
-.hm-detail-verified .hm-meta { color: var(--hm-on-band-muted); }
-.hm-detail-verified .hm-detail-pillars li { border-color: var(--hm-band-line); background: color-mix(in srgb, var(--hm-on-band) 6%, transparent); color: var(--hm-on-band); }
-html[data-hm-dark="on"][data-theme="dark"] .hm-detail-verified { border-color: var(--hm-line); background: var(--hm-band-raised); }
 .hm-detail-rules { display: flex; flex-direction: column; gap: 8px; color: var(--hm-muted); font-size: 15px; }
 .hm-detail-rules li { position: relative; padding-left: 18px; }
 .hm-detail-rules li::before { position: absolute; top: 9px; left: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--hm-coral); content: ""; }
@@ -585,8 +552,6 @@ html[data-hm-dark="on"][data-theme="dark"] .hm-detail-verified { border-color: v
 .hm-booking-rate { margin: 4px 0 0; font-size: 30px; font-weight: 650; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .hm-booking-rate .hm-meta { font-size: 13px; font-weight: 500; letter-spacing: 0; }
 .hm-booking-form { display: flex; flex-direction: column; gap: 16px; }
-.hm-booking-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.hm-booking-summary { padding: 14px; border-radius: var(--hm-r-field); background: var(--hm-page); font-size: 13px; }
 .hm-booking-breakdown { display: flex; flex-direction: column; gap: 9px; padding: 16px; border-radius: var(--hm-r-field); background: var(--hm-page); font-size: 14px; }
 .hm-booking-line { display: flex; justify-content: space-between; gap: 10px; }
 .hm-booking-line-muted { color: var(--hm-muted); }
@@ -663,7 +628,6 @@ html[data-hm-dark="on"][data-theme="dark"] .hm-detail-verified { border-color: v
 .hm-content .btn-brass { border-radius: 999px; background: var(--hm-lime); color: var(--hm-on-accent); }
 .hm-content .primary-button { border-radius: 999px; background: var(--hm-blue); color: var(--hm-on-accent); }
 .hm-content .secondary-button { border-radius: 999px; }
-.hm-content .italic.text-brass-300, .hm-content .italic.text-brass-600, .hm-content .italic.text-brass-700 { color: var(--hm-coral); font-family: var(--hm-serif); font-style: normal; }
 .hm-content .bg-clay\/60, .hm-content .bg-clay\/45 { background: var(--hm-sand); }
 
 /* ---------- Workspaces (partner + admin) ----------
@@ -717,14 +681,10 @@ html[data-hm-dark="on"][data-theme="dark"] .hm-detail-verified { border-color: v
 .hm-callback > * { width: 100%; max-width: 460px; }
 
 /* ---------- Theme switch placement ---------- */
-.hm-drawer-theme { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 18px; }
-.hm-drawer-theme + .hm-drawer-actions { margin-top: 0; }
 .hm-drawer .hm-theme-switch, .hm-footer .hm-theme-switch { border-color: var(--hm-band-line); background: transparent; }
 .hm-drawer .hm-theme-switch button, .hm-footer .hm-theme-switch button { color: var(--hm-on-band-muted); }
 .hm-drawer .hm-theme-switch button[aria-checked="true"], .hm-footer .hm-theme-switch button[aria-checked="true"] { background: var(--hm-lime); color: var(--hm-on-accent); }
 .hm-footer-bottom { align-items: center; }
-.hm-footer-theme { order: 3; }
-@media (min-width: 768px) { .hm-footer-theme { order: 0; } }
 
 /* ---------- Dark mode: homepage and legacy utility content ----------
  * Only active with html[data-hm-dark="on"][data-theme="dark"]. Maps the Tailwind surfaces, text,
@@ -762,7 +722,7 @@ html[data-hm-dark="on"][data-theme="dark"] :is(.bg-ink-100, .bg-ink-50) { backgr
   .hm-discovery { gap: 32px !important; }
   .hm-footer a { min-height: 44px; display: inline-flex; align-items: center; }
 }
-.hm-media picture, .home-photo-frame picture { display: contents; }
+.hm-media picture { display: contents; }
 @media (max-width: 760px) {
   /* Stays band on phones: title + live count + one cue; the rest is below the results. */
   .hm-band-compact .hm-band-aside > p, .hm-band-compact .hm-band-actions { display: none; }
@@ -788,7 +748,7 @@ html[data-hm-dark="on"][data-theme="dark"] :is(.bg-ink-100, .bg-ink-50) { backgr
 .hm-strip-search .hm-search-field:nth-child(4) select { appearance: auto; }
 .hm-strip-search .hm-btn { border-radius: 0; }
 /* Empty date fields read "Add date" like the design instead of the browser's mm/dd/yyyy. */
-.hm-strip-search .hm-search-field > .hm-date-wrap, .home-page .home-search-field > .hm-date-wrap { position: relative; display: block !important; color: var(--hm-text) !important; font-size: 15px !important; font-weight: 650; letter-spacing: normal !important; text-transform: none !important; }
+.hm-strip-search .hm-search-field > .hm-date-wrap { position: relative; display: block !important; color: var(--hm-text) !important; font-size: 15px !important; font-weight: 650; letter-spacing: normal !important; text-transform: none !important; }
 .hm-date-wrap input { width: 100%; }
 .hm-date-wrap[data-empty="true"] input:not(:focus) { color: transparent; }
 .hm-date-wrap[data-empty="true"] input:not(:focus)::-webkit-datetime-edit { color: transparent; }
@@ -823,18 +783,12 @@ html[data-hm-dark="on"][data-theme="dark"] .hm-stays-strip .hm-chip[aria-pressed
 }
 
 /* ---------- Stay detail body (design: StayDetail) ---------- */
-.hm-h4 { margin: 0; font-family: var(--hm-serif); font-size: 22px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
 .hm-detail-content { gap: 32px !important; }
 .hm-detail-block { display: flex; flex-direction: column; gap: 12px; }
 .hm-detail-block .hm-h3 { font-size: clamp(22px, 2.4vw, 28px); }
 .hm-detail-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 760px) { .hm-detail-pair { grid-template-columns: 1fr; } }
 .hm-detail-mini { display: flex; flex-direction: column; gap: 10px; padding: 22px; }
-.hm-detail-verified-panel { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 18px; padding: 26px; border-radius: 16px; background: var(--hm-band); color: var(--hm-on-band); }
-.hm-detail-verified-panel > div { display: flex; flex-direction: column; gap: 6px; }
-.hm-detail-verified-panel .hm-meta { color: var(--hm-on-band-muted); }
-.hm-detail-verified-icon { color: var(--hm-lime); }
-html[data-hm-dark="on"][data-theme="dark"] .hm-detail-verified-panel { background: var(--hm-band-raised); }
 .hm-booking-scope .hm-date-wrap { position: relative; display: block; }
 .hm-booking-scope .hm-date-ph { left: 15px; }
 .hm-booking-form { display: flex; flex-direction: column; gap: 14px; }
@@ -928,7 +882,6 @@ input, textarea { caret-color: var(--hm-blue); }
 /* ---------- Mobile menu (critique fixes) ---------- */
 /* Lists sit low in the thumb zone; the empty space goes above them, not between them and the actions. */
 .hm-drawer-inner > .hm-label:first-of-type { margin-top: auto; padding-top: 12px; }
-.hm-drawer-theme { margin-top: 0 !important; }
 .hm-drawer-horatio { margin-bottom: 8px; }
 /* Current page: lime text plus a "You're here" tag, so it never relies on colour alone. */
 .hm-drawer-here { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--hm-lime); color: var(--hm-on-accent); font-size: 13px; font-weight: 600; letter-spacing: 0.01em; }
@@ -1004,8 +957,8 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
 /* The whole field opens the picker; the browser's own icon is hidden and replaced by one that never overflows. */
 .hm-date-wrap input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
 .hm-date-wrap::after { content: ""; position: absolute; top: 50%; right: 2px; width: 18px; height: 18px; transform: translateY(-50%); pointer-events: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat; }
-.hm-search-field, .home-search-field { min-width: 0; }
-.hm-search-field input, .hm-search-field select, .home-search-field input, .home-search-field select { min-width: 0; max-width: 100%; }
+.hm-search-field { min-width: 0; }
+.hm-search-field input, .hm-search-field select { min-width: 0; max-width: 100%; }
 @media (max-width: 760px) {
   /* Stays strip when opened: roomy, one idea per row. */
   .hm-strip-search .hm-search-field { min-height: 80px; }
@@ -1038,7 +991,7 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
 .hm-ticker-item { padding-inline: 22px; border-right: 1px solid var(--hm-band-line); transition: color var(--hm-t-micro) var(--hm-ease-soft); }
 
 /* Gold is a small second voice: marks and one-line accents only, never body text on light grounds. */
-.hl-badge svg, .hp-trust svg, .hp-place-text span, .hm-ticker-spark { color: var(--hm-gold-ink); }
+.hl-badge svg, .hp-place-text span, .hm-ticker-spark { color: var(--hm-gold-ink); }
 .hl-where { color: var(--hm-text); }
 
 /* ---------- Mobile menu: everything on one screen, roomier on taller phones ---------- */
@@ -1075,7 +1028,6 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
 .hm-blog-list h2 a { color: inherit; text-decoration: none; }
 .hm-blog-list h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .hm-blog-list .hm-body { margin-bottom: 14px; }
-.hm-content-title.hm-blog-title { max-width: 18ch; }
 
 /* Footer social icons */
 .hm-footer-brand .hm-footer-social { display: flex; gap: 8px; }
@@ -1087,15 +1039,8 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
 /* Compact stay search: date and guest controls share one row; destination suggestions float above it. */
 .hm-strip-search{position:relative;align-items:stretch}
 .hm-strip-search .hm-pin-search-field{position:relative;z-index:18}
-.hm-search-compact-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0;align-items:stretch}
-.hm-search-compact-row .hm-search-field{min-width:0;padding:8px 7px;border:1px solid var(--hm-field-line);border-radius:12px;background:var(--hm-surface)}
-.hm-search-compact-row .hamlet-calendar-field__label,.hm-search-compact-row .hm-field-label{display:block;margin:0 0 4px;font-size:11px}
-.hm-search-compact-row .hamlet-calendar-field__trigger,.hm-search-compact-row .cloth-select__trigger{min-height:42px;gap:5px;padding-inline:6px;border:0;background:transparent}
-.hm-search-compact-row .hamlet-calendar-field__trigger span,.hm-search-compact-row .cloth-select__trigger span{font-size:12px}
-.hm-search-compact-row .hamlet-calendar-field__trigger svg,.hm-search-compact-row .cloth-select__trigger svg{width:15px;height:15px}
-.hm-strip-search .hm-search-compact-row{grid-column:2 / 5}
 .hm-strip-search .hm-search-field .psearch__body{z-index:90}
-@media(max-width:760px){.hm-strip-search{gap:9px}.hm-search-compact-row{gap:6px}.hm-search-compact-row .hm-search-field{padding:7px 5px}.hm-search-compact-row .hamlet-calendar-field__label,.hm-search-compact-row .hm-field-label{font-size:10px}.hm-search-compact-row .hamlet-calendar-field__trigger,.hm-search-compact-row .cloth-select__trigger{padding-inline:4px}.hm-search-compact-row .hamlet-calendar-field__trigger span,.hm-search-compact-row .cloth-select__trigger span{font-size:11px}}
+@media(max-width:760px){.hm-strip-search{gap:9px}}
 
 
 /* HAMLET single-field date range picker and refined booking form. */

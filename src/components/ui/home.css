@@ -10,41 +10,13 @@
 
 /* Hero: words first, one photograph. */
 .hp-hero { border-bottom: 1px solid var(--hm-line); background: var(--hm-page); }
-.hp-hero-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: clamp(40px, 7vw, 112px); padding-block: clamp(48px, 7vh, 92px); }
-.hp-hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
-.hp-hero-copy h1 { margin: 0; font-family: var(--hm-serif); font-size: clamp(46px, 6.2vw, 88px); font-weight: 400; letter-spacing: -0.03em; line-height: 0.98; text-wrap: balance; }
-.hp-lede { margin: 0; max-width: 44ch; color: var(--hm-muted); font-size: 18px; line-height: 1.6; }
 .hp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
-.hp-trust { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--hm-muted); font-size: 14px; }
-.hp-trust svg { flex: none; color: var(--hm-accent); }
-.hp-hero-art { position: relative; width: min(100%, 520px); margin: 0 0 18px auto; }
-.hp-hero-art::before { content: ""; position: absolute; inset: 16px -16px -16px 16px; border: 1px solid var(--hm-gold); border-radius: var(--hm-r-media); pointer-events: none; }
-.hp-hero-crop { position: relative; }
-.hp-hero-frame { position: relative; overflow: hidden; height: clamp(340px, 62vh, 540px); border-radius: var(--hm-r-media); background: var(--hm-sand); }
-.hp-hero-frame picture, .hp-hero-frame img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--hm-photo-filter); }
-.hp-hero-caption { position: absolute; right: 0; bottom: -40px; color: var(--hm-muted); font-size: 13px; }
-.hp-hero-caption::before { content: ""; display: inline-block; width: 28px; height: 1px; margin-right: 10px; vertical-align: middle; background: var(--hm-gold); }
 /* Hero motion: CSS only, so it begins at first paint with no script and never blocks the hero photo.
    The photo sits under a page-coloured curtain that lifts upward; words rise out of a mask; a band of
    warm light passes once; the photo then breathes slowly. Reduced-motion visitors get none of it. */
-.hp-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.1em; margin-bottom: -0.1em; }
-.hp-word-in { display: inline-block; }
-.hp-hero-glow { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: soft-light;
-  background: linear-gradient(105deg, transparent 32%, color-mix(in srgb, var(--hm-gold) 85%, white) 50%, transparent 68%); }
 @media (prefers-reduced-motion: no-preference) {
-  .hp-word-in { animation: hp-rise 0.95s cubic-bezier(0.16, 0.8, 0.1, 1) both; animation-delay: calc(0.1s + var(--i, 0) * 0.09s); }
-  .hp-lede { animation: hp-fade-up 0.7s ease-out 0.7s both; }
   .hp-actions { animation: hp-fade-up 0.7s ease-out 0.8s both; }
-  .hp-trust { animation: hp-fade-up 0.7s ease-out 0.9s both; }
-  .hp-hero-frame::after { content: ''; position: absolute; inset: 0; background: var(--hm-page); transform-origin: top; pointer-events: none;
-    animation: hp-curtain 1.25s cubic-bezier(0.16, 1, 0.3, 1) both; }
   /* Pointer depth moves the <picture>, not the <img>: GSAP's scroll parallax owns the img's inline transform properties. */
-  .hp-hero-frame picture { translate: var(--hx, 0px) var(--hy, 0px); transition: translate 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .hp-hero-frame img {
-    animation: hp-settle 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) both, hp-breathe 14s ease-in-out 2.2s infinite alternate; }
-  .hp-hero-glow { animation: hp-sweep 2.1s ease-in-out 0.5s both; }
-  .hp-hero-art::before { animation: hp-fade-in 0.8s ease-out 1s both; }
-  .hp-hero-caption { animation: hp-fade-in 0.8s ease-out 1.1s both; }
 }
 @keyframes hp-rise { from { transform: translateY(108%); } to { transform: none; } }
 @keyframes hp-fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -54,13 +26,6 @@
 @keyframes hp-settle { from { scale: 1.2; } to { scale: 1.05; } }
 @keyframes hp-breathe { from { scale: 1.05; } to { scale: 1.09; } }
 @keyframes hp-sweep { 0% { transform: translateX(-130%); opacity: 0.9; } 85% { opacity: 0.9; } 100% { transform: translateX(130%); opacity: 0; } }
-@media (max-width: 900px) {
-  .hp-hero-grid { grid-template-columns: 1fr; gap: 28px; padding-block: 28px 36px; }
-  .hp-hero-art { width: 100%; margin: 0 0 8px; }
-  .hp-hero-art::before, .hp-hero-caption { display: none; }
-  .hp-hero-frame { height: auto; aspect-ratio: 4 / 3; }
-  .hp-lede { font-size: 16px; }
-}
 
 /* Search: one flat bar on laptops, one small pill on phones. */
 .hp-search { border-bottom: 1px solid var(--hm-line); padding-block: clamp(52px, 7vw, 84px); }
@@ -75,8 +40,6 @@
 .hp-search-form-inline .hp-search-submit { align-self: stretch; min-height: 0; margin: 6px; padding-inline: 28px; }
 /* The search button is a form control, not a hover target: motion's 1.5% hover scale made it poke past the field edges (visible in the mobile sheet after a tap). */
 .hp-search-submit { transform: none !important; }
-.hp-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
-.hp-quick > span { margin-right: 6px; color: var(--hm-muted); font-size: 14px; }
 .hp-pill { display: none; }
 .hp-search-form-sheet { display: flex; flex-direction: column; gap: 12px; }
 .hp-search-form-sheet .hp-field { border: 1px solid var(--hm-field-line); border-radius: var(--hm-r-field); background: var(--hm-surface); }
@@ -90,7 +53,7 @@
 @media (max-width: 760px) {
   .hp-search { padding-block: 28px; }
   .hp-search .hp-h2 { margin-bottom: 14px; font-size: 28px; }
-  .hp-search-form-inline, .hp-quick > span { display: none; }
+  .hp-search-form-inline { display: none; }
   .hp-pill { display: flex; width: 100%; min-height: 64px; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 8px 8px 20px; border: 1px solid var(--hm-field-line); border-radius: var(--hm-r-card); background: var(--hm-surface); color: var(--hm-text); cursor: pointer; text-align: left; font: inherit; transition: border-color var(--hm-t-micro) var(--hm-ease-soft); }
   .hp-pill:hover { border-color: var(--hm-text); }
   .hp-pill-text { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
@@ -110,7 +73,7 @@
 /* Live stays: the newest listing leads, the rest follow in a plain grid. */
 .hp-stays { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 36px); align-items: stretch; }
 @media (max-width: 640px) { .hp-stays { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 12px; } }
-@media (max-width: 760px) { .hp-section { padding-block: 68px; } .hp-search { padding-block: 48px; } .hp-hero-grid { gap: 36px; padding-block: 44px 60px; } }
+@media (max-width: 760px) { .hp-section { padding-block: 68px; } .hp-search { padding-block: 48px; } }
 .hp-more-stays { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: clamp(32px, 5vw, 56px); text-align: center; }
 .hp-more-stays p { margin: 0; color: var(--hm-muted); font-size: 15px; }
 .hp-more-stays .hm-btn, .hp-more-stays button { min-width: 190px; justify-content: center; }
@@ -184,25 +147,10 @@
 
 
 /* Partner acquisition CTA: clearly visible on phones without competing with guest actions. */
-.hp-partner-cta { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: -8px; color: var(--hm-muted); font-size: 13px; line-height: 1.4; }
-.hp-partner-cta span { color: var(--hm-text); font-weight: 700; text-decoration: underline; text-decoration-color: var(--hm-gold); text-underline-offset: 4px; }
-.hp-partner-cta:hover span { color: var(--hm-accent); }
-@media (max-width: 760px) { .hp-partner-cta { min-height: 44px; margin-top: -10px; font-size: 13px; } }
 
 
 /* Compact three-control date/guest row shared by the homepage inline search and mobile sheet. */
-.hp-search-compact-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}
-.hp-search-compact-row .hp-field{min-width:0;padding:9px 8px;border:1px solid var(--hm-field-line);border-radius:12px;background:var(--hm-surface)}
-.hp-search-compact-row .hamlet-calendar-field__label{margin-bottom:4px;font-size:11px}
-.hp-search-compact-row .hamlet-calendar-field__trigger,.hp-search-compact-row .cloth-select__trigger{min-height:42px;gap:5px;padding-inline:7px;border:0;background:transparent}
-.hp-search-compact-row .hamlet-calendar-field__trigger span,.hp-search-compact-row .cloth-select__trigger span{font-size:12px}
-.hp-search-compact-row .hamlet-calendar-field__trigger svg,.hp-search-compact-row .cloth-select__trigger svg{width:15px;height:15px}
-.hp-search-form-inline .hp-search-compact-row{grid-column:2 / 5;align-self:stretch}
-.hp-search-form-inline .hp-search-compact-row .hp-field{border-left:0}
-.hp-search-form-sheet .hp-search-compact-row{margin-top:2px}
 .hp-search-form-sheet .hp-field-wide{position:relative;z-index:15}
-.hp-search-form-sheet .hp-search-compact-row .hp-field{padding:8px 6px}
-@media(max-width:420px){.hp-search-compact-row{gap:6px}.hp-search-compact-row .hp-field{padding-inline:5px}.hp-search-compact-row .hamlet-calendar-field__label{font-size:10px}.hp-search-compact-row .hamlet-calendar-field__trigger,.hp-search-compact-row .cloth-select__trigger{padding-inline:4px}.hp-search-compact-row .hamlet-calendar-field__trigger span,.hp-search-compact-row .cloth-select__trigger span{font-size:11px}}
 
 
 /* Shared date range and guest controls in homepage search. */
@@ -225,17 +173,12 @@
 .hp-hero-compact .hp-sub { margin: 6px 0 0; color: var(--hm-muted); font-size: 15px; }
 .hp-search { border-bottom: 0; padding-block: 18px 10px; }
 .hp-search .hp-h2 { margin-bottom: 10px; font-size: 20px; font-weight: 560; letter-spacing: 0; }
-.hp-quick { margin-top: 14px; }
-.hp-quick-all { margin-left: auto; }
 .hp-section.hp-listings { padding-block: 18px clamp(56px, 7vw, 96px); }
 @media (max-width: 760px) {
   .hp-hero-compact .hp-shell { padding-top: 18px; }
   .hp-hero-compact h1 { font-size: 28px; }
   .hp-search { padding-block: 12px 4px; }
   .hp-search .hp-h2 { margin-bottom: 8px; }
-  .hp-quick { flex-wrap: nowrap; overflow-x: auto; margin-top: 10px; padding-bottom: 2px; scrollbar-width: none; }
-  .hp-quick::-webkit-scrollbar { display: none; }
-  .hp-quick > * { flex: none; }
   .hp-section.hp-listings { padding-block: 14px 56px; }
 }
 
