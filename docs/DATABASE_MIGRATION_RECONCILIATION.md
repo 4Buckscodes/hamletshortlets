@@ -37,5 +37,35 @@ Method: direct edits to `supabase_migrations.schema_migrations` (the Supabase CL
 
 Rollback: reverse the three version updates and delete the four inserted rows (statements text says "history repair").
 
-### Remaining mismatch (not repaired; needs a decision)
-Of the rows from `20261120` onward, 19 more migrations exist in production under the same name but a different timestamp from the repo file (they were applied through the dashboard/API at apply time), plus 5 production-only names with no repo file: `restrict_payout_verified_lookup`, `revert_restrict_payout_verified_lookup`, `harden_public_enquiry_and_share_visit_limits`, `rayprop_assign_requires_membership`, `rayprop_assign_requires_membership_restore`. Until those are aligned, `supabase db push` still reports history drift. Aligning them is more rows than the approved CP-03 scope, so it was not done. Proposed CP-05: rename the 19 versions to the repo timestamps (metadata only) and either mark the 5 production-only names as reverted or add repo stubs for them.
+### CP-05 executed 2026-12-19 (approved): remaining history alignment
+Same method as CP-03 (history-table edits only; no migration SQL run; one transaction). 18 production versions were renamed to the repo filename timestamps (name-guarded updates): external_provider_booking_requests, provider_listing_cache, throttle_property_enquiries, guest_identity_documents, guest_identity_name_dob, update_live_property_details, rayprop_booking_notification_outbox, paystack_checkout_reference_binding, payout_integrity_terminal_and_beneficiaries, rayprop_partner_workspace (first record), record_unapplied_provider_payments, harden_partner_share_oracle_and_suspended_actors, restrict_global_booking_expiry_and_payout_probe, restrict_pg_net_to_trusted_roles, restrict_lagos_pilot_helper_execute, property_location_consistency_guard, harden_public_properties_view_owner, readonly_share_link_resolver. Rollback: set each version back to its old value (table below).
+
+| Name | Old production version | New version (repo) |
+|---|---|---|
+| external_provider_booking_requests | 20261205003100 | 20261204192000 |
+| provider_listing_cache | 20261205055155 | 20261205120000 |
+| throttle_property_enquiries | 20261208055946 | 20261208100000 |
+| guest_identity_documents | 20261208134750 | 20261208120000 |
+| guest_identity_name_dob | 20261209025940 | 20261209100000 |
+| update_live_property_details | 20261210073050 | 20261210100000 |
+| rayprop_booking_notification_outbox | 20261217182520 | 20261217150000 |
+| paystack_checkout_reference_binding | 20261218065620 | 20261218110000 |
+| payout_integrity_terminal_and_beneficiaries | 20261218070001 | 20261218100000 |
+| rayprop_partner_workspace | 20261218163546 | 20261218120000 |
+| record_unapplied_provider_payments | 20261218164313 | 20261212180000 |
+| harden_partner_share_oracle_and_suspended_actors | 20261218164347 | 20261212170000 |
+| restrict_global_booking_expiry_and_payout_probe | 20261218164358 | 20261212153000 |
+| restrict_pg_net_to_trusted_roles | 20261218164405 | 20261212160000 |
+| restrict_lagos_pilot_helper_execute | 20261218182425 | 20261113130000 |
+| property_location_consistency_guard | 20261218182617 | 20261201190000 |
+| harden_public_properties_view_owner | 20261218202322 | 20261212150000 |
+| readonly_share_link_resolver | 20261218202710 | 20261219100000 |
+
+Result: every production history version except six now has a repo file. The six production-only versions were given repo files:
+- `20261218080516 harden_public_enquiry_and_share_visit_limits`: a real migration holding production's current `submit_property_enquiry` body (stricter email check, 20/10 min per-property and 300/10 min site-wide anonymous caps, namespaced idempotency keys). Verified: the repo-built function hash equals production's. On production the migration is already effective, so it is not re-run.
+- Five comment-only placeholders (`select 1`): `20261208064311` and `20261208064635` (a restrict and its revert, net none), `20261218171606`, `20261218175310`, `20261218183118` (RayProp assignment changes).
+
+Repo-only versions still absent from production, intentionally: the four owner-agent / hybrid-snapshot / wayfinder migrations.
+
+### B-04 Function-level drift between production and a repo-built database (found during CP-05)
+Comparing whitespace-normalised bodies of all public functions, 11 differ (excluding functions that exist only in the repo because of the unapplied owner-agent migrations): `admin_assign_provider_partner`, `bind_paystack_checkout_reference`, `can_partner_share_property`, `claim_oauth_signup_referral`, `create_external_booking_request`, `enqueue_property_lifecycle_emails`, `reverse_booking_commissions_and_referrals`, `set_partner_property_video`, `submit_partner_property`, `transition_booking`, `transition_booking_issue`. Likely causes: the unapplied owner-agent and wayfinder migrations redefine some of these in the repo, and the RayProp assignment placeholders above hide production-only edits. Not yet classified function by function, so which side is newer is unknown for each. Production is the behavioural source of truth; do not push repo versions onto it. Next step: for each, diff production's definition against the repo definition and either capture production's body in a migration or confirm the repo is intentionally ahead.
