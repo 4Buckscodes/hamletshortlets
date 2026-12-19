@@ -20,6 +20,7 @@ import {
 import { PartnerShareActions } from '@/components/share/PartnerShareActions';
 import { guestFacingNightlyNgn } from '@/lib/pricing';
 import { Card, StatGrid, StatTile } from '@/components/ui';
+import { OverviewExtras } from '@/components/partners/OverviewExtras';
 import '@/components/partners/overview.css';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { PartnerNav } from './partner-nav';
@@ -411,6 +412,8 @@ export default function PartnerDashboardPage() {
                 )}
               </section>
             )}
+
+            {spotlight && role === 'partner' && <OverviewExtras propertyId={spotlight.id} />}
 
             {/* What needs the partner today, most valuable first */}
             {attention.length > 0 && (
