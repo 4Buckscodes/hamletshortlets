@@ -1,0 +1,22 @@
+/* Booking requests in the Partner Desk style (palette via --pd-* variables). */
+.hm-partner-desk-frame .bk-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.hm-partner-desk-frame .bk-head-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.hm-partner-desk-frame .bk-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+.hm-partner-desk-frame .bk-grid .bk-list { margin-top: 18px; }
+.hm-partner-desk-frame .bk-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
+.hm-partner-desk-frame .bk-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 15px; border: 1px solid var(--pd-line); border-radius: 999px; background: transparent; color: var(--pd-muted); font: inherit; font-size: 13px; cursor: pointer; }
+.hm-partner-desk-frame .bk-tab:hover { color: var(--pd-cream); }
+.hm-partner-desk-frame .bk-tab.is-active { background: var(--pd-cream); border-color: var(--pd-cream); color: var(--pd-bg); font-weight: 680; }
+.hm-partner-desk-frame .bk-tab-n { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--pd-chip); font-size: 11px; text-align: center; }
+.hm-partner-desk-frame .bk-tab.is-active .bk-tab-n { background: rgba(0, 0, 0, .14); }
+.hm-partner-desk-frame .bk-flow { margin-top: 18px; padding: 22px; border: 1px solid var(--pd-line); border-radius: 16px; background: var(--pd-panel); }
+.hm-partner-desk-frame .bk-flow h2 { margin: 0; font-size: 22px; font-weight: 500; }
+.hm-partner-desk-frame .bk-flow-sub { margin: 4px 0 14px; color: var(--pd-muted); font-size: 13px; }
+.hm-partner-desk-frame .bk-flow ol { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.hm-partner-desk-frame .bk-flow li { display: flex; gap: 13px; }
+.hm-partner-desk-frame .bk-flow-num { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--pd-line); border-radius: 50%; color: var(--pd-gold); font-size: 13px; font-weight: 650; }
+.hm-partner-desk-frame .bk-flow li strong { display: block; color: var(--pd-cream); font-size: 13.5px; font-weight: 630; }
+.hm-partner-desk-frame .bk-flow li span:not(.bk-flow-num) { display: block; margin-top: 3px; color: var(--pd-muted); font-size: 12.5px; line-height: 1.5; }
+.hm-partner-desk-frame .bk-flow-foot { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--pd-line); color: var(--pd-muted); font-size: 12.5px; line-height: 1.5; }
+.hm-partner-desk-frame .bk-flow-foot a { color: var(--pd-gold); }
+@media (max-width: 960px) { .hm-partner-desk-frame .bk-grid { grid-template-columns: 1fr; } }
