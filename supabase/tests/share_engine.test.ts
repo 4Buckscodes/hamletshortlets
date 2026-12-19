@@ -676,6 +676,40 @@ describe('HAMLET Share Engine — PostgreSQL Schema, Attribution, Ledger & Priva
     expect(ownerEnquiryRows[0].guest_email).toBe('private.guest@example.com');
   });
 
+  it('Visit throttle: caps new sessions per share link per hour but lets returning visitors through', async () => {
+    const token = await asUser(db, closingPartnerId, async tx => {
+      const { rows } = await tx.query<{ payload: { share_token: string } }>(
+        `select public.record_partner_share_action($1, 'link_copied', '{}'::jsonb, null) as payload`,
+        [approvedPropertyId],
+      );
+      return rows[0].payload.share_token;
+    });
+    const visit = (key: string) =>
+      asAnon(db, async tx => {
+        const { rows } = await tx.query<{ r: { valid: boolean; reason?: string } }>(
+          `select public.record_share_link_visit($1, $2, null) as r`,
+          [token, key],
+        );
+        return rows[0].r;
+      });
+
+    const first = await visit('vsess_throttle_returning_0001');
+    expect(first.valid).toBe(true);
+
+    await db.query(
+      `insert into public.share_attribution_sessions (session_key, share_link_id, property_id, partner_id)
+       select 'vsess_throttle_seed_' || lpad(g::text, 5, '0'), l.id, l.property_id, l.partner_id
+       from public.partner_share_links l, generate_series(1, 500) g
+       where l.share_token = $1`,
+      [token],
+    );
+
+    const blocked = await visit('vsess_throttle_brand_new_0001');
+    expect(blocked).toMatchObject({ valid: false, reason: 'rate_limited' });
+    const returning = await visit('vsess_throttle_returning_0001');
+    expect(returning.valid).toBe(true);
+  });
+
   it('Rollback Path: documented rollback SQL drops all Share Engine objects cleanly while preserving core properties and bookings', async () => {
     await db.exec(`
       begin;
