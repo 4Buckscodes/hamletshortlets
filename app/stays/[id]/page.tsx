@@ -137,7 +137,7 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
 
         <div className="hm-shell hm-section-tight">
           <p className="hm-notice" aria-label="Listing source and verification">
-            <strong>Partner-supplied stay.</strong> This listing has not yet passed HAMLET’s four-pillar verification. Availability and applicable terms must be confirmed before payment.
+            Availability and applicable terms must be confirmed through HAMLET before payment.
           </p>
           <div className="hm-detail-layout">
             <div className="hm-detail-content">
