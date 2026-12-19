@@ -12,7 +12,7 @@ import SearchCard from '@/components/pinui/SearchCard';
 import DateRangeField from '@/components/pinui/DateRangeField';
 import ClothSelect from '@/components/pinui/ClothSelect';
 import { lagosIsoDateOffset } from '@/lib/pricing';
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { m } from '@/components/ui/motion';
 import { shufflePinningFirst } from '@/lib/shuffle';
@@ -40,16 +40,11 @@ const HERO_HEADLINE = 'Find your place to belong.';
 /** Smaller cards fit more on the page: up to this many stays show on the homepage, mixing our own with partner stays. */
 const HOME_CARDS = 24;
 const HOME_PARTNER_CARDS = 12;
+/** The first stays of each pool never move, so the top of the page does not change once the page is interactive. */
+const HOME_PINNED_CARDS = 4;
 
-/** How many columns the stays grid has at the current width (matches the card grid CSS). */
-function gridColumns(): number {
-  const width = window.innerWidth;
-  return width >= 1440 ? 4 : width >= 641 ? 3 : 2;
-}
-function watchGridColumns(onChange: () => void) {
-  window.addEventListener('resize', onChange);
-  return () => window.removeEventListener('resize', onChange);
-}
+/** The stays grid is 2 columns on phones, 3 on tablets and laptops, 4 on wide screens (see pin-property-card.css). */
+const GRID_COLUMN_COUNTS = [2, 3, 4] as const;
 
 export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { featuredStays: { stay: PublicStayRecord }[]; rayPropStays?: RayPropListingSummary[] }) {
   const today = lagosIsoDateOffset(0);
@@ -63,9 +58,9 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   const [rayPicks, setRayPicks] = useState(() => rayPropStays.slice(0, HOME_PARTNER_CARDS));
   // Shuffling needs the browser (random), so it runs after the first paint to keep server and browser output identical.
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setRayPicks(shufflePinningFirst(rayPropStays).slice(0, HOME_PARTNER_CARDS)); }, [rayPropStays]);
+  useEffect(() => { setRayPicks(shufflePinningFirst(rayPropStays, Math.random, HOME_PINNED_CARDS).slice(0, HOME_PARTNER_CARDS)); }, [rayPropStays]);
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setFeatured(shufflePinningFirst(featuredStays).slice(0, HOME_CARDS)); }, [featuredStays]);
+  useEffect(() => { setFeatured(shufflePinningFirst(featuredStays, Math.random, HOME_PINNED_CARDS).slice(0, HOME_CARDS)); }, [featuredStays]);
   const shortDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const pillDates = checkIn && checkOut ? `${shortDate(checkIn)} – ${shortDate(checkOut)}` : 'Add dates';
   const searchForm = (variant: 'inline' | 'sheet') => (
@@ -78,8 +73,9 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
       <Button type="submit" className="hp-search-submit">Find my shortlet<ArrowRight size={16} aria-hidden="true" /></Button>
     </form>
   );
-  // A plain text link to a ready-made search sits between the stays, after every row (every two on phones).
-  const columns = useSyncExternalStore(watchGridColumns, gridColumns, () => 3);
+  // A plain text link to a ready-made search sits between the stays, after every row (two cards on phones, three on
+  // tablets and laptops, four on wide screens). The server cannot know the screen width, so every variant is rendered
+  // and CSS shows the one that fits: the first paint then already matches the final layout and nothing jumps on load.
   const links = getFeaturedLinks();
   // Interleave provider and HAMLET inventory from the first row so guests see the full marketplace immediately.
   // Keep the total card count bounded and gracefully fill with HAMLET stays when provider inventory is smaller.
@@ -94,23 +90,24 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
     if (partnerCards[index]) cards.push(partnerCards[index]);
     if (ownCards[index] && cards.length < HOME_CARDS) cards.push(ownCards[index]);
   }
-  const every = columns >= 3 ? columns : 2;
-  // Only whole rows of stays show, so the fan below always sits on a row of its own.
-  const rowsOfCards = Math.floor(cards.length / columns) * columns;
-  const shownCards = rowsOfCards > 0 ? cards.slice(0, rowsOfCards) : cards;
+  // Only whole rows of stays show (a count every grid width divides evenly), so the fan below sits on a row of its own.
+  const rowsOfCards = cards.length >= 12 ? Math.floor(cards.length / 12) * 12 : cards.length;
+  const shownCards = cards.slice(0, rowsOfCards);
   const staysWithLinks: React.ReactNode[] = [];
   shownCards.forEach((card, index) => {
     staysWithLinks.push(card);
-    const link = links[(index + 1) / every - 1];
-    if ((index + 1) % every === 0 && index + 1 < shownCards.length && link) {
-      staysWithLinks.push(<p className="hp-stays-link" data-hamlet-reveal key={`link-${link.label}`}><Link href={link.href}>{link.label} <span aria-hidden="true">→</span></Link></p>);
+    for (const every of GRID_COLUMN_COUNTS) {
+      const link = links[(index + 1) / every - 1];
+      if ((index + 1) % every === 0 && index + 1 < shownCards.length && link) {
+        staysWithLinks.push(<p className={`hp-stays-link hp-link-e${every}`} data-hamlet-reveal key={`link-${every}-${link.label}`}><Link href={link.href}>{link.label} <span aria-hidden="true">→</span></Link></p>);
+      }
     }
   });
   // A fanned hand of photos closes the list as one full row and opens all stays.
   const photos = pickFanPhotos({ own: featuredStays.map(({ stay }) => stay), partner: rayPropStays, partnerShownKeys: rayPicks.map(stay => stay.id || stay.unique_listing_id || '') });
   if (shownCards.length > 0) {
     staysWithLinks.push(photos.length > 0
-      ? <HomeFanMore key="fan-more" photos={photos} span={columns} />
+      ? <HomeFanMore key="fan-more" photos={photos} />
       : <p className="hp-stays-link" key="more-link"><Link href="/stays">See more shortlets <span aria-hidden="true">→</span></Link></p>);
   }
   return (

@@ -32,3 +32,14 @@ describe('shufflePinningFirst', () => {
     expect(items).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 });
+
+describe('shufflePinningFirst with several pinned', () => {
+  it('keeps the pinned items in place and shuffles only the rest', () => {
+    const items = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    for (let run = 0; run < 50; run += 1) {
+      const out = shufflePinningFirst(items, Math.random, 4);
+      expect(out.slice(0, 4)).toEqual([1, 2, 3, 4]);
+      expect([...out].sort((a, b) => a - b)).toEqual(items);
+    }
+  });
+});
