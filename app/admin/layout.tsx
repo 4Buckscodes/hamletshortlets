@@ -1,3 +1,4 @@
+import '@/components/ui/hamlet-workspace.css';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {

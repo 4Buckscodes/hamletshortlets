@@ -1,0 +1,16 @@
+/* Split from hamlet-ui.css: loaded only by the routes that use these classes. */
+
+.hm-workspace { width: min(1240px, calc(100% - 64px)); flex: 1; margin-inline: auto; padding-bottom: 88px; } @media (max-width: 760px) { .hm-workspace { width: calc(100% - 36px); padding-bottom: 64px; } }
+.hm-workspace > :first-child.flex { flex-direction: row !important; }
+.hm-workspace > :first-child.flex > div:first-child { flex: 1 1 320px; min-width: 0; }
+.hm-workspace > :first-child:not(.flex) { flex-direction: column; align-items: flex-start; gap: 10px; padding-bottom: 36px; }
+.hm-workspace > :first-child > nav, .hm-workspace > :first-child .hm-partner-tabs { flex-basis: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .hm-workspace > :first-child .hm-tabs { animation: hm-fade 700ms var(--hm-ease) 380ms both; } }
+@media (max-width: 760px) {
+  .hm-workspace > :first-child { margin-bottom: 24px; padding-top: 28px; } }
+.hm-workspace :where(.rounded-3xl.border.bg-white, .rounded-3xl.border-ink-100, .card) { border-color: var(--hm-line); border-radius: var(--hm-r-card); background: var(--hm-surface); box-shadow: none; }
+.hm-workspace .primary-button:hover:not(:disabled) { background: var(--hm-blue-deep) !important; }
+.hm-workspace .secondary-button:hover:not(:disabled) { border-color: var(--hm-text); }
+.hm-workspace table thead tr { background: var(--hm-sand); }
+.hm-workspace table th { color: var(--hm-muted); font-size: 13px; font-weight: 600; letter-spacing: 0.01em; }

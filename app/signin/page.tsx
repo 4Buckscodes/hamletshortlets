@@ -1,3 +1,4 @@
+import '@/components/ui/hamlet-auth.css';
 import type { Metadata } from 'next';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import SignInForm from './signin-form';

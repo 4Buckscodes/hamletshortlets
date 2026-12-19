@@ -1,3 +1,4 @@
+import '@/components/ui/hamlet-content.css';
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';

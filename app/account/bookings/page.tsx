@@ -1,5 +1,6 @@
 'use client';
 
+import '@/components/ui/hamlet-detail.css';
 import { loadBookingPropertySummaries, withPropertySummaries } from '@/lib/bookingProperties';
 import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';

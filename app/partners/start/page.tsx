@@ -1,5 +1,6 @@
 'use client';
 
+import '@/components/ui/hamlet-content.css';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BadgeCheck, ChevronDown, ShieldCheck, Users } from 'lucide-react';
