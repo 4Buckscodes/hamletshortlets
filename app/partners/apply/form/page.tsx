@@ -1,3 +1,4 @@
+import '@/components/ui/hamlet-content.css';
 import type { Metadata } from 'next';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';

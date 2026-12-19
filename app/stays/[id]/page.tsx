@@ -1,3 +1,4 @@
+import '@/components/ui/hamlet-detail.css';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';

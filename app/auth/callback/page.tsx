@@ -1,5 +1,6 @@
 'use client';
 
+import '@/components/ui/hamlet-content.css';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';

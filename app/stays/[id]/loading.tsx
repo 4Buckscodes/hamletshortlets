@@ -1,3 +1,4 @@
+import '@/components/ui/hamlet-detail.css';
 import { SiteFooter, SiteHeader } from '@/components/site/SiteShell';
 
 const bar = (width: string, height: number | string, background = 'var(--hm-band-raised)'): React.CSSProperties => ({ width, height, borderRadius: 10, background });

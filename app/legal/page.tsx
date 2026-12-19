@@ -1,3 +1,4 @@
+import '@/components/ui/hamlet-content.css';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { JsonLd } from '@/components/seo/JsonLd';
