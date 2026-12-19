@@ -53,7 +53,7 @@ describe('flyer sharer name (printed as "by <name>")', () => {
     }
   });
 
-  it('keeps RayProp flyer labels separate from HAMLET approval and verification badges', () => {
+  it('keeps HAMLET branding without falsely displaying verification badges', () => {
     const rayPropFlyer = html({
       ...base,
       stay: {
@@ -65,7 +65,8 @@ describe('flyer sharer name (printed as "by <name>")', () => {
       },
     });
 
-    expect(rayPropFlyer).toContain('PARTNER-SUPPLIED STAY');
+    expect(rayPropFlyer).toContain('HAMLET');
+    expect(rayPropFlyer).not.toContain('PARTNER-SUPPLIED STAY');
     expect(rayPropFlyer).not.toContain('Verified by HAMLET');
     expect(rayPropFlyer).not.toContain('Approved listing');
     expect(rayPropFlyer).not.toContain('Verified Listing');
