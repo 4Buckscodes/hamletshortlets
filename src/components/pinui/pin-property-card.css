@@ -28,6 +28,8 @@
   height: 100%;
   display: block;
   object-fit: cover;
+  /* A touch more colour and punch so listing photos look rich rather than flat. */
+  filter: saturate(1.1) contrast(1.04);
   transition: transform .55s cubic-bezier(.2,.72,.25,1);
 }
 .pin-property-card-link:hover .pin-property-cover { transform: scale(1.025); }
@@ -60,8 +62,9 @@
   right: 0;
   bottom: 0;
   left: 0;
-  padding: 82px 20px 20px;
-  background: linear-gradient(180deg, transparent 0%, rgba(8,19,13,.12) 13%, rgba(8,19,13,.88) 100%);
+  padding: 40px 18px 18px;
+  /* The dark field stays as strong as before, but it is shorter, so more of the photo shows clean. */
+  background: linear-gradient(180deg, transparent 0%, rgba(8,19,13,.5) 45%, rgba(8,19,13,.88) 100%);
 }
 .pin-property-title-price {
   display: flex;
@@ -164,7 +167,7 @@ body .hm-stay-grid {
 @media(max-width:1024px) {
   .pin-property-media { border-radius: 14px; aspect-ratio: 4 / 5; }
   .pin-property-status { top: 9px; left: 9px; padding: 5px 8px; font-size: 9.5px; letter-spacing: .01em; }
-  .pin-property-overlay { padding: 56px 11px 11px; background: linear-gradient(180deg, transparent 0%, rgba(8,19,13,.2) 30%, rgba(8,19,13,.86) 100%); }
+  .pin-property-overlay { padding: 30px 10px 10px; background: linear-gradient(180deg, transparent 0%, rgba(8,19,13,.5) 45%, rgba(8,19,13,.86) 100%); }
   .pin-property-title-price { flex-direction: row; align-items: flex-start; gap: 8px; }
   .pin-property-title-price h3 { font-size: 14px; line-height: 1.22; font-weight: 650; -webkit-line-clamp: 2; line-clamp: 2; }
   .pin-property-address { margin-top: 3px; font-size: 11.5px; line-height: 1.3; }
