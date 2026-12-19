@@ -19,7 +19,7 @@ Allowed statuses only: NOT_STARTED, IN_PROGRESS, FIXED_NOT_TESTED, LOCALLY_TESTE
 | C-06 | `resolve_referral_code` returns `partner_id` to anon | Profile UUID disclosed for valid codes; existing test asserts it | None (contract test depends on it) | n/a | SECURITY_REVIEW S-05 | ACCEPTED_EXCEPTION |
 | G-01 | Payout function fingerprint `8b2241e1…` | Prod `update_payout_status` md5 differs under my normalisation; cannot confirm equality with the directive's fingerprint | Not changed | read-only prod body inspection | RECONCILIATION doc | BLOCKED_EXTERNAL |
 | G-02 | Owner-agent schema separated from core payout | 4 unapplied migrations (owner agent, hybrid snapshot, wayfinder) | Excluded from the plan; core hardening does not need them | n/a | RECONCILIATION doc | ACCEPTED_EXCEPTION |
-| E-01 | One pricing implementation | FX-buffer retirement merged earlier; guest total is the single payable | Static guard + DB tests already in repo | `fxBufferRetired`, `fx_buffer_retirement` | in suite | ISOLATED_DB_TESTED |
+| E-01 | One pricing implementation | Retirement of the legacy markup merged earlier (see ADR 0001); guest total is the single payable | Static guard + DB tests already in repo | `fxBufferRetired`, `fx_buffer_retirement` | in suite | ISOLATED_DB_TESTED |
 | S-01 | Share-link new-session throttle | Migration `20261219130000` unapplied in prod; `record_share_link_visit` anon-callable and unthrottled | Repo migration final | PGlite share tests | PRODUCTION_CHANGE_PLAN CP-02 | PRODUCTION_CHANGE_PENDING_APPROVAL |
 | M-01 | Deployment parity (Vercel vs main) | Not yet checked | – | – | – | NOT_STARTED |
 | N-01 | E2E / CI on current main | Playwright not run on this SHA | – | – | – | NOT_STARTED |
