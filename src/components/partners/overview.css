@@ -53,7 +53,7 @@
 
 
 /* Partner workspace: a single coherent surface system and explicit contrast. */
-.hm-partner-workspace > :first-child {
+main.hm-partner-workspace > :first-child {
   background: transparent;
   color: var(--hm-text);
   box-shadow: none;
@@ -103,7 +103,7 @@
   line-height: 1.2;
 }
 @media (max-width: 760px) {
-  .hm-partner-workspace > :first-child { padding-top: 24px; margin-bottom: 18px; }
+  main.hm-partner-workspace > :first-child { padding-top: 24px; margin-bottom: 18px; }
   .hm-wordmark-lockup > span { font-size: 22px; }
   .hm-wordmark-lockup small { font-size: 8px; }
 }
