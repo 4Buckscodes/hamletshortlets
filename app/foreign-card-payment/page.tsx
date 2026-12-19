@@ -6,13 +6,13 @@ import { buildInformationalPageSchema, buildPublicPageMetadata } from '@/lib/str
 
 export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Foreign Card Payments & FX',
-  description: 'How HAMLET displays USD, GBP and EUR shortlet quotes for international guests, including the FX buffer and naira settlement.',
+  description: 'How HAMLET displays USD, GBP and EUR shortlet quotes for international guests, with no exchange-rate markup and payment in naira.',
   pathname: '/foreign-card-payment',
 });
 
 const schema = buildInformationalPageSchema({
   title: 'International Payments on HAMLET',
-  description: 'International currency display, FX quote validity and payment settlement information for HAMLET guests.',
+  description: 'International currency display, display-rate validity and naira payment information for HAMLET guests.',
   pathname: '/foreign-card-payment',
   breadcrumbName: 'International Payments',
 });
@@ -35,9 +35,9 @@ export default function ForeignCardPaymentPage() {
             <h2 className="hm-h2">How international quotes work</h2>
             <ul className="mt-4 list-disc space-y-3 pl-5">
               <li>Eligible international quotes can be displayed in USD, GBP or EUR.</li>
-              <li>The quote uses HAMLET’s active reference exchange rate plus one 10% FX buffer.</li>
-              <li>An FX quote is valid for 30 minutes. If it expires, review the refreshed amount before paying.</li>
-              <li>Payment is processed through Paystack and settles in NGN. Your card issuer may apply its own foreign-transaction or conversion charges.</li>
+              <li>The amount is the naira total divided by HAMLET’s active reference exchange rate. HAMLET adds no exchange-rate markup, margin or fee.</li>
+              <li>The displayed equivalent is valid for 30 minutes. If it expires, review the refreshed figure; the naira amount you pay does not change with it.</li>
+              <li>Payment is processed through Paystack and charged in NGN. If you pay with a foreign card, the conversion is applied by your card issuer or the payment route, not by HAMLET, and the rate and any charges may differ from the displayed equivalent.</li>
             </ul>
           </section>
           <section className="card p-6">

@@ -1,4 +1,4 @@
-// ─── HAMLET Authoritative Pricing, FX Buffer & Settlement Engine ────────────
+// ─── HAMLET Authoritative Pricing & Settlement Engine ───────────────────────
 // Single source of truth used across:
 //   - Property cards & search results
 //   - Property detail & booking request modal
@@ -14,15 +14,17 @@
 //     agent earnings / commercial allocations, and refundable caution deposits remain distinct.
 //   - Owner commercial charges and media/storage policies are configurable and inactive by default
 //     (no permanent zero-fee promise is encoded).
-//   - International USD / GBP display & quote buffer:
-//       * Convert domestic guest stay price to USD/GBP using configured exchange rate, then apply 10% buffer ONCE.
-//       * Commercial allocations remain strictly calculated on the owner's agreed NGN rate B.
+//   - Currency: listings are priced and PAID in NGN through Paystack. USD / GBP / EUR amounts are
+//     display-only equivalents (domestic NGN total / reference rate). HAMLET adds no exchange-rate
+//     markup, margin or uplift of any kind; any conversion applicable to the payment route is handled
+//     by Paystack, the card network or the card issuer, not by HAMLET.
+//   - Commercial allocations remain strictly calculated on the owner's agreed NGN rate B.
 //   - Refundable caution deposit is itemised separately: excluded from the 20% guest service fee,
-//     10% FX buffer, agent commissions, referral rewards, and HAMLET revenue.
+//     agent commissions, referral rewards, and HAMLET revenue.
 
 import type { ExchangeRateConfig, MandatoryCharge, SupportedCurrency } from './types';
 
-export const PRICING_RULES_VERSION = 'v2_20pct_markup_10pct_fx_buffer';
+export const PRICING_RULES_VERSION = 'v3_20pct_guest_fee_no_fx_markup';
 
 export const APPROVED_OWNER_SERVICES_POLICY_COPY =
   "HAMLET provides property owners with access to listing, visibility, booking and property management services. Applicable service fees, verification charges, storage limits and optional paid services will be communicated transparently under HAMLET's current pricing and service policies.";
@@ -119,7 +121,6 @@ export const HAMLET_ALLOCATION_WITH_REFERRER_RATE = 0.05;
 export const HAMLET_ALLOCATION_NO_REFERRER_RATE = 0.075;
 export const PAYMENT_SETTLEMENT_RESERVE_RATE = 0.025;
 
-export const INTERNATIONAL_CURRENCY_BUFFER_RATE = 0.1;
 export const DEFAULT_QUOTE_VALIDITY_MINUTES = 30;
 export const DEFAULT_REFERRAL_WINDOW_DAYS = 90;
 
@@ -132,7 +133,6 @@ export function buildDefaultExchangeRates(nowIso = '2026-10-24T00:00:00.000Z'): 
       currency: 'USD',
       currencyPair: 'NGN/USD',
       ngnPerUnit: DEFAULT_NGN_PER_USD,
-      bufferRate: INTERNATIONAL_CURRENCY_BUFFER_RATE,
       source: 'hamlet_configured_reference',
       quoteTtlMinutes: DEFAULT_QUOTE_VALIDITY_MINUTES,
       effectiveAt: nowIso,
@@ -144,7 +144,6 @@ export function buildDefaultExchangeRates(nowIso = '2026-10-24T00:00:00.000Z'): 
       currency: 'GBP',
       currencyPair: 'NGN/GBP',
       ngnPerUnit: DEFAULT_NGN_PER_GBP,
-      bufferRate: INTERNATIONAL_CURRENCY_BUFFER_RATE,
       source: 'hamlet_configured_reference',
       quoteTtlMinutes: DEFAULT_QUOTE_VALIDITY_MINUTES,
       effectiveAt: nowIso,
@@ -259,7 +258,7 @@ export interface PricingInput {
   accommodationSubtotal: number;
   /** Known mandatory non-accommodation charges (cleaning, turnover…). */
   mandatoryCharges?: MandatoryCharge[];
-  /** Refundable caution deposit — itemised separately, never marked up or buffered. */
+  /** Refundable caution deposit — itemised separately, never marked up. */
   refundableDeposit?: number;
   /** Override guest service fee rate only if explicitly configured (defaults to confirmed 20%). */
   serviceFeeRate?: number;
@@ -371,9 +370,10 @@ export function calculateGuestPricing(input: PricingInput): PricingBreakdown {
 }
 
 /**
- * Authoritative checkout stay amount resolver.
- * Uses the already-calculated guest stay total (or FX settlement total) and never re-applies
- * the 20% guest service fee at checkout.
+ * Authoritative checkout stay amount resolver (NGN, the only currency charged through Paystack).
+ * Uses the already-calculated domestic guest total and never re-applies the 20% guest service fee
+ * at checkout. `settlementTotalNgn` is the recorded NGN charge snapshot and always equals the
+ * guest total for bookings priced under the current rules.
  */
 export function resolveCheckoutStayAmountNgn(source: {
   guestTotal: number;
@@ -396,9 +396,9 @@ export function guestFacingNightlyNgn(ownerNightlyRateNgn: number): number {
 }
 
 export interface InternationalQuoteInput {
-  /** Domestic guest-facing amount in NGN (already includes 20% domestic markup; never re-marked up). */
+  /** Domestic guest-facing amount in NGN (already includes the 20% guest service fee). */
   domesticGuestAmountNgn: number;
-  /** Separate refundable caution deposit in NGN (converted WITHOUT the 10% buffer). */
+  /** Separate refundable caution deposit in NGN, converted for display like any other amount. */
   refundableDepositNgn?: number;
   currency: SupportedCurrency;
   rateConfig?: ExchangeRateConfig | null;
@@ -414,11 +414,9 @@ export interface InternationalQuoteResult {
   exchangeRateNgnPerUnit: number;
   exchangeRateSource: string;
   exchangeRateTimestamp: string;
-  internationalBufferRate: number;
-  convertedBaseAmount: number;
-  internationalBufferAmount: number;
-  internationalBufferNgnEquiv: number;
+  /** Display-only equivalent of the domestic amount: domesticGuestAmountNgn / exchangeRateNgnPerUnit. */
   quotedGuestTotal: number;
+  /** Amount actually charged through Paystack, in NGN. Always equals domesticGuestAmountNgn. */
   settlementTotalNgn: number;
   cautionDepositInCurrency: number;
   quoteExpiresAt: string;
@@ -426,11 +424,11 @@ export interface InternationalQuoteResult {
 }
 
 /**
- * Authoritative international currency quote (§6.1–§6.3).
- * - Converts domestic guest price using configured rate, then applies 10% buffer ONCE.
+ * Display-only foreign-currency equivalent of a domestic NGN amount.
+ * - Divides by the configured reference rate and nothing else: no markup, margin or uplift.
+ * - Never changes the amount charged: settlementTotalNgn always equals the domestic NGN amount.
  * - Never invents a rate: if rateConfig is missing, inactive, <= 0, or expired, returns ok=false
  *   with safe NGN fallback values.
- * - Never applies the 10% buffer to the refundable caution fee.
  */
 export function calculateInternationalStayQuote(
   input: InternationalQuoteInput,
@@ -445,100 +443,34 @@ export function calculateInternationalStayQuote(
   const domesticNgn = Math.max(0, Math.round(input.domesticGuestAmountNgn));
   const depositNgn = Math.max(0, Math.round(input.refundableDepositNgn ?? 0));
 
-  if (input.currency === 'NGN') {
-    return {
-      ok: true,
-      currency: 'NGN',
-      currencyPair: 'NGN/NGN',
-      domesticGuestAmountNgn: domesticNgn,
-      exchangeRateNgnPerUnit: 1,
-      exchangeRateSource: 'domestic_ngn',
-      exchangeRateTimestamp: now.toISOString(),
-      internationalBufferRate: 0,
-      convertedBaseAmount: domesticNgn,
-      internationalBufferAmount: 0,
-      internationalBufferNgnEquiv: 0,
-      quotedGuestTotal: domesticNgn,
-      settlementTotalNgn: domesticNgn,
-      cautionDepositInCurrency: depositNgn,
-      quoteExpiresAt,
-    };
-  }
+  const ngnFallback = (
+    exchangeRateSource: string,
+    fallbackReason?: InternationalQuoteResult['fallbackReason'],
+  ): InternationalQuoteResult => ({
+    ok: fallbackReason === undefined,
+    currency: 'NGN',
+    currencyPair: 'NGN/NGN',
+    domesticGuestAmountNgn: domesticNgn,
+    exchangeRateNgnPerUnit: 1,
+    exchangeRateSource,
+    exchangeRateTimestamp: now.toISOString(),
+    quotedGuestTotal: domesticNgn,
+    settlementTotalNgn: domesticNgn,
+    cautionDepositInCurrency: depositNgn,
+    quoteExpiresAt,
+    ...(fallbackReason ? { fallbackReason } : {}),
+  });
+
+  if (input.currency === 'NGN') return ngnFallback('domestic_ngn');
 
   const cfg = input.rateConfig;
-  if (!cfg || !cfg.isActive) {
-    return {
-      ok: false,
-      currency: 'NGN',
-      currencyPair: 'NGN/NGN',
-      domesticGuestAmountNgn: domesticNgn,
-      exchangeRateNgnPerUnit: 1,
-      exchangeRateSource: 'fallback_ngn_unavailable',
-      exchangeRateTimestamp: now.toISOString(),
-      internationalBufferRate: 0,
-      convertedBaseAmount: domesticNgn,
-      internationalBufferAmount: 0,
-      internationalBufferNgnEquiv: 0,
-      quotedGuestTotal: domesticNgn,
-      settlementTotalNgn: domesticNgn,
-      cautionDepositInCurrency: depositNgn,
-      quoteExpiresAt,
-      fallbackReason: 'rate_unavailable',
-    };
-  }
-
+  if (!cfg || !cfg.isActive) return ngnFallback('fallback_ngn_unavailable', 'rate_unavailable');
   if (!Number.isFinite(cfg.ngnPerUnit) || cfg.ngnPerUnit <= 0) {
-    return {
-      ok: false,
-      currency: 'NGN',
-      currencyPair: 'NGN/NGN',
-      domesticGuestAmountNgn: domesticNgn,
-      exchangeRateNgnPerUnit: 1,
-      exchangeRateSource: 'fallback_ngn_invalid',
-      exchangeRateTimestamp: now.toISOString(),
-      internationalBufferRate: 0,
-      convertedBaseAmount: domesticNgn,
-      internationalBufferAmount: 0,
-      internationalBufferNgnEquiv: 0,
-      quotedGuestTotal: domesticNgn,
-      settlementTotalNgn: domesticNgn,
-      cautionDepositInCurrency: depositNgn,
-      quoteExpiresAt,
-      fallbackReason: 'rate_invalid',
-    };
+    return ngnFallback('fallback_ngn_invalid', 'rate_invalid');
   }
-
   if (cfg.expiresAt && new Date(cfg.expiresAt).getTime() <= now.getTime()) {
-    return {
-      ok: false,
-      currency: 'NGN',
-      currencyPair: 'NGN/NGN',
-      domesticGuestAmountNgn: domesticNgn,
-      exchangeRateNgnPerUnit: 1,
-      exchangeRateSource: 'fallback_ngn_expired',
-      exchangeRateTimestamp: now.toISOString(),
-      internationalBufferRate: 0,
-      convertedBaseAmount: domesticNgn,
-      internationalBufferAmount: 0,
-      internationalBufferNgnEquiv: 0,
-      quotedGuestTotal: domesticNgn,
-      settlementTotalNgn: domesticNgn,
-      cautionDepositInCurrency: depositNgn,
-      quoteExpiresAt,
-      fallbackReason: 'rate_expired',
-    };
+    return ngnFallback('fallback_ngn_expired', 'rate_expired');
   }
-
-  const rawConvertedBase = domesticNgn / cfg.ngnPerUnit;
-  const convertedBaseAmount = roundCurrencyMinor(rawConvertedBase);
-  const internationalBufferAmount = roundCurrencyMinor(
-    convertedBaseAmount * INTERNATIONAL_CURRENCY_BUFFER_RATE,
-  );
-  const quotedGuestTotal = roundCurrencyMinor(convertedBaseAmount + internationalBufferAmount);
-
-  const internationalBufferNgnEquiv = multiplyNairaBasisPoints(domesticNgn, 1_000); // 10.00%
-  const settlementTotalNgn = domesticNgn + internationalBufferNgnEquiv;
-  const cautionDepositInCurrency = roundCurrencyMinor(depositNgn / cfg.ngnPerUnit);
 
   return {
     ok: true,
@@ -548,13 +480,9 @@ export function calculateInternationalStayQuote(
     exchangeRateNgnPerUnit: cfg.ngnPerUnit,
     exchangeRateSource: cfg.source,
     exchangeRateTimestamp: cfg.effectiveAt ?? cfg.quotedAt ?? now.toISOString(),
-    internationalBufferRate: INTERNATIONAL_CURRENCY_BUFFER_RATE,
-    convertedBaseAmount,
-    internationalBufferAmount,
-    internationalBufferNgnEquiv,
-    quotedGuestTotal,
-    settlementTotalNgn,
-    cautionDepositInCurrency,
+    quotedGuestTotal: roundCurrencyMinor(domesticNgn / cfg.ngnPerUnit),
+    settlementTotalNgn: domesticNgn,
+    cautionDepositInCurrency: roundCurrencyMinor(depositNgn / cfg.ngnPerUnit),
     quoteExpiresAt,
   };
 }
@@ -578,19 +506,19 @@ export interface BookingCurrencyQuoteResult {
   fxRateSource: string | null;
   fxQuotedAt: string | null;
   quoteExpiresAt: string | null;
+  /** Display-only equivalent of the stay total in minor units of the quote currency. */
   convertedBaseMinor: number | null;
-  internationalBufferMinor: number | null;
-  internationalBufferNgnEquiv: number;
   quotedStayTotalMinor: number;
   quotedDepositMinor: number;
   quotedGrandTotalMinor: number;
+  /** NGN amount charged through Paystack (equals the domestic stay total). */
   settlementTotalNgn: number;
   fallbackReason?: InternationalQuoteResult['fallbackReason'];
 }
 
 /**
- * Full booking quote builder combining 20% domestic stay pricing with optional 10% USD/GBP FX buffer (§5 & §6).
- * Minor units: integer cents/pence for USD/GBP, whole Naira for NGN.
+ * Full booking quote builder: 20% domestic stay pricing plus an optional display-only foreign
+ * currency equivalent. Minor units: integer cents/pence for USD/GBP/EUR, whole Naira for NGN.
  */
 export function calculateBookingCurrencyQuote(
   input: BookingCurrencyQuoteInput,
@@ -619,8 +547,6 @@ export function calculateBookingCurrencyQuote(
       fxQuotedAt: null,
       quoteExpiresAt: null,
       convertedBaseMinor: null,
-      internationalBufferMinor: null,
-      internationalBufferNgnEquiv: 0,
       quotedStayTotalMinor: domesticStayTotalNgn,
       quotedDepositMinor: depositNgn,
       quotedGrandTotalMinor: domesticStayTotalNgn + depositNgn,
@@ -629,9 +555,7 @@ export function calculateBookingCurrencyQuote(
     };
   }
 
-  const convertedBaseMinor = Math.round(quote.convertedBaseAmount * 100);
-  const internationalBufferMinor = Math.round(quote.internationalBufferAmount * 100);
-  const quotedStayTotalMinor = convertedBaseMinor + internationalBufferMinor;
+  const quotedStayTotalMinor = Math.round(quote.quotedGuestTotal * 100);
   const quotedDepositMinor = Math.round(quote.cautionDepositInCurrency * 100);
 
   return {
@@ -642,9 +566,7 @@ export function calculateBookingCurrencyQuote(
     fxRateSource: quote.exchangeRateSource,
     fxQuotedAt: quote.exchangeRateTimestamp,
     quoteExpiresAt: quote.quoteExpiresAt,
-    convertedBaseMinor,
-    internationalBufferMinor,
-    internationalBufferNgnEquiv: quote.internationalBufferNgnEquiv,
+    convertedBaseMinor: quotedStayTotalMinor,
     quotedStayTotalMinor,
     quotedDepositMinor,
     quotedGrandTotalMinor: quotedStayTotalMinor + quotedDepositMinor,

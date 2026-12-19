@@ -332,8 +332,8 @@ describe('Endpoint Bugfixes, Draft Lifecycle, Attribution Summary & FX Email Par
     );
 
     // Guest creates a 2-night USD booking (B = 320,000; 20% markup = 64,000; cleaning = 40,000 -> domestic stay = 424,000 NGN)
-    // At 1600 NGN/USD: converted base = $265.00 + 10% buffer ($26.50) = $291.50
-    // Paystack NGN settlement = 291.50 * 1600 = 466,400 NGN (caution deposit 80,000 NGN tracked separately!)
+    // At 1600 NGN/USD: display equivalent = 424,000 / 1600 = $265.00 (no markup)
+    // Paystack NGN charge = 424,000 NGN (caution deposit 80,000 NGN tracked separately)
     const bookingId = await asUser(db, guestId, async tx => {
       const { rows } = await tx.query<{ id: string }>(
         `insert into public.bookings (
@@ -376,8 +376,8 @@ describe('Endpoint Bugfixes, Draft Lifecycle, Attribution Summary & FX Email Par
     expect(outboxRows.length).toBeGreaterThanOrEqual(2);
     const availEmailRow = outboxRows.find(r => r.event_type === 'booking_availability_confirmed')!;
     expect(availEmailRow.payload.quote_currency).toBe('USD');
-    expect(Number(availEmailRow.payload.quoted_guest_total)).toBe(291.5);
-    expect(Number(availEmailRow.payload.settlement_total_ngn)).toBe(466400);
+    expect(Number(availEmailRow.payload.quoted_guest_total)).toBe(265);
+    expect(Number(availEmailRow.payload.settlement_total_ngn)).toBe(424000);
     expect(Number(availEmailRow.payload.refundable_deposit)).toBe(80000);
 
     const rendered = renderBookingNotificationEmail({
@@ -388,16 +388,16 @@ describe('Endpoint Bugfixes, Draft Lifecycle, Attribution Summary & FX Email Par
       payload: availEmailRow.payload,
       appBaseUrl: 'https://www.hamlet.rest',
     });
-    expect(rendered.html).toContain('$291.50');
-    expect(rendered.html).toContain('₦466,400');
+    expect(rendered.html).toContain('$265.00');
+    expect(rendered.html).toContain('₦424,000');
     expect(rendered.html).toContain('₦80,000');
-    expect(rendered.text).toContain('$291.50');
-    expect(rendered.text).toContain('₦466,400');
+    expect(rendered.text).toContain('$265.00');
+    expect(rendered.text).toContain('₦424,000');
 
     // Confirm payment via service_role webhook and verify Closing Agent attribution summary RPC!
     await asServiceRole(db, tx =>
       tx.query(
-        `select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_FX_TEST_001', 466400, 2000, 'NGN')`,
+        `select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_FX_TEST_001', 424000, 2000, 'NGN')`,
         [bookingId],
       ),
     );

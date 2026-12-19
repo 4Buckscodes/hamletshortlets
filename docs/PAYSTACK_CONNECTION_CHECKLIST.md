@@ -69,7 +69,7 @@ Run and record each scenario in the isolated test environment:
 
 ## Pricing and ledger invariants
 
-The active pricing module implements a 20% domestic guest-facing accommodation markup over the owner's listed base price. This is not a universal 20% owner commission. Follow the central pricing function and its current allocation rules; do not duplicate markup or the separate 10% USD/GBP international buffer. Refundable caution deposits remain separately itemised and are not part of the markup or FX buffer. Actual Paystack provider fees must be recorded from provider transaction data, not treated as the internal 2.5% reserve.
+The active pricing module implements a 20% domestic guest-facing accommodation markup over the owner's listed base price. This is not a universal 20% owner commission. Follow the central pricing function and its current allocation rules; do not duplicate markup. HAMLET adds no exchange-rate markup: checkout is initialised in NGN for exactly `bookings.guest_total`, and foreign-currency figures are display-only. Refundable caution deposits remain separately itemised and are not part of the markup. Actual Paystack provider fees must be recorded from provider transaction data, not treated as the internal 2.5% reserve.
 
 ## Live-use gates
 

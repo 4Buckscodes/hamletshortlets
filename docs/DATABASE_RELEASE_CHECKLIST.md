@@ -13,7 +13,7 @@
 - **Storage bucket `property-media` is live (`public: true`).**
 - **All `58` core RPCs & triggers called by Next.js are live:**
   - `submit_partner_property` & `update_and_resubmit_partner_property` already support `'draft'` status listings on live `jopnnevqnwrpldrojmdu`.
-  - `get_unavailable_property_ids` & `enforce_booking_request_integrity` already enforce `pg_advisory_xact_lock`, `first_available_date`, `property_availability_blocks`, `confirmed` bookings, non-expired `awaiting_payment` 2-hour holds, and authoritative `v2_20pct_markup_10pct_fx_buffer` pricing.
+  - `get_unavailable_property_ids` & `enforce_booking_request_integrity` already enforce `pg_advisory_xact_lock`, `first_available_date`, `property_availability_blocks`, `confirmed` bookings, non-expired `awaiting_payment` 2-hour holds, and authoritative pricing (`v2_20pct_markup_10pct_fx_buffer` at the time of that inspection; `v3_20pct_guest_fee_no_fx_markup` after `20261219140000_retire_fx_buffer.sql`).
   - `confirm_booking_payment_webhook`, `transition_booking`, `transition_booking_issue`, `record_booking_refund`, `update_payout_status`, `transition_caution_deposit`, `review_partner_property`, `review_partner_application`, `set_partner_account_status`, and `set_guest_account_status` are all live.
 - **Unapplied Wayfinder columns are safely gated:** `PUBLIC_PROPERTY_SELECT` queries only guaranteed live columns, and `isMissingSchemaObjectError` gracefully gates `probePropertyWayfinderMeta` and `get_guest_booking_wayfinder` until `20261024180000` is applied.
 
@@ -93,8 +93,14 @@ where n.nspname = 'public'
   and proname = 'get_unavailable_property_ids';
 
 -- 3. Confirm active FX reference rates
-select currency, ngn_per_unit, buffer_rate, is_active
+select currency, ngn_per_unit, source, is_active, expires_at
 from public.currency_exchange_rates;
+
+-- 4. After 20261219140000_retire_fx_buffer.sql: no legacy uplift remains on any unpaid booking
+select count(*) as legacy_unpaid
+from public.bookings
+where status in ('requested','checking','awaiting_payment')
+  and (international_buffer_ngn_equiv > 0 or settlement_total_ngn <> guest_total); -- expect 0
 ```
 
 ---

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  convertDomesticStayToEur,
   convertNairaToEur,
   CURRENCY_SYMBOLS,
   detectUserCurrency,
@@ -28,12 +27,10 @@ describe('euro support', () => {
     expect(CURRENCY_SYMBOLS.EUR).toBe('€');
   });
 
-  it('converts and buffers once, like the other foreign currencies', () => {
-    // ₦200,000 at ₦2,000 per euro is €100, plus the 10% buffer is €110.
+  it('converts at the reference rate with no markup, like the other foreign currencies', () => {
+    // ₦200,000 at ₦2,000 per euro is exactly €100.
     expect(convertNairaToEur(200_000, 2000)).toBe(100);
-    expect(convertDomesticStayToEur(200_000, 2000)).toBe(110);
-    expect(formatStayAmount(200_000, 'EUR', { ngnPerEur: 2000 })).toBe('€110');
-    expect(formatStayAmount(200_000, 'EUR', { ngnPerEur: 2000, applyInternationalBuffer: false })).toBe('€100');
+    expect(formatStayAmount(200_000, 'EUR', { ngnPerEur: 2000 })).toBe('€100');
     expect(formatEur(1234.5)).toBe('€1,234.50');
     expect(formatCurrencyAmount(110, 'EUR')).toBe('€110');
     expect(formatMinorCurrency(11_000, 'EUR')).toBe('€110');
@@ -53,17 +50,17 @@ describe('euro support', () => {
     const inactive = calculateInternationalStayQuote({
       domesticGuestAmountNgn: 200_000,
       currency: 'EUR',
-      rateConfig: { currency: 'EUR', currencyPair: 'NGN/EUR', ngnPerUnit: 2000, bufferRate: 0.1, source: 'test', isActive: false, effectiveAt: '2026-11-28T00:00:00Z', quotedAt: '2026-11-28T00:00:00Z', expiresAt: null },
+      rateConfig: { currency: 'EUR', currencyPair: 'NGN/EUR', ngnPerUnit: 2000, source: 'test', isActive: false, effectiveAt: '2026-11-28T00:00:00Z', quotedAt: '2026-11-28T00:00:00Z', expiresAt: null },
     });
     expect(inactive.ok).toBe(false);
     const live = calculateInternationalStayQuote({
       domesticGuestAmountNgn: 200_000,
       currency: 'EUR',
-      rateConfig: { currency: 'EUR', currencyPair: 'NGN/EUR', ngnPerUnit: 2000, bufferRate: 0.1, source: 'test', isActive: true, effectiveAt: '2026-11-28T00:00:00Z', quotedAt: '2026-11-28T00:00:00Z', expiresAt: null },
+      rateConfig: { currency: 'EUR', currencyPair: 'NGN/EUR', ngnPerUnit: 2000, source: 'test', isActive: true, effectiveAt: '2026-11-28T00:00:00Z', quotedAt: '2026-11-28T00:00:00Z', expiresAt: null },
     });
     expect(live.ok).toBe(true);
     expect(live.currency).toBe('EUR');
-    expect(live.quotedGuestTotal).toBe(110);
-    expect(live.settlementTotalNgn).toBe(220_000);
+    expect(live.quotedGuestTotal).toBe(100);
+    expect(live.settlementTotalNgn).toBe(200_000);
   });
 });

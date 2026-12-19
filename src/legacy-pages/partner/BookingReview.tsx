@@ -493,7 +493,7 @@ export default function PartnerBookingReview() {
                     <dd className="shrink-0 tabular-nums">{formatNaira(booking.guestTotal)}</dd>
                   </div>
                   <div className="flex justify-between gap-3 text-[11px] text-ink-400">
-                    <dt className="min-w-0">Refundable caution deposit (held separately, unbuffered)</dt>
+                    <dt className="min-w-0">Refundable caution deposit (held separately)</dt>
                     <dd className="shrink-0 tabular-nums">{formatNaira(booking.deposit)}</dd>
                   </div>
                 </dl>

@@ -206,7 +206,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       { type: 'h2', text: 'Know the costs up front' },
       {
         type: 'p',
-        text: 'The nightly rate includes our 20% guest service fee. Cleaning charges are shown clearly and the caution deposit is itemised separately and returned after the check-out inspection. If you pay with USD, GBP or EUR, quotes include a single 10% FX buffer and settle in NGN.',
+        text: 'The nightly rate includes our 20% guest service fee. Cleaning charges are shown clearly and the caution deposit is itemised separately and returned after the check-out inspection. If prices are shown in USD, GBP or EUR, they are display-only equivalents with no HAMLET markup, and you are charged in NGN.',
       },
       { type: 'h2', text: 'Arrival and check-out' },
       {
@@ -803,7 +803,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       { type: 'h2', text: 'Paying from abroad' },
       {
         type: 'p',
-        text: 'If you are booking from outside Nigeria, prices can be shown in USD, GBP or EUR with a single 10% exchange buffer. You are charged in naira, and your own bank may add a card fee on top.',
+        text: 'If you are booking from outside Nigeria, prices can be shown in USD, GBP or EUR as a display-only equivalent with no HAMLET markup. You are charged in naira, and your own bank or card issuer may apply its own conversion or card fee.',
       },
       { type: 'h2', text: 'When you actually pay' },
       {

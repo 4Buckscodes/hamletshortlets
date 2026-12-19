@@ -184,7 +184,7 @@ export function PropertyCard({ p, searchQuery }: { p: Property; searchQuery?: st
               {(est > guestNightlyNgn || (currency !== 'NGN' && activeRateIsAvailable)) && (
                 <p className="mt-0.5 truncate text-[11px] font-medium text-ink-500">
                   {est > guestNightlyNgn ? `~${formatStayPrice(est)}/nt with fees` : 'Quoted stay rate'}
-                  {currency !== 'NGN' && activeRateIsAvailable ? ' · incl. 10% FX buffer' : ''}
+                  {currency !== 'NGN' && activeRateIsAvailable ? ' · approx., charged in NGN' : ''}
                 </p>
               )}
             </div>

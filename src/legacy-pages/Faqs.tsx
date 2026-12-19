@@ -26,7 +26,7 @@ const FAQ_ITEMS: { q: string; a: string; category: Exclude<FaqCategory, 'all'> }
   },
   {
     q: '4. Are there hidden fees?',
-    a: 'No. Displayed stay prices include HAMLET’s 20% guest service fee (never added again at checkout), itemise mandatory charges upfront, and keep any refundable caution deposit separate. USD/GBP quotes include a single 10% stay buffer and settle in NGN.',
+    a: 'No. Displayed stay prices include HAMLET’s 20% guest service fee (never added again at checkout), itemise mandatory charges upfront, and keep any refundable caution deposit separate. USD/GBP/EUR amounts are display-only equivalents with no markup, and payment is charged in NGN.',
     category: 'pricing',
   },
   {

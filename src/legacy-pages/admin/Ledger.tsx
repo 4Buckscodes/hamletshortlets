@@ -27,7 +27,7 @@ const TYPE_META: Record<LedgerType, { label: string; cls: string }> = {
   referral_reward: { label: 'Referral reward (2.5%)', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10' },
   hamlet_allocation: { label: 'HAMLET allocation', cls: 'text-brass-200 border-brass-400/30 bg-brass-400/10' },
   payment_reserve: { label: 'Payment reserve (2.5%)', cls: 'text-indigo-300 border-indigo-500/30 bg-indigo-500/10' },
-  international_buffer: { label: '10% FX buffer', cls: 'text-cyan-300 border-cyan-500/30 bg-cyan-500/10' },
+  international_buffer: { label: 'Legacy FX line (historical)', cls: 'text-cyan-300 border-cyan-500/30 bg-cyan-500/10' },
   deposit_hold: { label: 'Caution deposit hold', cls: 'text-stone-300 border-stone-500/30 bg-stone-500/10' },
   caution_deduction: { label: 'Caution deduction', cls: 'text-orange-200 border-orange-400/30 bg-orange-400/10' },
   caution_refund: { label: 'Caution refund', cls: 'text-teal-200 border-teal-400/30 bg-teal-400/10' },
@@ -157,7 +157,7 @@ export default function AdminLedger() {
           <p className="text-[10px] font-extrabold text-brass-400">Financial records & allocation reconciliation</p>
           <h1 className="mt-1.5 font-display text-2xl font-black text-ink-50 sm:text-3xl">Transaction ledger & settlement</h1>
           <p className="mt-1 max-w-2xl text-[12px] font-medium text-ink-300">
-            Idempotent booking settlement ledger — records owner listed revenue (B), 20% domestic markup allocations (10% closing agent, 2.5% recurring referrer, 5%/7.5% HAMLET allocation, 2.5% internal payment reserve), actual Paystack fees, 10% FX buffers, and separate refundable caution deposit movements.
+            Idempotent booking settlement ledger — records owner listed revenue (B), 20% domestic markup allocations (10% closing agent, 2.5% recurring referrer, 5%/7.5% HAMLET allocation, 2.5% internal payment reserve), actual Paystack fees, and separate refundable caution deposit movements.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

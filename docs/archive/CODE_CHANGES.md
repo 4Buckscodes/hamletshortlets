@@ -1,3 +1,5 @@
+> **SUPERSEDED — HISTORICAL RECORD ONLY.** This log predates the retirement of the FX buffer (19 December 2026). Pricing and payment statements below, including any 10% international buffer, are no longer true and are **not** development instructions. See `docs/PRICING_AND_PAYMENT_CONTRACT.md` and `docs/archive/README.md`.
+
 # HAMLET for Your Shortlets — Complete Code Changes
 
 - **Repository:** `4Buckscodes/hamletshortlets`

@@ -32,7 +32,7 @@ function signBody(raw: string, secret = WEBHOOK_SECRET): string {
   return createHmac('sha512', secret).update(raw).digest('hex');
 }
 
-describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10% FX Buffer, Caution Deposit & RLS)', () => {
+describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, no FX markup, Caution Deposit & RLS)', () => {
   let db: PGlite;
   let todayIso: string;
 
@@ -651,18 +651,18 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
     expect(disputeAudit.rows[0].action).toBe('referral_disputed');
   });
 
-  it('§12.4 enforces 10% USD/GBP international buffer ($200 -> $220), rejects expired FX quotes with 409 quote_expired, refreshes quotes, and keeps NGN commissions invariant', async () => {
+  it('§12.4 quotes USD at the reference rate with no markup ($200 -> $200), charges the NGN total unchanged, rejects expired display quotes with 409 quote_expired, refreshes quotes, and keeps NGN commissions invariant', async () => {
     const propFxId = await seedApprovedListing({
       titleSuffix: 'fx-200k',
       ownerUserId: ownerPartnerId,
       nightlyRate: 100_000, // 2 nights -> B = ₦200,000 -> Domestic = ₦240,000
       cleaningFee: 0,
       mandatoryCharges: [],
-      refundableDeposit: 120_000, // Unbuffered deposit!
+      refundableDeposit: 120_000,
       capacity: 4,
     });
 
-    // Admin sets USD = 1,200 NGN/USD so ₦240,000 converts to exact $200.00 base -> $220.00 with 10% buffer!
+    // Admin sets USD = 1,200 NGN/USD so ₦240,000 converts to exactly $200.00 with no markup.
     await asUser(db, adminId, tx =>
       tx.query(
         `select public.upsert_exchange_rate_config('USD', 1200, 'cbn_verified_desk', true, null)`,
@@ -684,6 +684,7 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
         international_buffer_amount: string;
         quoted_guest_total: string;
         international_buffer_ngn_equiv: number;
+        pricing_rules_version: string;
         settlement_total_ngn: number;
         closing_agent_commission_ngn: number;
         refundable_deposit: number;
@@ -694,7 +695,7 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
          ) values ('HML-USD-220', $1, $2::uuid, $3::date, $4::date, 2, 'USD', $5)
          returning id, reference, quote_currency, exchange_rate_ngn_per_unit::text,
                    converted_base_amount::text, international_buffer_amount::text,
-                   quoted_guest_total::text, international_buffer_ngn_equiv,
+                   quoted_guest_total::text, international_buffer_ngn_equiv, pricing_rules_version,
                    settlement_total_ngn, closing_agent_commission_ngn, refundable_deposit,
                    quote_expires_at::text`,
         [propFxId, guestId, addDaysIso(todayIso, 4), addDaysIso(todayIso, 6), ownerCodeRes.rows[0].referral_code],
@@ -705,11 +706,13 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
     expect(usdBooking.quote_currency).toBe('USD');
     expect(Number(usdBooking.exchange_rate_ngn_per_unit)).toBe(1200);
     expect(Number(usdBooking.converted_base_amount)).toBe(200);
-    expect(Number(usdBooking.international_buffer_amount)).toBe(20);
-    expect(Number(usdBooking.quoted_guest_total)).toBe(220);
-    expect(usdBooking.international_buffer_ngn_equiv).toBe(24_000);
-    expect(usdBooking.settlement_total_ngn).toBe(264_000);
-    // Closing agent commission is strictly 10% of B = ₦20,000 (NOT inflated by 10% FX buffer!)
+    // No FX uplift: the legacy buffer columns stay zero and the display amount equals the conversion.
+    expect(Number(usdBooking.international_buffer_amount)).toBe(0);
+    expect(usdBooking.international_buffer_ngn_equiv).toBe(0);
+    expect(Number(usdBooking.quoted_guest_total)).toBe(200);
+    expect(usdBooking.settlement_total_ngn).toBe(240_000);
+    expect(usdBooking.pricing_rules_version).toBe('v3_20pct_guest_fee_no_fx_markup');
+    // Closing agent commission is strictly 10% of B = ₦20,000
     expect(usdBooking.closing_agent_commission_ngn).toBe(20_000);
     expect(usdBooking.refundable_deposit).toBe(120_000);
 
@@ -721,7 +724,7 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
       const { rows } = await db.query<CheckoutBookingSnapshot>(
         `select
            b.id, b.reference, b.guest_id::text as guest_id, b.property_id,
-           p.status as property_status, b.status, b.guest_total, b.settlement_total_ngn,
+           p.status as property_status, b.status, b.guest_total,
            b.quote_currency, b.quoted_guest_total::float8 as quoted_guest_total,
            b.exchange_rate_ngn_per_unit::float8 as exchange_rate_ngn_per_unit,
            b.quote_expires_at::text as quote_expires_at,
@@ -759,7 +762,7 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
     const expiredBody = (await expiredInitRes.json()) as { code: string };
     expect(expiredBody.code).toBe('quote_expired');
 
-    // 2. Guest refreshes quote via refresh_booking_fx_quote -> Paystack initializes at 26,400,000 kobo (₦264,000)
+    // 2. Guest refreshes quote via refresh_booking_fx_quote -> Paystack initializes at 24,000,000 kobo (₦240,000)
     await asUser(db, guestId, tx =>
       tx.query(`select public.refresh_booking_fx_quote($1, 'USD')`, [usdBooking.id]),
     );
@@ -793,15 +796,15 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
       },
     );
     expect(validInitRes.status).toBe(200);
-    expect(capturedInits[0]?.amountKobo).toBe(26_400_000); // ₦264,000 in kobo!
+    expect(capturedInits[0]?.amountKobo).toBe(24_000_000); // ₦240,000 in kobo, no FX uplift
 
-    // 3. Webhook confirms at ₦264,000 and writes separate international_buffer ledger line (₦24,000)
+    // 3. Webhook confirms at ₦240,000 and writes no FX line
     const fxWebhookRes = await sendSignedWebhook({
       event: 'charge.success',
       data: {
         status: 'success',
         reference: 'PSK_USD_220_01',
-        amount: 264_000 * 100,
+        amount: 240_000 * 100,
         fees: 3_500 * 100,
         currency: 'NGN',
         metadata: { booking_id: usdBooking.id },
@@ -813,7 +816,7 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, 10
       `select record_type, amount from public.booking_payment_records where booking_id = $1`,
       [usdBooking.id],
     );
-    expect(fxLedger.rows.some(r => r.record_type === 'international_buffer' && r.amount === 24_000)).toBe(true);
+    expect(fxLedger.rows.some(r => r.record_type === 'international_buffer')).toBe(false);
     expect(fxLedger.rows.some(r => r.record_type === 'closing_agent_commission' && r.amount === 20_000)).toBe(true);
   });
 

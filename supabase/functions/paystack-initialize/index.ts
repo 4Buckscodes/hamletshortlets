@@ -57,7 +57,7 @@ if (denoRuntime) {
         const { data: bookingRow, error: bookingError } = await serviceClient
           .from('bookings')
           .select(
-            'id,reference,guest_id,property_id,check_in,check_out,status,guest_total,settlement_total_ngn,quote_currency,quoted_guest_total,exchange_rate_ngn_per_unit,international_buffer_amount,quote_expires_at,payment_deadline',
+            'id,reference,guest_id,property_id,check_in,check_out,status,guest_total,quote_currency,quoted_guest_total,exchange_rate_ngn_per_unit,quote_expires_at,payment_deadline',
           )
           .eq('id', bookingId)
           .maybeSingle();
@@ -136,11 +136,9 @@ if (denoRuntime) {
           property_status: (propRow?.status as string | undefined) ?? 'suspended',
           status: bookingRow.status as string,
           guest_total: bookingRow.guest_total as number,
-          settlement_total_ngn: Number(bookingRow.settlement_total_ngn ?? bookingRow.guest_total),
           quote_currency: (bookingRow.quote_currency as string | undefined) ?? 'NGN',
           quoted_guest_total: Number(bookingRow.quoted_guest_total ?? bookingRow.guest_total),
           exchange_rate_ngn_per_unit: Number(bookingRow.exchange_rate_ngn_per_unit ?? 1),
-          international_buffer_amount: Number(bookingRow.international_buffer_amount ?? 0),
           quote_expires_at: (bookingRow.quote_expires_at as string | null) ?? null,
           payment_deadline: (bookingRow.payment_deadline as string | null) ?? null,
           has_confirmed_conflict: hasActiveHoldOrConfirmed,
