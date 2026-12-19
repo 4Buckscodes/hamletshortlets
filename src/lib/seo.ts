@@ -102,6 +102,7 @@ export function buildPropertyStructuredData(
   property: Pick<
     Property,
     | 'id'
+    | 'slug'
     | 'title'
     | 'type'
     | 'area'
@@ -114,7 +115,8 @@ export function buildPropertyStructuredData(
   >,
   guestNightlyNgn: number,
 ): Record<string, unknown> {
-  const canonicalUrl = `${HAMLET_SITE_URL}/stays/${encodeURIComponent(property.id)}`;
+  const publicIdentifier = property.slug?.trim() || property.id;
+  const canonicalUrl = `${HAMLET_SITE_URL}/stays/${encodeURIComponent(publicIdentifier)}`;
   const images = property.images
     .filter(img => Boolean(img && img.trim()))
     .map(img => resolveAbsoluteSeoUrl(img));
