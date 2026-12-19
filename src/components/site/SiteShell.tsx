@@ -631,10 +631,10 @@ export function SiteHeader() {
             <div className="hm-drawer-top">
               <Link href="/" onClick={() => setDrawerOpen(false)} aria-label="HAMLET.REST home" className="hm-wordmark">
                 <HamletMark size={38} />
-            <span className="hm-wordmark-lockup">
-              <span>HAMLET</span>
-              {pathname.startsWith('/partners') && <small>PARTNER DESK</small>}
-            </span>
+                <span className="hm-wordmark-lockup">
+                  <span>HAMLET</span>
+                  {pathname.startsWith('/partners') && <small>PARTNER DESK</small>}
+                </span>
               </Link>
               <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close navigation menu" className="hm-header-icon">
                 <X size={18} aria-hidden="true" />
