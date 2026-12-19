@@ -191,7 +191,7 @@ describe('SEO landing page intent and trust copy', () => {
     expect(stayPage).toContain('Listing source: HAMLET-onboarded catalogue.');
     expect(stayPage).toContain('Current status: <strong>{trust.badge}</strong>.');
     expect(stayPage).toContain('Approval is not the same as the “Verified by HAMLET” badge.');
-    expect(stayPage).toContain('Listing source: RayProp partner catalogue.');
+    expect(stayPage).toContain('<strong>Partner-supplied stay.</strong>');
     expect(stayPage).toContain('not presented as having passed HAMLET’s four-pillar verification.');
   });
 });
@@ -343,7 +343,7 @@ describe('HAMLET AEO guest answer pages', () => {
     expect(safety).not.toContain('Every stay here');
     expect(providerCard).toContain('RayProp-sourced partner listing');
     expect(providerCard).not.toContain('HAMLET stay</span>');
-    expect(providerDetail).toContain('Listing source: RayProp partner catalogue.');
+    expect(providerDetail).toContain('<strong>Partner-supplied stay.</strong>');
     expect(faq).toContain('not presented as having completed HAMLET’s four-pillar review');
   });
 
