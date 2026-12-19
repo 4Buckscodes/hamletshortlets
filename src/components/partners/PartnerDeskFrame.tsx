@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { HamletMark } from '@/components/Logo';
+import { getBrowserSupabase } from '@/lib/next-supabase';
 
 const items = [
   { href: '/partners', label: 'Overview', group: 'Workspace', match: (p: string) => p === '/partners' },
@@ -18,10 +20,137 @@ const items = [
 
 const workspacePrefixes = ['/partners/marketing', '/partners/analytics', '/partners/bookings', '/partners/availability', '/partners/deals', '/partners/earnings', '/partners/profile'];
 
+
+type Identity = { name: string; stays: number | null; pending: number };
+
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'H';
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+}
+
+/** Name, listing count and waiting requests for the signed-in partner. Failures leave the defaults in place. */
+function usePartnerIdentity(enabled: boolean): Identity {
+  const [identity, setIdentity] = useState<Identity>({ name: '', stays: null, pending: 0 });
+  useEffect(() => {
+    if (!enabled) return;
+    const db = getBrowserSupabase();
+    if (!db) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data: session } = await db.auth.getSession();
+        const user = session.session?.user;
+        if (!user) return;
+        const [profile, props, pending] = await Promise.all([
+          db.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
+          db.from('properties').select('id', { count: 'exact', head: true }),
+          db.from('bookings').select('id', { count: 'exact', head: true }).in('status', ['requested', 'checking']),
+        ]);
+        if (cancelled) return;
+        setIdentity({
+          name: String(profile.data?.full_name || '').trim(),
+          stays: props.error ? null : props.count ?? 0,
+          pending: pending.error ? 0 : pending.count ?? 0,
+        });
+      } catch {
+        /* keep defaults */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled]);
+  return identity;
+}
+
+type PaletteItem = { label: string; hint: string; href: string; external?: boolean };
+
+function DeskPalette({ open, onClose, items }: { open: boolean; onClose: () => void; items: PaletteItem[] }) {
+  return open ? <PaletteBody onClose={onClose} items={items} /> : null;
+}
+
+// Mounted only while open, so its search text and highlight start fresh each time.
+function PaletteBody({ onClose, items }: { onClose: () => void; items: PaletteItem[] }) {
+  const router = useRouter();
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const matches = items.filter(item => `${item.label} ${item.hint}`.toLowerCase().includes(query.trim().toLowerCase()));
+
+  const run = (item: PaletteItem) => {
+    onClose();
+    if (item.external) window.open(item.href, '_blank', 'noopener');
+    else router.push(item.href);
+  };
+
+  return (
+    <div className="pd-palette-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}>
+      <div className="pd-palette" role="dialog" aria-modal="true" aria-label="Search the desk">
+        <input
+          autoFocus
+          className="pd-palette-input"
+          placeholder="Search the desk"
+          value={query}
+          onChange={event => {
+            setQuery(event.target.value);
+            setActive(0);
+          }}
+          onKeyDown={event => {
+            if (event.key === 'Escape') onClose();
+            else if (event.key === 'ArrowDown') {
+              event.preventDefault();
+              setActive(value => Math.min(value + 1, Math.max(matches.length - 1, 0)));
+            } else if (event.key === 'ArrowUp') {
+              event.preventDefault();
+              setActive(value => Math.max(value - 1, 0));
+            } else if (event.key === 'Enter' && matches[active]) {
+              event.preventDefault();
+              run(matches[active]);
+            }
+          }}
+        />
+        <ul className="pd-palette-list">
+          {matches.length === 0 && <li className="pd-palette-empty">Nothing matches &ldquo;{query}&rdquo;.</li>}
+          {matches.map((item, index) => (
+            <li key={item.href + item.label}>
+              <button type="button" className={index === active ? 'is-active' : undefined} onMouseEnter={() => setActive(index)} onClick={() => run(item)}>
+                <span>{item.label}</span>
+                <small>{item.hint}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 export function PartnerDeskFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || '/partners';
   const [menuOpen, setMenuOpen] = useState(false);
   const isWorkspace = pathname === '/partners' || workspacePrefixes.some(path => pathname.startsWith(path));
+  const identity = usePartnerIdentity(isWorkspace);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const current = items.find(item => item.match(pathname));
+  const initials = initialsOf(identity.name);
+
+  useEffect(() => {
+    if (!isWorkspace) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteOpen(value => !value);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isWorkspace]);
+
+  const paletteItems: PaletteItem[] = [
+    ...items.map(item => ({ label: item.label, hint: item.group, href: item.href })),
+    { label: 'Add a listing', hint: 'Action', href: '/partners/properties/new' },
+    { label: 'Open HAMLET marketplace', hint: 'Opens in a new tab', href: '/stays', external: true },
+  ];
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -52,7 +181,13 @@ export function PartnerDeskFrame({ children }: { children: React.ReactNode }) {
           <HamletMark size={38} light />
           <span className="pd-brand-wordmark">HAMLET<span className="pd-brand-sub">PARTNER DESK</span></span>
         </Link>
-        <p className="pd-nav-label">WORKSPACE</p>
+        <Link className="pd-identity" href="/partners/profile" aria-label="Your profile and payout">
+          <span className="pd-avatar" aria-hidden="true">{initials}</span>
+          <span className="pd-identity-text">
+            <b>{identity.name || 'Your partner desk'}</b>
+            <small>Partner{identity.stays !== null ? ` · ${identity.stays} ${identity.stays === 1 ? 'stay' : 'stays'}` : ''}</small>
+          </span>
+        </Link>
         <nav className="pd-nav" aria-label="Partner workspace">
           {(['Workspace', 'Grow', 'Account'] as const).map(group => (
             <div className="pd-nav-group" key={group}>
@@ -72,7 +207,29 @@ export function PartnerDeskFrame({ children }: { children: React.ReactNode }) {
           <Link href="/partners/apply">Partner support & onboarding</Link>
         </div>
       </aside>
-      <div className="pd-content">{children}</div>
+      <div className="pd-content">
+        <header className="pd-topbar">
+          <nav className="pd-crumbs" aria-label="Breadcrumb">
+            <Link href="/partners">Partner desk</Link>
+            {current && current.href !== '/partners' && (<><span aria-hidden="true">/</span><b>{current.label}</b></>)}
+            {current && current.href === '/partners' && (<><span aria-hidden="true">/</span><b>Overview</b></>)}
+          </nav>
+          <div className="pd-topbar-actions">
+            <button type="button" className="pd-search" onClick={() => setPaletteOpen(true)} aria-label="Search the desk">
+              <span>Search the desk</span>
+              <kbd>Ctrl K</kbd>
+            </button>
+            <a className="pd-topbar-link" href="/stays" target="_blank" rel="noopener noreferrer">Marketplace ↗</a>
+            <Link className="pd-bell" href="/partners/bookings" aria-label={identity.pending > 0 ? `${identity.pending} booking ${identity.pending === 1 ? 'request needs' : 'requests need'} your reply` : 'Booking requests'}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
+              {identity.pending > 0 && <i className="pd-bell-dot" aria-hidden="true" />}
+            </Link>
+            <Link className="pd-avatar pd-avatar-top" href="/partners/profile" aria-label="Profile and payout">{initials}</Link>
+          </div>
+        </header>
+        {children}
+      </div>
+      <DeskPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} items={paletteItems} />
     </div>
   );
 }
