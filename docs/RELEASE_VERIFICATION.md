@@ -33,3 +33,6 @@ Release candidate: branch `claude/engineering-completion-1797698196` (base 9a207
 
 ## Accessibility scan (axe-core, local production build)
 7 public pages x 2 viewports: no serious or critical violations except one intermittent `color-contrast` (2 nodes) on `/` at 390px, first run only; 3 later runs clean (likely a transient animation state). Follow-up: capture the node on a repeat. Signed-in, partner and admin screens were not scanned.
+
+## Monitoring evidence
+Vercel runtime errors for `hamletshortlets-jonn`, last 7 days: none. Alerting (drains, log alerts, uptime monitor) could not be verified with the tools used; the owner must confirm it in the Vercel and Supabase dashboards.
