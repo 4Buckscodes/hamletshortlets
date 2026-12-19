@@ -3,7 +3,6 @@ import {
   formatAccommodationLabel,
   formatBedroomCountLabel,
   getStayTrustStatus,
-  getValidGuestNightlyNgn,
   getValidPublicGuestNightlyNgn,
 } from './discovery';
 import { formatNaira } from './pricing';
@@ -97,16 +96,23 @@ export function renderOgHamletLogo({
   );
 }
 
-/** Builds the flyer element for the given format. `photoDataUrl` and `qrDataUrl` are ready-to-use image sources. */
+/**
+ * Builds the flyer element for the given format. `photoDataUrl` and `qrDataUrl` are ready-to-use image sources.
+ *
+ * The flyer follows the website property card: one full-bleed photo with the details laid over it
+ * (location, title, a bed | bath | guests strip, price, "Reserve" call to action), made bigger and
+ * bolder so it stands out in a feed. Themes change the palette: Midnight and Lagos Dusk fade the
+ * photo into a dark field, Warm Ivory floats a light card over the photo.
+ */
 export function buildMarketingCardElement(
   input: MarketingCardLayoutInput,
   photoDataUrl: string,
   qrDataUrl: string | null,
 ): React.ReactElement {
   const spec = getMarketingFormatSpec(input.format);
-  const guestNightly =
-    getValidPublicGuestNightlyNgn(input.stay.guest_nightly_ngn) ??
-    getValidGuestNightlyNgn(input.stay.nightly_rate);
+  // Same figure the website card shows: the all-in guest rate from the public view. The owner's
+  // private rate is never used, so the flyer cannot drift from the website.
+  const guestNightly = getValidPublicGuestNightlyNgn(input.stay.guest_nightly_ngn);
   const areaLabel = input.stay.area?.trim()
     ? `${input.stay.area.trim()}, Lagos`
     : 'Lagos, Nigeria';
@@ -145,510 +151,341 @@ export function buildMarketingCardElement(
       ? Math.round(input.dealTerms.estimated_per_night_ngn)
       : null;
 
-  const isLightTheme = input.theme === 'ivory';
-  const bg = isLightTheme ? '#F6F1E7' : input.theme === 'lagoon' ? '#1F2B24' : '#0e1f3b';
-  const panelBg = isLightTheme ? '#FFFFFF' : 'rgba(255,255,255,0.06)';
-  const panelBorder = isLightTheme ? '#D9DDCF' : 'rgba(217,242,75,0.42)';
-  const textPrimary = isLightTheme ? '#0e1f3b' : '#F6F1E7';
-  const textMuted = isLightTheme ? '#5B655A' : 'rgba(248,245,238,0.78)';
-  const accent = isLightTheme ? '#4C5916' : '#E5F477';
+  const isLight = input.theme === 'ivory';
+  const shade = input.theme === 'lagoon' ? '31,43,36' : '14,31,59';
+  const ink = '#0e1f3b';
+  const gold = '#d4b268';
+  const textPrimary = isLight ? ink : '#FFFFFF';
+  const textMuted = isLight ? '#5B655A' : 'rgba(255,255,255,0.8)';
+  const accent = isLight ? '#8a6a1f' : input.theme === 'lagoon' ? '#E5F477' : gold;
+  const hairline = isLight ? 'rgba(14,31,59,0.16)' : 'rgba(255,255,255,0.28)';
+  const chipBg = isLight ? 'rgba(14,31,59,0.06)' : 'rgba(255,255,255,0.12)';
+  const ctaBg = input.theme === 'lagoon' ? '#E5F477' : gold;
 
+  const isSocial = input.format === 'social';
+  const isStory = input.format === 'story';
+  // One size scale per format keeps every proportion the same from the wide link card to the story.
+  const k = isSocial ? 0.78 : isStory ? 1.12 : 1;
+  const px = (n: number) => Math.round(n * k);
 
-  if (input.format === 'social') {
-    return (
+  const titleText =
+    input.stay.title.length > 64 ? `${input.stay.title.slice(0, 61)}…` : input.stay.title;
+  const titleSize = px(input.stay.title.length > 40 ? 52 : 62);
+  const qrSize = px(isStory ? 170 : 150);
+  const showCapacity =
+    input.showCapacity !== false &&
+    typeof input.stay.capacity === 'number' &&
+    input.stay.capacity > 0;
+  const facts = [
+    bedroomLabel,
+    bathText,
+    ...(showCapacity ? [`Up to ${input.stay.capacity} guests`] : []),
+  ];
+
+  const badgeText = isPartnerCard ? 'PARTNER BRIEF' : listingBadge;
+  const ctaText = isPartnerCard ? 'Introduce a guest' : 'Reserve now';
+  const scanText = isPartnerCard ? 'SCAN TO INTRODUCE' : 'SCAN TO RESERVE';
+
+  const badge = (
+    <div
+      style={{
+        display: 'flex',
+        padding: `${px(11)}px ${px(22)}px`,
+        borderRadius: 999,
+        backgroundColor: 'rgba(14,31,59,0.9)',
+        border: `2px solid ${gold}`,
+        color: '#FFFFFF',
+        fontSize: px(19),
+        fontWeight: 700,
+        letterSpacing: '0.06em',
+      }}
+    >
+      {badgeText}
+    </div>
+  );
+
+  const details = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: px(18) }}>
+      {isSocial && renderOgHamletLogo({ light: !isLight, markSize: 38, wordSize: 24 })}
+
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+        <span
+          style={{
+            display: 'flex',
+            fontSize: px(22),
+            fontWeight: 700,
+            letterSpacing: '0.1em',
+            color: accent,
+          }}
+        >
+          {`${areaLabel} · ${accommodationLabel}`}
+        </span>
+        {input.partnerDisplayName && (
+          <span style={{ display: 'flex', fontSize: px(20), fontWeight: 600, color: textMuted }}>
+            {`by ${input.partnerDisplayName}`}
+          </span>
+        )}
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          fontFamily: 'Playfair Display, Inter',
+          fontSize: titleSize,
+          fontWeight: 700,
+          lineHeight: 1.08,
+          color: textPrimary,
+        }}
+      >
+        {titleText}
+      </div>
+
+      {/* Bed | bath | guests strip, as on the website card */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          borderTop: `1px solid ${hairline}`,
+          borderBottom: `1px solid ${hairline}`,
+          padding: `${px(16)}px 0`,
+        }}
+      >
+        {facts.map((fact, index) => (
           <div
+            key={fact}
             style={{
               display: 'flex',
-              width: 1200,
-              height: 630,
-              backgroundColor: bg,
+              flex: 1,
+              justifyContent: 'center',
+              fontSize: px(24),
+              fontWeight: 600,
               color: textPrimary,
-              fontFamily: 'Inter, InterExt',
-              overflow: 'hidden',
+              borderLeft: index === 0 ? 'none' : `1px solid ${hairline}`,
             }}
           >
-            {/* Left Hero Photo */}
-            <div style={{ display: 'flex', width: 540, height: 630, position: 'relative' }}>
-              <img
-                src={photoDataUrl}
-                alt={input.stay.title}
-                width={540}
-                height={630}
-                style={{ width: 540, height: 630, objectFit: 'cover' }}
-              />
-              <div
-                style={{
-                  display: 'flex',
-                  position: 'absolute',
-                  top: 24,
-                  left: 24,
-                  padding: '7px 14px',
-                  borderRadius: 999,
-                  backgroundColor: 'rgba(14,31,59,0.88)',
-                  border: '1px solid rgba(217,242,75,0.6)',
-                  color: '#FFFFFF',
-                  fontSize: 13,
-                  fontWeight: 700,
-                }}
-              >
-                {isPartnerCard ? 'PARTNER OPPORTUNITY' : listingBadge}
-              </div>
-            </div>
+            {fact}
+          </div>
+        ))}
+      </div>
 
-            {/* Right Editorial Info Panel */}
-            <div
+      {amenities.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: px(10) }}>
+          {amenities.map(item => (
+            <span
+              key={item}
               style={{
                 display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                width: 660,
-                height: 630,
-                padding: '38px 44px',
+                padding: `${px(8)}px ${px(18)}px`,
+                borderRadius: 999,
+                backgroundColor: chipBg,
+                border: `1px solid ${hairline}`,
+                fontSize: px(19),
+                fontWeight: 600,
+                color: textPrimary,
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                {renderOgHamletLogo({ light: !isLightTheme, markSize: 40, wordSize: 24 })}
-                {input.partnerDisplayName && (
-                  <div
-                    style={{
-                      display: 'flex',
-                      padding: '6px 14px',
-                      borderRadius: 999,
-                      backgroundColor: panelBg,
-                      border: `1px solid ${panelBorder}`,
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: textPrimary,
-                    }}
-                  >
-                    {`by ${input.partnerDisplayName}`}
-                  </div>
-                )}
-              </div>
+              {item}
+            </span>
+          ))}
+        </div>
+      )}
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    fontSize: 13,
-                    fontWeight: 700,
-                    letterSpacing: '0.1em',
-                    textTransform: '',
-                    color: accent,
-                  }}
-                >
-                  {`${areaLabel} · ${accommodationLabel}`}
-                </div>
-
-                <div
-                  style={{
-                    display: 'flex',
-                    fontFamily: 'Playfair Display, Inter',
-                    fontSize: input.stay.title.length > 42 ? 34 : 40,
-                    fontWeight: 700,
-                    lineHeight: 1.12,
-                    color: textPrimary,
-                  }}
-                >
-                  {input.stay.title.length > 64
-                    ? `${input.stay.title.slice(0, 61)}…`
-                    : input.stay.title}
-                </div>
-
-                <div style={{ display: 'flex', gap: 12, fontSize: 16, fontWeight: 600, color: textMuted }}>
-                  <span>{bedroomLabel}</span>
-                  <span>·</span>
-                  <span>{bathText}</span>
-                  {input.showCapacity !== false &&
-                    typeof input.stay.capacity === 'number' &&
-                    input.stay.capacity > 0 && (
-                      <>
-                        <span>·</span>
-                        <span>{`Up to ${input.stay.capacity} guests`}</span>
-                      </>
-                    )}
-                </div>
-
-                {amenities.length > 0 && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-                    {amenities.map(item => (
-                      <span
-                        key={item}
-                        style={{
-                          padding: '5px 12px',
-                          borderRadius: 999,
-                          backgroundColor: panelBg,
-                          border: `1px solid ${panelBorder}`,
-                          fontSize: 13,
-                          fontWeight: 600,
-                          color: textPrimary,
-                        }}
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {isPartnerCard && authorisedEarningNgn !== null && (
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 3,
-                      marginTop: 6,
-                      padding: '12px 16px',
-                      borderRadius: 16,
-                      backgroundColor: isLightTheme ? '#EDE9DC' : 'rgba(217,242,75,0.14)',
-                      border: `1px solid ${panelBorder}`,
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: accent, textTransform: '' }}>
-                        Est. Partner Opportunity
-                      </span>
-                      <span style={{ fontSize: 22, fontWeight: 700, color: textPrimary }}>
-                        {`${formatNaira(authorisedEarningNgn)} / night`}
-                      </span>
-                    </div>
-                    <span style={{ fontSize: 11, color: textMuted }}>
-                      {`${input.dealTerms?.basis_label || 'Authorised deal'} · Estimated on completed stays, not a confirmed payout.`}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  paddingTop: 16,
-                  borderTop: `1px solid ${panelBorder}`,
-                  gap: 16,
-                }}
-              >
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: accent, textTransform: '' }}>
-                    {guestNightly !== null ? 'ALL-IN STAY RATE' : listingBadge}
-                  </span>
-                  {guestNightly !== null && (
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                      <span style={{ fontSize: 28, fontWeight: 700, color: textPrimary }}>
-                        {formatNaira(guestNightly)}
-                      </span>
-                      <span style={{ fontSize: 14, fontWeight: 400, color: textMuted }}>
-                        / night
-                      </span>
-                    </div>
-                  )}
-                  <span style={{ fontSize: 13, fontWeight: 600, color: textMuted, marginTop: 2 }}>
-                    {isPartnerCard
-                      ? 'Enquire or introduce a guest on hamlet.rest'
-                      : 'Request dates on hamlet.rest · Your stay, sorted.'}
-                  </span>
-                </div>
-
-                {qrDataUrl && (
-                  <img
-                    src={qrDataUrl}
-                    alt="Scan property QR"
-                    width={108}
-                    height={108}
-                    style={{
-                      width: 108,
-                      height: 108,
-                      borderRadius: 12,
-                      border: `1px solid ${panelBorder}`,
-                    }}
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-    );
-  }
-
-    // Portrait (`1080 × 1350`) and Story/Status (`1080 × 1920`) vertical layouts
-    const isStory = input.format === 'story';
-    const photoHeight = isStory ? 960 : 660;
-    const qrSize = isStory ? 168 : 136;
-
-  return (
+      {isPartnerCard && authorisedEarningNgn !== null && (
         <div
           style={{
             display: 'flex',
             flexDirection: 'column',
-            width: spec.width,
-            height: spec.height,
-            backgroundColor: bg,
-            color: textPrimary,
-            fontFamily: 'Inter, InterExt',
-            overflow: 'hidden',
+            gap: 6,
+            padding: `${px(16)}px ${px(22)}px`,
+            borderRadius: px(20),
+            backgroundColor: isLight ? '#EDE9DC' : 'rgba(212,178,104,0.18)',
+            border: `1px solid ${hairline}`,
           }}
         >
-          {/* Top Photo Frame */}
-          <div
-            style={{
-              display: 'flex',
-              width: spec.width,
-              height: photoHeight,
-              position: 'relative',
-              padding: isLightTheme ? '28px 28px 0 28px' : 0,
-            }}
-          >
-            <img
-              src={photoDataUrl}
-              alt={input.stay.title}
-              width={isLightTheme ? spec.width - 56 : spec.width}
-              height={isLightTheme ? photoHeight - 28 : photoHeight}
-              style={{
-                width: isLightTheme ? spec.width - 56 : spec.width,
-                height: isLightTheme ? photoHeight - 28 : photoHeight,
-                objectFit: 'cover',
-                borderRadius: isLightTheme ? 28 : 0,
-              }}
-            />
-
-            {/* Top Floating Brand Pill */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                position: 'absolute',
-                top: isLightTheme ? 52 : 36,
-                left: isLightTheme ? 52 : 42,
-                right: isLightTheme ? 52 : 42,
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  padding: '10px 18px',
-                  borderRadius: 999,
-                  backgroundColor: 'rgba(14,31,59,0.88)',
-                  border: '1px solid rgba(217,242,75,0.5)',
-                }}
-              >
-                {renderOgHamletLogo({ light: true, markSize: 38, wordSize: 24 })}
-              </div>
-
-              <div
-                style={{
-                  display: 'flex',
-                  padding: '10px 20px',
-                  borderRadius: 999,
-                  backgroundColor: 'rgba(14,31,59,0.88)',
-                  border: '1px solid rgba(217,242,75,0.65)',
-                  color: '#EEF8B8',
-                  fontSize: 16,
-                  fontWeight: 700,
-                  letterSpacing: '0.06em',
-                }}
-              >
-                {isPartnerCard ? 'PARTNER BRIEF' : listingBadge}
-              </div>
-            </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: px(17), fontWeight: 700, letterSpacing: '0.08em', color: accent }}>
+              Authorised Partner Opportunity
+            </span>
+            <span style={{ fontSize: px(30), fontWeight: 700, color: textPrimary }}>
+              {`${formatNaira(authorisedEarningNgn)} / night`}
+            </span>
           </div>
-
-          {/* Editorial Body */}
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              flex: 1,
-              padding: isStory ? '46px 56px 54px 56px' : '36px 50px 42px 50px',
-            }}
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: isStory ? 18 : 12 }}>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: 17,
-                    fontWeight: 700,
-                    letterSpacing: '0.12em',
-                    textTransform: '',
-                    color: accent,
-                  }}
-                >
-                  {`${areaLabel} · ${accommodationLabel}`}
-                </span>
-                {input.partnerDisplayName && (
-                  <span style={{ fontSize: 16, fontWeight: 600, color: textMuted }}>
-                    {`by ${input.partnerDisplayName}`}
-                  </span>
-                )}
-              </div>
-
-              <div
-                style={{
-                  display: 'flex',
-                  fontFamily: 'Playfair Display, Inter',
-                  fontSize: isStory ? 54 : 46,
-                  fontWeight: 700,
-                  lineHeight: 1.1,
-                  color: textPrimary,
-                }}
-              >
-                {input.stay.title.length > 64
-                  ? `${input.stay.title.slice(0, 61)}…`
-                  : input.stay.title}
-              </div>
-
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 16,
-                  fontSize: 21,
-                  fontWeight: 600,
-                  color: textMuted,
-                }}
-              >
-                <span>{bedroomLabel}</span>
-                <span>·</span>
-                <span>{bathText}</span>
-                {input.showCapacity !== false &&
-                  typeof input.stay.capacity === 'number' &&
-                  input.stay.capacity > 0 && (
-                    <>
-                      <span>·</span>
-                      <span>{`Up to ${input.stay.capacity} guests`}</span>
-                    </>
-                  )}
-              </div>
-
-              {amenities.length > 0 && (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 6 }}>
-                  {amenities.map(item => (
-                    <span
-                      key={item}
-                      style={{
-                        padding: '8px 18px',
-                        borderRadius: 999,
-                        backgroundColor: panelBg,
-                        border: `1px solid ${panelBorder}`,
-                        fontSize: 17,
-                        fontWeight: 600,
-                        color: textPrimary,
-                      }}
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {isPartnerCard && authorisedEarningNgn !== null && (
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 6,
-                    marginTop: isStory ? 14 : 8,
-                    padding: '18px 24px',
-                    borderRadius: 22,
-                    backgroundColor: isLightTheme ? '#EDE9DC' : 'rgba(217,242,75,0.14)',
-                    border: `1px solid ${panelBorder}`,
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span
-                      style={{
-                        fontSize: 15,
-                        fontWeight: 700,
-                        letterSpacing: '0.08em',
-                        textTransform: '',
-                        color: accent,
-                      }}
-                    >
-                      Authorised Partner Opportunity
-                    </span>
-                    <span style={{ fontSize: 30, fontWeight: 700, color: textPrimary }}>
-                      {`${formatNaira(authorisedEarningNgn)} / night`}
-                    </span>
-                  </div>
-                  <span style={{ fontSize: 15, color: textMuted }}>
-                    {`${input.dealTerms?.basis_label || 'Authorised deal terms'} · Estimated earning opportunity on completed stays, not a confirmed payout.`}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* Bottom Pricing + Scannable QR Call-to-Action */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                paddingTop: 24,
-                borderTop: `1px solid ${panelBorder}`,
-                gap: 24,
-              }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span
-                  style={{
-                    fontSize: 15,
-                    fontWeight: 700,
-                    letterSpacing: '0.1em',
-                    textTransform: '',
-                    color: accent,
-                  }}
-                >
-                  {guestNightly !== null ? 'ALL-IN STAY RATE' : listingBadge}
-                </span>
-                {guestNightly !== null && (
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-                    <span style={{ fontSize: 44, fontWeight: 700, color: textPrimary }}>
-                      {formatNaira(guestNightly)}
-                    </span>
-                    <span style={{ fontSize: 20, color: textMuted }}>/ night</span>
-                  </div>
-                )}
-                <span style={{ fontSize: 18, fontWeight: 600, color: textMuted }}>
-                  {isPartnerCard
-                    ? 'Scan or open link to introduce your guest on hamlet.rest'
-                    : 'Scan or visit hamlet.rest to view stay & request dates'}
-                </span>
-              </div>
-
-              {qrDataUrl && (
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: 6,
-                  }}
-                >
-                  <img
-                    src={qrDataUrl}
-                    alt="Scan QR code"
-                    width={qrSize}
-                    height={qrSize}
-                    style={{
-                      width: qrSize,
-                      height: qrSize,
-                      borderRadius: 16,
-                      border: `2px solid ${panelBorder}`,
-                    }}
-                  />
-                  <span style={{ fontSize: 13, fontWeight: 700, color: accent }}>
-                    SCAN TO OPEN
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
+          <span style={{ fontSize: px(15), color: textMuted }}>
+            {`${input.dealTerms?.basis_label || 'Authorised deal terms'} · Estimated earning opportunity on completed stays, not a confirmed payout.`}
+          </span>
         </div>
+      )}
+
+      {/* Price + call to action + scannable QR */}
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: px(24) }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: px(12) }}>
+          {guestNightly !== null ? (
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <span style={{ fontSize: px(17), fontWeight: 700, letterSpacing: '0.1em', color: accent }}>
+                ALL-IN STAY RATE
+              </span>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: px(10) }}>
+                <span style={{ fontSize: px(76), fontWeight: 700, lineHeight: 1.05, color: textPrimary }}>
+                  {formatNaira(guestNightly)}
+                </span>
+                <span style={{ fontSize: px(26), fontWeight: 600, color: textMuted }}>/ night</span>
+              </div>
+            </div>
+          ) : (
+            <span style={{ fontSize: px(24), fontWeight: 700, color: accent }}>{listingBadge}</span>
+          )}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              alignSelf: 'flex-start',
+              gap: px(12),
+              padding: `${px(15)}px ${px(30)}px`,
+              borderRadius: 999,
+              backgroundColor: ctaBg,
+              color: ink,
+              fontSize: px(26),
+              fontWeight: 700,
+            }}
+          >
+            <span>{ctaText}</span>
+            <svg width={px(26)} height={px(26)} viewBox="0 0 24 24" fill="none">
+              <path d="M5 12h13M13 6l6 6-6 6" stroke={ink} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+          <span style={{ fontSize: px(18), fontWeight: 600, color: textMuted }}>
+            hamlet.rest · Your stay, sorted.
+          </span>
+        </div>
+
+        {qrDataUrl && (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: px(8) }}>
+            <div
+              style={{
+                display: 'flex',
+                padding: px(10),
+                borderRadius: px(22),
+                backgroundColor: '#FFFFFF',
+                border: `3px solid ${gold}`,
+              }}
+            >
+              <img
+                src={qrDataUrl}
+                alt="Scan QR code"
+                width={qrSize}
+                height={qrSize}
+                style={{ width: qrSize, height: qrSize, borderRadius: px(12) }}
+              />
+            </div>
+            <span style={{ fontSize: px(15), fontWeight: 700, letterSpacing: '0.08em', color: accent }}>
+              {scanText}
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  // Where the details sit over the photo.
+  const gap = isLight ? 32 : 0;
+  const panelStyle: React.CSSProperties = isSocial
+    ? isLight
+      ? { left: 28, top: 28, bottom: 28, width: 640, borderRadius: 30, padding: '30px 34px' }
+      : {
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: 740,
+          padding: '34px 44px 34px 44px',
+          justifyContent: 'center',
+          backgroundImage: `linear-gradient(90deg, rgba(${shade},0.97) 0%, rgba(${shade},0.92) 70%, rgba(${shade},0) 100%)`,
+        }
+    : isLight
+      ? { left: gap, right: gap, bottom: gap, borderRadius: 40, padding: `${px(40)}px ${px(44)}px` }
+      : {
+          left: 0,
+          right: 0,
+          bottom: 0,
+          padding: `${px(230)}px ${px(52)}px ${px(48)}px ${px(52)}px`,
+          backgroundImage: `linear-gradient(180deg, rgba(${shade},0) 0%, rgba(${shade},0.78) 30%, rgba(${shade},0.97) 62%, rgba(${shade},1) 100%)`,
+        };
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        position: 'relative',
+        width: spec.width,
+        height: spec.height,
+        backgroundColor: `rgb(${shade})`,
+        color: textPrimary,
+        fontFamily: 'Inter, InterExt',
+        overflow: 'hidden',
+      }}
+    >
+      <img
+        src={photoDataUrl}
+        alt={input.stay.title}
+        width={spec.width}
+        height={spec.height}
+        style={{ position: 'absolute', top: 0, left: 0, width: spec.width, height: spec.height, objectFit: 'cover' }}
+      />
+
+      {/* Top fade so the logo and badge always read on bright photos */}
+      {!isSocial && (
+        <div
+          style={{
+            display: 'flex',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: spec.width,
+            height: px(260),
+            backgroundImage: 'linear-gradient(180deg, rgba(8,19,13,0.62) 0%, rgba(8,19,13,0) 100%)',
+          }}
+        />
+      )}
+
+      {isSocial ? (
+        <div style={{ display: 'flex', position: 'absolute', top: 24, right: 24 }}>{badge}</div>
+      ) : (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            position: 'absolute',
+            top: px(40),
+            left: px(44),
+            right: px(44),
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              padding: `${px(10)}px ${px(20)}px`,
+              borderRadius: 999,
+              backgroundColor: 'rgba(14,31,59,0.9)',
+              border: `2px solid ${gold}`,
+            }}
+          >
+            {renderOgHamletLogo({ light: true, markSize: px(40), wordSize: px(26) })}
+          </div>
+          {badge}
+        </div>
+      )}
+
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          position: 'absolute',
+          ...(isLight ? { backgroundColor: '#F6F1E7', boxShadow: '0 12px 40px rgba(8,19,13,0.35)' } : {}),
+          ...panelStyle,
+        }}
+      >
+        {details}
+      </div>
+    </div>
   );
 }
