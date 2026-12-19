@@ -53,7 +53,7 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  serverExternalPackages: ['sharp'],
+  serverExternalPackages: ['sharp', '@resvg/resvg-js'],
   outputFileTracingIncludes: {
     '/api/og/default': SHARE_ARTWORK_TRACED_ASSETS,
     '/api/og/property/[id]': SHARE_ARTWORK_TRACED_ASSETS,

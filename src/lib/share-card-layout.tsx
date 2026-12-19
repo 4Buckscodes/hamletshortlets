@@ -475,12 +475,25 @@ export function buildMarketingCardElement(
         </div>
       )}
 
+      {/* Ivory card: a plain darkening of the photo behind it lifts it off the picture. A blurred drop shadow looks the same but made the flyer take over a second longer to draw. */}
+      {isLight && (
+        <div
+          style={{
+            display: 'flex',
+            position: 'absolute',
+            ...(isSocial
+              ? { top: 0, left: 0, bottom: 0, width: 760, backgroundImage: 'linear-gradient(90deg, rgba(8,19,13,0.55) 0%, rgba(8,19,13,0) 100%)' }
+              : { left: 0, right: 0, bottom: 0, height: Math.round(spec.height * 0.55), backgroundImage: 'linear-gradient(180deg, rgba(8,19,13,0) 0%, rgba(8,19,13,0.6) 100%)' }),
+          }}
+        />
+      )}
+
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
           position: 'absolute',
-          ...(isLight ? { backgroundColor: '#F6F1E7', boxShadow: '0 12px 40px rgba(8,19,13,0.35)' } : {}),
+          ...(isLight ? { backgroundColor: '#F6F1E7' } : {}),
           ...panelStyle,
         }}
       >

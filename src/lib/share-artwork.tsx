@@ -44,6 +44,16 @@ type SharpPipeline = {
 
 type SharpFactory = (input: Buffer) => SharpPipeline;
 
+/** `sharp` reading raw RGBA pixels (what the native rasteriser produces) straight into a JPEG. */
+type RawSharpFactory = (
+  input: Buffer,
+  opts: { raw: { width: number; height: number; channels: 4 } },
+) => {
+  jpeg: (opts: { quality: number; chromaSubsampling: string }) => {
+    toBuffer: () => Promise<Buffer>;
+  };
+};
+
 let cachedFonts: SatoriFont[] | null = null;
 let cachedSharp: SharpFactory | false | null = null;
 const cachedPublicImages = new Map<string, string>();
@@ -809,13 +819,62 @@ export interface MarketingCardRenderInput {
   dealTerms?: PartnerDealTerms | null;
 }
 
+export interface RenderedMarketingCard {
+  buffer: Buffer;
+  mime: 'image/jpeg' | 'image/png';
+}
+
+/**
+ * Draws a flyer natively: Satori lays it out (about 30 ms) and the native resvg rasteriser paints it
+ * (several times faster than the WebAssembly one inside `next/og`). JPEG output skips the slow PNG
+ * encoder and is about a fifth of the size, so the download and the WhatsApp send are quicker too.
+ * Returns null when the native modules are unavailable so the caller can fall back.
+ */
+async function renderMarketingCardNative(
+  element: React.ReactElement,
+  width: number,
+  height: number,
+  fonts: SatoriFont[],
+  output: 'jpeg' | 'png',
+): Promise<RenderedMarketingCard | null> {
+  try {
+    const [{ default: satori }, { Resvg }] = await Promise.all([
+      import('satori'),
+      import('@resvg/resvg-js'),
+    ]);
+    const svg = await satori(element, {
+      width,
+      height,
+      fonts: fonts as unknown as Parameters<typeof satori>[1]['fonts'],
+    });
+    const rendered = new Resvg(svg, { fitTo: { mode: 'width', value: width } }).render();
+    const sharpRaw =
+      output === 'jpeg'
+        ? (getOptionalSharp() as unknown as RawSharpFactory | null)
+        : null;
+    if (sharpRaw) {
+      const buffer = await sharpRaw(Buffer.from(rendered.pixels), {
+        raw: { width: rendered.width, height: rendered.height, channels: 4 },
+      })
+        .jpeg({ quality: 92, chromaSubsampling: '4:4:4' })
+        .toBuffer();
+      return { buffer, mime: 'image/jpeg' };
+    }
+    return { buffer: Buffer.from(rendered.asPng()), mime: 'image/png' };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Generates high-resolution downloadable Guest-Facing or Partner Opportunity cards
  * across Social (`1200×630`), Portrait (`1080×1350`), and Story/Status (`1080×1920`).
+ * `output: 'jpeg'` is the fast path used for downloads and sharing.
  */
-export async function renderMarketingCardBuffer(
+export async function renderMarketingCard(
   input: MarketingCardRenderInput,
-): Promise<Buffer> {
+  output: 'jpeg' | 'png' = 'png',
+): Promise<RenderedMarketingCard> {
   const fonts = loadShareArtworkFonts();
   const spec = getMarketingFormatSpec(input.format);
   const images = Array.isArray(input.stay.image_urls) ? input.stay.image_urls : [];
@@ -832,12 +891,16 @@ export async function renderMarketingCardBuffer(
       : Promise.resolve(null),
   ]);
 
-  const renderWithPhoto = async (photoDataUrl: string): Promise<Buffer> => {
-    const response = new ImageResponse(
-      buildMarketingCardElement(input, photoDataUrl, qrDataUrl),
-      { width: spec.width, height: spec.height, ...(fonts.length > 0 ? { fonts } : {}) },
-    );
-    return Buffer.from(await response.arrayBuffer());
+  const renderWithPhoto = async (photoDataUrl: string): Promise<RenderedMarketingCard> => {
+    const element = buildMarketingCardElement(input, photoDataUrl, qrDataUrl);
+    const native = await renderMarketingCardNative(element, spec.width, spec.height, fonts, output);
+    if (native) return native;
+    const response = new ImageResponse(element, {
+      width: spec.width,
+      height: spec.height,
+      ...(fonts.length > 0 ? { fonts } : {}),
+    });
+    return { buffer: Buffer.from(await response.arrayBuffer()), mime: 'image/png' };
   };
 
   try {
@@ -845,6 +908,13 @@ export async function renderMarketingCardBuffer(
   } catch {
     return renderWithPhoto(EMBEDDED_FALLBACK_DATA_URL);
   }
+}
+
+/** PNG flyer, for callers that need lossless output. */
+export async function renderMarketingCardBuffer(
+  input: MarketingCardRenderInput,
+): Promise<Buffer> {
+  return (await renderMarketingCard(input, 'png')).buffer;
 }
 
 /**
