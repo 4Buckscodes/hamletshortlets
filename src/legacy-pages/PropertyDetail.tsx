@@ -83,7 +83,7 @@ export default function PropertyDetail() {
       ? `Explore ${property.title} in ${property.area}, Lagos. Review availability calendar, amenities, house rules, verification status, and upfront total pricing on HAMLET.`
       : undefined,
     {
-      canonicalPath: property ? `/stays/${property.id}` : '/stays',
+      canonicalPath: property ? `/stays/${encodeURIComponent(property.slug?.trim() || property.id)}` : '/stays',
       noindex: !property || property.status !== 'approved',
       ogImage: property?.images[0],
       ogImageAlt: property ? `${property.title} in ${property.area}, Lagos on HAMLET` : undefined,
