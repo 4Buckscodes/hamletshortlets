@@ -9,7 +9,7 @@ import {
   resolvePartnerDisplayName,
   type PartnerIdentityDisplay,
 } from '@/lib/share-engine';
-import { renderMarketingCardBuffer, type PropertyOgInput } from '@/lib/share-artwork';
+import { renderMarketingCard, type RenderedMarketingCard, type PropertyOgInput } from '@/lib/share-artwork';
 
 export const runtime = 'nodejs';
 
@@ -17,20 +17,23 @@ export const runtime = 'nodejs';
 // was already built elsewhere) does not render it again. Small and per-process on purpose.
 const RENDER_CACHE_MAX = 12;
 const RENDER_CACHE_TTL_MS = 5 * 60 * 1000;
-const renderCache = new Map<string, { png: Buffer; at: number }>();
+const renderCache = new Map<string, { card: RenderedMarketingCard; at: number }>();
+// A download that arrives while the warm-up is still drawing the same flyer waits for that drawing
+// instead of starting a second one.
+const renderInFlight = new Map<string, Promise<RenderedMarketingCard>>();
 
-function readRenderCache(key: string): Buffer | null {
+function readRenderCache(key: string): RenderedMarketingCard | null {
   const hit = renderCache.get(key);
   if (!hit) return null;
   if (Date.now() - hit.at > RENDER_CACHE_TTL_MS) {
     renderCache.delete(key);
     return null;
   }
-  return hit.png;
+  return hit.card;
 }
 
-function writeRenderCache(key: string, png: Buffer): void {
-  renderCache.set(key, { png, at: Date.now() });
+function writeRenderCache(key: string, card: RenderedMarketingCard): void {
+  renderCache.set(key, { card, at: Date.now() });
   while (renderCache.size > RENDER_CACHE_MAX) {
     const oldest = renderCache.keys().next().value;
     if (oldest === undefined) break;
@@ -226,31 +229,41 @@ export async function GET(request: Request) {
       partnerDisplayName,
       cardType === 'partner' ? linkPayload?.deal_terms ?? null : null,
     ]);
-    const png =
-      readRenderCache(cacheKey) ??
-      (await renderMarketingCardBuffer({
-        stay: stayData,
-        cardType,
-        format,
-        theme,
-        targetUrl,
-        imageIndex,
-        showAmenities,
-        showCapacity,
-        includeQr,
-        partnerDisplayName,
-        dealTerms: !isRayProp && cardType === 'partner' ? linkPayload?.deal_terms ?? null : null,
-      }));
-    writeRenderCache(cacheKey, png);
+    let card = readRenderCache(cacheKey);
+    if (!card) {
+      let pending = renderInFlight.get(cacheKey);
+      if (!pending) {
+        pending = renderMarketingCard(
+          {
+            stay: stayData,
+            cardType,
+            format,
+            theme,
+            targetUrl,
+            imageIndex,
+            showAmenities,
+            showCapacity,
+            includeQr,
+            partnerDisplayName,
+            dealTerms: !isRayProp && cardType === 'partner' ? linkPayload?.deal_terms ?? null : null,
+          },
+          'jpeg',
+        ).finally(() => renderInFlight.delete(cacheKey));
+        renderInFlight.set(cacheKey, pending);
+      }
+      card = await pending;
+      writeRenderCache(cacheKey, card);
+    }
     if (warm) return new NextResponse(null, { status: 204, headers: { 'Cache-Control': 'private, no-store' } });
 
     const slug = propertyId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'stay';
-    const filename = `hamlet-${cardType}-${format}-${theme}-${slug}.png`;
+    const extension = card.mime === 'image/jpeg' ? 'jpg' : 'png';
+    const filename = `hamlet-${cardType}-${format}-${theme}-${slug}.${extension}`;
 
-    return new NextResponse(new Uint8Array(png), {
+    return new NextResponse(new Uint8Array(card.buffer), {
       status: 200,
       headers: {
-        'Content-Type': 'image/png',
+        'Content-Type': card.mime,
         'Cache-Control': 'private, no-store',
         ...(download
           ? { 'Content-Disposition': `attachment; filename="${filename}"` }

@@ -433,12 +433,14 @@ function PartnerMarketingContent() {
       const body = (await res.json().catch(() => ({}))) as { error?: string };
       throw new Error(body.error || 'Could not prepare the image.');
     }
-    const blob = new Blob([await res.arrayBuffer()], { type: 'image/png' });
+    const mime = res.headers.get('content-type')?.split(';')[0].trim() || 'image/png';
+    const extension = mime === 'image/jpeg' ? 'jpg' : 'png';
+    const blob = new Blob([await res.arrayBuffer()], { type: mime });
     const slug = selectedStay.id.slice(0, 12);
     const filename =
       studioTab === 'qr'
-        ? `hamlet-qr-${qrVariant}-${slug}.png`
-        : `hamlet-${cardType}-${format}-${theme}-${slug}.png`;
+        ? `hamlet-qr-${qrVariant}-${slug}.${extension}`
+        : `hamlet-${cardType}-${format}-${theme}-${slug}.${extension}`;
     return { blob, filename };
   }
 
@@ -479,7 +481,7 @@ function PartnerMarketingContent() {
         headers: { Authorization: `Bearer ${accessToken}` },
         signal: controller.signal,
       }).catch(() => undefined);
-    }, 1200);
+    }, 350);
     return () => {
       window.clearTimeout(timer);
       controller.abort();
@@ -600,7 +602,7 @@ function PartnerMarketingContent() {
           trackingUrl: listingUrl,
         });
         const { blob, filename } = await fetchArtworkBlob();
-        const file = new File([blob], filename, { type: 'image/png' });
+        const file = new File([blob], filename, { type: blob.type });
         if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], text });
           return;
@@ -611,6 +613,9 @@ function PartnerMarketingContent() {
         if (!popup) window.location.assign(waUrl);
         return;
       }
+      // Build the image while the tracking link is created: the two do not depend on each other.
+      const flyerPromise = fetchArtworkBlob();
+      flyerPromise.catch(() => undefined);
       await db.rpc('record_partner_share_action', {
         target_property_id: selectedStay.id,
         action_type: 'share_initiated',
@@ -635,8 +640,8 @@ function PartnerMarketingContent() {
         guestNightlyNgn: selectedStay.guest_nightly_ngn,
         trackingUrl: buildPartnerPropertyTrackingUrl(selectedStay.id, token, origin),
       });
-      const { blob, filename } = await fetchArtworkBlob();
-      const file = new File([blob], filename, { type: 'image/png' });
+      const { blob, filename } = await flyerPromise;
+      const file = new File([blob], filename, { type: blob.type });
       if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], text });
         return;
