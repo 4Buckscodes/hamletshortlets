@@ -171,7 +171,7 @@ export default function PartnerDealsPage() {
       <main className="hm-main hm-workspace">
         <header className="dl-head">
           <p className="eyebrow">Owner–agent deals</p>
-          <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">Deals that work <em>for both sides.</em></h1>
+          <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">Owner-agent deals that work <em>for both sides.</em></h1>
           <p className="mt-2 max-w-3xl text-sm text-ink-600">
             Owners and authorised managers publish transparent earning offers; partners review the terms and accept before bringing a guest.
             An accepted offer is snapshotted when the partner submits an eligible booking, and the commission is payable through HAMLET&apos;s approval process after the stay.
