@@ -15,7 +15,7 @@ import { lagosIsoDateOffset } from '@/lib/pricing';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { m } from '@/components/ui/motion';
-import { shuffle } from '@/lib/shuffle';
+import { shufflePinningFirst } from '@/lib/shuffle';
 import { HomeAreaRail } from '@/components/site/HomeAreaRail';
 import { HomeFanMore } from '@/components/site/HomeFanMore';
 import { HeroDepth } from '@/components/site/HeroDepth';
@@ -63,9 +63,9 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   const [rayPicks, setRayPicks] = useState(() => rayPropStays.slice(0, HOME_PARTNER_CARDS));
   // Shuffling needs the browser (random), so it runs after the first paint to keep server and browser output identical.
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setRayPicks(shuffle(rayPropStays).slice(0, HOME_PARTNER_CARDS)); }, [rayPropStays]);
+  useEffect(() => { setRayPicks(shufflePinningFirst(rayPropStays).slice(0, HOME_PARTNER_CARDS)); }, [rayPropStays]);
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setFeatured(shuffle(featuredStays).slice(0, HOME_CARDS)); }, [featuredStays]);
+  useEffect(() => { setFeatured(shufflePinningFirst(featuredStays).slice(0, HOME_CARDS)); }, [featuredStays]);
   const shortDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const pillDates = checkIn && checkOut ? `${shortDate(checkIn)} – ${shortDate(checkOut)}` : 'Add dates';
   const searchForm = (variant: 'inline' | 'sheet') => (
@@ -87,7 +87,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
     <PinPropertyCard key={stay.id} stay={stay} priority={index === 0} />
   ));
   const partnerCards = rayPicks.map((stay, index) => (
-    <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} />
+    <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} priority={index === 0} />
   ));
   const cards: ReactNode[] = [];
   for (let index = 0; cards.length < HOME_CARDS && (index < ownCards.length || index < partnerCards.length); index += 1) {

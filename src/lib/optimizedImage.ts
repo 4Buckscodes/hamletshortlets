@@ -5,9 +5,9 @@
  */
 const OPTIMISABLE_HOSTS = [/\.supabase\.co$/i, /^images\.unsplash\.com$/i];
 
-/** Widths must match Next's default deviceSizes/imageSizes (384, 640, 750, 828, 1080, ...). */
-export const CARD_IMAGE_WIDTHS = [384, 640, 828] as const;
-export const CARD_IMAGE_SIZES = '(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 360px';
+/** Widths must match Next's default deviceSizes/imageSizes (256, 384, 640, 750, 828, 1080, ...). Cards sit two to a row on phones, so a card is about half the viewport wide. */
+export const CARD_IMAGE_WIDTHS = [256, 384, 640, 828] as const;
+export const CARD_IMAGE_SIZES = '(max-width: 1100px) 50vw, 360px';
 
 function canOptimise(src: string): boolean {
   if (!/^https:\/\//i.test(src)) return false;
@@ -19,7 +19,7 @@ function canOptimise(src: string): boolean {
   }
 }
 
-export function optimizedImageUrl(src: string, width: number, quality = 82): string {
+export function optimizedImageUrl(src: string, width: number, quality = 72): string {
   if (!canOptimise(src)) return src;
   return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=${quality}`;
 }

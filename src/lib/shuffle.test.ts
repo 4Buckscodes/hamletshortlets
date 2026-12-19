@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shuffle } from './shuffle';
+import { shuffle, shufflePinningFirst } from './shuffle';
 
 describe('shuffle', () => {
   it('keeps every item exactly once and does not change the original', () => {
@@ -18,5 +18,17 @@ describe('shuffle', () => {
   it('handles empty and single-item lists', () => {
     expect(shuffle([])).toEqual([]);
     expect(shuffle(['a'])).toEqual(['a']);
+  });
+});
+
+describe('shufflePinningFirst', () => {
+  it('keeps the first item first and every item exactly once', () => {
+    const items = [1, 2, 3, 4, 5, 6, 7, 8];
+    for (let run = 0; run < 50; run += 1) {
+      const out = shufflePinningFirst(items);
+      expect(out[0]).toBe(1);
+      expect([...out].sort()).toEqual(items);
+    }
+    expect(items).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 });
