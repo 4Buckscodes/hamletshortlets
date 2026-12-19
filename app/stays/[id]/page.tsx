@@ -10,7 +10,7 @@ import {
   getStayTrustStatus,
   getValidPublicGuestNightlyNgn,
 } from '@/lib/discovery';
-import { HAMLET_DOMESTIC_MARKUP_RATE, formatNaira } from '@/lib/pricing';
+import { guestFacingNightlyNgn, formatNaira } from '@/lib/pricing';
 import { buildPropertyPreviewVersion } from '@/lib/share-engine';
 import { JsonLd } from '@/components/seo/JsonLd';
 import {
@@ -105,7 +105,7 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
     ? Math.round(listing.price_per_night / 100)
     : 0;
   const nightlyRate = providerBaseNightlyNgn > 0
-    ? Math.round(providerBaseNightlyNgn * (1 + HAMLET_DOMESTIC_MARKUP_RATE))
+    ? guestFacingNightlyNgn(providerBaseNightlyNgn)
     : 0;
 
   return (
@@ -137,7 +137,7 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
 
         <div className="hm-shell hm-section-tight">
           <p className="hm-notice" aria-label="Listing source and verification">
-            <strong>Listing source: RayProp partner catalogue.</strong> This listing is not presented as having passed HAMLET’s four-pillar verification. Availability and applicable terms must be confirmed before payment.
+            <strong>Partner-supplied stay.</strong> This listing has not yet passed HAMLET’s four-pillar verification. Availability and applicable terms must be confirmed before payment.
           </p>
           <div className="hm-detail-layout">
             <div className="hm-detail-content">
