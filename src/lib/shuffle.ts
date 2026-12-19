@@ -9,12 +9,12 @@ export function shuffle<T>(items: readonly T[], random: () => number = Math.rand
 }
 
 /**
- * Like `shuffle`, but the first item stays first. The homepage's lead photo is then the same one the server
- * rendered (and preloaded with high priority), so the browser never has to swap and re-download the
- * largest image after hydration.
+ * Like `shuffle`, but the first `pinned` items stay where they are. The homepage's top cards are then the same ones
+ * the server rendered (and preloaded), so nothing above the fold is swapped or re-sized after hydration. Only the
+ * stays further down are shuffled.
  */
-export function shufflePinningFirst<T>(items: readonly T[], random: () => number = Math.random): T[] {
-  if (items.length < 3) return [...items];
-  const [first, ...rest] = items;
-  return [first, ...shuffle(rest, random)];
+export function shufflePinningFirst<T>(items: readonly T[], random: () => number = Math.random, pinned = 1): T[] {
+  const keep = Math.max(0, Math.min(pinned, items.length));
+  if (items.length - keep < 2) return [...items];
+  return [...items.slice(0, keep), ...shuffle(items.slice(keep), random)];
 }

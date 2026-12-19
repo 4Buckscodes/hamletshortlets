@@ -266,6 +266,9 @@ html[data-theme="dark"] .hp-rail .hm-rail-item:not(.hm-rail-item-all) { border-c
 .hp-stays-link { grid-column: 1 / -1; margin: 2px 0; font-family: var(--hm-serif); font-size: clamp(19px, 2vw, 24px); line-height: 1.2; }
 .hp-stays-link a { color: var(--hm-text); text-decoration: underline; text-decoration-color: var(--hm-gold, currentColor); text-decoration-thickness: 1px; text-underline-offset: 6px; }
 .hp-stays-link a:hover, .hp-stays-link a:focus-visible { text-decoration-thickness: 2px; }
+.hp-link-e3, .hp-link-e4 { display: none; }
+@media (min-width: 641px) { .hp-link-e2 { display: none; } .hp-link-e3 { display: block; } }
+@media (min-width: 1440px) { .hp-link-e3 { display: none; } .hp-link-e4 { display: block; } }
 .hp-stays-link span { display: inline-block; transition: transform var(--hm-t-micro, 0.2s); }
 .hp-stays-link a:hover span { transform: translateX(4px); }
 
