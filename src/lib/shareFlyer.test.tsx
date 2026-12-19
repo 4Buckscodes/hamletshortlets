@@ -65,7 +65,7 @@ describe('flyer sharer name (printed as "by <name>")', () => {
       },
     });
 
-    expect(rayPropFlyer).toContain('RayProp partner listing');
+    expect(rayPropFlyer).toContain('PARTNER-SUPPLIED STAY');
     expect(rayPropFlyer).not.toContain('Verified by HAMLET');
     expect(rayPropFlyer).not.toContain('Approved listing');
     expect(rayPropFlyer).not.toContain('Verified Listing');
