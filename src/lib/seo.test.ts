@@ -338,7 +338,7 @@ describe('HAMLET AEO guest answer pages', () => {
 
     expect(home).toContain('Shortlets in Lagos | HAMLET.REST');
     expect(home).not.toContain('Verified Shortlets in Lagos');
-    expect(home).toContain('review listing details and verification status');
+    expect(home).toContain('compare listing details and verification status');
     expect(home).not.toMatch(/RayProp|partner inventory|listing source/i);
     expect(safety).toContain('HAMLET-onboarded listings');
     expect(safety).toContain('Listings without that badge have not completed HAMLET’s four-pillar verification.');
