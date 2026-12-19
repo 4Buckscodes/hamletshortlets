@@ -89,6 +89,8 @@ export interface MandatoryCharge {
 
 export interface Property {
   id: string;
+  /** Public, human-readable listing URL slug. */
+  slug?: string | null;
   title: string;
   type: string;
   area: string;
