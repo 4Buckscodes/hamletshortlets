@@ -193,7 +193,7 @@ describe('SEO landing page intent and trust copy', () => {
     expect(stayPage).toContain('Approval is not the same as the “Verified by HAMLET” badge.');
     expect(stayPage).toContain('Availability and applicable terms must be confirmed through HAMLET before payment.');
     expect(stayPage).not.toContain('Partner-supplied stay');
-    expect(stayPage).toContain('not presented as having passed HAMLET’s four-pillar verification.');
+    expect(stayPage).toContain('Listings without that badge have not completed HAMLET’s four-pillar verification.');
   });
 });
 
