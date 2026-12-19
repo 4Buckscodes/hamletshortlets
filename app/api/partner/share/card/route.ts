@@ -254,7 +254,12 @@ export async function GET(request: Request) {
       card = await pending;
       writeRenderCache(cacheKey, card);
     }
-    if (warm) return new NextResponse(null, { status: 204, headers: { 'Cache-Control': 'private, no-store' } });
+    if (warm) {
+      return new NextResponse(null, {
+        status: 204,
+        headers: { 'Cache-Control': 'private, no-store', 'X-Flyer-Renderer': card.renderer },
+      });
+    }
 
     const slug = propertyId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'stay';
     const extension = card.mime === 'image/jpeg' ? 'jpg' : 'png';
@@ -264,6 +269,8 @@ export async function GET(request: Request) {
       status: 200,
       headers: {
         'Content-Type': card.mime,
+        // Shows in the browser's network tab: "native" is the fast painter, "next-og" the slower fallback.
+        'X-Flyer-Renderer': card.renderer,
         'Cache-Control': 'private, no-store',
         ...(download
           ? { 'Content-Disposition': `attachment; filename="${filename}"` }

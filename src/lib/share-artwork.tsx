@@ -822,6 +822,8 @@ export interface MarketingCardRenderInput {
 export interface RenderedMarketingCard {
   buffer: Buffer;
   mime: 'image/jpeg' | 'image/png';
+  /** Which painter drew it: the fast native one, or the slower `next/og` fallback. */
+  renderer: 'native' | 'next-og';
 }
 
 /**
@@ -858,9 +860,9 @@ async function renderMarketingCardNative(
       })
         .jpeg({ quality: 92, chromaSubsampling: '4:4:4' })
         .toBuffer();
-      return { buffer, mime: 'image/jpeg' };
+      return { buffer, mime: 'image/jpeg', renderer: 'native' };
     }
-    return { buffer: Buffer.from(rendered.asPng()), mime: 'image/png' };
+    return { buffer: Buffer.from(rendered.asPng()), mime: 'image/png', renderer: 'native' };
   } catch {
     return null;
   }
@@ -900,7 +902,7 @@ export async function renderMarketingCard(
       height: spec.height,
       ...(fonts.length > 0 ? { fonts } : {}),
     });
-    return { buffer: Buffer.from(await response.arrayBuffer()), mime: 'image/png' };
+    return { buffer: Buffer.from(await response.arrayBuffer()), mime: 'image/png', renderer: 'next-og' };
   };
 
   try {
