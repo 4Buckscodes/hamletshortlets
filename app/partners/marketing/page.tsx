@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   Check,
@@ -309,19 +309,10 @@ function PartnerMarketingContent() {
     });
   }, [stays, areaFilter, searchQuery]);
 
-  // Build API URL for live preview / download
-  const buildArtworkEndpoint = useCallback(
+  // The flyer image endpoint. It does not depend on the studio tab, so the WhatsApp composer can use it too.
+  const buildCardEndpoint = useCallback(
     (download: boolean): string | null => {
       if (!selectedStay) return null;
-      if (studioTab === 'qr') {
-        const params = new URLSearchParams({
-          propertyId: selectedStay.id,
-          variant: qrVariant,
-          ...(download ? { download: '1' } : {}),
-        });
-        return `/api/share/qr?${params.toString()}`;
-      }
-
       const isRayProp = selectedStay.id.startsWith('rayprop:');
       const params = new URLSearchParams({
         propertyId: isRayProp ? selectedStay.id.slice('rayprop:'.length) : selectedStay.id,
@@ -338,19 +329,24 @@ function PartnerMarketingContent() {
       });
       return `/api/partner/share/card?${params.toString()}`;
     },
-    [
-      selectedStay,
-      studioTab,
-      qrVariant,
-      cardType,
-      format,
-      theme,
-      effectiveIdentity,
-      imageIndex,
-      showAmenities,
-      showCapacity,
-      includeQr,
-    ],
+    [selectedStay, cardType, format, theme, effectiveIdentity, imageIndex, showAmenities, showCapacity, includeQr],
+  );
+
+  // Build API URL for live preview / download
+  const buildArtworkEndpoint = useCallback(
+    (download: boolean): string | null => {
+      if (!selectedStay) return null;
+      if (studioTab === 'qr') {
+        const params = new URLSearchParams({
+          propertyId: selectedStay.id,
+          variant: qrVariant,
+          ...(download ? { download: '1' } : {}),
+        });
+        return `/api/share/qr?${params.toString()}`;
+      }
+      return buildCardEndpoint(download);
+    },
+    [selectedStay, studioTab, qrVariant, buildCardEndpoint],
   );
 
   // Render live preview whenever studio configuration changes
@@ -419,9 +415,9 @@ function PartnerMarketingContent() {
     };
   }, [buildArtworkEndpoint, accessToken, db, studioTab, qrTracked, previewRetryCount]);
 
-  /** Fetches the finished PNG from the server (this also records the share action). */
-  async function fetchArtworkBlob(): Promise<{ blob: Blob; filename: string }> {
-    const endpoint = buildArtworkEndpoint(true);
+  /** Fetches the finished image from the server (this also records the share action). `kind` defaults to what the studio tab shows. */
+  async function fetchArtworkBlob(kind: 'card' | 'qr' = studioTab === 'qr' ? 'qr' : 'card'): Promise<{ blob: Blob; filename: string }> {
+    const endpoint = kind === 'card' ? buildCardEndpoint(true) : buildArtworkEndpoint(true);
     if (!endpoint || !selectedStay) throw new Error('Choose a stay first.');
     let token = accessToken;
     if (db) {
@@ -429,7 +425,7 @@ function PartnerMarketingContent() {
       if (sessionRes.session?.access_token) token = sessionRes.session.access_token;
     }
     const headers: Record<string, string> = {};
-    if ((studioTab === 'card' || qrTracked) && token) headers.Authorization = `Bearer ${token}`;
+    if ((kind === 'card' || qrTracked) && token) headers.Authorization = `Bearer ${token}`;
     const res = await fetch(endpoint, { headers });
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };
@@ -440,7 +436,7 @@ function PartnerMarketingContent() {
     const blob = new Blob([await res.arrayBuffer()], { type: mime });
     const slug = selectedStay.id.slice(0, 12);
     const filename =
-      studioTab === 'qr'
+      kind === 'qr'
         ? `hamlet-qr-${qrVariant}-${slug}.${extension}`
         : `hamlet-${cardType}-${format}-${theme}-${slug}.${extension}`;
     return { blob, filename };
@@ -471,24 +467,36 @@ function PartnerMarketingContent() {
     }
   }
 
-  // Warm the server so Download and Send are quick: once the options have stopped changing, ask the
-  // server to build this flyer ahead of time. It sends nothing back and records nothing.
+  // Keep the finished flyer ready. Once the options stop changing, fetch this flyer in the background
+  // (this also warms the server). Send then has the image in hand the moment it is tapped, which
+  // matters because phones only open the share sheet while the tap is still "fresh".
+  const readyFlyerRef = useRef<{ endpoint: string; blob: Blob } | null>(null);
   useEffect(() => {
-    if (studioTab !== 'card' || !selectedStay || !accessToken) return;
-    const endpoint = buildArtworkEndpoint(false);
+    if (!selectedStay || !accessToken) return;
+    const endpoint = buildCardEndpoint(false);
     if (!endpoint) return;
+    if (readyFlyerRef.current?.endpoint === endpoint) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      void fetch(`${endpoint}&warm=1`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-        signal: controller.signal,
-      }).catch(() => undefined);
+      void (async () => {
+        try {
+          const res = await fetch(endpoint, {
+            headers: { Authorization: `Bearer ${accessToken}` },
+            signal: controller.signal,
+          });
+          if (!res.ok) return;
+          const mime = res.headers.get('content-type')?.split(';')[0].trim() || 'image/jpeg';
+          readyFlyerRef.current = { endpoint, blob: new Blob([await res.arrayBuffer()], { type: mime }) };
+        } catch {
+          /* the Send button will fetch it itself */
+        }
+      })();
     }, 350);
     return () => {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [buildArtworkEndpoint, studioTab, selectedStay, accessToken]);
+  }, [buildCardEndpoint, selectedStay, accessToken]);
 
   async function handleCopyQrTargetLink() {
     if (!selectedStay || !db) return;
@@ -585,47 +593,87 @@ function PartnerMarketingContent() {
     }
   }
 
-  /** One tap: send the flyer itself on WhatsApp. Phones share the image with the message; computers save it and open WhatsApp with the message. */
+  /** The flyer for the current options: the ready copy if it has finished, otherwise fetched now. */
+  async function getFlyerForSending(): Promise<{ blob: Blob; filename: string }> {
+    const endpoint = buildCardEndpoint(false);
+    const ready = readyFlyerRef.current;
+    const slug = (selectedStay?.id ?? 'stay').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 12);
+    if (endpoint && ready && ready.endpoint === endpoint) {
+      const extension = ready.blob.type === 'image/jpeg' ? 'jpg' : 'png';
+      // The ready copy was fetched without the download flag, so log the flyer here instead.
+      if (db && selectedStay && !selectedStay.id.startsWith('rayprop:')) {
+        void db
+          .rpc('record_partner_share_action', {
+            target_property_id: selectedStay.id,
+            action_type: 'card_generated',
+            event_metadata: { cardType, format, theme },
+            client_idempotency_key: null,
+          })
+          .then(() => undefined, () => undefined);
+      }
+      return { blob: ready.blob, filename: `hamlet-${cardType}-${format}-${theme}-${slug}.${extension}` };
+    }
+    return fetchArtworkBlob('card');
+  }
+
+  /**
+   * Sends the flyer and its caption to WhatsApp as ONE message. Phones open the share sheet with the
+   * image and the text together, and WhatsApp uses the text as the caption. A computer's browser
+   * cannot attach a picture to WhatsApp for you, so there the flyer is saved and WhatsApp opens with
+   * the message ready; you drop the saved flyer into the chat.
+   */
+  async function sendFlyerWithCaption(
+    caption: string,
+    flyer: Promise<{ blob: Blob; filename: string }> = getFlyerForSending(),
+  ): Promise<'shared' | 'saved'> {
+    const { blob, filename } = await flyer;
+    const file = new File([blob], filename, { type: blob.type });
+    if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], text: caption });
+        return 'shared';
+      } catch (caught) {
+        // Closing the phone's share sheet is not an error.
+        if (caught instanceof DOMException && caught.name === 'AbortError') return 'shared';
+        // Any other refusal (for example the tap went stale): fall back to save + message below.
+      }
+    }
+    saveBlobAsFile(blob, filename);
+    const popup = window.open(buildWhatsAppClickToChatUrl(caption), '_blank', 'noopener,noreferrer');
+    if (!popup) window.location.assign(buildWhatsAppClickToChatUrl(caption));
+    return 'saved';
+  }
+
+  /** The flyer button: send the flyer itself on WhatsApp, with the standard message as its caption. */
   async function handleSendFlyer() {
     if (!selectedStay || !db) return;
     setSending(true);
     setPreviewError('');
     try {
+      // Start building the flyer now; for HAMLET stays it runs while the tracking link is created.
+      const flyer = getFlyerForSending();
+      flyer.catch(() => undefined);
+      let trackingUrl: string;
       if (selectedStay.id.startsWith('rayprop:')) {
-        const origin = window.location.origin;
-        const listingUrl = new URL(`/stays/${encodeURIComponent(selectedStay.id.slice('rayprop:'.length))}`, origin).toString();
-        const text = buildWhatsAppPropertyShareMessage({
-          title: selectedStay.title,
-          area: selectedStay.area,
-          propertyType: selectedStay.property_type,
-          bedrooms: selectedStay.bedrooms,
-          capacity: selectedStay.capacity,
-          guestNightlyNgn: selectedStay.guest_nightly_ngn,
-          trackingUrl: listingUrl,
+        // Provider stays have no HAMLET tracking link: share the plain listing link.
+        trackingUrl = new URL(`/stays/${encodeURIComponent(selectedStay.id.slice('rayprop:'.length))}`, window.location.origin).toString();
+      } else {
+        await db.rpc('record_partner_share_action', {
+          target_property_id: selectedStay.id,
+          action_type: 'share_initiated',
+          event_metadata: { source: 'marketing_studio', withFlyer: true },
+          client_idempotency_key: null,
         });
-        // Navigate immediately from the user gesture; awaiting flyer generation first can make
-        // mobile browsers block the WhatsApp handoff as an unsolicited popup.
-        window.location.assign(buildWhatsAppClickToChatUrl(text));
-        return;
+        const { data, error: rpcErr } = await db.rpc('record_partner_share_action', {
+          target_property_id: selectedStay.id,
+          action_type: 'whatsapp_handoff',
+          event_metadata: { source: 'marketing_studio', withFlyer: true },
+          client_idempotency_key: null,
+        });
+        if (rpcErr || !data) throw new Error(rpcErr?.message || 'Could not create tracking link.');
+        const token = String((data as { share_token?: string }).share_token || '');
+        trackingUrl = buildPartnerPropertyTrackingUrl(selectedStay.id, token, window.location.origin);
       }
-      // Build the image while the tracking link is created: the two do not depend on each other.
-      const flyerPromise = fetchArtworkBlob();
-      flyerPromise.catch(() => undefined);
-      await db.rpc('record_partner_share_action', {
-        target_property_id: selectedStay.id,
-        action_type: 'share_initiated',
-        event_metadata: { source: 'marketing_studio', withFlyer: true },
-        client_idempotency_key: null,
-      });
-      const { data, error: rpcErr } = await db.rpc('record_partner_share_action', {
-        target_property_id: selectedStay.id,
-        action_type: 'whatsapp_handoff',
-        event_metadata: { source: 'marketing_studio', withFlyer: true },
-        client_idempotency_key: null,
-      });
-      if (rpcErr || !data) throw new Error(rpcErr?.message || 'Could not create tracking link.');
-      const token = String((data as { share_token?: string }).share_token || '');
-      const origin = typeof window !== 'undefined' ? window.location.origin : 'https://hamlet.rest';
       const text = buildWhatsAppPropertyShareMessage({
         title: selectedStay.title,
         area: selectedStay.area,
@@ -633,21 +681,10 @@ function PartnerMarketingContent() {
         bedrooms: selectedStay.bedrooms,
         capacity: selectedStay.capacity,
         guestNightlyNgn: selectedStay.guest_nightly_ngn,
-        trackingUrl: buildPartnerPropertyTrackingUrl(selectedStay.id, token, origin),
+        trackingUrl,
       });
-      const { blob, filename } = await flyerPromise;
-      const file = new File([blob], filename, { type: blob.type });
-      if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], text });
-        return;
-      }
-      saveBlobAsFile(blob, filename);
-      const waUrl = buildWhatsAppClickToChatUrl(text);
-      const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
-      if (!popup) window.location.assign(waUrl);
+      await sendFlyerWithCaption(text, flyer);
     } catch (caught) {
-      // Closing the phone's share sheet is not an error.
-      if (caught instanceof DOMException && caught.name === 'AbortError') return;
       setPreviewError(caught instanceof Error ? caught.message : 'Could not send the flyer.');
     } finally {
       setSending(false);
@@ -753,6 +790,7 @@ function PartnerMarketingContent() {
               onSelect={setSelectedPropertyId}
               trackedUrl={composerUrl}
               onShare={recordComposerShare}
+              onSendWithImage={sendFlyerWithCaption}
               onOpenFlyer={() => document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
             />
 

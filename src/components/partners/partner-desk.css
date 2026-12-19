@@ -353,6 +353,9 @@ html[data-theme="light"] .pd-palette-backdrop{background:rgba(20,33,58,.35)}
 
 /* ── Overview, after the Partner Desk reference: greeting, spotlight stay and the paper Share & Studio card ── */
 .pd-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 28px; }
+/* The shared workspace rule stacks any first block that lacks the Tailwind `flex` class into a column,
+   which turned the 420px basis of the greeting into a 420px-tall gap. Keep the hero a row. */
+main.hm-workspace > .pd-hero.pd-hero { flex-direction: row; align-items: flex-end; }
 .pd-hero-copy { min-width: 0; flex: 1 1 420px; }
 .pd-hero-copy .eyebrow { margin: 0; }
 .hm-partner-desk-frame .hm-workspace .pd-hero h1 em { color: var(--pd-gold); font-style: italic; font-weight: 450; }
