@@ -30,3 +30,6 @@ Release candidate: branch `claude/engineering-completion-1797698196` (base 9a207
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | not set in Vercel | Optional, absent |
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | not set | Legacy fallback in `src/legacy-pages`; dev-only |
 | Edge functions: `PAYSTACK_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`, `RESEND_*`, `HAMLET_INTERNAL_DISPATCH_SECRET`, `HAMLET_APP_URL`, `HAMLET_BOOKINGS_EMAIL`, `RAYPROP_API_KEY`, `RAYPROP_SANDBOX_API_KEY`, `RAYPROP_BOOKING_EMAIL`, `EXCHANGERATE_API_KEY` | Supabase function secrets | Secret names cannot be listed with the available tools: configured-but-unverified (BLOCKED_EXTERNAL) |
+
+## Accessibility scan (axe-core, local production build)
+7 public pages x 2 viewports: no serious or critical violations except one intermittent `color-contrast` (2 nodes) on `/` at 390px, first run only; 3 later runs clean (likely a transient animation state). Follow-up: capture the node on a repeat. Signed-in, partner and admin screens were not scanned.
