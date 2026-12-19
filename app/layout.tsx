@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     locale: 'en_NG',
     title: 'HAMLET.REST — Your stay, sorted.',
     description:
-      'Shortlets, with accountability. Browse listings across Lagos Island and Mainland, and review each listing’s source and any verification badge or status shown before requesting.',
+      'Shortlets, with accountability. Explore stays across Lagos Island and Mainland, review listing details and verification status, and request through HAMLET.',
     images: [
       {
         url: '/api/og/default',

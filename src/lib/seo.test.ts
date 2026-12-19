@@ -57,7 +57,7 @@ describe('LLMs.txt & LLMs-full.txt specification and accuracy', () => {
     expect(content).toContain(HAMLET_LLMS_TXT_URL);
     expect(content).toContain('llms-stays.txt');
     expect(content).toContain('HAMLET provides property owners with access to listing, visibility, booking and property management services.');
-    expect(content).toContain('Inventory Sources and HAMLET Verification');
+    expect(content).toContain('Listing Review and HAMLET Verification');
     expect(content).not.toContain('RayProp');
     expect(content).toContain('An “Approved listing” status is not the same as completing all four verification checks.');
     expect(content).not.toMatch(/\b\d+(?:\.\d+)?%/);
@@ -338,7 +338,8 @@ describe('HAMLET AEO guest answer pages', () => {
 
     expect(home).toContain('Shortlets in Lagos | HAMLET.REST');
     expect(home).not.toContain('Verified Shortlets in Lagos');
-    expect(home).toContain('any verification badge or status shown');
+    expect(home).toContain('compare listing details and verification status');
+    expect(home).not.toMatch(/partner inventory|listing source/i);
     expect(safety).toContain('HAMLET-onboarded listings');
     expect(safety).toContain('Listings without that badge have not completed HAMLET’s four-pillar verification.');
     expect(safety).not.toContain('RayProp');

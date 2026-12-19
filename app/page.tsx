@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   ...buildPublicPageMetadata({
     title: 'HAMLET.REST — Shortlets in Lagos. Your stay, sorted.',
     description:
-      'Browse shortlet listings across Lagos Island and Mainland. Review each listing’s source and any verification badge or status shown, then request your stay through HAMLET.',
+      'Discover shortlet stays across Lagos Island and Mainland, compare listing details and verification status, and request your stay through HAMLET.',
     pathname: '/',
   }),
   title: {

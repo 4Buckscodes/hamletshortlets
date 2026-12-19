@@ -46,7 +46,7 @@ describe('HAMLET live LLM discovery documents', () => {
 
   it('preserves the detailed public trust, booking and pricing guidance', () => {
     const text = renderLlmFull();
-    expect(text).toContain('Inventory Sources and HAMLET Verification');
+    expect(text).toContain('Listing Review and HAMLET Verification');
     expect(text).toContain('Ownership evidence');
     expect(text).toContain('Physical property inspection');
     expect(text).toContain('An “Approved listing” status is not the same as completing all four verification checks.');
@@ -61,7 +61,7 @@ describe('HAMLET live LLM discovery documents', () => {
     const text = renderLlmStays([sampleStay()]);
     expect(text).toContain('### [A calm Ikoyi apartment](https://hamlet.rest/stays/stay-123)');
     expect(text).toContain('Guest-facing nightly price:');
-    expect(text).toContain('Listing source: HAMLET-onboarded catalogue');
+    expect(text).not.toMatch(/listing source|partner-sourced|RayProp/i);
     expect(text).toContain('HAMLET verification status: Approved listing');
     expect(text).toContain('₦240,000');
     expect(text).toContain('Wi-Fi, Inverter backup');
