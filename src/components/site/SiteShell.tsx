@@ -45,7 +45,7 @@ import {
   getValidPublicGuestNightlyNgn,
 } from '@/lib/discovery';
 import type { PublicStayRecord } from '@/lib/next-supabase';
-import { loadBrowserSupabase, whenIdle, whenIdleUnlessSignedIn } from '@/lib/browser-supabase-lazy';
+import { loadBrowserSupabase, whenIdleUnlessSignedIn, whenVisitorActs } from '@/lib/browser-supabase-lazy';
 import type { ExchangeRateConfig } from '@/lib/types';
 import { formatCompactNaira, formatNaira } from '@/lib/pricing';
 import { stayPath } from '@/lib/stayRoutes';
@@ -340,8 +340,8 @@ export function SiteProviders({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    // Exchange rates only matter for foreign-currency display, so they load once the page is idle.
-    const cancel = whenIdle(() => {
+    // Exchange rates only matter for foreign-currency display, so they load once the visitor starts using the page.
+    const cancel = whenVisitorActs(() => {
       void (async () => {
         const [{ loadActiveExchangeRates }, db] = await Promise.all([import('@/lib/next-supabase'), loadBrowserSupabase()]);
         const loaded = await loadActiveExchangeRates(db);
