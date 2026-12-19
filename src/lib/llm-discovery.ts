@@ -49,7 +49,6 @@ function publicStayMarkdown(stay: PublicStayRecord): string {
       : null,
     stay.amenities?.length ? `- Recorded amenities: ${stay.amenities.map(safeListText).filter(Boolean).join(', ')}` : null,
     stay.image_urls?.filter(Boolean).length ? `- Photos: ${stay.image_urls.filter(Boolean).length} public image(s)` : null,
-    `- Listing source: HAMLET-onboarded catalogue`,
     `- HAMLET verification status: ${getStayTrustStatus(stay).badge}`,
     `- HAMLET catalogue status: approved`,
     `- Booking: request; availability and applicable terms must be confirmed before payment.`,
@@ -74,7 +73,7 @@ export async function getApprovedPublicStays(): Promise<PublicStayRecord[]> {
 
 export function renderLlmStays(stays: PublicStayRecord[]): string {
   const heading = [
-    '# HAMLET — Approved HAMLET-Onboarded Lagos Shortlet Listings',
+    '# HAMLET — Approved Lagos Shortlet Listings',
     '',
     `> A live, limited snapshot of approved HAMLET catalogue records. “Approved listing” does not mean the listing carries the “Verified by HAMLET” badge; verification is listing-specific. This is not an availability calendar or a booking confirmation.`,
     '',
@@ -99,7 +98,7 @@ export function renderLlmMain(): string {
 ## Marketplace & Guest Guides
 
 - [HAMLET Home](${SITE}/): Discover the marketplace.
-- [Explore Lagos Shortlets](${SITE}/stays): Browse HAMLET-onboarded and partner-sourced shortlet listings; source and verification status are listing-specific.
+- [Explore Lagos Shortlets](${SITE}/stays): Browse shortlet listings across Lagos; listing details and verification status are shown on each stay page.
 - [Lagos Neighbourhood Guide](${SITE}/lagos): Explore Lagos Mainland and Lagos Island neighbourhoods.
 - [How HAMLET Works](${SITE}/how-it-works): Understand booking requests and host confirmation.
 - [Guest Safety](${SITE}/safety): Learn about listing review and booking safeguards.
@@ -153,9 +152,9 @@ HAMLET's current marketplace focus is Lagos, Nigeria. Public inventory and suppo
 - Legal and privacy terms: ${SITE}/legal
 - Partner application: ${SITE}/partners/apply
 
-## 3. Inventory Sources and HAMLET Verification
+## 3. Listing Review and HAMLET Verification
 
-HAMLET-onboarded listings follow a four-pillar review covering:
+Listings eligible for HAMLET’s four-pillar verification review are assessed across:
 
 1. Ownership evidence.
 2. Identity of the owner or authorised representative.
