@@ -9,7 +9,7 @@ Release candidate: branch `claude/engineering-completion-1797698196` (base 9a207
 | `npx vitest run` | 111 files, 790/790 pass (baseline); `anon_function_surface` 4/4 after additions |
 | `npm run build` | exit 0 |
 | `npm audit --omit=dev` | 1 moderate (satori), accepted |
-| Playwright E2E | not run on this SHA |
+| Playwright E2E (Chromium, local build, scratchpad config pointing at the preinstalled browser) | 78 passed, exit 0 |
 | Vercel preview/production parity | not checked |
 | Production changes | none applied |
 

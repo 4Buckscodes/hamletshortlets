@@ -23,5 +23,9 @@ Allowed statuses only: NOT_STARTED, IN_PROGRESS, FIXED_NOT_TESTED, LOCALLY_TESTE
 | S-01 | Share-link new-session throttle | Migration `20261219130000` unapplied in prod; `record_share_link_visit` anon-callable and unthrottled | Repo migration final | PGlite share tests | PRODUCTION_CHANGE_PLAN CP-02 | PRODUCTION_CHANGE_PENDING_APPROVAL |
 | M-01 | Deployment parity (Vercel vs main) | Production deploys track main (`1838ece6` building at check time); `vercel.json` has no crons | Documented in RELEASE_VERIFICATION | Vercel read-only API | RELEASE_VERIFICATION | IN_PROGRESS |
 | M-02 | Env-var inventory | `CRON_SECRET`/`COMMUNICATIONS_DISPATCH_SECRET` and `STAYINGAPI_*` have no code consumer; edge secrets not listable | Inventory by name only | repo grep + Vercel metadata | RELEASE_VERIFICATION | BLOCKED_EXTERNAL |
-| N-01 | E2E / CI on current main | Playwright not run on this SHA | – | – | – | NOT_STARTED |
+| N-01 | E2E on current main | Not previously run on this SHA | None needed | Playwright 78 tests, local build | RELEASE_VERIFICATION | LOCALLY_TESTED |
 | O-01 | Monitoring/recovery evidence | No evidence gathered | – | – | – | NOT_STARTED |
+| K-01 | Private routes not indexed | `robots.ts` disallows account/admin/partner/auth/api paths; `admin`, `account`, `partners`, `auth` layouts set `noindex,nofollow`; sitemap and crawler endpoints covered by e2e `serves crawler endpoints` | None needed | Playwright 78/78 (incl. crawler endpoints) | RELEASE_VERIFICATION | LOCALLY_TESTED |
+| J-01 | Frontend/accessibility audit | Only the existing E2E (mobile 390x844 nav and search journeys) exercised; no axe/lighthouse run | – | – | – | NOT_STARTED |
+| L-01 | Performance/reliability | Build exit 0; no Lighthouse or load measurements | – | – | – | NOT_STARTED |
+| O-02 | Monitoring/recovery evidence | No alerting evidence available through the tools used | – | – | – | NOT_STARTED |
