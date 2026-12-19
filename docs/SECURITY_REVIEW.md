@@ -13,3 +13,7 @@
 | S-09 | `npm audit --omit=dev`: `satori` moderate (SVG escaping) | Server-side flyer rendering of first-party text; upgrade is a breaking major | ACCEPTED_EXCEPTION. Owner engineering; future: upgrade with flyer visual regression |
 
 No secret values were read or printed. Secret-scan of the diff: none added.
+| S-10 | Next API routes | See register H-01. Authorisation lives in the database; route checks are defence in depth | Reviewed, no change |
+| S-11 | Edge functions without JWT verification | See register H-02. `admin-send-email` and `rayprop-listings` keep `verify_jwt=true` | Reviewed, no change |
+| S-12 | `/api/public/rayprop-listings` unthrottled at the Next layer | Upstream edge function rate-limits; cost exposure is RayProp API quota | ACCEPTED_EXCEPTION. Owner engineering. Future: Vercel firewall rate-limit rule (dashboard) |
+| S-13 | Performance advisors | 44 unindexed FKs, 10 unused indexes, 4 multi-policy tables | ACCEPTED_EXCEPTION. Future: add covering indexes for hot FKs (`bookings`, `property_share_events`, `share_attribution_sessions`) once query plans show need; consolidate policies only with an RLS test rewrite |
