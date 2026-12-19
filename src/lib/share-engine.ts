@@ -1,4 +1,4 @@
-import { formatAccommodationLabel, getValidGuestNightlyNgn } from './discovery';
+import { formatAccommodationLabel } from './discovery';
 import { formatNaira } from './pricing';
 
 export const HAMLET_SHARE_ORIGIN = 'https://hamlet.rest';
@@ -207,12 +207,12 @@ export function getMarketingFormatSpec(format?: string | null): MarketingFormatS
 
 export function buildPropertyPreviewVersion(stay: {
   image_urls?: readonly string[] | null;
-  nightly_rate?: number | string | null;
+  guest_nightly_ngn?: number | string | null;
   updated_at?: string | null;
   title?: string | null;
 }): string {
   const primaryImage = stay.image_urls?.[0] || 'fallback';
-  const raw = `${stay.title || ''}|${primaryImage}|${stay.nightly_rate ?? ''}|${stay.updated_at || ''}`;
+  const raw = `${stay.title || ''}|${primaryImage}|${stay.guest_nightly_ngn ?? ''}|${stay.updated_at || ''}`;
   let hash = 2166136261;
   for (let i = 0; i < raw.length; i += 1) {
     hash ^= raw.charCodeAt(i);
@@ -227,9 +227,8 @@ export interface WhatsAppPropertyShareInput {
   propertyType?: string | null;
   bedrooms?: number | null;
   capacity?: number | null;
-  /** Either pre-computed domestic guest nightly NGN (`B * 1.20`) or raw owner `nightlyRate` via `ownerNightlyRateNgn`. */
+  /** Public guest-facing nightly price from HAMLET's redacted listing view. */
   guestNightlyNgn?: number | null;
-  ownerNightlyRateNgn?: number | null;
   trackingUrl: string;
 }
 
@@ -251,9 +250,9 @@ export function buildWhatsAppPropertyShareMessage(input: WhatsAppPropertyShareIn
   }
 
   const resolvedGuestNightly =
-    typeof input.guestNightlyNgn === 'number' && input.guestNightlyNgn > 0
+    typeof input.guestNightlyNgn === 'number' && Number.isFinite(input.guestNightlyNgn) && input.guestNightlyNgn > 0
       ? Math.round(input.guestNightlyNgn)
-      : getValidGuestNightlyNgn(input.ownerNightlyRateNgn);
+      : null;
 
   const lines: string[] = [
     'Hello!',
