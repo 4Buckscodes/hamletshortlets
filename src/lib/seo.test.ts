@@ -249,6 +249,7 @@ describe('index.html head tags & Schema.org structured data', () => {
     const propSchema = buildPropertyStructuredData(
       {
         id: 'prop-ikoyi-1',
+        slug: 'bourbon-residence-ikoyi',
         title: 'Bourbon Residence',
         type: 'Apartment',
         area: 'Ikoyi',
@@ -265,6 +266,13 @@ describe('index.html head tags & Schema.org structured data', () => {
       'BreadcrumbList',
       'VacationRental',
     ]);
+    const rentalNode = propSchema['@graph'].find(
+      item => item['@type'] === 'VacationRental',
+    ) as { url: string; '@id': string };
+    expect(rentalNode.url).toBe('https://hamlet.rest/stays/bourbon-residence-ikoyi');
+    expect(rentalNode['@id']).toBe(
+      'https://hamlet.rest/stays/bourbon-residence-ikoyi#vacation-rental',
+    );
 
     const lagosSchema = buildLagosGuideStructuredData([
       { name: 'Yaba & Environs', body: 'Tech & campus stays.', href: '/stays?area=Yaba' },
