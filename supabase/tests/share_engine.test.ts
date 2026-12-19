@@ -710,6 +710,38 @@ describe('HAMLET Share Engine — PostgreSQL Schema, Attribution, Ledger & Priva
     expect(returning.valid).toBe(true);
   });
 
+  it('Daily activity: gives a partner a zero-filled day series of their own shares and visits only', async () => {
+    const token = await asUser(db, closingPartnerId, async tx => {
+      await tx.query(`select public.record_partner_share_action($1, 'link_copied', '{}'::jsonb, null)`, [approvedPropertyId]);
+      const { rows } = await tx.query<{ payload: { share_token: string } }>(
+        `select public.record_partner_share_action($1, 'whatsapp_handoff', '{}'::jsonb, null) as payload`,
+        [approvedPropertyId],
+      );
+      return rows[0].payload.share_token;
+    });
+    await asAnon(db, tx =>
+      tx.query(`select public.record_share_link_visit($1, 'vsess_daily_series_0001', null)`, [token]),
+    );
+
+    const series = await asUser(db, closingPartnerId, tx =>
+      tx.query<{ day: string; shares: string; visits: string }>(`select * from public.get_my_share_activity_daily(7)`),
+    );
+    expect(series.rows).toHaveLength(7);
+    const totals = series.rows.reduce(
+      (acc, row) => ({ shares: acc.shares + Number(row.shares), visits: acc.visits + Number(row.visits) }),
+      { shares: 0, visits: 0 },
+    );
+    expect(totals).toEqual({ shares: 2, visits: 1 });
+
+    // Another partner sees none of it, and guests and anonymous callers are refused.
+    const other = await asUser(db, secondAgentId, tx =>
+      tx.query<{ shares: string }>(`select shares from public.get_my_share_activity_daily(7)`),
+    );
+    expect(other.rows.reduce((n, r) => n + Number(r.shares), 0)).toBe(0);
+    await expect(asUser(db, guestAId, tx => tx.query(`select * from public.get_my_share_activity_daily(7)`))).rejects.toThrow(/Partner approval/);
+    await expect(asAnon(db, tx => tx.query(`select * from public.get_my_share_activity_daily(7)`))).rejects.toThrow();
+  });
+
   it('Rollback Path: documented rollback SQL drops all Share Engine objects cleanly while preserving core properties and bookings', async () => {
     await db.exec(`
       begin;
