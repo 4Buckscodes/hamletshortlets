@@ -223,7 +223,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'shortlets-in-victoria-island-lagos-guide',
-    title: 'Shortlets in Victoria Island, Lagos',
+    title: 'Victoria Island Shortlet Guide',
     description:
       'Explore Victoria Island shortlets near your plans. Compare the exact area, apartment details and booking steps before requesting.',
     category: 'Lagos areas',
@@ -419,7 +419,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'shortlets-in-ajah-lagos-guide',
-    title: 'Shortlets in Ajah, Lagos',
+    title: 'Ajah Shortlet Area Guide',
     description:
       'Compare shortlets in Ajah, Chevron, Orchid Road and Sangotedo. Check the exact address and amenities before you request.',
     category: 'Lagos areas',
