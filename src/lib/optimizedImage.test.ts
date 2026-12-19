@@ -4,7 +4,7 @@ import { optimizedImageProps, optimizedImageUrl } from './optimizedImage';
 describe('optimizedImageProps', () => {
   it('routes Supabase and Unsplash photos through the Next image optimiser', () => {
     const props = optimizedImageProps('https://abc.supabase.co/storage/v1/object/public/p/1.jpg');
-    expect(props.src).toBe('/_next/image?url=https%3A%2F%2Fabc.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fp%2F1.jpg&w=640&q=70');
+    expect(props.src).toBe('/_next/image?url=https%3A%2F%2Fabc.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fp%2F1.jpg&w=640&q=82');
     expect(props.srcSet).toContain(' 384w');
     expect(props.srcSet).toContain(' 828w');
     expect(optimizedImageUrl('https://images.unsplash.com/photo-1', 640)).toContain('/_next/image?url=');

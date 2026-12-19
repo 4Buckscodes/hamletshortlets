@@ -19,7 +19,7 @@ function canOptimise(src: string): boolean {
   }
 }
 
-export function optimizedImageUrl(src: string, width: number, quality = 70): string {
+export function optimizedImageUrl(src: string, width: number, quality = 82): string {
   if (!canOptimise(src)) return src;
   return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=${quality}`;
 }
