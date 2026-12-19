@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { optimizedImageProps } from '@/lib/optimizedImage';
 import { useRef } from 'react';
 import { DISCOVERY_NEIGHBOURHOODS } from '@/lib/discovery';
 
@@ -72,7 +73,7 @@ export function HomeAreaRail({ selected, onSelect }: { selected?: string; onSele
             onPick={() => onSelect?.(isCurrent ? '' : hood.name)}
             className="hm-rail-item"
           >
-            <img src={hood.image} alt="" loading="lazy" decoding="async" draggable={false} />
+            <img {...optimizedImageProps(hood.image)} sizes="(max-width: 640px) 120px, 280px" alt="" loading="lazy" decoding="async" draggable={false} />
             <span className="hm-rail-item-text">
               <small>Lagos {hood.corridor}</small>
               <b>{hood.name}</b>

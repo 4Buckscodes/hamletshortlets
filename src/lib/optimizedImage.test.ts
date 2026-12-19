@@ -13,7 +13,17 @@ describe('optimizedImageProps', () => {
 
   it('leaves hosts that are not allowed in next.config untouched', () => {
     expect(optimizedImageProps('https://cdn.partner.example/a.jpg')).toEqual({ src: 'https://cdn.partner.example/a.jpg' });
-    expect(optimizedImageProps('/images/lagos-hero.jpg')).toEqual({ src: '/images/lagos-hero.jpg' });
+    const traversal = ['', 'images', 'prop', '..', 'secret.jpg'].join('/');
+    expect(optimizedImageProps(traversal)).toEqual({ src: traversal });
+    expect(optimizedImageProps('/uploads/a.jpg')).toEqual({ src: '/uploads/a.jpg' });
+    const withQuery = ['', 'images', 'a.jpg?x=1'].join('/');
+    expect(optimizedImageProps(withQuery)).toEqual({ src: withQuery });
     expect(optimizedImageProps('not a url')).toEqual({ src: 'not a url' });
+  });
+
+  it('routes photos shipped in /public through the optimiser', () => {
+    const props = optimizedImageProps('/images/prop/pool-1.jpg');
+    expect(props.src).toBe('/_next/image?url=%2Fimages%2Fprop%2Fpool-1.jpg&w=640&q=72');
+    expect(props.srcSet).toContain('url=%2Fimages%2Fprop%2Fpool-1.jpg&w=256&q=72 256w');
   });
 });
