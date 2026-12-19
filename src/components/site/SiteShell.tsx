@@ -611,7 +611,7 @@ export function SiteHeader() {
           ref={menuButtonRef}
           onClick={() => setDrawerOpen(prev => !prev)}
           aria-expanded={drawerOpen}
-          aria-controls="hamlet-mobile-drawer"
+          aria-controls={drawerOpen ? 'hamlet-mobile-drawer' : undefined}
           aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
           className="hm-header-icon hm-header-menu"
         >
