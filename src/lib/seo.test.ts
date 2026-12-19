@@ -57,7 +57,9 @@ describe('LLMs.txt & LLMs-full.txt specification and accuracy', () => {
     expect(content).toContain(HAMLET_LLMS_TXT_URL);
     expect(content).toContain('llms-stays.txt');
     expect(content).toContain('HAMLET provides property owners with access to listing, visibility, booking and property management services.');
-    expect(content).toContain('Four Verification Pillars');
+    expect(content).toContain('Inventory Sources and HAMLET Verification');
+    expect(content).toContain('RayProp-sourced partner inventory may also appear in the marketplace.');
+    expect(content).toContain('An “Approved listing” status is not the same as completing all four verification checks.');
     expect(content).not.toMatch(/\b\d+(?:\.\d+)?%/);
     expect(content).not.toMatch(/payment.{0,20}reserve/i);
     expect(content).not.toMatch(/owner-only rates/i);
@@ -181,6 +183,16 @@ describe('SEO landing page intent and trust copy', () => {
     expect(staysPage).toContain("title: 'Shortlets in Lagos'");
     expect(lagosPage).toContain("title: 'Where to Stay in Lagos: Area Guide'");
     expect(lagosPage).not.toContain('Verified listings on HAMLET.REST');
+  });
+
+  it('labels source and recorded verification status on direct listing-detail visits', () => {
+    const stayPage = readFileSync(join(ROOT, 'app', 'stays', '[id]', 'page.tsx'), 'utf8');
+
+    expect(stayPage).toContain('Listing source: HAMLET-onboarded catalogue.');
+    expect(stayPage).toContain('Current status: <strong>{trust.badge}</strong>.');
+    expect(stayPage).toContain('Approval is not the same as the “Verified by HAMLET” badge.');
+    expect(stayPage).toContain('Listing source: RayProp partner catalogue.');
+    expect(stayPage).toContain('not presented as having passed HAMLET’s four-pillar verification.');
   });
 });
 
@@ -314,6 +326,25 @@ describe('HAMLET AEO guest answer pages', () => {
       expect(faqs).toContain(route);
     }
     expect(faqs).toContain('foreign-issued card');
+  });
+
+  it('keeps public verification claims and RayProp source labels accurate', () => {
+    const home = readFileSync(join(ROOT, 'app', 'page.tsx'), 'utf8');
+    const safety = readFileSync(join(ROOT, 'app', 'safety', 'page.tsx'), 'utf8');
+    const providerCard = readFileSync(join(ROOT, 'src', 'components', 'site', 'DiscoveryMarketplace.tsx'), 'utf8');
+    const providerDetail = readFileSync(join(ROOT, 'app', 'stays', '[id]', 'page.tsx'), 'utf8');
+    const faq = readFileSync(join(ROOT, 'app', 'faqs', 'page.tsx'), 'utf8');
+
+    expect(home).toContain('Shortlets in Lagos | HAMLET.REST');
+    expect(home).not.toContain('Verified Shortlets in Lagos');
+    expect(home).toContain('any verification badge or status shown');
+    expect(safety).toContain('HAMLET-onboarded listings');
+    expect(safety).toContain('RayProp-sourced partner listings');
+    expect(safety).not.toContain('Every stay here');
+    expect(providerCard).toContain('RayProp-sourced partner listing');
+    expect(providerCard).not.toContain('HAMLET stay</span>');
+    expect(providerDetail).toContain('Listing source: RayProp partner catalogue.');
+    expect(faq).toContain('not presented as having completed HAMLET’s four-pillar review');
   });
 
   it('includes the new pages and every configured Lagos area guide in the dynamic sitemap', () => {

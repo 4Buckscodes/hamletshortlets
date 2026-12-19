@@ -1,8 +1,10 @@
 # HAMLET SEO Growth Keyword Map
 
-**Research snapshot:** 18 December 2026  
+**Research snapshot:** Existing source notes; not refreshed on 23 October 2026<br>
 **Market focus:** Lagos, Nigeria  
 **Canonical site:** https://hamlet.rest
+
+> Date note: the keyword table's source notes say “checked 18 December 2026,” which is after this review date. That timestamp and the underlying estimates were not independently validated; treat them as unverified source notes, not current research.
 
 ## Purpose and guardrails
 
@@ -33,7 +35,7 @@ Do not target every variant on every page. Keep the catalogue as the main transa
 
 ## Keyword data snapshot
 
-OpenSEO / DataForSEO estimates for Nigeria (English), checked 18 December 2026. These are approximate monthly search-volume estimates, not Search Console clicks or impressions.
+The existing source notes attribute the following estimates to OpenSEO / DataForSEO for Nigeria (English) and label them “checked 18 December 2026.” That date is future-dated relative to this document's 23 October 2026 review, and neither it nor the figures could be independently validated in this review. Treat these as unverified source notes, not current search-volume data or Search Console clicks and impressions.
 
 | Query | Estimated monthly searches | Keyword difficulty | Priority note |
 |---|---:|---:|---|
@@ -92,7 +94,7 @@ These are visible page-pattern observations from public pages, not a complete ra
 
 ## Important accuracy rules
 
-1. The homepage and catalogue mix HAMLET-owned inventory with partner-provider listings. Do not imply every listing has completed HAMLET's four-pillar verification unless the listing data proves that status.
+1. The homepage and catalogue mix HAMLET-onboarded inventory with RayProp-sourced partner listings. Keep those sources distinct, and do not imply every listing has completed HAMLET's four-pillar verification unless its listing data proves that status. RayProp's own onboarding and verification policy is not documented in the repo or confirmed with the provider; until it is, describe only HAMLET's review scope and do not claim or deny RayProp's own checks.
 2. Do not show invented review counts, star ratings, live availability, amenities, property counts or exact travel times in copy or structured data.
 3. For dynamic inventory pages, keep property and area counts sourced from the live catalogue. If the data source is unavailable, do not display stale cached counts as current.
 4. The Google VacationRental rich-result feature has restricted eligibility and requires Hotel Center access and Google onboarding. Do not add VacationRental schema expecting rich results without meeting those requirements. Official documentation: https://developers.google.com/search/docs/appearance/structured-data/vacation-rental
@@ -110,9 +112,17 @@ After Google Search Console is verified and the sitemap submitted, record a base
 
 Use the first 28 days of Search Console data to choose which query clusters deserve more pages. Do not publish dozens of near-identical location pages before the baseline exists.
 
+## Current audit and measurement availability
+
+- OpenSEO was unavailable in the current review (`unsupported`), so no fresh keyword, competitor, or backlink audit ran. The OpenSEO/DataForSEO numbers and competitor notes above remain the existing research snapshot; they are not live rankings or a refreshed report.
+- Google Search Console and GA4 connector lookups returned `unsupported` in this session. No Search Console property, sitemap-submission state, query/page report, GA4 acquisition report, or conversion data was inspected.
+- The repository contains consent-gated GA4 code, but it currently sends public-page views only; listing and booking conversion events are not instrumented. Earlier deployment metadata did not list `NEXT_PUBLIC_GA_MEASUREMENT_ID` or `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`. A current Vercel project read confirmed the apex `NEXT_PUBLIC_SITE_URL`, but did not establish whether either Search Console or GA4 is configured, so production activation remains unverified.
+- Vercel metadata shows Speed Insights `hasData: false`; no field Core Web Vitals data was verified. A configured Web Analytics project ID is not by itself evidence of available measurement data. The latest production deployment is `READY`/`PROMOTED` at base commit `5df69325bf3741ad7a868f397629f636166cae7c`; these local edits remain undeployed.
+- No paid rank tracking was activated. Do not start recurring paid tracking without owner approval.
+
 ## External setup still required
 
-- A domain owner must verify the `hamlet.rest` Domain property in Google Search Console using the DNS TXT record Google supplies.
+- A domain owner must verify the `hamlet.rest` Domain property in Google Search Console using the DNS TXT record Google supplies. No DNS changes were made in this review.
 - Submit `https://hamlet.rest/sitemap.xml` and inspect the homepage, `/stays`, one property detail, `/lagos`, one area guide and one blog post.
-- Create a GA4 web stream and set `NEXT_PUBLIC_GA_MEASUREMENT_ID` in Vercel. The app already waits for analytics consent.
-- Connect the optional SEO research tool if keyword volumes, competitor rankings and backlink data are required. This document deliberately does not invent those metrics.
+- The owner should verify or configure a GA4 web stream and `NEXT_PUBLIC_GA_MEASUREMENT_ID` in Vercel. The app already waits for analytics consent; add conversion events only after reviewing the privacy notice and ensuring no personal, payment-card, identity, or other sensitive data is sent.
+- Connect an approved SEO research tool if refreshed keyword volumes, competitor rankings, or backlink data are required. Do not treat the existing snapshot as current or enable paid rank tracking without approval.

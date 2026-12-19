@@ -38,6 +38,7 @@ describe('HAMLET live LLM discovery documents', () => {
     const text = renderLlmMain();
     expect(text).toContain('# HAMLET');
     expect(text).toContain('https://hamlet.rest/llms-stays.txt');
+    expect(text).toContain('RayProp-sourced partner inventory is excluded');
     expect(text).toContain('A booking request is not a confirmed reservation');
     expect(text).not.toMatch(/\b\d+(?:\.\d+)?%/);
     expect(text).not.toMatch(/payment.{0,20}reserve/i);
@@ -45,9 +46,11 @@ describe('HAMLET live LLM discovery documents', () => {
 
   it('preserves the detailed public trust, booking and pricing guidance', () => {
     const text = renderLlmFull();
-    expect(text).toContain('Four Verification Pillars');
+    expect(text).toContain('Inventory Sources and HAMLET Verification');
     expect(text).toContain('Ownership evidence');
     expect(text).toContain('Physical property inspection');
+    expect(text).toContain('An “Approved listing” status is not the same as completing all four verification checks.');
+    expect(text).toContain('RayProp-sourced partner inventory may also appear in the marketplace.');
     expect(text).toContain('No particular reward or commercial arrangement should be assumed');
     expect(text).not.toMatch(/\b\d+(?:\.\d+)?%/);
     expect(text).not.toMatch(/owner-only rates/i);
@@ -58,6 +61,8 @@ describe('HAMLET live LLM discovery documents', () => {
     const text = renderLlmStays([sampleStay()]);
     expect(text).toContain('### [A calm Ikoyi apartment](https://hamlet.rest/stays/stay-123)');
     expect(text).toContain('Guest-facing nightly price:');
+    expect(text).toContain('Listing source: HAMLET-onboarded catalogue');
+    expect(text).toContain('HAMLET verification status: Approved listing');
     expect(text).toContain('₦240,000');
     expect(text).toContain('Wi-Fi, Inverter backup');
     expect(text).toContain('availability and applicable terms must be confirmed');

@@ -99,6 +99,11 @@ describe('Share Studio wiring', () => {
     expect(page).toContain("caught.name === 'AbortError'");
   });
 
+  it('passes the provider source through to both preview and server-rendered flyers', () => {
+    expect(page).toContain("listingSource: selectedStay.id.startsWith('rayprop:') ? 'rayprop' as const : 'hamlet' as const");
+    expect(route).toContain("listingSource: 'rayprop'");
+  });
+
   it('warms the server ahead of a download without recording anything', () => {
     expect(page).toContain('&warm=1');
     expect(route).toContain("searchParams.get('warm') === '1' && !download");

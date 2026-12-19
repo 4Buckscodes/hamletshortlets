@@ -260,8 +260,9 @@ function PartnerMarketingContent() {
               guest_nightly_ngn: selectedStay.guest_nightly_ngn,
               amenities: selectedStay.amenities,
               image_urls: selectedStay.image_urls,
-              status: 'approved',
+              status: selectedStay.id.startsWith('rayprop:') ? 'provider' : 'approved',
               verification: selectedStay.verification ?? null,
+              listingSource: selectedStay.id.startsWith('rayprop:') ? 'rayprop' as const : 'hamlet' as const,
             },
             cardType,
             format,
@@ -665,7 +666,7 @@ function PartnerMarketingContent() {
               Share & Marketing Studio
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-ink-600">
-              Share verified Lagos shortlets on WhatsApp with one tap, generate branded flyers and scannable QR codes, and keep attribution through booking settlement.
+              Share eligible Lagos shortlet listings on WhatsApp with one tap, generate branded flyers and scannable QR codes, and keep attribution through booking settlement.
             </p>
           </div>
           {(role === 'partner' || role === 'admin') && (

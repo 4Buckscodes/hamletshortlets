@@ -6,6 +6,7 @@ import { getPublicSupabase } from '@/lib/supabase-public';
 import {
   formatAccommodationLabel,
   formatBedroomCountLabel,
+  getStayTrustStatus,
   getValidPublicGuestNightlyNgn,
 } from '@/lib/discovery';
 import { HAMLET_DOMESTIC_MARKUP_RATE, formatNaira } from '@/lib/pricing';
@@ -134,6 +135,9 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
         </section>
 
         <div className="hm-shell hm-section-tight">
+          <p className="hm-notice" aria-label="Listing source and verification">
+            <strong>Listing source: RayProp partner catalogue.</strong> This listing is not presented as having passed HAMLET’s four-pillar verification. Availability and applicable terms must be confirmed before payment.
+          </p>
           <div className="hm-detail-layout">
             <div className="hm-detail-content">
               <ul className="hm-detail-specs" aria-label="Key facts">
@@ -217,7 +221,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const place = [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ');
     return {
       title: searchTitle(`${listing.title || 'Shortlet stay'} in ${place || 'Nigeria'}`),
-      description: `Explore ${listing.title || 'this shortlet stay'} in ${place || 'Nigeria'} and request your dates on HAMLET.`,
+      description: `${listing.title || 'This shortlet stay'} in ${place || 'Nigeria'} is listed from the RayProp partner catalogue. Check the listing details and confirm availability and terms before requesting through HAMLET.`,
       robots: { index: false, follow: false },
     };
   }
@@ -234,7 +238,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const place = [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ');
     return {
       title: `${listing.title || 'Shortlet stay'} in ${place || 'Nigeria'} | HAMLET`,
-      description: `Explore ${listing.title || 'this shortlet stay'} in ${place || 'Nigeria'} and request your dates on HAMLET.`,
+      description: `${listing.title || 'This shortlet stay'} in ${place || 'Nigeria'} is listed from the RayProp partner catalogue. Check the listing details and confirm availability and terms before requesting through HAMLET.`,
       robots: { index: false, follow: false },
     };
   }
@@ -342,6 +346,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
   });
 
   const place = stay.area || wayfinderMeta.city || 'Lagos';
+  const trust = getStayTrustStatus(stay);
   const hasAmenities = Boolean(stay.amenities && stay.amenities.length > 0);
   let section = 0;
   const label = (text: string) => `${String(++section).padStart(2, '0')} / ${text}`;
@@ -390,6 +395,17 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
               guestNightlyNgn: stay.guest_nightly_ngn,
             }}
           />
+
+          <aside className="hm-notice" aria-label="Listing source and verification status">
+            <p className="hm-body">
+              <strong>Listing source: HAMLET-onboarded catalogue.</strong> Current status: <strong>{trust.badge}</strong>.
+            </p>
+            <p className="hm-meta">
+              {trust.verified
+                ? 'All four recorded checks — ownership, identity, authority to list, and physical inspection — are complete.'
+                : 'This listing is approved but does not have all four recorded checks complete. Approval is not the same as the “Verified by HAMLET” badge.'}
+            </p>
+          </aside>
 
           <div className="hm-detail-layout">
             <div className="hm-detail-content">

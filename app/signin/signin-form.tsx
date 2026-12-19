@@ -263,7 +263,7 @@ export default function SignInForm() {
         </h2>
         <p className="hm-meta">
           {mode === 'signup'
-            ? 'Book verified stays or open your partner workspace.'
+            ? 'Explore Lagos shortlets or open your partner workspace.'
             : mode === 'recovery'
               ? 'Pick a new password for your HAMLET account. You will be signed in straight after.'
               : mode === 'reset'

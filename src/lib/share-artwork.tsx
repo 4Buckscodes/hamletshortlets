@@ -481,7 +481,7 @@ export async function renderHamletDefaultOgBuffer(): Promise<Buffer> {
                   color: 'rgba(248,245,238,0.82)',
                 }}
               >
-                Verified apartments, transparent all-in stay pricing, and host-confirmed booking requests across Lagos.
+                Lagos shortlet listings, transparent all-in pricing, and host-confirmed booking requests.
               </div>
             </div>
 
@@ -889,7 +889,7 @@ export async function renderBrandedQrPlacardBuffer(input: {
               color: '#d4b268',
             }}
           >
-            {`VERIFIED SHORTLET STAY · ${areaLabel}`}
+            {`LAGOS SHORTLET LISTING · ${areaLabel}`}
           </span>
         </div>
 

@@ -52,6 +52,44 @@ describe('flyer sharer name (printed as "by <name>")', () => {
       expect(guest).not.toMatch(/25,000|earn/i);
     }
   });
+
+  it('keeps RayProp flyer labels separate from HAMLET approval and verification badges', () => {
+    const rayPropFlyer = html({
+      ...base,
+      stay: {
+        ...stay,
+        status: 'provider',
+        listingSource: 'rayprop',
+        verification: null,
+        guest_nightly_ngn: null,
+      },
+    });
+
+    expect(rayPropFlyer).toContain('RayProp partner listing');
+    expect(rayPropFlyer).not.toContain('Verified by HAMLET');
+    expect(rayPropFlyer).not.toContain('Approved listing');
+    expect(rayPropFlyer).not.toContain('Verified Listing');
+    expect(rayPropFlyer).not.toContain('VERIFIED LAGOS STAY');
+  });
+
+  it('shows the HAMLET verification badge only when all four recorded checks are complete', () => {
+    const partiallyChecked = html({
+      ...base,
+      stay: {
+        ...stay,
+        verification: {
+          ownership: 'verified',
+          identity: 'verified',
+          authority: 'verified',
+          inspection: 'pending_review',
+        },
+      },
+    });
+
+    expect(partiallyChecked).toContain('Approved listing');
+    expect(partiallyChecked).not.toContain('Verified by HAMLET');
+    expect(html(base)).toContain('Verified by HAMLET');
+  });
 });
 
 describe('flyer layout is shared by the server render and the browser preview', () => {

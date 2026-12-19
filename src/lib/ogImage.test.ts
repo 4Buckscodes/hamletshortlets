@@ -23,7 +23,6 @@ describe('share image size', () => {
   it('keeps the real default HAMLET card well under the limit', async () => {
     const png = await renderHamletDefaultOgBuffer();
     const jpeg = await toShareJpeg(png);
-    // eslint-disable-next-line no-console
     console.log(`default OG: png ${png.byteLength} bytes -> jpeg ${jpeg.byteLength} bytes`);
     expect(jpeg.byteLength).toBeLessThanOrEqual(SHARE_IMAGE_MAX_BYTES);
   });

@@ -170,7 +170,7 @@ export default function PartnerStartDashboard() {
             <div className="hm-shell hm-band-inner">
               <p className="hm-label">Partner with HAMLET · Lagos</p>
               <h1 className="hm-display hm-content-title">
-                List your Lagos stay. <em>Verified, then booked.</em>
+                List your Lagos stay. <em>Reviewed, then booked.</em>
               </h1>
               <p className="hm-body" style={{ maxWidth: 560 }}>
                 For property owners, authorised managers, multi-property operators and closing agents. Your workspace opens as soon as you create your partner account.
@@ -192,7 +192,7 @@ export default function PartnerStartDashboard() {
                 {[
                   ['Create your partner account', 'Choose your role and open your workspace straight away.'],
                   ['Add your listing', 'Photos, rate, rules and availability, from your phone if you like.'],
-                  ['HAMLET verifies it', 'Ownership, your identity, your authority to list, and a physical inspection, before it goes live.'],
+                  ['HAMLET reviews it', 'HAMLET reviews ownership, identity, authority to list, and a physical inspection before the listing goes live. “Verified by HAMLET” appears only when all four recorded checks are complete.'],
                   ['Guests request, you accept', 'You confirm dates; the guest pays inside HAMLET and the stay is confirmed once payment is verified.'],
                 ].map(([title, body], index) => (
                   <li key={title} className="hm-step">

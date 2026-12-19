@@ -1,6 +1,6 @@
 # HAMLET SEO Operations Runbook
 
-**Reviewed:** 18 December 2026  
+**Reviewed:** 23 October 2026<br>
 **Canonical origin:** https://hamlet.rest  
 **Application:** Next.js App Router on Vercel, project hamletshortlets-jonn
 
@@ -10,9 +10,10 @@ This runbook separates code already present in the application from external sea
 
 - https://hamlet.rest is the canonical origin used by Next.js metadata, structured data, sitemap and robots generation.
 - Vercel has both hamlet.rest and www.hamlet.rest verified on the Next.js project. www.hamlet.rest redirects to the apex with HTTP 308.
-- Vercel's NEXT_PUBLIC_SITE_URL is still set to www.hamlet.rest in all environments; align it to https://hamlet.rest and redeploy so generated share-artwork links use the canonical host directly.
+- The repository canonical origin and current Vercel project configuration use https://hamlet.rest. The project settings show `NEXT_PUBLIC_SITE_URL` set to the apex origin for development, preview and production; keep future changes aligned.
 - https://hamlet.rest/robots.txt advertises the XML sitemap and defines crawler access.
-- https://hamlet.rest/sitemap.xml is generated dynamically. Approved HAMLET-owned properties are sourced from the approved-only public_properties view.
+- https://hamlet.rest/sitemap.xml is generated dynamically. Approved HAMLET-onboarded properties are sourced from the approved-only public_properties view.
+- The marketplace can also show RayProp-sourced partner inventory. The `/llms-stays.txt` feed includes approved HAMLET-onboarded records only. The repository confirms RayProp listings are a separate catalogue source, but RayProp's own listing onboarding and verification policy is not documented here and has not been confirmed with the provider. Until confirmed, public copy may say only that HAMLET does not present those listings as having completed HAMLET's four-pillar review; do not make claims about RayProp's own checks.
 - Property detail URLs use /stays/{slug}. Legacy ID URLs redirect to the readable slug and preserve query parameters.
 - Guest, admin, auth and partner workspace routes must remain out of search results. The private payout verification form has explicit noindex, nofollow metadata and is not in the sitemap.
 - The LLM discovery feeds (/llms.txt, /llms-full.txt, /llms-stays.txt, and Markdown variants) supplement, but do not replace, crawlable HTML pages and conventional SEO.
@@ -34,7 +35,7 @@ Optional HTML-tag verification is supported by NEXT_PUBLIC_GOOGLE_SITE_VERIFICAT
 
 ## 3. Analytics and conversion measurement
 
-GA4 consent handling is already implemented in src/components/site/AnalyticsConsent.tsx. It does not load until a visitor accepts analytics cookies and excludes private account and partner routes.
+GA4 consent handling is already implemented in src/components/site/AnalyticsConsent.tsx. It does not load until a visitor accepts analytics cookies and excludes private account and partner routes. The current implementation sends consent-gated public-page `page_view` events only; listing and booking conversion events are not instrumented in GA4.
 
 To activate it:
 
@@ -71,6 +72,15 @@ Technical SEO makes pages discoverable; it does not create demand or guarantee r
 
 ## 6. External dependencies and current blockers
 
-The codebase supports Google Search Console verification and GA4, but production environment inspection found no NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION or NEXT_PUBLIC_GA_MEASUREMENT_ID configured. Search Console ownership, sitemap submission, indexing coverage, keyword positions and field Core Web Vitals therefore remain external verification tasks.
+The codebase supports Google Search Console verification and consent-gated GA4 page views. Earlier deployment metadata did not list `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` or `NEXT_PUBLIC_GA_MEASUREMENT_ID`. The current Vercel project read confirmed the apex `NEXT_PUBLIC_SITE_URL`, but did not establish whether either Search Console or GA4 is configured; treat activation as unverified until the owner checks those specific settings. Do not expose unrelated environment values while checking.
 
-Do not claim the SEO system is fully operational until the site owner completes Search Console verification and GA4 setup, the sitemap is accepted, priority URLs are inspected, and baseline traffic/performance data is available.
+Current review availability:
+
+- OpenSEO was not available to this session (`unsupported`), so no fresh keyword, competitor, or backlink audit ran. The snapshot in `SEO_GROWTH_KEYWORD_MAP.md` remains the existing research record, not a new ranking report.
+- Search Console and GA4 connector lookups returned `unsupported` in this session. No account data, property ownership, sitemap-submission state, query/page reports, or conversion analytics were read.
+- Vercel metadata shows Speed Insights `hasData: false` and a Web Analytics project ID. This is configuration metadata, not proof of usable field data; no Core Web Vitals measurements were verified.
+- The latest Vercel production deployment is `READY`/`PROMOTED` at base commit `5df69325bf3741ad7a868f397629f636166cae7c`. The local SEO and public-copy edits in this worktree are not deployed.
+- GA4 code currently sends public-page views after consent only. Listing views, booking-request starts/submissions, and confirmed-booking events are not instrumented in GA4.
+- No paid rank tracking was activated and no DNS changes were made.
+
+Search Console ownership, sitemap submission, indexing coverage, keyword positions, conversion reporting, and field Core Web Vitals remain external verification tasks. Do not claim the SEO system is fully operational until an owner verifies the integrations, the sitemap is accepted, priority URLs are inspected, and baseline traffic/performance data is available.

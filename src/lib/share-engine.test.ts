@@ -20,7 +20,7 @@ import {
   renderMarketingCardBuffer,
   renderPropertyOgBuffer,
 } from './share-artwork';
-import { normalizeReferralCode } from './referrals';
+import { buildWhatsAppReferralShareUrl, normalizeReferralCode } from './referrals';
 
 function decodeQrFromPngBuffer(buffer: Buffer): {
   width: number;
@@ -52,6 +52,12 @@ describe('HAMLET Share Engine — URLs, Tokens & WhatsApp Messaging', () => {
     expect(isValidShareToken(partnerRecruitCode)).toBe(false);
     expect(normalizeShareToken(partnerRecruitCode)).toBeNull();
     expect(normalizeReferralCode(partnerRecruitCode)).toBe('HML-LAGOS01');
+
+    const referralMessage = decodeURIComponent(
+      buildWhatsAppReferralShareUrl(partnerRecruitCode).split('?text=')[1] || '',
+    );
+    expect(referralMessage).toContain('shortlet listings');
+    expect(referralMessage).not.toContain('verified shortlets');
 
     // Search param extraction handles ?ref=hsl_... and ignores ?ref=HML-...
     expect(
@@ -89,6 +95,8 @@ describe('HAMLET Share Engine — URLs, Tokens & WhatsApp Messaging', () => {
       trackingUrl: trackedUrl,
     });
 
+    expect(msg).toContain('I thought you might like this shortlet listing on HAMLET:');
+    expect(msg).not.toContain('verified shortlet stay');
     expect(msg).toContain('🏡 Eko Atlantic Sky Suite');
     expect(msg).toContain('Victoria Island, Lagos');
     expect(msg).toContain('₦240,000 per night');

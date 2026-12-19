@@ -121,6 +121,24 @@ describe('HAMLET Technical SEO & Structured Data Architecture', () => {
     expect(websiteWithSearch.potentialAction).toBeDefined();
   });
 
+  it('describes mixed inventory and keeps verification listing-specific in structured data', () => {
+    const organization = buildOrganizationSchema();
+    expect(String(organization.description)).toContain('HAMLET-onboarded listings');
+    expect(String(organization.description)).toContain('RayProp-sourced partner inventory');
+    expect(String(organization.description)).toContain('verification status is listing-specific');
+
+    const website = buildWebSiteSchema();
+    expect(String(website.description)).toContain('any verification badge or status shown');
+
+    const homepage = buildHomepageSchema() as { '@graph': Array<Record<string, unknown>> };
+    expect(String(homepage['@graph'][0]?.name)).not.toContain('Verified Shortlet');
+
+    const catalogue = buildPropertyListingPageSchema() as { '@graph': Array<Record<string, unknown>> };
+    const collection = catalogue['@graph'].find(node => node['@type'] === 'CollectionPage');
+    expect(String(collection?.description)).toContain('RayProp-sourced partner inventory');
+    expect(String(collection?.description)).toContain('any verification badge or status shown');
+  });
+
   it('normalizes canonical URLs cleanly on https://hamlet.rest without hash fragments or query params', () => {
     expect(HAMLET_CANONICAL_ORIGIN).toBe('https://hamlet.rest');
     expect(buildNextCanonicalUrl('/')).toBe('https://hamlet.rest');

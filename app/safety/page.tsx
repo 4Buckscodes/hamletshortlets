@@ -19,14 +19,14 @@ import {
 export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Guest Safety & Booking Protection',
   description:
-    'How HAMLET.REST handles four-pillar property verification, honest status labelling, Paystack payment protection, NDPR privacy, and guest issue resolution.',
+    'HAMLET’s four-pillar review for HAMLET-onboarded listings, how RayProp-sourced partner inventory is distinguished, secure booking steps, privacy, and guest issue resolution.',
   pathname: '/safety',
 });
 
 const SAFETY_PAGE_SCHEMA = buildInformationalPageSchema({
   title: 'Guest Safety & Booking Protection | HAMLET',
   description:
-    'How HAMLET handles four-pillar property verification, honest status labelling, Paystack payment protection, NDPR privacy, and guest issue resolution in Lagos.',
+    'How HAMLET reviews its onboarded listings, distinguishes RayProp-sourced partner inventory, handles booking and payment steps, and supports guest privacy and issue resolution in Lagos.',
   pathname: '/safety',
   breadcrumbName: 'Guest Safety & Booking Protection',
 });
@@ -76,7 +76,7 @@ export default function SafetyPage() {
           <section data-hamlet-reveal>
             <p className="hm-label">What we check</p>
             <h2 className="hm-h2" style={{ marginTop: 10 }}>
-              Four checks, <em>before it goes live.</em>
+              Four checks for <em>HAMLET-onboarded listings.</em>
             </h2>
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {VERIFICATION_PILLARS.map(pillar => (
@@ -89,7 +89,7 @@ export default function SafetyPage() {
             <p className="hm-notice" style={{ marginTop: 18 }}>
               <BadgeCheck size={18} aria-hidden="true" />
               <span>
-                Only listings that pass all four checks go live on HAMLET. The exact address and arrival guide unlock only after a confirmed, paid booking.
+                HAMLET’s four-pillar review applies to HAMLET-onboarded listings. The “Verified by HAMLET” badge appears only when all four recorded checks are complete. RayProp-sourced partner listings are identified separately and are not presented as having passed this HAMLET review.
               </span>
             </p>
           </section>
@@ -140,12 +140,12 @@ export default function SafetyPage() {
             <div>
               <p className="hm-label">Ready when you are</p>
               <h2 className="hm-h2" style={{ marginTop: 8, color: 'var(--hm-on-band)' }}>
-                Every stay here <em>passed all four.</em>
+                Check each listing’s <em>source and status.</em>
               </h2>
             </div>
             <div className="flex flex-col items-start gap-3 sm:items-end">
               <Link href="/stays" className="hm-btn hm-btn-lime">
-                Find a verified shortlet <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Browse Lagos shortlets <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </Link>
               <Link href="/account/issues" className="hm-link" style={{ color: 'var(--hm-on-band)' }}>
                 <LifeBuoy className="h-4 w-4 shrink-0" aria-hidden="true" /> Already booked? Report an issue

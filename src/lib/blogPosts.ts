@@ -47,7 +47,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
         items: [
           'Read the amenities list: Wi-Fi, air conditioning and backup power are shown where the host offers them.',
           'Check the guest limit and house rules, especially if you are travelling as a family or group.',
-          'Look at the verification pillars on the listing: ownership, identity, authority to list and physical inspection.',
+          'Check the listing source and any verification badge or status shown. “Verified by HAMLET” appears only when all four recorded checks are complete.',
           'Pick an area that suits your plans. The Lagos area guides explain how each part of the city differs.',
         ],
       },
@@ -71,7 +71,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       { label: 'How HAMLET works', href: '/how-it-works' },
       { label: 'Booking FAQs', href: '/faqs' },
       { label: 'Safety and verification', href: '/safety' },
-      { label: 'Browse verified shortlets', href: '/stays' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
     ],
   },
   {
@@ -108,19 +108,19 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       { type: 'h2', text: 'What makes a shortlet safe to book' },
       {
         type: 'p',
-        text: 'The main worry with shortlets is trust. That is why HAMLET verifies each listing on four pillars before it goes live: ownership, identity, authority to list and a physical inspection of photos, backup power and address. Fees are clear too: the rate includes our 20% guest service fee and the caution deposit is itemised separately.',
+        text: 'The main worry with shortlets is trust. For HAMLET-onboarded listings, the review covers ownership, identity, authority to list and a physical inspection. The “Verified by HAMLET” badge appears only when all four recorded checks are complete. RayProp-sourced partner listings are not presented as having passed this review. Fees are clear too: the rate includes our 20% guest service fee and the caution deposit is itemised separately.',
       },
       { type: 'h2', text: 'How to choose' },
       {
         type: 'p',
-        text: 'If you want space, privacy and a home setup, start with verified shortlets. Pick your area first, then compare apartments on amenities, guest limit and house rules.',
+        text: 'If you want space, privacy and a home setup, start by comparing listings that fit your needs. Check each listing’s source and any verification badge or status shown, then compare amenities, guest limit and house rules.',
       },
     ],
     related: [
       { label: 'Safety and verification', href: '/safety' },
       { label: 'How HAMLET works', href: '/how-it-works' },
       { label: 'Lagos area guides', href: '/lagos' },
-      { label: 'Browse verified shortlets', href: '/stays' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
     ],
   },
   {
@@ -152,7 +152,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       { type: 'h2', text: 'Why it is part of the inspection' },
       {
         type: 'p',
-        text: 'Before a shortlet goes live on HAMLET, the physical inspection verifies the photos, the backup power and the address on-site. It is one of four verification pillars, alongside ownership, identity and authority to list.',
+        text: 'For HAMLET-onboarded listings, the physical inspection covers photos, backup power and the address. It is one of four review pillars, alongside ownership, identity and authority to list. RayProp-sourced partner listings come from a separate catalogue and are not presented as having passed HAMLET’s four-pillar review.',
       },
       { type: 'h2', text: 'What to check before you book' },
       {
@@ -172,7 +172,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     related: [
       { label: 'Booking FAQs', href: '/faqs' },
       { label: 'Safety and verification', href: '/safety' },
-      { label: 'Browse verified shortlets', href: '/stays' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
     ],
   },
   {
@@ -218,7 +218,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       { label: 'Lagos area guides', href: '/lagos' },
       { label: 'How HAMLET works', href: '/how-it-works' },
       { label: 'Booking FAQs', href: '/faqs' },
-      { label: 'Browse verified shortlets', href: '/stays' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
     ],
   },
   {
@@ -254,7 +254,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
         items: [
           'Backup power: 24/7 estate supply, an inverter or a generator should be listed in the amenities.',
           'Wi-Fi and air conditioning, if you plan to work from the apartment.',
-          'The verification status and house rules, including the guest limit.',
+          'The listing source and any verification badge or status shown, plus the house rules and guest limit.',
           'The full price. The nightly rate includes our 20% service fee, while cleaning and the refundable caution deposit are shown separately.',
         ],
       },
@@ -304,7 +304,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
         items: [
           'Power: look for 24/7 estate supply, an inverter or a generator in the amenities list.',
           'Wi-Fi and air conditioning, if you plan to work from the apartment.',
-          'The verification status and house rules, including the guest limit.',
+          'The listing source and any verification badge or status shown, plus the house rules and guest limit.',
           'The full price: the nightly rate includes the 20% service fee, and cleaning and the refundable caution deposit are shown separately.',
         ],
       },
@@ -354,7 +354,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
         items: [
           'Security amenities and the house rules, including rules for visitors.',
           'Backup power and Wi-Fi in the amenities list.',
-          'The verification status of the shortlet.',
+          'The listing source and any verification badge or status shown.',
           'The full price: cleaning and the refundable caution deposit are itemised separately from the nightly rate.',
         ],
       },
@@ -399,7 +399,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
         type: 'ul',
         items: [
           'Backup power and Wi-Fi, especially if you will be working from the apartment.',
-          'The listing’s verification status and the house rules.',
+          'The listing’s source, any verification badge or status shown, and the house rules.',
           'Whether the apartment suits your guest count, since each stay has a stated guest limit.',
           'The full price, including cleaning and the refundable caution deposit, which are shown separately from the nightly rate.',
         ],
@@ -499,7 +499,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
         type: 'ul',
         items: [
           'Backup power and Wi-Fi in the amenities list.',
-          'The verification status and house rules.',
+          'The listing source and any verification badge or status shown, plus the house rules.',
           'Whether the shortlet suits your group, since each has a guest limit.',
           'The full price, including cleaning and the refundable caution deposit.',
         ],
@@ -595,7 +595,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
         items: [
           'Backup power: 24/7 estate supply, an inverter or a generator should be listed.',
           'Wi-Fi and air conditioning in the amenities.',
-          'The verification status and the house rules.',
+          'The listing source and any verification badge or status shown, plus the house rules.',
           'The full price, with cleaning and the refundable caution deposit shown separately.',
         ],
       },
@@ -660,7 +660,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       { label: 'Full booking FAQs', href: '/faqs' },
       { label: 'How HAMLET works', href: '/how-it-works' },
       { label: 'Legal, privacy and cancellations', href: '/legal' },
-      { label: 'Browse verified shortlets', href: '/stays' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
     ],
   },
   {
@@ -681,10 +681,10 @@ export const BLOG_POSTS: readonly BlogPost[] = [
         type: 'p',
         text: 'Traffic shapes every trip in Lagos, so location matters more than the apartment itself. Lagos Island areas such as Victoria Island, Ikoyi and Lekki suit business travel and short city breaks. Mainland areas such as Yaba, Surulere and Ikeja suit tech work, campuses and airport access. Pick the area closest to where you will spend most of your time.',
       },
-      { type: 'h2', text: '2. Check that the listing is verified' },
+      { type: 'h2', text: '2. Check the listing source and verification status' },
       {
         type: 'p',
-        text: 'A good listing is more than nice photos. On HAMLET, a stay goes live only after a physical inspection, and the photos are reviewed as part of that check. Look for the verification status on each stay and read the house rules before you request.',
+        text: 'A good listing is more than nice photos. HAMLET’s physical inspection applies to HAMLET-onboarded listings; the “Verified by HAMLET” badge appears only when all four recorded checks are complete. RayProp-sourced partner listings are identified by source and are not presented as having passed that review. Check the listing details and house rules before you request.',
       },
       { type: 'h2', text: '3. Ask about power and connectivity' },
       {
@@ -716,7 +716,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       },
     ],
     related: [
-      { label: 'Browse verified shortlets', href: '/stays' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
       { label: 'How HAMLET works', href: '/how-it-works' },
       { label: 'Explore Lagos areas', href: '/lagos' },
       { label: 'Booking FAQs', href: '/faqs' },
@@ -762,12 +762,12 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       },
       {
         type: 'p',
-        text: 'Whichever side you pick, check the amenities for backup power and Wi-Fi, and read the house rules before you request. HAMLET lists verified stays for each area, and you can browse them from our Lagos guide.',
+        text: 'Whichever side you pick, check the amenities for backup power and Wi-Fi, and read the house rules before you request. Listings and their source and verification details vary by area, so check each listing and confirm availability before requesting. Browse the current catalogue from our Lagos guide.',
       },
     ],
     related: [
       { label: 'Lagos neighbourhood guide', href: '/lagos' },
-      { label: 'Browse verified shortlets', href: '/stays' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
       { label: 'Shortlets in Yaba', href: '/lagos/yaba' },
       { label: 'Shortlets in Victoria Island', href: '/lagos/victoria-island' },
     ],
@@ -822,7 +822,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     related: [
       { label: 'How HAMLET works', href: '/how-it-works' },
       { label: 'Booking FAQs', href: '/faqs' },
-      { label: 'Browse verified shortlets', href: '/stays' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
     ],
   },
   {
@@ -851,7 +851,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       { type: 'h2', text: 'Look at security and access' },
       {
         type: 'p',
-        text: 'Many Lagos stays sit in gated estates with controlled access. Check the listed security amenities and the verification status, and read the house rules for visitors, which matter if you plan to host a meeting.',
+        text: 'Many Lagos stays sit in gated estates with controlled access. Check the listed security amenities, the listing source and any verification badge or status shown, and read the house rules for visitors, which matter if you plan to host a meeting.',
       },
       { type: 'h2', text: 'Plan for longer stays' },
       {
@@ -867,7 +867,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     related: [
       { label: 'Shortlets in Victoria Island', href: '/lagos/victoria-island' },
       { label: 'Shortlets in Ikeja', href: '/lagos/ikeja' },
-      { label: 'Browse verified shortlets', href: '/stays' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
       { label: 'Verification and safety', href: '/safety' },
     ],
   },

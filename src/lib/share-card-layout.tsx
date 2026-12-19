@@ -35,6 +35,8 @@ export interface PropertyOgInput {
   image_urls?: string[] | null;
   status: string;
   verification?: Record<string, string> | null;
+  /** Partner-provider inventory must not inherit HAMLET's approved/verified badge semantics. */
+  listingSource?: 'hamlet' | 'rayprop';
 }
 
 export interface MarketingCardLayoutInput {
@@ -118,10 +120,12 @@ export function buildMarketingCardElement(
   );
   const bathCount = input.stay.bathrooms ?? 1;
   const bathText = `${bathCount} ${bathCount === 1 ? 'bath' : 'baths'}`;
-  const trust = getStayTrustStatus({
-    status: input.stay.status,
-    verification: input.stay.verification ?? null,
-  });
+  const listingBadge = input.stay.listingSource === 'rayprop'
+    ? 'RayProp partner listing'
+    : getStayTrustStatus({
+        status: input.stay.status,
+        verification: input.stay.verification ?? null,
+      }).badge;
 
   const amenities =
     input.showAmenities !== false && Array.isArray(input.stay.amenities)
@@ -187,7 +191,7 @@ export function buildMarketingCardElement(
                   fontWeight: 700,
                 }}
               >
-                {isPartnerCard ? 'PARTNER OPPORTUNITY' : trust.badge}
+                {isPartnerCard ? 'PARTNER OPPORTUNITY' : listingBadge}
               </div>
             </div>
 
@@ -326,7 +330,7 @@ export function buildMarketingCardElement(
               >
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: accent, textTransform: '' }}>
-                    {guestNightly !== null ? 'Approved Stay Rate' : 'Verified Listing'}
+                    {guestNightly !== null ? 'ALL-IN STAY RATE' : listingBadge}
                   </span>
                   {guestNightly !== null && (
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
@@ -443,7 +447,7 @@ export function buildMarketingCardElement(
                   letterSpacing: '0.06em',
                 }}
               >
-                {isPartnerCard ? 'PARTNER BRIEF' : trust.badge}
+                {isPartnerCard ? 'PARTNER BRIEF' : listingBadge}
               </div>
             </div>
           </div>
@@ -600,7 +604,7 @@ export function buildMarketingCardElement(
                     color: accent,
                   }}
                 >
-                  {guestNightly !== null ? 'ALL-IN STAY RATE' : 'VERIFIED LAGOS STAY'}
+                  {guestNightly !== null ? 'ALL-IN STAY RATE' : listingBadge}
                 </span>
                 {guestNightly !== null && (
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>

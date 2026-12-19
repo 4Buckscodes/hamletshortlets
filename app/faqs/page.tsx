@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPublicPageMetadata({
 const FAQ_ITEMS: readonly FaqEntry[] = [
   {
     q: '1. Are the pictures on HAMLET real?',
-    a: 'Yes. Listing photos are reviewed as part of the physical inspection before a shortlet goes live. If anything doesn’t match when you arrive, report it from your booking and HAMLET operations will follow up.',
+    a: 'For HAMLET-onboarded listings, photos are reviewed as part of the physical inspection. RayProp-sourced partner listings come from a separate catalogue and are not presented as having completed HAMLET’s four-pillar review. Check the source and any verification badge or status shown; if anything does not match when you arrive, report it from your booking.',
     category: 'trust',
   },
   {
@@ -28,7 +28,7 @@ const FAQ_ITEMS: readonly FaqEntry[] = [
   },
   {
     q: '3. How do I know if a shortlet is safe?',
-    a: 'Check the four verification pillars, security amenities, and house rules before requesting.',
+    a: 'Check the listing source, its verification badge or status, security amenities, and house rules. The “Verified by HAMLET” badge is reserved for HAMLET-onboarded listings with all four recorded checks complete; RayProp-sourced partner listings are not presented as having passed that review.',
     category: 'trust',
   },
   {
