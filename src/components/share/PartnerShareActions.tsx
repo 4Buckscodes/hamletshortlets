@@ -18,7 +18,6 @@ export interface ShareableStaySummary {
   bedrooms?: number | null;
   capacity?: number | null;
   guestNightlyNgn?: number | null;
-  ownerNightlyRateNgn?: number | string | null;
   initialShareToken?: string | null;
 }
 
@@ -92,10 +91,6 @@ export function PartnerShareActions({
         bedrooms: stay.bedrooms,
         capacity: stay.capacity,
         guestNightlyNgn: stay.guestNightlyNgn,
-        ownerNightlyRateNgn:
-          stay.ownerNightlyRateNgn != null
-            ? Number(stay.ownerNightlyRateNgn)
-            : null,
         trackingUrl,
       });
       const waUrl = buildWhatsAppClickToChatUrl(message);

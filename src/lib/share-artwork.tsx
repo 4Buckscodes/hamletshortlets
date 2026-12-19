@@ -8,7 +8,6 @@ import {
   formatAccommodationLabel,
   formatBedroomCountLabel,
   getStayTrustStatus,
-  getValidGuestNightlyNgn,
   getValidPublicGuestNightlyNgn,
 } from './discovery';
 import { formatNaira } from './pricing';
@@ -571,7 +570,7 @@ export async function renderPropertyOgBuffer(stay: PropertyOgInput): Promise<Buf
     status: stay.status,
     verification: stay.verification ?? null,
   });
-  const guestNightly = getValidPublicGuestNightlyNgn(stay.guest_nightly_ngn) ?? getValidGuestNightlyNgn(stay.nightly_rate);
+  const guestNightly = getValidPublicGuestNightlyNgn(stay.guest_nightly_ngn);
   const areaLabel = stay.area?.trim() ? `${stay.area.trim()}, Lagos` : 'Lagos, Nigeria';
   const accommodationLabel = formatAccommodationLabel(
     stay.property_type ?? null,

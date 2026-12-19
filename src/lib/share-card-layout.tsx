@@ -28,8 +28,7 @@ export interface PropertyOgInput {
   bedrooms?: number | null;
   bathrooms?: number | null;
   capacity?: number | null;
-  nightly_rate?: number | string | null;
-  /** Guest-facing price from the public view; preferred over the private owner rate. */
+  /** Guest-facing price from HAMLET's redacted public listing view. */
   guest_nightly_ngn?: number | string | null;
   image_urls?: string[] | null;
   status: string;

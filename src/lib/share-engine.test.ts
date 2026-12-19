@@ -91,7 +91,7 @@ describe('HAMLET Share Engine — URLs, Tokens & WhatsApp Messaging', () => {
       propertyType: 'Serviced apartment',
       bedrooms: 2,
       capacity: 4,
-      ownerNightlyRateNgn: 200_000, // Guest nightly = 240,000 (incl. 20% HAMLET guest service fee)
+      guestNightlyNgn: 240_000, // Public guest-facing nightly price
       trackingUrl: trackedUrl,
     });
 
@@ -121,7 +121,6 @@ describe('HAMLET Share Engine — URLs, Tokens & WhatsApp Messaging', () => {
       bedrooms: null,
       capacity: null,
       guestNightlyNgn: null,
-      ownerNightlyRateNgn: null,
       trackingUrl: 'https://hamlet.rest/stays/yaba-loft',
     });
     expect(sparseMsg).toContain('🏡 Yaba Loft');
@@ -135,7 +134,7 @@ describe('HAMLET Share Engine — URLs, Tokens & WhatsApp Messaging', () => {
     const base = {
       title: 'Lekki Phase 1 Penthouse',
       area: 'Lekki Phase 1',
-      nightly_rate: 150_000,
+      guest_nightly_ngn: 180_000,
       bedrooms: 3,
       image_urls: ['https://cdn.example.com/a.jpg'],
       updated_at: '2026-11-04T10:00:00Z',
@@ -143,7 +142,7 @@ describe('HAMLET Share Engine — URLs, Tokens & WhatsApp Messaging', () => {
     const v1 = buildPropertyPreviewVersion(base);
     const vPriceChanged = buildPropertyPreviewVersion({
       ...base,
-      nightly_rate: 175_000,
+      guest_nightly_ngn: 210_000,
     });
     const vPhotoChanged = buildPropertyPreviewVersion({
       ...base,
