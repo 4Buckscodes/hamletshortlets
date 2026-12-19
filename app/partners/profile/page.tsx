@@ -6,7 +6,7 @@ import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { FormField, FIELD_INPUT_CLASS } from '@/components/forms/ProgressiveFormPrimitives';
 import { Button, Card, StatusPill } from '@/components/ui';
 import '@/components/partners/ledger.css';
-import { PartnerNav } from '../partner-nav';
+import '@/components/partners/profile-desk.css';
 
 type AssignmentRow = {
   property_id: string;
@@ -19,7 +19,7 @@ type AssignmentRow = {
 
 export default function PartnerProfilePage() {
   const db = useMemo(() => getBrowserSupabase(), []);
-  const [role, setRole] = useState('');
+  const [, setRole] = useState('');
   const [partnerRole, setPartnerRole] = useState('');
   const [referralCode, setReferralCode] = useState('');
   const [fullName, setFullName] = useState('');
@@ -114,26 +114,30 @@ export default function PartnerProfilePage() {
       <SiteHeader />
 
       <main className="hm-main hm-workspace">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Partner Identity & Authority</p>
-            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
-              Profile & property assignments
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm text-ink-600">
-              The name guests see on your shares, your contact details and verification, and the properties you can act for.
-            </p>
-          </div>
-          {(role === 'partner' || role === 'admin') && (
-            <PartnerNav current="profile" />
-          )}
-        </div>
+        <header className="pr-head">
+          <p className="eyebrow">Profile &amp; payout</p>
+          <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
+            The name behind <em>every stay.</em>
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-ink-600">
+            The name guests see on your shares, your contact details, your payout verification and the properties you can act for.
+          </p>
+        </header>
 
         {loading ? (
           <p className="mt-8 text-sm text-ink-600">Loading partner profile…</p>
         ) : (
           <div className="mt-8 grid items-start gap-6 lg:grid-cols-12">
             <Card as="section" className="lg:col-span-5">
+              <div className="pr-id">
+                <span className="pr-avatar" aria-hidden="true">
+                  {(fullName.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('') || 'P').toUpperCase()}
+                </span>
+                <div>
+                  <strong>{fullName || 'Your name'}</strong>
+                  <span>{company || partnerRole}</span>
+                </div>
+              </div>
               <StatusPill tone="info">{partnerRole}</StatusPill>
               {referralCode && (
                 <p className="m-0 mt-2 text-xs text-ink-500">
@@ -198,7 +202,24 @@ export default function PartnerProfilePage() {
               </form>
             </Card>
 
-            <Card as="section" className="lg:col-span-7">
+            <div className="pr-right lg:col-span-7">
+            <Card as="section" id="payout-card" className="pr-payout">
+              <h2 className="serif m-0 text-2xl font-medium text-ink-900">Payout</h2>
+              <p>
+                {verificationStatus === 'approved'
+                  ? 'Your identity and payout details are verified. Approved payouts are sent to the bank account you gave HAMLET during verification.'
+                  : verificationStatus === 'pending'
+                    ? 'Your verification is under review. Payouts can be approved once it is accepted.'
+                    : 'HAMLET pays out to the bank account you give during identity verification. Complete it before your first payout so nothing waits on paperwork.'}
+              </p>
+              <div className="pr-payout-row">
+                <StatusPill tone={verificationStatus === 'approved' ? 'ok' : verificationStatus === 'pending' ? 'info' : 'warn'}>
+                  {verificationStatus === 'approved' ? 'Verified' : verificationStatus === 'pending' ? 'Under review' : verificationStatus === 'needs_correction' ? 'Needs an update' : 'Not yet verified'}
+                </StatusPill>
+                <Button href="/partners/earnings" variant="ghost" size="sm">See earnings</Button>
+              </div>
+            </Card>
+            <Card as="section">
               <h2 className="serif m-0 text-2xl font-medium text-ink-900">
                 Property assignments ({assignments.length})
               </h2>
@@ -231,6 +252,7 @@ export default function PartnerProfilePage() {
                 </div>
               )}
             </Card>
+            </div>
           </div>
         )}
       </main>

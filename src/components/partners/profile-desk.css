@@ -1,0 +1,8 @@
+/* Profile & payout in the Partner Desk style (palette via --pd-* variables). */
+.hm-partner-desk-frame .pr-id { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.hm-partner-desk-frame .pr-avatar { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--pd-gold); color: var(--pd-on-gold); font-family: var(--pd-serif); font-size: 20px; font-weight: 600; }
+.hm-partner-desk-frame .pr-id strong { display: block; color: var(--pd-cream); font-family: var(--pd-serif); font-size: 22px; font-weight: 500; }
+.hm-partner-desk-frame .pr-id span:not(.pr-avatar) { display: block; margin-top: 2px; color: var(--pd-muted); font-size: 13px; }
+.hm-partner-desk-frame .pr-right { display: grid; gap: 20px; }
+.hm-partner-desk-frame .pr-payout p { margin: 8px 0 14px; max-width: 56ch; color: var(--pd-muted); font-size: 14px; line-height: 1.55; }
+.hm-partner-desk-frame .pr-payout-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
