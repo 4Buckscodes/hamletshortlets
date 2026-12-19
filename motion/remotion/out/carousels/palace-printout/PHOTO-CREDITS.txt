@@ -1,0 +1,10 @@
+Photos in the carousel (Unsplash licence, free to use; credit is good practice)
+1  Z0B1b8Xl4Jw  Lensabl            https://unsplash.com/photos/Z0B1b8Xl4Jw
+1  (inset)      pool-1.jpg from the HAMLET repo's image folder (source and licence not recorded)
+2  UadniBc58ZQ  Ilias Chebbi       https://unsplash.com/photos/UadniBc58ZQ
+3  3HfGnyPfWqQ  Jakub Zerdzicki    https://unsplash.com/photos/3HfGnyPfWqQ
+4  eMjsCpqj5Fc  Joyce Busola       https://unsplash.com/photos/eMjsCpqj5Fc
+5  QG_uSPL_uKs  TVBEATS            https://unsplash.com/photos/QG_uSPL_uKs
+5  rjnIYeC6rmA  Ninthgrid          https://unsplash.com/photos/rjnIYeC6rmA
+6  sCtFl5r1cNo  ErnAn Solozabal    https://unsplash.com/photos/sCtFl5r1cNo
+These are background lifestyle images, not HAMLET customers.
