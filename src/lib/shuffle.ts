@@ -7,3 +7,14 @@ export function shuffle<T>(items: readonly T[], random: () => number = Math.rand
   }
   return result;
 }
+
+/**
+ * Like `shuffle`, but the first item stays first. The homepage's lead photo is then the same one the server
+ * rendered (and preloaded with high priority), so the browser never has to swap and re-download the
+ * largest image after hydration.
+ */
+export function shufflePinningFirst<T>(items: readonly T[], random: () => number = Math.random): T[] {
+  if (items.length < 3) return [...items];
+  const [first, ...rest] = items;
+  return [first, ...shuffle(rest, random)];
+}

@@ -29,8 +29,8 @@ describe('homepage top: search first, stays straight after', () => {
 
   it('gives each visitor a different set of partner stays instead of always the same first ones', () => {
     expect(home).toContain("from '@/lib/shuffle'");
-    expect(home).toContain('shuffle(rayPropStays)');
-    expect(home).toContain('shuffle(featuredStays)');
+    expect(home).toContain('shufflePinningFirst(rayPropStays)');
+    expect(home).toContain('shufflePinningFirst(featuredStays)');
   });
 
   it('offers featured quick links between the stays that only use filters the stays page already understands', () => {

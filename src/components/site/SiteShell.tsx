@@ -774,7 +774,7 @@ export function SiteFooter() {
             <p>
               Contact: <a href="mailto:hello@hamlet.rest">hello@hamlet.rest</a>
             </p>
-            <div className="mt-5 rounded-2xl border border-ink-800 bg-ink-950 p-4 shadow-lg">
+            <div className="hm-footer-help mt-5 rounded-2xl border border-ink-800 bg-ink-950 p-4 shadow-lg">
               <p className="mb-1 text-sm font-bold text-white">How can HAMLET help?</p>
               <p className="mb-3 text-xs leading-relaxed text-white/70">Talk to our team about a stay, your shortlet business or becoming a HAMLET partner.</p>
               <div className="flex flex-col gap-2 text-sm font-semibold">

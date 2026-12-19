@@ -477,6 +477,11 @@ textarea.hm-input { min-height: 110px; padding: 12px 14px; resize: vertical; }
 .hm-footer-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 40px; }
 .hm-footer-brand { display: flex; flex-direction: column; gap: 14px; }
 .hm-footer-brand p { margin: 0; max-width: 320px; color: var(--hm-on-band-muted); font-size: 14px; line-height: 1.6; }
+/* The help card is always a dark panel, so its copy stays light in both themes (the band text colours above are theme-dependent and fail contrast on it). */
+.hm-footer-brand .hm-footer-help { background: #091528; max-width: 320px; }
+.hm-footer-brand .hm-footer-help p { max-width: none; color: rgba(255, 255, 255, 0.82); font-size: 12px; }
+.hm-footer-brand .hm-footer-help p:first-child { color: #fff; font-size: 14px; }
+.hm-footer-brand .hm-footer-help a { color: #fff; }
 .hm-footer-brand a[href^="mailto"] { color: var(--hm-lime); font-weight: 700; }
 .hm-footer-heading { margin: 0 0 14px; }
 .hm-footer-heading button { display: none; }
