@@ -222,7 +222,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const place = [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ');
     return {
       title: searchTitle(`${listing.title || 'Shortlet stay'} in ${place || 'Nigeria'}`),
-      description: `${listing.title || 'This shortlet stay'} in ${place || 'Nigeria'} is listed from the RayProp partner catalogue. Check the listing details and confirm availability and terms before requesting through HAMLET.`,
+      description: `${listing.title || 'This shortlet stay'} in ${place || 'Nigeria'} is available through HAMLET. Check the listing details and confirm availability and terms before requesting.`,
       robots: { index: false, follow: false },
     };
   }
@@ -239,7 +239,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const place = [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ');
     return {
       title: `${listing.title || 'Shortlet stay'} in ${place || 'Nigeria'} | HAMLET`,
-      description: `${listing.title || 'This shortlet stay'} in ${place || 'Nigeria'} is listed from the RayProp partner catalogue. Check the listing details and confirm availability and terms before requesting through HAMLET.`,
+      description: `${listing.title || 'This shortlet stay'} in ${place || 'Nigeria'} is available through HAMLET. Check the listing details and confirm availability and terms before requesting.`,
       robots: { index: false, follow: false },
     };
   }
