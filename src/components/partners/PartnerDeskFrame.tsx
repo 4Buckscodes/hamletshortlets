@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { HamletMark } from '@/components/Logo';
 
 const items = [
   { href: '/partners', label: 'Overview', group: 'Workspace', match: (p: string) => p === '/partners' },
@@ -37,8 +38,8 @@ export function PartnerDeskFrame({ children }: { children: React.ReactNode }) {
     <div className="hm-partner-desk hm-partner-desk-frame">
       <div className="pd-mobilebar">
         <Link className="pd-brand" href="/partners" aria-label="HAMLET Partner Desk home">
-          <span className="pd-brand-mark">H</span>
-          <span>HAMLET<span className="pd-brand-sub">PARTNER DESK</span></span>
+          <HamletMark size={38} light />
+          <span className="pd-brand-wordmark">HAMLET<span className="pd-brand-sub">PARTNER DESK</span></span>
         </Link>
         <button className="pd-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="pd-navigation" onClick={() => setMenuOpen(value => !value)}>
           <span className="pd-menu-icon" aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
@@ -48,8 +49,8 @@ export function PartnerDeskFrame({ children }: { children: React.ReactNode }) {
       <button className={`pd-scrim${menuOpen ? ' is-open' : ''}`} type="button" aria-label="Close navigation menu" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)} />
       <aside id="pd-navigation" className={`pd-sidebar${menuOpen ? ' is-open' : ''}`} aria-label="Partner Desk">
         <Link className="pd-brand pd-desktop-brand" href="/partners" aria-label="HAMLET Partner Desk home">
-          <span className="pd-brand-mark">H</span>
-          <span>HAMLET<span className="pd-brand-sub">PARTNER DESK</span></span>
+          <HamletMark size={38} light />
+          <span className="pd-brand-wordmark">HAMLET<span className="pd-brand-sub">PARTNER DESK</span></span>
         </Link>
         <p className="pd-nav-label">WORKSPACE</p>
         <nav className="pd-nav" aria-label="Partner workspace">

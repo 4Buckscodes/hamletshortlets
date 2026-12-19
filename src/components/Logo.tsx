@@ -7,7 +7,6 @@ export function HamletMark({
   light?: boolean;
   contained?: boolean;
 }) {
-  // The navy stems follow the theme so the mark stays visible on the dark header and footer.
   const stemFill = contained || light ? '#F4F3EF' : 'var(--hm-logo-stem, #0E1F3B)';
   const barFill = contained || light ? '#D4B268' : '#B8923A';
 
@@ -26,7 +25,7 @@ export function HamletMark({
 export function HamletWordmark({ light = false }: { light?: boolean }) {
   return (
     <span className="inline-flex shrink-0 items-center gap-2">
-      <HamletMark size={30} light={light} />
+      <HamletMark size={34} light={light} />
       <span className={`font-display text-[20px] sm:text-[22px] ${light ? 'text-white' : 'text-ink-900'}`}>HAMLET</span>
     </span>
   );
