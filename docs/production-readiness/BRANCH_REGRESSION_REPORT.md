@@ -45,7 +45,7 @@ The fallback was introduced by commit `b682332ab448b998078e7c05fce2e725f7550c1f`
 
 ## Commercial pricing baseline
 
-The executable authority remains `src/lib/pricing.ts`: the guest service fee is 20% of the owner accommodation base, included once; mandatory charges and refundable deposits remain separate; the 10% eligible foreign-currency buffer is separate. `src/lib/pricing.test.ts` pins the 20% result, allocation examples and no-double-charge behavior. The pricing/payment contract and commercial reconciliation record retire the legacy 3% guest-only fee. No pricing change is proposed in this phase.
+The executable authority remains `src/lib/pricing.ts`: the guest service fee is 20% of the owner accommodation base, included once; mandatory charges and refundable deposits remain separate; (point-in-time note: the foreign-currency uplift described when this report was written was retired on 19 December 2026 — see `docs/adr/0001-retire-fx-buffer.md`). `src/lib/pricing.test.ts` pins the 20% result, allocation examples and no-double-charge behavior. The pricing/payment contract and commercial reconciliation record retire the legacy 3% guest-only fee. No pricing change is proposed in this phase.
 
 ## Local validation baseline before remediation
 

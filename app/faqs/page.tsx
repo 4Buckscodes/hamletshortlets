@@ -33,7 +33,7 @@ const FAQ_ITEMS: readonly FaqEntry[] = [
   },
   {
     q: '4. Are there hidden fees?',
-    a: 'No. Shortlet rates include our 20% guest service fee upfront, show cleaning charges clearly, and itemise caution deposits separately. USD, GBP and EUR quotes include a single 10% FX buffer and settle in NGN.',
+    a: 'No. Shortlet rates include our 20% guest service fee upfront, show cleaning charges clearly, and itemise caution deposits separately. USD, GBP and EUR amounts are display-only equivalents at HAMLET’s reference rate with no markup, and payment is charged in NGN through Paystack.',
     category: 'pricing',
   },
   {

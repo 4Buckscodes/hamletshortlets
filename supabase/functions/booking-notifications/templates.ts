@@ -40,8 +40,6 @@ export interface BookingNotificationPayload {
   currency_pair?: string;
   exchange_rate_ngn_per_unit?: number;
   quoted_guest_total?: number;
-  international_buffer_amount?: number;
-  international_buffer_ngn_equiv?: number;
   settlement_total_ngn?: number;
   status?: string;
   payment_deadline?: string | null;
@@ -331,7 +329,7 @@ export function renderBookingNotificationEmail(input: {
       : payload.guest_total ?? 0;
   const settlementTotalFmt = formatNairaEmail(settlementNgn);
   const guestTotalFmt = isForeignQuote
-    ? `${formatForeignCurrencyEmail(payload.quoted_guest_total, rawQuoteCurrency as 'USD' | 'GBP' | 'EUR')} (incl. 10% FX buffer @ 1 ${rawQuoteCurrency} = ${formatNairaEmail(payload.exchange_rate_ngn_per_unit)})`
+    ? `${formatForeignCurrencyEmail(payload.quoted_guest_total, rawQuoteCurrency as 'USD' | 'GBP' | 'EUR')} (display equivalent @ 1 ${rawQuoteCurrency} = ${formatNairaEmail(payload.exchange_rate_ngn_per_unit)}; charged in NGN)`
     : settlementTotalFmt;
   const cautionDepositAmount =
     typeof payload.refundable_deposit === 'number' && payload.refundable_deposit > 0

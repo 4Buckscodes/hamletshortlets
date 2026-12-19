@@ -55,7 +55,6 @@ export const MANUAL_LEDGER_ADJUSTMENT_TYPES = [
   'provider_charge',
   'hamlet_allocation',
   'payment_reserve',
-  'international_buffer',
   'deposit_hold',
   'caution_refund',
   'caution_deduction',

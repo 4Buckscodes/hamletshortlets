@@ -56,15 +56,14 @@ describe('Automatic guest currency detection & conversion (NGN ₦ / USD $ / GBP
     expect(formatGbp(100)).toBe('£100');
     expect(formatGbp(92.5)).toBe('£92.50');
 
-    // Stay amounts in USD/GBP apply the 10% international buffer ONCE (§6.1);
-    // refundable caution deposits use applyInternationalBuffer: false (0% buffer).
+    // Foreign-currency amounts are pure display conversions at the reference rate: no markup, ever.
     expect(formatStayAmount(160_000, 'NGN')).toBe('₦160,000');
-    expect(formatStayAmount(160_000, 'USD', 1600)).toBe('$110'); // $100 converted base × 1.10 = $110
-    expect(formatStayAmount(320_000, 'USD', 1600)).toBe('$220'); // $200 converted base × 1.10 = $220
-    expect(formatStayAmount(200_000, 'GBP', 2000)).toBe('£110'); // £100 converted base × 1.10 = £110
-    expect(formatStayAmount(400_000, 'GBP', 2000)).toBe('£220'); // £200 converted base × 1.10 = £220
-    expect(formatStayAmount(160_000, 'USD', { ngnPerUsd: 1600, applyInternationalBuffer: false })).toBe('$100');
-    expect(formatStayAmount(200_000, 'GBP', { ngnPerGbp: 2000, applyInternationalBuffer: false })).toBe('£100');
+    expect(formatStayAmount(160_000, 'USD', 1600)).toBe('$100');
+    expect(formatStayAmount(320_000, 'USD', 1600)).toBe('$200');
+    expect(formatStayAmount(200_000, 'GBP', 2000)).toBe('£100');
+    expect(formatStayAmount(400_000, 'GBP', 2000)).toBe('£200');
+    expect(formatStayAmount(160_000, 'USD', { ngnPerUsd: 1600 })).toBe('$100');
+    expect(formatStayAmount(200_000, 'GBP', { ngnPerGbp: 2000 })).toBe('£100');
   });
 
   it('detects NGN, GBP, and USD automatically from geo country, timezone, and browser locale', () => {

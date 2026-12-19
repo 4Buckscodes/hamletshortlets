@@ -101,7 +101,7 @@ export interface Property {
   guestNightlyNgn?: number;
   cleaningFee: number; // known mandatory non-accommodation charge
   mandatoryCharges: MandatoryCharge[];
-  deposit: number; // refundable caution fee — never fee-bearing, never buffered
+  deposit: number; // refundable caution fee — never fee-bearing
   bedrooms: number;
   bathrooms: number;
   capacity: number;
@@ -252,12 +252,8 @@ export interface Booking {
   exchangeRateSource?: string;
   fxQuotedAt?: string;
   exchangeRateTimestamp?: string;
-  internationalBufferRate?: number;
   convertedBaseAmount?: number;
   internationalConvertedBaseMinor?: number;
-  internationalBufferAmount?: number;
-  internationalBufferMinor?: number;
-  internationalBufferNgnEquiv?: number;
   quotedGuestTotal?: number;
   quotedStayTotalMinor?: number;
   quotedGrandTotalMinor?: number;
@@ -402,7 +398,6 @@ export interface ExchangeRateConfig {
   currency: Exclude<SupportedCurrency, 'NGN'>;
   currencyPair: string; // 'NGN/USD' | 'NGN/GBP' | 'NGN/EUR' | 'USD_NGN' | 'GBP_NGN'
   ngnPerUnit: number;
-  bufferRate?: number;
   source: string;
   quoteTtlMinutes?: number;
   effectiveAt?: string;

@@ -178,7 +178,7 @@ function PaymentModal({ booking, onClose }: { booking: Booking; onClose: () => v
               </p>
               {booking.quoteCurrency && booking.quoteCurrency !== 'NGN' && booking.quotedStayTotalMinor && (
                 <p className="mt-1 text-[11.5px] font-semibold text-sky-900">
-                  Quoted stay: {formatMinorCurrency(booking.quotedStayTotalMinor, booking.quoteCurrency)} (incl. 10% buffer @ ₦{booking.fxRate?.toLocaleString('en-NG')}) · Settled in NGN
+                  Quoted stay: {formatMinorCurrency(booking.quotedStayTotalMinor, booking.quoteCurrency)} (display equivalent @ ₦{booking.fxRate?.toLocaleString('en-NG')}) · Charged in NGN
                 </p>
               )}
               <dl className="mt-4 space-y-1.5 rounded-2xl border border-ink-100 p-4 text-xs font-medium text-ink-700">
@@ -196,14 +196,6 @@ function PaymentModal({ booking, onClose }: { booking: Booking; onClose: () => v
                     <dd className="shrink-0 font-mono tabular-nums">{formatNaira(c.amount)}</dd>
                   </div>
                 ))}
-                {(booking.internationalBufferNgnEquiv ?? 0) > 0 && (
-                  <div className="flex justify-between gap-3">
-                    <dt className="min-w-0">International currency buffer (10%)</dt>
-                    <dd className="shrink-0 font-mono tabular-nums">
-                      {formatNaira(booking.internationalBufferNgnEquiv ?? 0)}
-                    </dd>
-                  </div>
-                )}
                 <div className="flex justify-between gap-3 border-t border-ink-100 pt-1.5 font-bold text-ink-900">
                   <dt>Paystack NGN Stay Settlement Total</dt>
                   <dd className="shrink-0 font-mono tabular-nums">
@@ -1238,7 +1230,7 @@ export default function Account() {
                                 {b.quoteCurrency && b.quoteCurrency !== 'NGN' && b.quotedStayTotalMinor && (
                                   <div className="flex justify-between gap-3 text-sky-900">
                                     <dt className="min-w-0">
-                                      Quoted international stay ({b.quoteCurrency} incl. 10% buffer)
+                                      Display equivalent ({b.quoteCurrency}, charged in NGN)
                                     </dt>
                                     <dd className="shrink-0 font-mono font-bold tabular-nums">
                                       {formatMinorCurrency(b.quotedStayTotalMinor, b.quoteCurrency)}

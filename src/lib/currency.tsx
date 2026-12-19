@@ -22,7 +22,6 @@ import {
   DEFAULT_NGN_PER_GBP,
   DEFAULT_NGN_PER_USD,
   formatNaira,
-  INTERNATIONAL_CURRENCY_BUFFER_RATE,
   roundCurrencyMinor,
   type InternationalQuoteResult,
 } from './pricing';
@@ -61,7 +60,7 @@ export function detectBrowserCurrency(): DisplayCurrency {
   return detectUserCurrency({ timeZone, locales });
 }
 
-/** Raw conversion without the 10% international stay buffer (e.g. for refundable caution deposits). */
+/** Display-only conversion at the reference rate. No markup is ever applied. */
 export function convertNairaToUsd(
   amountNgn: number,
   ngnPerUsd: number = DEFAULT_NGN_PER_USD,
@@ -71,7 +70,7 @@ export function convertNairaToUsd(
   return roundCurrencyMinor(amountNgn / safeRate);
 }
 
-/** Raw conversion without the 10% international stay buffer (e.g. for refundable caution deposits). */
+/** Display-only conversion at the reference rate. No markup is ever applied. */
 export function convertNairaToGbp(
   amountNgn: number,
   ngnPerGbp: number = DEFAULT_NGN_PER_GBP,
@@ -81,39 +80,11 @@ export function convertNairaToGbp(
   return roundCurrencyMinor(amountNgn / safeRate);
 }
 
-/** Raw conversion without the 10% international stay buffer. No default rate: an unset euro rate must never produce a price. */
+/** Display-only conversion at the reference rate. No markup is ever applied. No default rate: an unset euro rate must never produce a price. */
 export function convertNairaToEur(amountNgn: number, ngnPerEur: number): number {
   if (!Number.isFinite(amountNgn) || amountNgn <= 0) return 0;
   if (!Number.isFinite(ngnPerEur) || ngnPerEur <= 0) return 0;
   return roundCurrencyMinor(amountNgn / ngnPerEur);
-}
-
-/** International guest price in EUR including the 10% buffer applied once (§6.1). */
-export function convertDomesticStayToEur(domesticGuestAmountNgn: number, ngnPerEur: number): number {
-  const base = convertNairaToEur(domesticGuestAmountNgn, ngnPerEur);
-  return roundCurrencyMinor(base + roundCurrencyMinor(base * INTERNATIONAL_CURRENCY_BUFFER_RATE));
-}
-
-/** International guest price in USD including the 10% buffer applied once (§6.1). */
-export function convertDomesticStayToUsd(
-  domesticGuestAmountNgn: number,
-  ngnPerUsd: number = DEFAULT_NGN_PER_USD,
-): number {
-  const base = convertNairaToUsd(domesticGuestAmountNgn, ngnPerUsd);
-  return roundCurrencyMinor(
-    base + roundCurrencyMinor(base * INTERNATIONAL_CURRENCY_BUFFER_RATE),
-  );
-}
-
-/** International guest price in GBP including the 10% buffer applied once (§6.1). */
-export function convertDomesticStayToGbp(
-  domesticGuestAmountNgn: number,
-  ngnPerGbp: number = DEFAULT_NGN_PER_GBP,
-): number {
-  const base = convertNairaToGbp(domesticGuestAmountNgn, ngnPerGbp);
-  return roundCurrencyMinor(
-    base + roundCurrencyMinor(base * INTERNATIONAL_CURRENCY_BUFFER_RATE),
-  );
 }
 
 export function formatUsd(amountUsd: number, opts?: { roundWhole?: boolean }): string {
@@ -186,11 +157,6 @@ export interface FormatStayAmountOptions {
   ngnPerEur?: number;
   roundWhole?: boolean;
   roundUsd?: boolean;
-  /**
-   * Defaults to true for stay accommodation & mandatory charges (§6.1).
-   * Pass false for refundable caution deposits so the 10% buffer is NEVER applied to caution fees.
-   */
-  applyInternationalBuffer?: boolean;
 }
 
 export function formatStayAmount(
@@ -200,32 +166,24 @@ export function formatStayAmount(
 ): string {
   const roundWhole =
     typeof opts === 'object' ? (opts?.roundWhole ?? opts?.roundUsd) : undefined;
-  const applyBuffer =
-    typeof opts === 'object' ? (opts?.applyInternationalBuffer ?? true) : true;
 
   if (currency === 'USD') {
     const ngnPerUsd =
       typeof opts === 'number' ? opts : (opts?.ngnPerUsd ?? DEFAULT_NGN_PER_USD);
-    const usd = applyBuffer
-      ? convertDomesticStayToUsd(domesticGuestAmountNgn, ngnPerUsd)
-      : convertNairaToUsd(domesticGuestAmountNgn, ngnPerUsd);
+    const usd = convertNairaToUsd(domesticGuestAmountNgn, ngnPerUsd);
     return formatUsd(usd, { roundWhole });
   }
   if (currency === 'GBP') {
     const ngnPerGbp =
       typeof opts === 'number' ? opts : (opts?.ngnPerGbp ?? DEFAULT_NGN_PER_GBP);
-    const gbp = applyBuffer
-      ? convertDomesticStayToGbp(domesticGuestAmountNgn, ngnPerGbp)
-      : convertNairaToGbp(domesticGuestAmountNgn, ngnPerGbp);
+    const gbp = convertNairaToGbp(domesticGuestAmountNgn, ngnPerGbp);
     return formatGbp(gbp, { roundWhole });
   }
   if (currency === 'EUR') {
     const ngnPerEur = typeof opts === 'object' ? (opts?.ngnPerEur ?? 0) : 0;
     // Without a real euro rate there is no euro price: show naira rather than invent one.
     if (!(ngnPerEur > 0)) return formatNaira(domesticGuestAmountNgn);
-    const eur = applyBuffer
-      ? convertDomesticStayToEur(domesticGuestAmountNgn, ngnPerEur)
-      : convertNairaToEur(domesticGuestAmountNgn, ngnPerEur);
+    const eur = convertNairaToEur(domesticGuestAmountNgn, ngnPerEur);
     return formatEur(eur, { roundWhole });
   }
   return formatNaira(domesticGuestAmountNgn);
@@ -247,22 +205,21 @@ interface CurrencyContextValue {
   exchangeRates: ExchangeRateConfig[];
   setCurrency: (next: DisplayCurrency) => void;
   toggleCurrency: () => void;
-  /** Formats guest-facing stay amounts (includes 10% international buffer in USD/GBP). */
+  /** Formats a guest-facing amount. Foreign currencies are display-only equivalents with no markup; payment is in NGN. */
   formatPrice: (
     domesticGuestAmountNgn: number,
-    opts?: { roundWhole?: boolean; roundUsd?: boolean; applyInternationalBuffer?: boolean },
+    opts?: { roundWhole?: boolean; roundUsd?: boolean },
   ) => string;
   formatStayPrice: (
     domesticGuestAmountNgn: number,
-    opts?: { roundWhole?: boolean; roundUsd?: boolean; applyInternationalBuffer?: boolean },
+    opts?: { roundWhole?: boolean; roundUsd?: boolean },
   ) => string;
   formatMoney: (
     domesticGuestAmountNgn: number,
-    opts?: { roundWhole?: boolean; roundUsd?: boolean; applyInternationalBuffer?: boolean },
+    opts?: { roundWhole?: boolean; roundUsd?: boolean },
   ) => string;
-  /** Formats refundable caution deposit / unbuffered money (NEVER applies the 10% international buffer). */
+  /** Formats the refundable caution deposit (same display conversion, itemised separately). */
   formatCautionDeposit: (depositNgn: number, opts?: { roundWhole?: boolean }) => string;
-  formatUnbufferedMoney: (amountNgn: number, opts?: { roundWhole?: boolean }) => string;
   /** Builds a full InternationalQuoteResult snapshot for a booking request or checkout. */
   buildStayQuote: (
     domesticGuestAmountNgn: number,
@@ -412,14 +369,13 @@ export function CurrencyProvider({
   const formatPrice = useCallback(
     (
       domesticGuestAmountNgn: number,
-      opts?: { roundWhole?: boolean; roundUsd?: boolean; applyInternationalBuffer?: boolean },
+      opts?: { roundWhole?: boolean; roundUsd?: boolean },
     ) =>
       formatStayAmount(domesticGuestAmountNgn, currency, {
         ngnPerUsd,
         ngnPerGbp,
         ngnPerEur,
         roundWhole: opts?.roundWhole ?? opts?.roundUsd,
-        applyInternationalBuffer: opts?.applyInternationalBuffer ?? true,
       }),
     [currency, ngnPerUsd, ngnPerGbp, ngnPerEur],
   );
@@ -431,7 +387,6 @@ export function CurrencyProvider({
         ngnPerGbp,
         ngnPerEur,
         roundWhole: opts?.roundWhole,
-        applyInternationalBuffer: false,
       }),
     [currency, ngnPerUsd, ngnPerGbp, ngnPerEur],
   );
@@ -466,7 +421,6 @@ export function CurrencyProvider({
       formatStayPrice: formatPrice,
       formatMoney: formatPrice,
       formatCautionDeposit,
-      formatUnbufferedMoney: formatCautionDeposit,
       buildStayQuote,
     }),
     [

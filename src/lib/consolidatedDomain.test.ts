@@ -22,8 +22,6 @@ import {
   reconcilePaymentReserve,
 } from './pricing';
 import {
-  convertDomesticStayToGbp,
-  convertDomesticStayToUsd,
   convertNairaToGbp,
   convertNairaToUsd,
   formatMinorCurrency,
@@ -306,7 +304,7 @@ describe('§12.2 Partner Referral Links & 90-Day Recurring 2.5% Reward Engine', 
   });
 });
 
-describe('§12.3 & §12.4 20% Domestic Pricing, Reserve Reconciliation & 10% USD/GBP Buffer', () => {
+describe('§12.3 & §12.4 20% Domestic Pricing, Reserve Reconciliation & display-only USD/GBP equivalents', () => {
   it('reconciles 2.5% internal payment reserve against actual Paystack fee without deducting shortfalls from owner or partner commissions', () => {
     const withinReserve = reconcilePaymentReserve(5_000, 3_600);
     expect(withinReserve.status).toBe('within_reserve');
@@ -319,13 +317,13 @@ describe('§12.3 & §12.4 20% Domestic Pricing, Reserve Reconciliation & 10% USD
     expect(exceedsReserve.shortfallAbsorbedByHamletNgn).toBe(1_200);
   });
 
-  it('applies the 10% USD and GBP buffer ONCE ($200 -> $220, £200 -> £220), keeps caution deposit unbuffered, and preserves NGN commissions', () => {
+  it('converts the NGN total to USD and GBP at the reference rate with no markup ($200 stays $200), charges NGN unchanged, and preserves NGN commissions', () => {
     // Concrete verification: Owner B = ₦200,000 -> Domestic guest price = ₦240,000
-    // At 1,200 NGN/USD: Converted base = $200.00 -> +10% buffer ($20.00) = $220.00
+    // At 1,200 NGN/USD: ₦240,000 displays as exactly $200.00. HAMLET adds nothing.
     const usdQuote = calculateBookingCurrencyQuote({
       ownerListedPriceNgn: 200_000,
       mandatoryChargesTotalNgn: 0,
-      refundableDepositNgn: 120_000, // $100.00 unbuffered!
+      refundableDepositNgn: 120_000, // $100.00
       quoteCurrency: 'USD',
       exchangeRateConfig: {
         currency: 'USD',
@@ -344,15 +342,13 @@ describe('§12.3 & §12.4 20% Domestic Pricing, Reserve Reconciliation & 10% USD
     expect(usdQuote.ok).toBe(true);
     expect(usdQuote.quoteCurrency).toBe('USD');
     expect(usdQuote.convertedBaseMinor).toBe(20_000); // $200.00
-    expect(usdQuote.internationalBufferMinor).toBe(2_000); // $20.00 (10% once)
-    expect(usdQuote.quotedStayTotalMinor).toBe(22_000); // $220.00
-    expect(usdQuote.quotedDepositMinor).toBe(10_000); // $100.00 (0% buffer on caution deposit!)
-    expect(usdQuote.quotedGrandTotalMinor).toBe(32_000); // $320.00
-    expect(usdQuote.internationalBufferNgnEquiv).toBe(24_000);
-    expect(usdQuote.settlementTotalNgn).toBe(264_000);
-    expect(formatMinorCurrency(usdQuote.quotedStayTotalMinor, 'USD')).toBe('$220');
+    expect(usdQuote.quotedStayTotalMinor).toBe(20_000); // $200.00, equal to the converted amount
+    expect(usdQuote.quotedDepositMinor).toBe(10_000); // $100.00
+    expect(usdQuote.quotedGrandTotalMinor).toBe(30_000); // $300.00
+    expect(usdQuote.settlementTotalNgn).toBe(240_000); // charged amount == domestic NGN total
+    expect(formatMinorCurrency(usdQuote.quotedStayTotalMinor, 'USD')).toBe('$200');
 
-    // Concrete verification: £200 converted base -> £220 with 10% buffer
+    // Concrete verification: ₦240,000 at 1,200 NGN/GBP is exactly £200
     const gbpQuote = calculateBookingCurrencyQuote({
       ownerListedPriceNgn: 200_000,
       mandatoryChargesTotalNgn: 0,
@@ -372,9 +368,9 @@ describe('§12.3 & §12.4 20% Domestic Pricing, Reserve Reconciliation & 10% USD
 
     expect(gbpQuote.ok).toBe(true);
     expect(gbpQuote.convertedBaseMinor).toBe(20_000); // £200.00
-    expect(gbpQuote.internationalBufferMinor).toBe(2_000); // £20.00
-    expect(gbpQuote.quotedStayTotalMinor).toBe(22_000); // £220.00
-    expect(formatMinorCurrency(gbpQuote.quotedStayTotalMinor, 'GBP')).toBe('£220');
+    expect(gbpQuote.quotedStayTotalMinor).toBe(20_000); // £200.00
+    expect(gbpQuote.settlementTotalNgn).toBe(240_000);
+    expect(formatMinorCurrency(gbpQuote.quotedStayTotalMinor, 'GBP')).toBe('£200');
 
     // NGN commissions remain strictly based on B = ₦200,000 regardless of USD/GBP selection (§6.2)
     const pricing = calculateGuestPricing({
@@ -389,11 +385,9 @@ describe('§12.3 & §12.4 20% Domestic Pricing, Reserve Reconciliation & 10% USD
 
     // Direct helper checks
     expect(convertNairaToUsd(320_000, 1600)).toBe(200);
-    expect(convertDomesticStayToUsd(320_000, 1600)).toBe(220);
     expect(convertNairaToGbp(400_000, 2000)).toBe(200);
-    expect(convertDomesticStayToGbp(400_000, 2000)).toBe(220);
-    expect(formatStayAmount(320_000, 'USD', 1600)).toBe('$220');
-    expect(formatStayAmount(400_000, 'GBP', 2000)).toBe('£220');
+    expect(formatStayAmount(320_000, 'USD', 1600)).toBe('$200');
+    expect(formatStayAmount(400_000, 'GBP', 2000)).toBe('£200');
   });
 
   it('safely falls back to NGN without inventing rates when FX rate is missing, inactive, invalid, or expired', () => {

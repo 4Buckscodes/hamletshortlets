@@ -45,7 +45,7 @@ const CONTENT: Record<string, { title: string; intro: string; sections: { h: str
       },
       {
         h: 'Payment & proof',
-        b: 'Pay only through the provider checkout shown to you. A browser redirect, screenshot or uploaded receipt is never proof of payment and will not confirm a booking. Caution deposits are held separately, excluded from HAMLET markup and FX buffers, and reviewed after post-checkout inspection.',
+        b: 'Pay only through the provider checkout shown to you. A browser redirect, screenshot or uploaded receipt is never proof of payment and will not confirm a booking. Caution deposits are held separately, excluded from HAMLET markup, and reviewed after post-checkout inspection.',
       },
       {
         h: 'Cancellation & refunds',
@@ -94,12 +94,12 @@ const CONTENT: Record<string, { title: string; intro: string; sections: { h: str
         b: 'Owner listed accommodation rate: ₦200,000 → Domestic guest accommodation price: ₦240,000 (₦40,000 markup: ₦20,000 closing agent, ₦5,000 direct referrer when eligible, ₦10,000 or ₦15,000 HAMLET allocation, and ₦5,000 internal payment reserve).',
       },
       {
-        h: 'International USD & GBP quotes (10% currency buffer)',
-        b: 'When quoted in USD or GBP using an active configured FX rate, the domestic guest price is converted at the quoted rate and a single 10% international currency buffer is added to cover cross-border FX and card conversion costs. Paystack checkout settles transparently in NGN.',
+        h: 'International currency display (no exchange-rate markup)',
+        b: 'When shown in USD, GBP or EUR using an active reference rate, the domestic guest price is divided by that rate to give a display-only equivalent. HAMLET adds no exchange-rate markup, margin or buffer. Paystack charges the naira total; any conversion applicable to a foreign card is applied by the card issuer or the payment route.',
       },
       {
         h: 'Refundable caution deposit & settlement ledger',
-        b: 'Refundable caution deposits are itemised and tracked separately from accommodation revenue, are never included in HAMLET’s 20% markup or 10% FX buffer, and are refunded only after post-checkout inspection review (never automatically or instantly). Actual Paystack processing fees are recorded separately in the ledger.',
+        b: 'Refundable caution deposits are itemised and tracked separately from accommodation revenue, are never included in HAMLET’s 20% markup, and are refunded only after post-checkout inspection review (never automatically or instantly). Actual Paystack processing fees are recorded separately in the ledger.',
       },
     ],
   },

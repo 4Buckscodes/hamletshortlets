@@ -1,7 +1,7 @@
 # HAMLET Locked MVP Specification
 
-**Version:** 1.2  
-**Decision date:** 3 November 2026  
+**Version:** 1.3  
+**Decision date:** 3 November 2026 (v1.3 amendment: 19 December 2026 — exchange-rate uplift retired, see `docs/adr/0001-retire-fx-buffer.md`)  
 **Status:** Product scope locked; live-launch dependencies remain open.  
 **Commercial policy:** Confirmed 20% guest service fee on the owner's agreed accommodation rate (`B`), included in displayed guest-facing stay prices; future owner service charges and media/storage quotas remain configurable and inactive pending sign-off.
 
@@ -25,8 +25,8 @@ Prove HAMLET can onboard legitimate shortlet properties, connect guests to suita
 - Referrer reward is 2.5 percentage points of the owner's base (B), not 2.5% of the pool or guest total. Eligibility, attribution, self-referral prevention and the configured referral window apply.
 - The 2.5% reserve is an internal budget allocation, not the provider's actual fee. Actual provider fees must be reconciled against provider records; reserve shortfalls must not be silently deducted from owner proceeds or partner rewards.
 - Disclosed mandatory charges are added separately and excluded from the 20% pool unless a future written decision changes this rule.
-- Refundable caution deposits are itemised separately and receive no markup, FX buffer, agent/referral reward or HAMLET revenue allocation.
-- USD/GBP quotes use configured exchange rates and one 10% international buffer applied once to qualifying stay amounts. This is separate from the domestic pool; caution deposits are excluded.
+- Refundable caution deposits are itemised separately and receive no markup, agent/referral reward or HAMLET revenue allocation.
+- **Currency:** guests pay in NGN through Paystack. USD/GBP/EUR amounts are display-only equivalents of the NGN total at the configured reference rate. HAMLET adds no exchange-rate markup, margin or buffer, and display rates never change the booking amount. Any conversion on a foreign card is applied by Paystack, the card network or the card issuer. HAMLET revenue comes only from the 20% guest service fee pool and explicitly approved revenue streams.
 - Payment-processing-fee pass-through remains undecided. Do not add an extra provider fee at checkout until policy, provider support and disclosures are approved.
 - Show itemised charges and the full guest total before commitment. No undisclosed checkout charges.
 - Verification remains manual and evidence-based. Public reviews remain deferred; collect private pilot feedback.
@@ -67,7 +67,7 @@ Admin review of properties/partners/bookings/refunds/issues; evidence-based issu
 Instant booking and advanced calendar sync; public reviews; AI listing/document/fraud automation; dynamic pricing and advanced analytics; broader cleaning/maintenance marketplace and loyalty; Abuja/Ibadan expansion; provider-fee pass-through until policy and provider support are approved.
 
 ## 6. Central pricing rule
-Use one shared pricing authority for search, property, partner previews, booking, checkout, receipts, dashboards and server-side quotes. Inputs: discounted accommodation base (B), mandatory charges, deposit, attribution eligibility and quote currency/configuration. Outputs: 20% pool, each allocation, mandatory charges, deposit, FX buffer/expiry where relevant, guest total and owner proceeds. Never duplicate formulas in UI or trust client-submitted totals. Store the rules version and auditable allocation data.
+Use one shared pricing authority for search, property, partner previews, booking, checkout, receipts, dashboards and server-side quotes. Inputs: discounted accommodation base (B), mandatory charges, deposit, attribution eligibility and quote currency/configuration. Outputs: 20% pool, each allocation, mandatory charges, deposit, display-currency equivalent and its expiry where relevant, guest total (NGN) and owner proceeds. Never duplicate formulas in UI or trust client-submitted totals. Store the rules version and auditable allocation data.
 
 ## 7. Launch dependencies
 1. Nigerian legal review of marketplace role, agreements, fee disclosures, cancellation/refund/no-show/damage rules and applicable Lagos requirements.
@@ -91,8 +91,8 @@ Stabilise branch and tests; verify Supabase/auth/roles; finish property intake/r
 - Guest accommodation price is (B + 20% × B), included in displayed stay pricing and never charged twice at checkout.
 - Allocations reconcile to 20% of (B): agent 10% when attributed, referrer 2.5% when eligible, HAMLET 5% with eligible referrer or 7.5% without, reserve 2.5%.
 - Owner commercial charges remain configurable (`DEFAULT_OWNER_COMMERCIAL_POLICY`) and inactive by default; no active page promises permanent 0% owner fees.
-- Mandatory charges and deposits remain separate; deposit receives no markup or FX buffer.
-- FX buffer applies once; provider fee is not silently charged twice or while undecided.
+- Mandatory charges and deposits remain separate; deposit receives no markup.
+- The amount charged equals the NGN guest total in every display currency, with no exchange-rate markup; provider fee is not silently charged twice or while undecided.
 - Payments, refunds, disputes and adjustments are auditable; access/security/privacy controls and end-to-end tests pass.
 - Product makes no false claims about inventory, availability or verification.
 

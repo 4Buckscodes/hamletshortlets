@@ -15,7 +15,6 @@ const booking = {
   property_status: 'approved',
   status: 'awaiting_payment',
   guest_total: 240_000,
-  settlement_total_ngn: 240_000,
   payment_deadline: '2026-10-23T14:00:00.000Z',
   has_confirmed_conflict: false,
   check_in: '2026-10-25',
@@ -94,6 +93,39 @@ describe('Paystack checkout initialization reference binding', () => {
       amount_naira: 240_000,
       settlement_currency: 'NGN',
     });
+  });
+
+  it('charges exactly the NGN guest total for a foreign-currency quote, with no FX uplift', async () => {
+    // 240,000 NGN at 1,600 NGN/USD displays as $150.00. The charge stays 240,000 NGN.
+    let chargedKobo = 0;
+    const { deps } = makeDeps({
+      loadBookingSnapshot: async () => ({
+        data: {
+          ...booking,
+          quote_currency: 'USD',
+          quoted_guest_total: 150,
+          exchange_rate_ngn_per_unit: 1600,
+          quote_expires_at: '2026-10-23T13:30:00.000Z',
+        },
+        error: null,
+      }),
+      initializeTransaction: async params => {
+        chargedKobo = params.amountKobo;
+        return {
+          data: { authorization_url: 'https://checkout.paystack.test/authorize', access_code: 'a', reference: 'PSK_CHECKOUT_123' },
+          error: null,
+        };
+      },
+    });
+
+    const response = await handlePaystackInitialize(checkoutRequest(), deps);
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(chargedKobo).toBe(booking.guest_total * 100);
+    expect(payload.amount_naira).toBe(booking.guest_total);
+    expect(payload.quoted_guest_total).toBe(150);
+    expect(payload).not.toHaveProperty('international_buffer_amount');
   });
 
   it('does not disclose the checkout URL when the database refuses to bind the reference', async () => {

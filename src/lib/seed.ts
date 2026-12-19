@@ -371,7 +371,7 @@ export const seedProperties: Property[] = [
   },
 ];
 
-// ─── Bookings (20% domestic accommodation markup + 10% USD/GBP FX buffer) ────
+// ─── Bookings (20% domestic accommodation markup; foreign quotes are display-only) ────
 const TL = (at: string, label: string, actor: string, detail?: string) => ({ at, label, actor, detail });
 
 export const seedBookings: Booking[] = [
@@ -400,7 +400,7 @@ export const seedBookings: Booking[] = [
     ],
   },
   {
-    // International USD-quoted booking awaiting payment (10% USD buffer applied once)
+    // USD-quoted booking awaiting payment (USD amount is a display-only equivalent; charged in NGN)
     id: 'b-02', ref: 'HML-2026-0002', propertyId: 'p-01', propertyTitle: 'The Meridian 3-Bed Sky Residence', area: 'Victoria Island',
     guestId: 'u-guest-1', guestName: 'Adaeze Okafor', guestEmail: 'guest@hamlet.ng',
     checkIn: '2026-11-06', checkOut: '2026-11-09', nights: 3, guests: 4,
@@ -412,9 +412,9 @@ export const seedBookings: Booking[] = [
     closingAgentId: 'u-partner-2', directReferrerId: 'u-partner-1',
     closingAgentCommissionNgn: 135000, directReferrerRewardNgn: 33750, hamletAllocationNgn: 67500, paymentReserveNgn: 33750,
     quoteCurrency: 'USD', currencyPair: 'NGN/USD', exchangeRateNgnPerUnit: 1600, exchangeRateSource: 'hamlet_configured_reference',
-    exchangeRateTimestamp: '2026-10-24T00:00:00Z', internationalBufferRate: 0.1,
-    convertedBaseAmount: 1037.5, internationalBufferAmount: 103.75, internationalBufferNgnEquiv: 166000,
-    quotedGuestTotal: 1141.25, settlementTotalNgn: 1826000, quoteExpiresAt: '2026-10-26T17:00:00Z',
+    exchangeRateTimestamp: '2026-10-24T00:00:00Z',
+    convertedBaseAmount: 1037.5,
+    quotedGuestTotal: 1037.5, settlementTotalNgn: 1660000, quoteExpiresAt: '2026-10-26T17:00:00Z',
     status: 'awaiting_payment', requestedAt: '2026-10-21T09:30:00Z',
     paymentDeadline: '2026-10-26T17:00:00Z', paymentProvider: 'Paystack',
     timeline: [

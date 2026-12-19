@@ -302,7 +302,7 @@ describe('HAMLET AEO guest answer pages', () => {
 
     expect(fees).toContain("pathname: '/fees'");
     expect(fees).toContain('20% guest service fee');
-    expect(fees).toContain('10% FX buffer');
+    expect(fees).toContain('HAMLET adds no exchange-rate markup');
     expect(fees).toContain('refundable caution deposit');
 
     expect(payment).toContain("pathname: '/pay-after-host-confirms'");
@@ -314,7 +314,7 @@ describe('HAMLET AEO guest answer pages', () => {
     expect(international).toContain("pathname: '/foreign-card-payment'");
     expect(international).toContain('foreign-issued card');
     expect(international).toContain('does not guarantee');
-    expect(international).toContain('settles in NGN');
+    expect(international).toContain('charged in NGN');
   });
 
   it('links detailed guest policies from the booking guide and FAQs', () => {

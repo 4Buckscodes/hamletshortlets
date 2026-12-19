@@ -58,7 +58,7 @@ export default function PropertyDetail() {
     currency,
     currencySymbol,
     formatStayPrice,
-    formatUnbufferedMoney,
+    formatCautionDeposit,
     activeRateConfig,
     activeRateIsAvailable,
   } = useCurrency();
@@ -786,7 +786,7 @@ export default function PropertyDetail() {
               <dl className="mt-3 space-y-2 text-[13px] font-medium text-ink-800">
                 <div className="flex justify-between gap-3">
                   <dt className="min-w-0">Refundable caution deposit</dt>
-                  <dd className="shrink-0 font-mono font-bold tabular-nums">{formatUnbufferedMoney(property.deposit)}</dd>
+                  <dd className="shrink-0 font-mono font-bold tabular-nums">{formatCautionDeposit(property.deposit)}</dd>
                 </div>
                 {property.mandatoryCharges.map(c => (
                   <div key={c.label} className="flex justify-between gap-3">
@@ -796,7 +796,7 @@ export default function PropertyDetail() {
                 ))}
               </dl>
               <p className="mt-2.5 text-[11px] font-medium text-ink-500">
-                Held separately (0% markup / FX buffer) and refunded after post-checkout inspection.
+                Held separately (no service fee) and refunded after post-checkout inspection.
               </p>
             </div>
           </div>
@@ -928,39 +928,32 @@ export default function PropertyDetail() {
                     ))}
 
                     {fxQuote.quoteCurrency !== 'NGN' &&
-                    fxQuote.convertedBaseMinor !== null &&
-                    fxQuote.internationalBufferMinor !== null ? (
+                    fxQuote.convertedBaseMinor !== null ? (
                       <>
                         <div className="mt-2 flex justify-between gap-3 border-t border-dashed border-ink-200 pt-2 text-xs text-ink-600">
                           <dt className="min-w-0">
-                            Converted stay base (@ ₦{fxQuote.fxRate?.toLocaleString('en-NG')}/{currencySymbol}1)
+                            Display equivalent of the NGN total (@ ₦{fxQuote.fxRate?.toLocaleString('en-NG')}/{currencySymbol}1, no markup)
                           </dt>
                           <dd className="shrink-0 font-mono tabular-nums">
                             {formatMinorCurrency(fxQuote.convertedBaseMinor, fxQuote.quoteCurrency)}
                           </dd>
                         </div>
-                        <div className="flex justify-between gap-3 text-xs text-ink-600">
-                          <dt className="min-w-0">International currency buffer (10%)</dt>
-                          <dd className="shrink-0 font-mono tabular-nums">
-                            {formatMinorCurrency(fxQuote.internationalBufferMinor, fxQuote.quoteCurrency)}
-                          </dd>
-                        </div>
                         <div className="flex justify-between gap-3 border-t-2 border-ink-900 pt-2.5 font-display text-base font-bold text-ink-900">
-                          <dt className="min-w-0">Quoted stay total ({fxQuote.quoteCurrency})</dt>
+                          <dt className="min-w-0">Stay total ({fxQuote.quoteCurrency} display equivalent)</dt>
                           <dd className="shrink-0 font-mono tabular-nums text-ink-900">
                             {formatMinorCurrency(fxQuote.quotedStayTotalMinor, fxQuote.quoteCurrency)}
                           </dd>
                         </div>
                         {pricing.refundableDeposit > 0 && (
                           <div className="flex justify-between gap-3 text-[11.5px] text-ink-500">
-                            <dt className="min-w-0">Refundable caution deposit (unbuffered, held separately)</dt>
+                            <dt className="min-w-0">Refundable caution deposit (held separately)</dt>
                             <dd className="shrink-0 font-mono tabular-nums">
-                              {formatUnbufferedMoney(pricing.refundableDeposit)} ({formatNaira(pricing.refundableDeposit)})
+                              {formatCautionDeposit(pricing.refundableDeposit)} ({formatNaira(pricing.refundableDeposit)})
                             </dd>
                           </div>
                         )}
                         <p className="pt-1 text-[11px] font-semibold text-ink-700">
-                          FX rate: 1 {fxQuote.quoteCurrency} = ₦{fxQuote.fxRate?.toLocaleString('en-NG')} ({fxQuote.fxRateSource}). Paystack stay checkout settles in NGN: {formatNaira(fxQuote.settlementTotalNgn)}.
+                          FX rate: 1 {fxQuote.quoteCurrency} = ₦{fxQuote.fxRate?.toLocaleString('en-NG')} ({fxQuote.fxRateSource}). Paystack charges {formatNaira(fxQuote.settlementTotalNgn)} in NGN; HAMLET adds no exchange-rate markup. Any card conversion is applied by your card issuer or payment route.
                         </p>
                       </>
                     ) : (
@@ -1075,10 +1068,10 @@ export default function PropertyDetail() {
                     <dd className="shrink-0 font-mono tabular-nums">{formatNaira(c.amount)}</dd>
                   </div>
                 ))}
-                {fxQuote.quoteCurrency !== 'NGN' && fxQuote.internationalBufferMinor !== null && (
+                {fxQuote.quoteCurrency !== 'NGN' && fxQuote.convertedBaseMinor !== null && (
                   <div className="flex justify-between gap-3 text-xs text-ink-600">
                     <dt className="min-w-0">
-                      International {fxQuote.quoteCurrency} quote (incl. 10% buffer)
+                      Display equivalent in {fxQuote.quoteCurrency} (charged in NGN)
                     </dt>
                     <dd className="shrink-0 font-mono font-bold tabular-nums">
                       {formatMinorCurrency(fxQuote.quotedStayTotalMinor, fxQuote.quoteCurrency)}

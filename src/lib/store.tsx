@@ -283,8 +283,7 @@ type RemoteBooking = {
   hamlet_allocation_ngn?: number; payment_reserve_ngn?: number; actual_payment_fee_ngn?: number;
   quote_currency?: SupportedCurrency; currency_pair?: Booking['currencyPair'];
   exchange_rate_ngn_per_unit?: number; exchange_rate_source?: string; exchange_rate_timestamp?: string;
-  international_buffer_rate?: number; converted_base_amount?: number; international_buffer_amount?: number;
-  international_buffer_ngn_equiv?: number; quoted_guest_total?: number; settlement_total_ngn?: number;
+  converted_base_amount?: number; quoted_guest_total?: number; settlement_total_ngn?: number;
   quote_expires_at?: string | null;
   status: Booking['status']; special_requests?: string; payment_deadline?: string;
   payment_provider?: string; payment_reference?: string; refund_status: Booking['refundStatus'];
@@ -325,7 +324,7 @@ type RemoteCautionDeposit = {
 
 type RemoteExchangeRate = {
   currency: 'USD' | 'GBP' | 'EUR'; currency_pair: 'NGN/USD' | 'NGN/GBP' | 'NGN/EUR';
-  ngn_per_unit: number; buffer_rate: number; source: string;
+  ngn_per_unit: number; source: string;
   effective_at: string; expires_at?: string | null; is_active: boolean;
   updated_by?: string | null; updated_at: string;
 };
@@ -697,7 +696,6 @@ function toRemoteBooking(
   const quoteCurr = row.quote_currency ?? 'NGN';
   const fxRateVal = row.exchange_rate_ngn_per_unit !== undefined ? Number(row.exchange_rate_ngn_per_unit) : 1;
   const convBaseVal = row.converted_base_amount !== undefined ? Number(row.converted_base_amount) : row.guest_total;
-  const intlBufVal = row.international_buffer_amount !== undefined ? Number(row.international_buffer_amount) : 0;
   const quotedTotalVal = row.quoted_guest_total !== undefined ? Number(row.quoted_guest_total) : row.guest_total;
   const isForeign = quoteCurr === 'USD' || quoteCurr === 'GBP' || quoteCurr === 'EUR';
   return {
@@ -745,12 +743,8 @@ function toRemoteBooking(
     fxRateSource: isForeign ? (row.exchange_rate_source ?? 'HAMLET Treasury Reference Rate') : undefined,
     exchangeRateTimestamp: row.exchange_rate_timestamp ?? row.created_at,
     fxQuotedAt: isForeign ? (row.exchange_rate_timestamp ?? row.created_at) : undefined,
-    internationalBufferRate: row.international_buffer_rate !== undefined ? Number(row.international_buffer_rate) : 0,
     convertedBaseAmount: convBaseVal,
     internationalConvertedBaseMinor: isForeign ? Math.round(convBaseVal * 100) : undefined,
-    internationalBufferAmount: intlBufVal,
-    internationalBufferMinor: isForeign ? Math.round(intlBufVal * 100) : undefined,
-    internationalBufferNgnEquiv: row.international_buffer_ngn_equiv ?? 0,
     quotedGuestTotal: quotedTotalVal,
     quotedStayTotalMinor: isForeign ? Math.round(quotedTotalVal * 100) : row.guest_total,
     settlementTotalNgn: row.settlement_total_ngn ?? row.guest_total,
@@ -777,7 +771,6 @@ function mapRemoteExchangeRates(rows: RemoteExchangeRate[]): ExchangeRateConfig[
     currency: r.currency,
     currencyPair: r.currency_pair,
     ngnPerUnit: Number(r.ngn_per_unit),
-    bufferRate: Number(r.buffer_rate),
     source: r.source,
     effectiveAt: r.effective_at,
     expiresAt: r.expires_at ?? null,
@@ -1992,7 +1985,6 @@ function reducer(state: DBState, action: Action): DBState {
         ...(b.closingAgentId && (b.closingAgentCommissionNgn ?? 0) > 0 ? [{ id: uid(), at, bookingRef: b.ref, propertyTitle: b.propertyTitle, type: 'closing_agent_commission' as const, description: 'Closing agent commission (10.0% of owner listed price)', amount: b.closingAgentCommissionNgn ?? 0, status: 'recorded' as const, operator: `System (${action.provider} webhook)`, variance: 0, providerRef: `${action.providerRef}:closing_agent`, beneficiaryUserId: b.closingAgentId, payoutStatus: 'pending' as const }] : []),
         ...((b.paymentReserveNgn ?? 0) > 0 ? [{ id: uid(), at, bookingRef: b.ref, propertyTitle: b.propertyTitle, type: 'payment_reserve' as const, description: 'Internal payment & settlement cost reserve (2.5% of owner listed price)', amount: b.paymentReserveNgn ?? 0, status: 'reconciled' as const, operator: `System (${action.provider} webhook)`, variance: 0, providerRef: `${action.providerRef}:payment_reserve`, note: 'Internal budget only — actual gateway charges recorded separately.' }] : []),
         ...((b.hamletAllocationNgn ?? 0) > 0 ? [{ id: uid(), at, bookingRef: b.ref, propertyTitle: b.propertyTitle, type: 'hamlet_allocation' as const, description: 'HAMLET net markup allocation', amount: b.hamletAllocationNgn ?? 0, status: 'reconciled' as const, operator: `System (${action.provider} webhook)`, variance: 0, providerRef: `${action.providerRef}:hamlet_allocation` }] : []),
-        ...((b.internationalBufferNgnEquiv ?? 0) > 0 ? [{ id: uid(), at, bookingRef: b.ref, propertyTitle: b.propertyTitle, type: 'international_buffer' as const, description: `International 10% currency buffer (${b.quoteCurrency} quote)`, amount: b.internationalBufferNgnEquiv ?? 0, status: 'reconciled' as const, operator: `System (${action.provider} webhook)`, variance: 0, providerRef: `${action.providerRef}:fx_buffer` }] : []),
         ...(b.deposit > 0 ? [{ id: uid(), at, bookingRef: b.ref, propertyTitle: b.propertyTitle, type: 'deposit_hold' as const, description: 'Refundable caution deposit — tracked separately, excluded from markup & commissions.', amount: b.deposit, status: 'recorded' as const, operator: `System (${action.provider} webhook)`, variance: 0, providerRef: action.providerRef }] : []),
       ];
       const nextCaution = b.deposit > 0
@@ -3656,8 +3648,6 @@ export function HamletProvider({ children }: { children: ReactNode }) {
         fxQuotedAt: fxQuote.fxQuotedAt ?? undefined,
         quoteExpiresAt: fxQuote.quoteExpiresAt ?? undefined,
         internationalConvertedBaseMinor: fxQuote.convertedBaseMinor ?? undefined,
-        internationalBufferMinor: fxQuote.internationalBufferMinor ?? undefined,
-        internationalBufferNgnEquiv: fxQuote.internationalBufferNgnEquiv,
         quotedStayTotalMinor: fxQuote.quotedStayTotalMinor,
         quotedGrandTotalMinor: fxQuote.quotedGrandTotalMinor,
         settlementTotalNgn: fxQuote.settlementTotalNgn,
@@ -4315,8 +4305,6 @@ export function HamletProvider({ children }: { children: ReactNode }) {
           fxQuotedAt: fxQuote.fxQuotedAt ?? undefined,
           quoteExpiresAt: fxQuote.quoteExpiresAt ?? undefined,
           internationalConvertedBaseMinor: fxQuote.convertedBaseMinor ?? undefined,
-          internationalBufferMinor: fxQuote.internationalBufferMinor ?? undefined,
-          internationalBufferNgnEquiv: fxQuote.internationalBufferNgnEquiv,
           quotedStayTotalMinor: fxQuote.quotedStayTotalMinor,
           quotedGrandTotalMinor: fxQuote.quotedGrandTotalMinor,
           settlementTotalNgn: fxQuote.settlementTotalNgn,

@@ -11,11 +11,9 @@ export interface CheckoutBookingSnapshot {
   property_status: string;
   status: string;
   guest_total: number;
-  settlement_total_ngn?: number;
   quote_currency?: string;
   quoted_guest_total?: number;
   exchange_rate_ngn_per_unit?: number;
-  international_buffer_amount?: number;
   quote_expires_at?: string | null;
   payment_deadline: string | null;
   has_confirmed_conflict: boolean;
@@ -352,14 +350,11 @@ export async function handlePaystackInitialize(
     return checkoutReferenceBindingFailure();
   }
 
-  const authoritativeNgnAmount =
-    typeof booking.settlement_total_ngn === 'number' &&
-    Number.isInteger(booking.settlement_total_ngn) &&
-    booking.settlement_total_ngn > 0
-      ? booking.settlement_total_ngn
-      : booking.guest_total;
+  // The only amount ever charged is the domestic NGN total stored by PostgreSQL. Foreign-currency
+  // quote fields are display-only and never influence the charge; HAMLET adds no exchange-rate markup.
+  const authoritativeNgnAmount = booking.guest_total;
 
-  // Authoritative stay settlement total from PostgreSQL in kobo; never accept client-sent amounts.
+  // Authoritative stay total in kobo; never accept client-sent amounts.
   const amountKobo = authoritativeNgnAmount * 100;
   const callbackUrl = buildTrustedCallbackUrl(deps.hamletAppUrl, booking.reference);
   const initFn = deps.initializeTransaction ?? defaultInitializePaystackTransaction;
@@ -410,7 +405,6 @@ export async function handlePaystackInitialize(
       quote_currency: quoteCurrency,
       quoted_guest_total: booking.quoted_guest_total ?? authoritativeNgnAmount,
       exchange_rate_ngn_per_unit: booking.exchange_rate_ngn_per_unit ?? 1,
-      international_buffer_amount: booking.international_buffer_amount ?? 0,
     },
     200,
   );

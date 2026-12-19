@@ -359,7 +359,7 @@ export default function AdminBookings() {
                           <div className="flex justify-between gap-3 pl-3 text-[11px] text-ink-400"><dt>↳ Internal payment reserve (2.5%)</dt><dd className="shrink-0 tabular-nums">{formatNaira(b.paymentReserveNgn ?? 0)}</dd></div>
                           <div className="flex justify-between gap-3"><dt>Mandatory property charges</dt><dd className="shrink-0 tabular-nums">{formatNaira(b.mandatoryTotal)}</dd></div>
                           {b.quoteCurrency && b.quoteCurrency !== 'NGN' && (
-                            <div className="flex justify-between gap-3 text-sky-300"><dt>International {b.quoteCurrency} quote (@ ₦{b.fxRate?.toLocaleString('en-NG')})</dt><dd className="shrink-0 tabular-nums">+{formatNaira(b.internationalBufferNgnEquiv ?? 0)} FX buffer</dd></div>
+                            <div className="flex justify-between gap-3 text-sky-300"><dt>Display equivalent (@ ₦{b.fxRate?.toLocaleString('en-NG')}/{b.quoteCurrency})</dt><dd className="shrink-0 tabular-nums">{b.quotedGuestTotal !== undefined ? `${b.quotedGuestTotal.toLocaleString('en-US')} ${b.quoteCurrency}` : '—'}</dd></div>
                           )}
                           <div className="flex justify-between gap-3 border-t border-ink-800 pt-1 font-bold text-paper"><dt>Stay total (NGN)</dt><dd className="shrink-0 tabular-nums">{formatNaira(b.guestTotal)}</dd></div>
                           <div className="flex justify-between gap-3 text-ink-400"><dt>Refundable caution deposit (held separately)</dt><dd className="shrink-0 tabular-nums">{formatNaira(b.deposit)}</dd></div>

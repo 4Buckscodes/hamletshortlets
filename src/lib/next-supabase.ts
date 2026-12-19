@@ -181,7 +181,7 @@ export async function loadActiveExchangeRates(
   try {
     const { data, error } = await db
       .from('currency_exchange_rates')
-      .select('currency,ngn_per_unit,buffer_rate,source,effective_at,expires_at,is_active')
+      .select('currency,ngn_per_unit,source,effective_at,expires_at,is_active')
       .eq('is_active', true);
     if (error || !data || data.length === 0) {
       return buildDefaultExchangeRates();
@@ -192,7 +192,6 @@ export async function loadActiveExchangeRates(
         currency: row.currency as 'USD' | 'GBP' | 'EUR',
         currencyPair: `NGN/${row.currency}`,
         ngnPerUnit: Number(row.ngn_per_unit),
-        bufferRate: Number(row.buffer_rate ?? 0.1),
         source: String(row.source || 'supabase_currency_exchange_rates'),
         quoteTtlMinutes: 30,
         effectiveAt: String(row.effective_at || new Date().toISOString()),

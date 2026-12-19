@@ -14,13 +14,13 @@ The owner-defined deal and the standard closing-agent commission are mutually ex
 
 ## 2. Preserve the live pricing baseline during migration
 
-The current production contract in `src/lib/pricing.ts` is `v2_20pct_markup_10pct_fx_buffer`:
+The current production contract in `src/lib/pricing.ts` is `v3_20pct_guest_fee_no_fx_markup` (it replaced `v2_20pct_markup_10pct_fx_buffer`, which survives only on historical bookings):
 
 - 20% guest service fee on the owner accommodation base, charged once.
 - Current standard closing-agent allocation: 10% of the owner accommodation base, paid from the service-fee pool.
 - Current eligible direct-referrer reward: 2.5% of the owner accommodation base.
 - Current payment reserve budget: 2.5% of the owner accommodation base, reconciled to actual provider cost.
-- International quote buffer: 10% on the converted stay price; refundable caution deposits are excluded from the buffer.
+- Foreign-currency amounts are display-only equivalents with no exchange-rate markup; the charge is always the NGN total.
 - Caution deposits are not accommodation revenue, service-fee base, agent commission base, referral reward base or HAMLET revenue.
 
 Do not reinterpret the 20% as a new additional platform charge. Do not add a separate 3% fee on top of the current model. The 2–3% effective platform revenue target in market-validation planning is a business target, not sufficient authority to introduce another guest charge.
@@ -52,7 +52,7 @@ Example, purely illustrative:
 
 `guest payable total = accommodation base + guest service fee + mandatory charges + refundable caution deposit`.
 
-The 20% fee is included once. Checkout must not add it again. International currency conversion/buffer is calculated on the stay total only. Deposit conversion is separate and has no buffer.
+The 20% fee is included once. Checkout must not add it again. Foreign-currency display conversion is calculated on the NGN amount only and never changes it. The deposit is converted separately for display.
 
 The 3% platform-fee question is not activated by this decision. If the founder later approves a separate 3% fee, the policy must state payer, base, timing, tax/processor treatment and whether it replaces or supplements another fee. It must never be inferred from the hybrid selection.
 
@@ -72,7 +72,7 @@ The existing `booking_caution_deposits` table and `transition_caution_deposit` R
 
 ## 6. Required implementation sequence
 
-1. Keep existing `v2_20pct_markup_10pct_fx_buffer` bookings untouched.
+1. Keep existing `v2_20pct_markup_10pct_fx_buffer` bookings untouched (historical, read-only).
 2. Add owner deal offers, acceptance, expiry/revocation, owner authority checks and immutable accepted-term snapshots.
 3. Add versioned booking allocation snapshot fields for owner deal ID, deal type, rate/amount, agent identity, owner proceeds, fee pool, reserve, direct-referrer reward and caution deposit.
 4. Update the single authoritative server/database booking calculation and ensure the webhook consumes the same snapshot.

@@ -44,11 +44,11 @@ export default function FeesPage() {
               </article>
               <article className="card p-5">
                 <h3 className="hm-h3">Refundable caution deposit</h3>
-                <p className="hm-body mt-2">A caution deposit is itemised separately. It is not part of the accommodation price, does not attract the guest service fee or FX buffer, and is reviewed after checkout under the booking’s inspection terms.</p>
+                <p className="hm-body mt-2">A caution deposit is itemised separately. It is not part of the accommodation price, does not attract the guest service fee, and is reviewed after checkout under the booking’s inspection terms.</p>
               </article>
               <article className="card p-5">
                 <h3 className="hm-h3">International currency quotes</h3>
-                <p className="hm-body mt-2">HAMLET can display USD, GBP and EUR quotes using its active reference exchange rate plus a single 10% FX buffer. Quotes are valid for 30 minutes and payment settles in Nigerian naira (NGN) through Paystack.</p>
+                <p className="hm-body mt-2">HAMLET can display USD, GBP and EUR equivalents using its active reference exchange rate. HAMLET adds no exchange-rate markup to these amounts. The displayed equivalent is valid for 30 minutes, and payment is charged in Nigerian naira (NGN) through Paystack. Any currency conversion on a foreign card is applied by your card issuer or the payment route.</p>
               </article>
             </div>
           </section>

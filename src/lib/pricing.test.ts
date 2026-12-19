@@ -287,7 +287,6 @@ describe('HAMLET Commercial Policy Cleanup & Pricing Guarantees', () => {
         currency: 'USD',
         currencyPair: 'NGN/USD',
         ngnPerUnit: 1_600,
-        bufferRate: 0.1,
         source: 'test',
         quoteTtlMinutes: 30,
         effectiveAt: '2026-11-03T00:00:00Z',
@@ -295,7 +294,7 @@ describe('HAMLET Commercial Policy Cleanup & Pricing Guarantees', () => {
       },
       now: new Date('2026-11-03T01:00:00Z'),
     });
-    // 160,000 NGN / 1,600 = $100.00 (10,000 cents) — zero 20% fee and zero 10% FX buffer on caution deposit
+    // 160,000 NGN / 1,600 = $100.00 (10,000 cents) — no 20% fee and no FX uplift on the caution deposit
     expect(usdQuote.quotedDepositMinor).toBe(10_000);
   });
 

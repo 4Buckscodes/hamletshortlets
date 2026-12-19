@@ -82,15 +82,15 @@ describe('Euro (EUR) quotes', () => {
     await expect(book('HML-EUR-0')).rejects.toThrow(/Exchange rate for EUR is currently unavailable/);
   });
 
-  it('quotes in euros with the 10% buffer once an admin sets a rate', async () => {
+  it('quotes in euros at the reference rate with no markup once an admin sets a rate', async () => {
     await asUser(db, adminId, tx =>
       tx.query(`select public.upsert_exchange_rate_config('EUR', 1500, 'admin_test_rate', true, null)`),
     );
-    // 2 nights x 100,000 + 20% = 240,000 NGN -> 160 EUR -> 176 EUR with buffer; settles 264,000 NGN
+    // 2 nights x 100,000 + 20% = 240,000 NGN -> exactly 160 EUR; charged 240,000 NGN
     const b = await book('HML-EUR-1');
     expect(b.quote_currency).toBe('EUR');
-    expect(Number(b.quoted_guest_total)).toBe(176);
-    expect(b.settlement_total_ngn).toBe(264_000);
+    expect(Number(b.quoted_guest_total)).toBe(160);
+    expect(b.settlement_total_ngn).toBe(240_000);
   });
 });
 

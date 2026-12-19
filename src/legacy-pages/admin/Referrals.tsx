@@ -50,17 +50,17 @@ export default function AdminReferrals() {
       <p className="text-[10px] font-extrabold text-brass-400">Attribution & International Pricing</p>
       <h1 className="mt-1.5 font-display text-2xl font-black text-ink-50 sm:text-3xl">Partner referrals & FX rate governance</h1>
       <p className="mt-1 max-w-2xl text-[12px] font-medium text-ink-300">
-        Audit single-level partner referral attributions, manage configurable 90-day 2.5% recurring earning windows, resolve attribution disputes with audit logging, and configure authoritative USD/GBP FX rates for the 10% international currency buffer.
+        Audit single-level partner referral attributions, manage configurable 90-day 2.5% recurring earning windows, resolve attribution disputes with audit logging, and configure the reference USD/GBP/EUR rates used for display-only foreign-currency equivalents (payment is always in NGN; no exchange-rate markup is applied).
       </p>
 
       {/* FX Rate Configuration Section (§6.2 & §11.4) */}
       <section className="mt-6 rounded-2xl border border-ink-800 bg-ink-900 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-display text-base font-black text-ink-50">
-            <Globe size={18} className="text-brass-400" /> International FX Rates & 10% Buffer Configuration
+            <Globe size={18} className="text-brass-400" /> Display Reference Exchange Rates
           </h2>
           <span className="rounded-full border border-sky-500/35 bg-sky-500/10 px-3 py-0.5 text-[10px] font-bold text-sky-300">
-            International stay price = (B × 1.20 / FX) × 1.10 · Caution deposit unbuffered
+            Display equivalent = (B × 1.20) / rate · no markup · charged in NGN
           </span>
         </div>
 

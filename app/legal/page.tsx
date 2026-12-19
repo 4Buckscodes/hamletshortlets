@@ -71,10 +71,10 @@ export default function LegalPage() {
                 <strong>Domestic stay pricing:</strong> Displayed NGN stay prices include the owner’s agreed rate plus HAMLET’s 20% guest service fee upfront and any stated cleaning charge.
               </li>
               <li>
-                <strong>USD, GBP &amp; EUR quotes:</strong> International quotes convert at HAMLET’s active reference rate plus a single 10% FX buffer (30-minute quote validity) and settle in NGN via Paystack.
+                <strong>USD, GBP &amp; EUR amounts:</strong> Foreign-currency amounts are display-only equivalents at HAMLET’s active reference rate (30-minute validity) with no exchange-rate markup. Payment is charged in NGN via Paystack.
               </li>
               <li>
-                <strong>Refundable caution deposits:</strong> Itemised separately with no service fee or FX buffer, and released after post-checkout inspection.
+                <strong>Refundable caution deposits:</strong> Itemised separately with no service fee, and released after post-checkout inspection.
               </li>
               <li>
                 <strong>Holds &amp; cancellations:</strong> Accepted requests hold dates for 2 hours awaiting payment; unpaid holds then expire automatically and the dates are released. Unpaid requests can be cancelled free of charge; paid bookings follow the listing’s cancellation terms.

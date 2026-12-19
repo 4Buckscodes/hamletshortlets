@@ -34,7 +34,8 @@ Assertions:
 - [ ] Allocations are calculated from B, not the guest total.
 - [ ] Provider's actual processing fee is recorded separately from the internal reserve.
 - [ ] Caution deposit and mandatory charges are excluded from the 20% pool.
-- [ ] Caution deposit receives no markup, FX buffer, agent reward or HAMLET revenue allocation.
+- [ ] Caution deposit receives no markup, agent reward or HAMLET revenue allocation.
+- [ ] A USD/GBP/EUR-quoted booking is charged exactly the NGN guest total; Paystack shows that NGN amount and the webhook confirms it with zero variance.
 - [ ] UI quote, server quote, booking snapshot and ledger agree exactly.
 
 ## 3. End-to-end scenario matrix
