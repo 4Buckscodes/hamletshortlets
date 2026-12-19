@@ -261,28 +261,52 @@ export default function PartnerDashboardPage() {
     return items;
   }, [pendingBookingCount, properties, role, payoutVerified]);
 
+  const liveCount = properties.filter(p => p.status === 'approved').length;
+  const correctionCount = properties.filter(p => ['needs_correction', 'draft'].includes(p.status)).length;
+  const spotlight = properties.find(p => p.status === 'approved') ?? properties[0] ?? null;
+  const spotlightPhoto = spotlight?.image_urls?.[0];
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const heroDate = new Intl.DateTimeFormat('en-NG', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+  const heroSummary =
+    properties.length === 0
+      ? 'Add your first listing to start sharing and earning. Here is how your desk is set up.'
+      : pendingBookingCount > 0
+        ? `${pendingBookingCount} booking ${pendingBookingCount === 1 ? 'request is' : 'requests are'} waiting for your reply. Here is what is moving across your desk today.`
+        : `${liveCount} of your ${properties.length} ${properties.length === 1 ? 'listing is' : 'listings are'} live. Nothing needs your reply right now.`;
+
   return (
     <div className="hm-page" style={{ display: 'flex', flexDirection: 'column' }}>
       <SiteHeader />
 
       <main className="hm-main hm-workspace hm-partner-workspace">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="eyebrow">Partner Workspace</p>
-            <h1 className="serif mt-2 text-3xl font-medium sm:text-5xl hm-partner-page-title">
-              {partnerName
-                ? `${partnerName.split(' ')[0]}’s partner desk`
-                : 'Manage stays & bookings'}
+        <div className="pd-hero">
+          <div className="pd-hero-copy">
+            <p className="eyebrow">{heroDate} · Partner Desk</p>
+            <h1 className="serif hm-partner-page-title">
+              {partnerName ? (
+                <>
+                  {greeting}, <em>{partnerName.split(' ')[0]}</em>.
+                </>
+              ) : (
+                'Manage stays & bookings'
+              )}
             </h1>
+            {!loading && ['partner', 'admin'].includes(role) && <p className="pd-hero-sub">{heroSummary}</p>}
           </div>
           {canUploadProperties && (
-            <Link
-              href="/partners/properties/new"
-              className="hm-btn hm-btn-lime hm-partner-add"
-            >
-              <Plus size={16} strokeWidth={2.75} aria-hidden="true" />
-              <span>Add a new listing</span>
-            </Link>
+            <div className="pd-hero-actions">
+              {properties.some(p => p.status === 'approved') && role !== 'partner_applicant' && (
+                <Link href="/partners/marketing" className="hm-btn hm-btn-ghost">
+                  <Share2 size={16} aria-hidden="true" />
+                  <span>Share stay</span>
+                </Link>
+              )}
+              <Link href="/partners/properties/new" className="hm-btn hm-btn-lime hm-partner-add">
+                <Plus size={16} strokeWidth={2.75} aria-hidden="true" />
+                <span>Add a listing</span>
+              </Link>
+            </div>
           )}
           {(['partner', 'admin'].includes(role)) && (
             <PartnerNav current="overview" hideNewListingAction applicant={role === "partner_applicant"} />
@@ -326,22 +350,66 @@ export default function PartnerDashboardPage() {
           <>
             {/* Summary Metrics */}
             <StatGrid className="mt-6 sm:mt-7">
-              <StatTile label="Total listings" value={properties.length} />
+              <StatTile label="Live on marketplace" value={liveCount} hint={properties.length > 0 ? `of ${properties.length} ${properties.length === 1 ? 'listing' : 'listings'}` : undefined} />
               <StatTile
-                label="Live on marketplace"
-                value={properties.filter(p => p.status === 'approved').length}
-              />
-              <StatTile
-                label="Needs correction / draft"
-                value={properties.filter(p => ['needs_correction', 'draft'].includes(p.status)).length}
-              />
-              <StatTile
-                label="Booking requests awaiting response"
+                label="Awaiting your reply"
                 value={pendingBookingCount}
                 tone={pendingBookingCount > 0 ? 'attention' : 'default'}
                 href="/partners/bookings"
+                hint={pendingBookingCount === 0 ? 'Inbox zero' : 'Reply to keep guests booking'}
               />
+              <StatTile label="Needs correction or draft" value={correctionCount} hint={correctionCount === 0 ? 'All clear' : 'Finish these to go live'} />
+              <StatTile label="Your listings" value={properties.length} />
             </StatGrid>
+
+            {spotlight && (
+              <section className="pd-spotlight-row" aria-label="Your stay">
+                <article className="pd-spotlight" style={spotlightPhoto ? { backgroundImage: `url("${spotlightPhoto}")` } : undefined}>
+                  <span className="pd-spotlight-chip">{STATUS_BADGE[spotlight.status] || statusEntry(spotlight.status).label}</span>
+                  <div className="pd-spotlight-body">
+                    <p className="pd-spotlight-kicker">{liveCount > 0 ? 'Your spotlight stay' : 'Your stay'}</p>
+                    <h2>{spotlight.title}</h2>
+                    <p className="pd-spotlight-facts">
+                      {[`${spotlight.area} · Lagos`, spotlight.bedrooms ? `${spotlight.bedrooms} ${spotlight.bedrooms === 1 ? 'bedroom' : 'bedrooms'}` : null, spotlight.capacity ? `Sleeps ${spotlight.capacity}` : null].filter(Boolean).join('  ·  ')}
+                    </p>
+                    <div className="pd-spotlight-foot">
+                      <p className="pd-spotlight-price">
+                        ₦{Number(spotlight.nightly_rate || 0).toLocaleString('en-NG')}
+                        <small> / night owner base rate</small>
+                      </p>
+                      <div className="pd-spotlight-actions">
+                        {spotlight.status === 'approved' && role !== 'partner_applicant' && (
+                          <Link href="/partners/marketing" className="hm-btn hm-btn-lime hm-btn-sm">
+                            <Share2 size={15} aria-hidden="true" /> Share stay
+                          </Link>
+                        )}
+                        <Link href={`/partners/properties/${encodeURIComponent(spotlight.id)}/edit`} className="hm-btn hm-btn-ghost hm-btn-sm">
+                          Edit
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                {role !== 'partner_applicant' && (
+                  <aside className="pd-paper">
+                    <p className="pd-paper-kicker">Share &amp; Studio</p>
+                    <h2>
+                      Your stay, on <em>every status.</em>
+                    </h2>
+                    <p>One link, ready for WhatsApp, Instagram, X or a flyer by the door, with every visit tracked back to you.</p>
+                    <div className="pd-paper-actions">
+                      <Link href="/partners/marketing" className="pd-paper-primary">
+                        <Share2 size={15} aria-hidden="true" /> Open Studio
+                      </Link>
+                      <Link href="/partners/analytics" className="pd-paper-secondary">
+                        <BarChart3 size={15} aria-hidden="true" /> My performance
+                      </Link>
+                    </div>
+                  </aside>
+                )}
+              </section>
+            )}
 
             {/* What needs the partner today, most valuable first */}
             {attention.length > 0 && (
@@ -361,28 +429,6 @@ export default function PartnerDashboardPage() {
                   ))}
                 </ul>
               </section>
-            )}
-
-            {role !== 'partner_applicant' && (
-              <Card tone="band" className="po-share" style={{ marginTop: 28 }} as="section">
-                <div>
-                  <p className="hm-label">HAMLET Share Engine</p>
-                  <h2>Market approved stays on WhatsApp with tracked attribution</h2>
-                  <p>
-                    Share eligible Lagos listings with one tap, send branded flyers and QR codes, and track visits through completed stays.
-                  </p>
-                </div>
-                <div className="po-share-actions">
-                  <Link href="/partners/marketing" className="hm-btn hm-btn-lime">
-                    <Share2 size={16} aria-hidden="true" />
-                    Open Share &amp; Studio
-                  </Link>
-                  <Link href="/partners/analytics" className="hm-btn hm-btn-ghost">
-                    <BarChart3 size={16} aria-hidden="true" />
-                    My performance
-                  </Link>
-                </div>
-              </Card>
             )}
 
             {/* Properties Section */}
