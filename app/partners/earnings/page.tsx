@@ -4,9 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Copy, Check } from 'lucide-react';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
-import { Button, Card, StatGrid, StatTile } from '@/components/ui';
+import { Button, Card } from '@/components/ui';
 import '@/components/partners/ledger.css';
-import { PartnerNav } from '../partner-nav';
+import '@/components/partners/earnings-desk.css';
 
 type PartnerBookingRow = {
   id: string;
@@ -190,20 +190,21 @@ export default function PartnerEarningsPage() {
       <SiteHeader />
 
       <main className="hm-main hm-workspace">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <header className="ed-head">
           <div>
-            <p className="eyebrow">Earnings & Referrals</p>
+            <p className="eyebrow">Earnings &amp; referrals</p>
             <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
-              Partner ledger
+              Paid for the stays <em>you share.</em>
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-ink-600">
-              Everything you have earned from stays, what is waiting on a completed stay, and what has been paid.
+              Bookings, referrals and payouts in one clean ledger: what you have earned, what is waiting on a completed stay, and what has been paid.
             </p>
           </div>
-          {(role === 'partner' || role === 'admin') && (
-            <PartnerNav current="earnings" />
-          )}
-        </div>
+          <div className="ed-head-actions">
+            <Button variant="ghost" href="/partners/profile">Payout settings</Button>
+            <Button href="/partners/marketing">Share your stay</Button>
+          </div>
+        </header>
 
         {error && (
           <p role="alert" className="hm-notice hm-notice-bad mt-5">
@@ -233,37 +234,43 @@ export default function PartnerEarningsPage() {
           <p className="mt-8 text-sm text-ink-600">Loading ledger…</p>
         ) : (
           <div className="mt-8 space-y-6">
-            <StatGrid>
-              {role === 'partner' && <>
-                <StatTile label="Completed managed-property settlement" value={completedOwnerGross} prefix="₦" hint="Accommodation plus charges" />
-                <StatTile label="Projected managed-property settlement" value={projectedConfirmedOwnerGross} prefix="₦" hint="Confirmed stays not yet complete" />
-              </>}
-              <StatTile tone="band" label="Pending payout" value={pendingCommissions} prefix="₦" hint="Completed stays awaiting payout" />
-              <StatTile label="Reconciled commissions paid" value={settledCommissions} prefix="₦" hint="Paid and settled" />
-            </StatGrid>
+            <div className="ed-grid">
+              <section className="ed-balance" aria-label="Pending payout">
+                <p className="ed-label">Pending payout</p>
+                <p className="ed-amount">₦{pendingCommissions.toLocaleString('en-NG')}</p>
+                <p className="ed-sub">
+                  {pendingCommissions > 0
+                    ? 'From completed stays. Once your identity is verified, HAMLET approves the payout to the bank account on your profile.'
+                    : 'Nothing is waiting right now. When a guest completes a stay you shared, your share moves here automatically.'}
+                </p>
+                <div className="ed-mini">
+                  <div><span>Paid and settled</span><strong>₦{settledCommissions.toLocaleString('en-NG')}</strong></div>
+                  {role === 'partner' && <div><span>Completed stay settlement</span><strong>₦{completedOwnerGross.toLocaleString('en-NG')}</strong></div>}
+                  {role === 'partner' && <div><span>Confirmed, not yet complete</span><strong>₦{projectedConfirmedOwnerGross.toLocaleString('en-NG')}</strong></div>}
+                </div>
+              </section>
+              {referralCode && (
+                <aside className="ed-referral" aria-label="Refer a partner">
+                  <h2>Good taste is <em>better shared.</em></h2>
+                  <p>Know an owner or agent with a stay worth shouting about? Invite them with your code. 2.5% · 90-day window.</p>
+                  <div className="ed-code"><span>Your referral code</span><strong>{referralCode}</strong></div>
+                  <div className="ed-ref-actions">
+                    <button type="button" onClick={copyGuestReferralLink}>
+                      {copiedGuest ? <><Check className="h-4 w-4 shrink-0" /> Guest link copied</> : <><Copy className="h-4 w-4 shrink-0" /> Copy guest link</>}
+                    </button>
+                    <button type="button" onClick={copyReferralLink}>
+                      {copied ? <><Check className="h-4 w-4 shrink-0" /> Partner link copied</> : <><Copy className="h-4 w-4 shrink-0" /> Copy partner invite</>}
+                    </button>
+                  </div>
+                </aside>
+              )}
+            </div>
             {contingentDealPayouts > 0 && (
               <p className="hm-notice hm-notice-warn" role="status">
                 <span>
                   <strong>Awaiting stay completion:</strong> ₦{contingentDealPayouts.toLocaleString('en-NG')} in owner-agent deal commissions is recorded against bookings that have not completed. These amounts are not included in pending payout.
                 </span>
               </p>
-            )}
-
-            {referralCode && (
-              <Card as="section" className="pl-referral">
-                <div>
-                  <p className="pl-kicker">Your partner referral code · 2.5% · 90-day window</p>
-                  <p className="pl-code">{referralCode}</p>
-                </div>
-                <div className="pl-actions">
-                  <Button variant="ghost" onClick={copyGuestReferralLink}>
-                    {copiedGuest ? <><Check className="h-4 w-4 shrink-0" /> Guest link copied</> : <><Copy className="h-4 w-4 shrink-0" /> Copy guest link</>}
-                  </Button>
-                  <Button variant="ghost" onClick={copyReferralLink}>
-                    {copied ? <><Check className="h-4 w-4 shrink-0" /> Partner link copied</> : <><Copy className="h-4 w-4 shrink-0" /> Copy partner invite</>}
-                  </Button>
-                </div>
-              </Card>
             )}
 
             <Card as="section">
@@ -331,6 +338,12 @@ export default function PartnerEarningsPage() {
                 </p>
               )}
             </Card>
+
+            <ol className="ed-steps" aria-label="How payouts work">
+              <li><strong>Guest completes the stay</strong><span>HAMLET collects the payment and confirms the booking.</span></li>
+              <li><strong>Your share is queued</strong><span>It moves to pending payout in this ledger.</span></li>
+              <li><strong>Money lands</strong><span>Sent to the bank account on your profile, then marked paid here.</span></li>
+            </ol>
           </div>
         )}
       </main>
