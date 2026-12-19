@@ -108,6 +108,10 @@ describe('Next.js App Router MVP — Redirect Safety, Live Schema Safety & Progr
     const partnerMarketing = readRepoFile('app/partners/marketing/page.tsx');
     // The flyer layout (used by the server render and the browser preview) owns the price rule.
     const artwork = readRepoFile('src/lib/share-card-layout.tsx');
+    const shareArtwork = readRepoFile('src/lib/share-artwork.tsx');
+    const shareEngine = readRepoFile('src/lib/share-engine.ts');
+    const partnerShareActions = readRepoFile('src/components/share/PartnerShareActions.tsx');
+    const partnerDashboard = readRepoFile('app/partners/page.tsx');
 
     expect(bookingRoute).toContain(".from('public_properties')");
     expect(bookingRoute).not.toContain(".from('properties')");
@@ -119,6 +123,12 @@ describe('Next.js App Router MVP — Redirect Safety, Live Schema Safety & Progr
     expect(partnerMarketing).not.toContain(".from('properties')");
     expect(partnerMarketing).not.toContain('ownerNightlyRateNgn');
     expect(artwork).toContain('getValidPublicGuestNightlyNgn(input.stay.guest_nightly_ngn)');
+    // Every guest-facing share surface must use the public HAMLET price, never the owner's private base rate.
+    expect(partnerDashboard).toContain('guestNightlyNgn: guestFacingNightlyNgn(Number(p.nightly_rate))');
+    expect(partnerShareActions).not.toContain('ownerNightlyRateNgn');
+    expect(shareEngine).not.toContain('ownerNightlyRateNgn');
+    expect(shareArtwork).toContain('getValidPublicGuestNightlyNgn(stay.guest_nightly_ngn)');
+    expect(shareArtwork).not.toContain('stay.nightly_rate');
   });
 
   it('gates partner listing submissions through the database capability check', () => {
