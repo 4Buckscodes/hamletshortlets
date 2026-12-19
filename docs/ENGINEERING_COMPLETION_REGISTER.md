@@ -21,6 +21,7 @@ Allowed statuses only: NOT_STARTED, IN_PROGRESS, FIXED_NOT_TESTED, LOCALLY_TESTE
 | G-02 | Owner-agent schema separated from core payout | 4 unapplied migrations (owner agent, hybrid snapshot, wayfinder) | Excluded from the plan; core hardening does not need them | n/a | RECONCILIATION doc | ACCEPTED_EXCEPTION |
 | E-01 | One pricing implementation | Retirement of the legacy markup merged earlier (see ADR 0001); guest total is the single payable | Static guard + DB tests already in repo | `fxBufferRetired`, `fx_buffer_retirement` | in suite | ISOLATED_DB_TESTED |
 | S-01 | Share-link new-session throttle | Migration `20261219130000` unapplied in prod; `record_share_link_visit` anon-callable and unthrottled | Repo migration final | PGlite share tests | PRODUCTION_CHANGE_PLAN CP-02 | PRODUCTION_CHANGE_PENDING_APPROVAL |
-| M-01 | Deployment parity (Vercel vs main) | Not yet checked | – | – | – | NOT_STARTED |
+| M-01 | Deployment parity (Vercel vs main) | Production deploys track main (`1838ece6` building at check time); `vercel.json` has no crons | Documented in RELEASE_VERIFICATION | Vercel read-only API | RELEASE_VERIFICATION | IN_PROGRESS |
+| M-02 | Env-var inventory | `CRON_SECRET`/`COMMUNICATIONS_DISPATCH_SECRET` and `STAYINGAPI_*` have no code consumer; edge secrets not listable | Inventory by name only | repo grep + Vercel metadata | RELEASE_VERIFICATION | BLOCKED_EXTERNAL |
 | N-01 | E2E / CI on current main | Playwright not run on this SHA | – | – | – | NOT_STARTED |
 | O-01 | Monitoring/recovery evidence | No evidence gathered | – | – | – | NOT_STARTED |
