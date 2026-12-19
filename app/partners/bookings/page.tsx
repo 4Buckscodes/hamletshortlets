@@ -13,9 +13,9 @@ import {
   FormField,
   FIELD_INPUT_CLASS,
 } from '@/components/forms/ProgressiveFormPrimitives';
-import { Button, Card, Chip, ChipRow } from '@/components/ui';
+import { Button, Card } from '@/components/ui';
 import '@/components/partners/bookings.css';
-import { PartnerNav } from '../partner-nav';
+import '@/components/partners/bookings-desk.css';
 import { RayPropBookingQueue } from '@/components/partners/RayPropBookingQueue';
 
 type Booking = {
@@ -56,11 +56,13 @@ function lagosTime(iso: string) {
   return new Date(iso).toLocaleString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' });
 }
 
-const EMPTY_COPY: Record<string, string> = {
-  needs: 'You are all caught up. New requests will appear here.',
-  upcoming: 'No upcoming stays right now.',
-  past: 'No past stays yet.',
-  all: 'Nothing here right now.',
+const TAB_LABEL = { all: 'All', needs: 'Needs reply', upcoming: 'Upcoming', past: 'Archived' } as const;
+
+const EMPTY_COPY: Record<string, { title: string; text: string }> = {
+  needs: { title: 'Nothing needs your reply.', text: 'You are fully caught up. New requests land here the moment a guest asks about your stay.' },
+  upcoming: { title: 'No confirmed stays yet.', text: 'When you accept a request and the guest pays, the stay appears here with check-in details.' },
+  past: { title: 'Nothing archived yet.', text: 'Declined, expired and finished stays collect here so your inbox stays calm.' },
+  all: { title: 'Nothing here right now.', text: 'Requests will show up here as guests ask about your stays.' },
 };
 
 export default function PartnerBookingsPage() {
@@ -100,6 +102,12 @@ export default function PartnerBookingsPage() {
         ? 'upcoming'
         : 'past';
   const needsCount = bookings.filter(b => groupOf(b) === 'needs').length;
+  const counts = {
+    all: bookings.length,
+    needs: needsCount,
+    upcoming: bookings.filter(b => groupOf(b) === 'upcoming').length,
+    past: bookings.filter(b => groupOf(b) === 'past').length,
+  };
   // Open on what needs the partner, oldest request first.
   // Email links arrive as /partners/bookings?booking=<reference or id>: open on that request.
   const [focusRef] = useState(() =>
@@ -265,20 +273,21 @@ export default function PartnerBookingsPage() {
       <SiteHeader />
 
       <main className="hm-main hm-workspace">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <header className="bk-head">
           <div>
-            <p className="eyebrow">Partner Booking Review</p>
+            <p className="eyebrow">Booking requests</p>
             <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
-              Booking requests
+              Every enquiry, <em>in one place.</em>
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-ink-600">
-              Answer requests quickly: guests are waiting, and a fast yes is more likely to turn into a paid stay.
+              When a guest asks about your stay, it lands here with their dates, guest count and everything you need to reply well. A fast yes is more likely to turn into a paid stay.
             </p>
           </div>
-          {(role === 'partner' || role === 'admin') && (
-            <PartnerNav current="bookings" />
-          )}
-        </div>
+          <div className="bk-head-actions">
+            <Button variant="ghost" href="/partners/availability">Open calendar</Button>
+            <Button href="/partners/marketing">Share your stay</Button>
+          </div>
+        </header>
 
         {error && (
           <p role="alert" className="hm-notice hm-notice-bad mt-5">
@@ -293,25 +302,33 @@ export default function PartnerBookingsPage() {
 
         {role === 'partner' && <RayPropBookingQueue />}
 
+        <div className="bk-grid">
+        <div className="bk-main">
         {loading ? (
           <p className="mt-8 text-sm text-ink-600">Loading booking requests…</p>
         ) : bookings.length > 0 ? (
           <div className="bk-list">
-            <ChipRow label="Filter bookings">
-              {(
-                [
-                  ['needs', `Needs your response (${needsCount})`],
-                  ['upcoming', 'Upcoming'],
-                  ['past', 'Past'],
-                  ['all', 'All'],
-                ] as const
-              ).map(([id, label]) => (
-                <Chip key={id} pressed={activeFilter === id} onClick={() => setFilter(id)}>
-                  {label}
-                </Chip>
+            <div className="bk-tabs" role="tablist" aria-label="Filter booking requests">
+              {(['all', 'needs', 'upcoming', 'past'] as const).map(id => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeFilter === id}
+                  className={`bk-tab${activeFilter === id ? ' is-active' : ''}`}
+                  onClick={() => setFilter(id)}
+                >
+                  {TAB_LABEL[id]} <span className="bk-tab-n">{counts[id]}</span>
+                </button>
               ))}
-            </ChipRow>
-            {visibleBookings.length === 0 && <p className="bk-empty">{EMPTY_COPY[activeFilter]}</p>}
+            </div>
+            {visibleBookings.length === 0 && (
+              <Card className="bk-empty-card">
+                <h2>{EMPTY_COPY[activeFilter].title}</h2>
+                <p>{EMPTY_COPY[activeFilter].text}</p>
+                <Button href="/partners/marketing">Open Share &amp; Studio</Button>
+              </Card>
+            )}
             {visibleBookings.map(b => {
               const nights = nightsBetween(b.check_in, b.check_out);
               const group = groupOf(b);
@@ -450,6 +467,19 @@ export default function PartnerBookingsPage() {
             <Button href="/partners/marketing">Open Share &amp; Studio</Button>
           </Card>
         )}
+        </div>
+
+        <aside className="bk-flow" aria-label="What happens next">
+          <h2>What happens next</h2>
+          <p className="bk-flow-sub">From first hello to confirmed stay.</p>
+          <ol>
+            <li><span className="bk-flow-num">1</span><div><strong>A guest sends a request</strong><span>You get an email the moment someone asks about one of your stays.</span></div></li>
+            <li><span className="bk-flow-num">2</span><div><strong>You reply from the desk</strong><span>Accept to hold the dates for 2 hours, or decline with a short reason.</span></div></li>
+            <li><span className="bk-flow-num">3</span><div><strong>HAMLET confirms the booking</strong><span>Guest payment is verified by HAMLET, and your payout is queued after check-in.</span></div></li>
+          </ol>
+          <p className="bk-flow-foot">Requests waiting on you show as “Awaiting your reply” on your Overview, so nothing slips through. <a href="/partners/profile">Turn on alerts</a></p>
+        </aside>
+        </div>
 
         <FocusedDrawer
           error={error}
