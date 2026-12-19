@@ -36,6 +36,12 @@ interface Props {
   onShare: (channel: ShareChannel, action: ComposerAction) => Promise<string>;
   /** Jumps to the flyer and QR studio below. */
   onOpenFlyer: () => void;
+  /**
+   * Sends the flyer image with this text as its caption, as one WhatsApp message. Resolves to
+   * "shared" when the phone's share sheet took both, or "saved" when the browser could only save
+   * the image and open WhatsApp with the text (computers).
+   */
+  onSendWithImage?: (text: string) => Promise<'shared' | 'saved'>;
 }
 
 const CHANNELS: ReadonlyArray<{ id: ShareChannel; label: string; note: string }> = [
@@ -44,7 +50,7 @@ const CHANNELS: ReadonlyArray<{ id: ShareChannel; label: string; note: string }>
   { id: 'x', label: 'X', note: `Post · ${X_POST_LIMIT} chars` },
 ];
 
-export function ChannelComposer({ stays, selectedId, onSelect, trackedUrl, onShare, onOpenFlyer }: Props) {
+export function ChannelComposer({ stays, selectedId, onSelect, trackedUrl, onShare, onOpenFlyer, onSendWithImage }: Props) {
   const stay = stays.find(s => s.id === selectedId) ?? stays[0];
   const [channel, setChannel] = useState<ShareChannel>('whatsapp');
   const [tone, setTone] = useState<ShareTone>('warm');
@@ -84,13 +90,20 @@ export function ChannelComposer({ stays, selectedId, onSelect, trackedUrl, onSha
   const length = channel === 'x' ? xPostLength(text, trackedUrl) : text.length;
   const overLimit = channel === 'x' && length > X_POST_LIMIT;
 
-  async function act(action: ComposerAction) {
+  async function act(action: ComposerAction, withImage = false) {
     setBusy(true);
     setNote('');
     try {
       const finalUrl = await onShare(channel, action);
       const finalText = finalUrl && finalUrl !== trackedUrl ? text.split(trackedUrl).join(finalUrl) : text;
-      if (action === 'copy') {
+      if (withImage && channel === 'whatsapp' && onSendWithImage) {
+        const outcome = await onSendWithImage(finalText);
+        setNote(
+          outcome === 'shared'
+            ? 'Flyer and message sent together.'
+            : 'Flyer saved and WhatsApp opened with your message. Add the saved flyer in the chat (browsers cannot attach it for you).',
+        );
+      } else if (action === 'copy') {
         await navigator.clipboard.writeText(finalText);
         setNote('Copied. Paste it wherever you share.');
       } else if (channel === 'whatsapp') {
@@ -165,9 +178,14 @@ export function ChannelComposer({ stays, selectedId, onSelect, trackedUrl, onSha
           <button type="button" className="cc-primary" disabled={busy || overLimit} onClick={() => void act('copy')}>
             <Copy size={15} aria-hidden="true" /> Copy {channel === 'x' ? 'post' : 'message'}
           </button>
+          {channel === 'whatsapp' && onSendWithImage && (
+            <button type="button" className="cc-secondary" disabled={busy} onClick={() => void act('open', true)}>
+              <MessageCircle size={15} aria-hidden="true" /> Send flyer + message
+            </button>
+          )}
           {channel === 'whatsapp' && (
             <button type="button" className="cc-secondary" disabled={busy} onClick={() => void act('open')}>
-              <MessageCircle size={15} aria-hidden="true" /> Open WhatsApp
+              <MessageCircle size={15} aria-hidden="true" /> {onSendWithImage ? 'Message only' : 'Open WhatsApp'}
             </button>
           )}
           {channel === 'x' && (

@@ -95,7 +95,8 @@ describe('Share Studio wiring', () => {
 
   it('shares the flyer image itself where the phone allows, and falls back to saving it plus the link', () => {
     expect(page).toContain('navigator.canShare');
-    expect(page).toContain('navigator.share({ files: [file], text })');
+    // One message: the image and its caption go to the share sheet together.
+    expect(page).toContain('navigator.share({ files: [file], text: caption })');
     expect(page).toContain("caught.name === 'AbortError'");
   });
 
@@ -104,8 +105,8 @@ describe('Share Studio wiring', () => {
     expect(route).toContain("listingSource: 'rayprop'");
   });
 
-  it('warms the server ahead of a download without recording anything', () => {
-    expect(page).toContain('&warm=1');
+  it('keeps the finished flyer ready so Send does not wait, and the route can still warm without recording', () => {
+    expect(page).toContain('readyFlyerRef');
     expect(route).toContain("searchParams.get('warm') === '1' && !download");
     expect(route).toContain('status: 204');
   });

@@ -35,6 +35,11 @@ export function PartnerShareActions({
   const [error, setError] = useState('');
 
   const activeShareToken = shareToken ?? stay.initialShareToken ?? null;
+  // Provider stays are namespaced `rayprop:<id>`. They are not HAMLET properties, so there is no
+  // partner tracking link or share record for them: they share the plain listing link.
+  const isProviderStay = stay.id.startsWith('rayprop:');
+  const providerListingUrl = () =>
+    new URL(`/stays/${encodeURIComponent(stay.id.slice('rayprop:'.length))}`, resolveShareOrigin()).toString();
 
   function resolveShareOrigin(): string {
     if (typeof window !== 'undefined' && window.location.origin) {
@@ -78,12 +83,13 @@ export function PartnerShareActions({
     setBusyAction('whatsapp');
     setError('');
     try {
-      const token = await ensureTokenAndRecord('whatsapp_handoff');
-      const trackingUrl = buildPartnerPropertyTrackingUrl(
-        stay.id,
-        token,
-        resolveShareOrigin(),
-      );
+      const trackingUrl = isProviderStay
+        ? providerListingUrl()
+        : buildPartnerPropertyTrackingUrl(
+            stay.id,
+            await ensureTokenAndRecord('whatsapp_handoff'),
+            resolveShareOrigin(),
+          );
       const message = buildWhatsAppPropertyShareMessage({
         title: stay.title,
         area: stay.area,
@@ -111,12 +117,13 @@ export function PartnerShareActions({
     setBusyAction('copy');
     setError('');
     try {
-      const token = await ensureTokenAndRecord('link_copied');
-      const trackingUrl = buildPartnerPropertyTrackingUrl(
-        stay.id,
-        token,
-        resolveShareOrigin(),
-      );
+      const trackingUrl = isProviderStay
+        ? providerListingUrl()
+        : buildPartnerPropertyTrackingUrl(
+            stay.id,
+            await ensureTokenAndRecord('link_copied'),
+            resolveShareOrigin(),
+          );
       await navigator.clipboard.writeText(trackingUrl);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2400);
@@ -173,18 +180,20 @@ export function PartnerShareActions({
               <span>Marketing card</span>
             </Link>
 
-            <Link
-              href={`/partners/marketing?property=${encodeURIComponent(stay.id)}&tab=qr#studio`}
-              className="secondary-button min-h-[42px] text-xs"
-            >
-              <QrCode className="h-3.5 w-3.5 shrink-0" />
-              <span>QR code</span>
-            </Link>
+            {!isProviderStay && (
+              <Link
+                href={`/partners/marketing?property=${encodeURIComponent(stay.id)}&tab=qr#studio`}
+                className="secondary-button min-h-[42px] text-xs"
+              >
+                <QrCode className="h-3.5 w-3.5 shrink-0" />
+                <span>QR code</span>
+              </Link>
+            )}
           </>
         )}
       </div>
 
-      {activeShareToken && !compact && (
+      {activeShareToken && !compact && !isProviderStay && (
         <p className="m-0 truncate font-mono text-[11px] text-ink-500">
           Tracked link active · ref={activeShareToken.slice(0, 14)}…
         </p>

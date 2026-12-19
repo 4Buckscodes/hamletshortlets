@@ -162,7 +162,12 @@ export async function GET(request: Request) {
         signal: AbortSignal.timeout(12000),
       });
       const providerPayload = await providerResponse.json().catch(() => null);
-      const providerListing = Array.isArray(providerPayload?.data) ? providerPayload.data[0] : null;
+      // The catalogue call can return more than the requested listing, so pick it by id.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const providerRows: Array<Record<string, any>> = Array.isArray(providerPayload?.data) ? providerPayload.data : [];
+      const providerListing =
+        providerRows.find(item => item.id === propertyId || item.unique_listing_id === propertyId) ??
+        (providerRows.length === 1 ? providerRows[0] : null);
       if (!providerResponse.ok || !providerPayload?.ok || !providerListing) {
         return NextResponse.json({ error: 'This provider stay is unavailable in the current catalogue.' }, { status: 404 });
       }
