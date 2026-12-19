@@ -15,7 +15,7 @@ import {
   getBrowserSupabase,
   isMissingSchemaObjectError,
 } from '@/lib/next-supabase';
-import { formatNaira } from '@/lib/pricing';
+import { formatNaira, guestFacingNightlyNgn } from '@/lib/pricing';
 import {
   buildPartnerPropertyTrackingUrl,
   buildPropertyCanonicalShareUrl,
@@ -211,7 +211,7 @@ function PartnerMarketingContent() {
             bedrooms: Number.isFinite(Number(item.bedrooms)) ? Number(item.bedrooms) : null,
             bathrooms: Number.isFinite(Number(item.bathrooms)) ? Number(item.bathrooms) : null,
             capacity: Number.isFinite(Number(item.max_guests)) ? Number(item.max_guests) : null,
-            guest_nightly_ngn: Number.isFinite(price) && price > 0 ? Math.round(price / 100) : 0,
+            guest_nightly_ngn: Number.isFinite(price) && price > 0 ? guestFacingNightlyNgn(Math.round(price / 100)) : 0,
             amenities: Array.isArray(item.amenities) ? item.amenities.filter((x): x is string => typeof x === 'string') : [],
             image_urls: images,
             trust_label: 'Provider listing',
@@ -603,16 +603,9 @@ function PartnerMarketingContent() {
           guestNightlyNgn: selectedStay.guest_nightly_ngn,
           trackingUrl: listingUrl,
         });
-        const { blob, filename } = await fetchArtworkBlob();
-        const file = new File([blob], filename, { type: blob.type });
-        if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], text });
-          return;
-        }
-        saveBlobAsFile(blob, filename);
-        const waUrl = buildWhatsAppClickToChatUrl(text);
-        const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
-        if (!popup) window.location.assign(waUrl);
+        // Navigate immediately from the user gesture; awaiting flyer generation first can make
+        // mobile browsers block the WhatsApp handoff as an unsolicited popup.
+        window.location.assign(buildWhatsAppClickToChatUrl(text));
         return;
       }
       // Build the image while the tracking link is created: the two do not depend on each other.
