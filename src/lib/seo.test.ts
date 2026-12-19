@@ -191,7 +191,8 @@ describe('SEO landing page intent and trust copy', () => {
     expect(stayPage).toContain('Listing source: HAMLET-onboarded catalogue.');
     expect(stayPage).toContain('Current status: <strong>{trust.badge}</strong>.');
     expect(stayPage).toContain('Approval is not the same as the “Verified by HAMLET” badge.');
-    expect(stayPage).toContain('<strong>Partner-supplied stay.</strong>');
+    expect(stayPage).toContain('Availability and applicable terms must be confirmed through HAMLET before payment.');
+    expect(stayPage).not.toContain('Partner-supplied stay');
     expect(stayPage).toContain('not presented as having passed HAMLET’s four-pillar verification.');
   });
 });
@@ -339,11 +340,13 @@ describe('HAMLET AEO guest answer pages', () => {
     expect(home).not.toContain('Verified Shortlets in Lagos');
     expect(home).toContain('any verification badge or status shown');
     expect(safety).toContain('HAMLET-onboarded listings');
-    expect(safety).toContain('RayProp-sourced partner listings');
+    expect(safety).toContain('Listings without that badge have not completed HAMLET’s four-pillar verification.');
+    expect(safety).not.toContain('RayProp');
     expect(safety).not.toContain('Every stay here');
-    expect(providerCard).toContain('RayProp-sourced partner listing');
+    expect(providerCard).not.toContain('RayProp partner');
     expect(providerCard).not.toContain('HAMLET stay</span>');
-    expect(providerDetail).toContain('<strong>Partner-supplied stay.</strong>');
+    expect(providerDetail).toContain('Availability and applicable terms must be confirmed through HAMLET before payment.');
+    expect(providerDetail).not.toContain('Partner-supplied stay');
     expect(faq).toContain('not presented as having completed HAMLET’s four-pillar review');
   });
 
