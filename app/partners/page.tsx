@@ -18,6 +18,7 @@ import {
   PARTNER_PROPERTY_SELECT,
 } from '@/lib/next-supabase';
 import { PartnerShareActions } from '@/components/share/PartnerShareActions';
+import { guestFacingNightlyNgn } from '@/lib/pricing';
 import { Card, StatGrid, StatTile } from '@/components/ui';
 import '@/components/partners/overview.css';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
@@ -505,7 +506,7 @@ export default function PartnerDashboardPage() {
                                   propertyType: p.property_type,
                                   bedrooms: p.bedrooms,
                                   capacity: p.capacity,
-                                  ownerNightlyRateNgn: p.nightly_rate,
+                                  guestNightlyNgn: guestFacingNightlyNgn(Number(p.nightly_rate)),
                                 }}
                               />
                             </div>
