@@ -9,7 +9,11 @@ const OPTIMISABLE_HOSTS = [/\.supabase\.co$/i, /^images\.unsplash\.com$/i];
 export const CARD_IMAGE_WIDTHS = [256, 384, 640, 828] as const;
 export const CARD_IMAGE_SIZES = '(max-width: 1100px) 50vw, 360px';
 
+/** Photos shipped in /public (e.g. /images/prop/pool-1.jpg) are optimised too; Next serves local images with no config. Query strings are not allowed for local sources. */
+const LOCAL_PHOTO = /^\/images\/[\w./-]+\.(?:jpe?g|png|webp)$/i;
+
 function canOptimise(src: string): boolean {
+  if (LOCAL_PHOTO.test(src) && !src.includes('..')) return true;
   if (!/^https:\/\//i.test(src)) return false;
   try {
     const { hostname } = new URL(src);

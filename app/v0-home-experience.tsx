@@ -19,6 +19,7 @@ import { shufflePinningFirst } from '@/lib/shuffle';
 import { HomeAreaRail } from '@/components/site/HomeAreaRail';
 import { HomeFanMore } from '@/components/site/HomeFanMore';
 import { HeroDepth } from '@/components/site/HeroDepth';
+import { optimizedImageProps } from '@/lib/optimizedImage';
 import { pickFanPhotos } from '@/lib/fanPhotos';
 import { getFeaturedLinks } from '@/lib/featuredLinks';
 
@@ -171,7 +172,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
                       <span>{place.area}</span>
                       <small>{place.note}</small>
                     </m.span>
-                    <span className="hp-place-photo"><m.img src={place.image} alt="" loading="lazy" variants={{ rest: { scale: 1 }, hover: { scale: 1.05 } }} transition={{ duration: 0.4, ease: EASE }} /></span>
+                    <span className="hp-place-photo"><m.img {...optimizedImageProps(place.image)} sizes="(max-width: 640px) 50vw, 360px" alt="" loading="lazy" variants={{ rest: { scale: 1 }, hover: { scale: 1.05 } }} transition={{ duration: 0.4, ease: EASE }} /></span>
                   </Link>
                 </m.div>
               </li>
