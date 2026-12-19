@@ -30,10 +30,10 @@ export const HAMLET_VERIFIED_SOCIAL_PROFILES: readonly string[] = [
 ];
 
 export const HAMLET_BUSINESS_DESCRIPTION =
-  'HAMLET is a shortlet marketplace in Lagos, Nigeria by Abundance Abodes. Its public catalogue includes HAMLET-onboarded listings and RayProp-sourced partner inventory; verification status is listing-specific.';
+  'HAMLET is a shortlet marketplace in Lagos, Nigeria by Abundance Abodes. Guests can explore shortlet stays, review listing details and verification status, and request through HAMLET.';
 
 export const HAMLET_WEBSITE_DESCRIPTION =
-  'Browse shortlet listings across Lagos Island and Lagos Mainland, review each listing’s source and any verification badge or status shown, and send a booking request.';
+  'Browse shortlet listings across Lagos Island and Lagos Mainland, review property details and verification status, and send a booking request.';
 
 /**
  * Normalizes a Next.js App Router path into an clean canonical URL on https://hamlet.rest
@@ -431,7 +431,7 @@ export function buildPropertyListingPageSchema(params?: {
     url: pageUrl,
     name: 'Explore Shortlet Stays Across Lagos | HAMLET',
     description:
-      'Browse HAMLET-onboarded listings and RayProp-sourced partner inventory across Lagos. Check each listing’s source and any verification badge or status shown, and confirm availability before booking.',
+      'Explore shortlet stays across Lagos. Review each listing’s details and verification status, and confirm availability before booking.',
     inLanguage: 'en-NG',
     isPartOf: { '@id': HAMLET_WEBSITE_ID },
     breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
