@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { getBrowserSupabase } from '@/lib/next-supabase';
+import { loadBrowserSupabase, whenIdleUnlessSignedIn } from '@/lib/browser-supabase-lazy';
 import {
   extractShareTokenFromSearchParams,
   getOrCreateVisitorSessionKey,
@@ -29,7 +29,7 @@ export default function ReferralAttributionCapture() {
       if (visitorSessionKey) {
         void (async () => {
           try {
-            const db = getBrowserSupabase();
+            const db = await loadBrowserSupabase();
             let accessToken: string | undefined;
             if (db) {
               const { data } = await db.auth.getSession();
@@ -72,8 +72,8 @@ export default function ReferralAttributionCapture() {
   }, [pathname, searchParams]);
 
   useEffect(() => {
-    const db = getBrowserSupabase();
-    if (!db) return;
+    let unsubscribe: (() => void) | undefined;
+    let stopped = false;
 
     const bindIfPresent = async (accessToken?: string | null) => {
       const visitorSessionKey = readVisitorSessionKey();
@@ -92,16 +92,26 @@ export default function ReferralAttributionCapture() {
       }
     };
 
-    void db.auth.getSession().then(({ data }) => {
-      void bindIfPresent(data.session?.access_token);
-    });
-
-    const { data: sub } = db.auth.onAuthStateChange((_event, session) => {
-      void bindIfPresent(session?.access_token);
+    // The Supabase client loads when the browser is idle (straight away for a returning signed-in visitor).
+    const cancel = whenIdleUnlessSignedIn(() => {
+      void (async () => {
+        const db = await loadBrowserSupabase();
+        if (!db || stopped) return;
+        void db.auth.getSession().then(({ data }) => {
+          void bindIfPresent(data.session?.access_token);
+        });
+        const { data: sub } = db.auth.onAuthStateChange((_event, session) => {
+          void bindIfPresent(session?.access_token);
+        });
+        unsubscribe = () => sub?.subscription?.unsubscribe();
+        if (stopped) unsubscribe();
+      })();
     });
 
     return () => {
-      sub?.subscription?.unsubscribe();
+      stopped = true;
+      cancel();
+      unsubscribe?.();
     };
   }, []);
 

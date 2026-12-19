@@ -39,7 +39,8 @@ import {
   type DiscoveryFilterState,
   type DiscoverySortKey,
 } from '@/lib/discovery';
-import { getBrowserSupabase, type PublicStayRecord } from '@/lib/next-supabase';
+import type { PublicStayRecord } from '@/lib/next-supabase';
+import { loadBrowserSupabase } from '@/lib/browser-supabase-lazy';
 import { HAMLET_DOMESTIC_MARKUP_RATE, lagosIsoDateOffset } from '@/lib/pricing';
 import { filterAndSortProviderStays } from '@/lib/providerFilters';
 import {
@@ -269,9 +270,10 @@ export function DiscoveryMarketplace({
     if (!activeDatePairKey || approvedStays.length === 0) return;
     if (dateLookup.pairKey === activeDatePairKey) return;
 
-    const db = getBrowserSupabase();
     let cancelled = false;
-    const timer = window.setTimeout(() => {
+    const timer = window.setTimeout(async () => {
+      if (cancelled) return;
+      const db = await loadBrowserSupabase();
       if (cancelled) return;
       if (!db) {
         setDateLookup({

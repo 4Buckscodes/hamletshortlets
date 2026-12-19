@@ -44,11 +44,8 @@ import {
   getStayTrustStatus,
   getValidPublicGuestNightlyNgn,
 } from '@/lib/discovery';
-import {
-  getBrowserSupabase,
-  loadActiveExchangeRates,
-  type PublicStayRecord,
-} from '@/lib/next-supabase';
+import type { PublicStayRecord } from '@/lib/next-supabase';
+import { loadBrowserSupabase, whenIdle, whenIdleUnlessSignedIn } from '@/lib/browser-supabase-lazy';
 import type { ExchangeRateConfig } from '@/lib/types';
 import { formatCompactNaira, formatNaira } from '@/lib/pricing';
 import { stayPath } from '@/lib/stayRoutes';
@@ -343,14 +340,17 @@ export function SiteProviders({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    const db = getBrowserSupabase();
-    void loadActiveExchangeRates(db).then(loaded => {
-      if (active && loaded.length > 0) {
-        setRates(loaded);
-      }
+    // Exchange rates only matter for foreign-currency display, so they load once the page is idle.
+    const cancel = whenIdle(() => {
+      void (async () => {
+        const [{ loadActiveExchangeRates }, db] = await Promise.all([import('@/lib/next-supabase'), loadBrowserSupabase()]);
+        const loaded = await loadActiveExchangeRates(db);
+        if (active && loaded.length > 0) setRates(loaded);
+      })();
     });
     return () => {
       active = false;
+      cancel();
     };
   }, []);
 
@@ -473,12 +473,10 @@ export function SiteHeader() {
   }, [drawerOpen]);
 
   useEffect(() => {
-    const db = getBrowserSupabase();
-    if (!db) return;
     let active = true;
+    let unsubscribe: (() => void) | undefined;
 
-    async function syncUser() {
-      if (!db) return;
+    async function syncUser(db: NonNullable<Awaited<ReturnType<typeof loadBrowserSupabase>>>) {
       const { data } = await db.auth.getSession();
       const user = data.session?.user;
       if (!user) {
@@ -505,18 +503,29 @@ export function SiteHeader() {
       });
     }
 
-    void syncUser();
-    const { data: sub } = db.auth.onAuthStateChange(() => {
-      void syncUser();
+    // Visitors with a saved sign-in are checked straight away; everyone else when the browser is idle, so the
+    // Supabase client does not compete with hydration.
+    const cancel = whenIdleUnlessSignedIn(() => {
+      void (async () => {
+        const db = await loadBrowserSupabase();
+        if (!db || !active) return;
+        void syncUser(db);
+        const { data: sub } = db.auth.onAuthStateChange(() => {
+          void syncUser(db);
+        });
+        unsubscribe = () => sub.subscription.unsubscribe();
+        if (!active) unsubscribe();
+      })();
     });
     return () => {
       active = false;
-      sub.subscription.unsubscribe();
+      cancel();
+      unsubscribe?.();
     };
   }, []);
 
   async function handleSignOut() {
-    const db = getBrowserSupabase();
+    const db = await loadBrowserSupabase();
     if (db) {
       await db.auth.signOut();
     }
