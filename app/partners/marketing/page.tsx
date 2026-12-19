@@ -31,6 +31,8 @@ import {
 } from '@/lib/share-engine';
 import { PartnerShareActions } from '@/components/share/PartnerShareActions';
 import { ShareStudio } from '@/components/share/ShareStudio';
+import { ChannelComposer, type ComposerAction } from '@/components/share/ChannelComposer';
+import type { ShareChannel } from '@/lib/channel-copy';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { FIELD_INPUT_CLASS, FormField } from '@/components/forms/ProgressiveFormPrimitives';
 import { PartnerNav } from '../partner-nav';
@@ -654,6 +656,41 @@ function PartnerMarketingContent() {
     }
   }
 
+  const composerStays = useMemo(
+    () =>
+      stays.map(s => ({
+        id: s.id,
+        title: s.title,
+        area: s.area,
+        property_type: s.property_type,
+        bedrooms: s.bedrooms,
+        capacity: s.capacity,
+        guest_nightly_ngn: s.guest_nightly_ngn,
+        image_urls: s.image_urls,
+      })),
+    [stays],
+  );
+  const composerUrl = selectedStay
+    ? selectedStay.id.startsWith('rayprop:')
+      ? new URL(`/stays/${encodeURIComponent(selectedStay.id.slice('rayprop:'.length))}`, 'https://hamlet.rest').toString()
+      : buildPartnerPropertyTrackingUrl(selectedStay.id, selectedStay.share_token || '')
+    : '';
+
+  /** Logs the share against the stay and returns the tracked link to send. */
+  async function recordComposerShare(channel: ShareChannel, action: ComposerAction): Promise<string> {
+    if (!selectedStay || !db) throw new Error('Choose a stay first.');
+    if (selectedStay.id.startsWith('rayprop:')) return composerUrl;
+    const { data, error: rpcErr } = await db.rpc('record_partner_share_action', {
+      target_property_id: selectedStay.id,
+      action_type: channel === 'whatsapp' && action === 'open' ? 'whatsapp_handoff' : 'link_copied',
+      event_metadata: { source: 'studio_composer', channel },
+      client_idempotency_key: null,
+    });
+    const token = String((data as { share_token?: string } | null)?.share_token || '');
+    if (rpcErr || !token) throw new Error(rpcErr?.message || 'Could not create your tracking link.');
+    return buildPartnerPropertyTrackingUrl(selectedStay.id, token);
+  }
+
   return (
     <div className="hm-page" style={{ display: 'flex', flexDirection: 'column' }}>
       <SiteHeader />
@@ -661,12 +698,12 @@ function PartnerMarketingContent() {
       <main className="hm-main hm-workspace">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="eyebrow">HAMLET Share Engine</p>
-            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
-              Share & Marketing Studio
+            <p className="eyebrow">Share &amp; Studio</p>
+            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl hm-partner-page-title">
+              One stay. <em>Everywhere it belongs.</em>
             </h1>
-            <p className="mt-2 max-w-2xl text-sm text-ink-600">
-              Share eligible Lagos shortlet listings on WhatsApp with one tap, generate branded flyers and scannable QR codes, and keep attribution through booking settlement.
+            <p className="mt-2 max-w-2xl text-sm text-ink-600 pd-hero-sub">
+              Pick a channel, set the tone, make it yours. Every link carries your tracking, so the shares you send show up in Performance.
             </p>
           </div>
           {(role === 'partner' || role === 'admin') && (
@@ -712,6 +749,15 @@ function PartnerMarketingContent() {
           </section>
         ) : (
           <>
+            <ChannelComposer
+              stays={composerStays}
+              selectedId={selectedStay?.id ?? ''}
+              onSelect={setSelectedPropertyId}
+              trackedUrl={composerUrl}
+              onShare={recordComposerShare}
+              onOpenFlyer={() => document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            />
+
             {/* Interactive Marketing Studio & QR Generator */}
             <section
               id="studio"
