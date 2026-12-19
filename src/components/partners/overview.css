@@ -78,7 +78,7 @@ main.hm-partner-workspace > :first-child {
 .hm-partner-workspace .po-card .po-title,
 .hm-partner-workspace .po-card .po-facts strong { color: var(--pd-cream); }
 .hm-partner-workspace .po-card-actions { border-top-color: var(--pd-line); }
-.hm-partner-workspace .po-distribution { background: #13243a; color: var(--pd-cream); }
+.hm-partner-workspace .po-distribution { background: var(--pd-panel); color: var(--pd-cream); }
 .hm-partner-workspace .po-linkbtn { color: var(--pd-muted); }
 .hm-partner-workspace .hm-stat strong,
 .hm-partner-workspace .hm-stat .hm-num { color: var(--pd-cream); }
