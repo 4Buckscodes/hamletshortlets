@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type { gsap as Gsap } from 'gsap';
+import type { ScrollTrigger as ScrollTriggerPlugin } from 'gsap/ScrollTrigger';
 
 const REVEAL_SELECTOR = '[data-hamlet-reveal]';
 
@@ -14,6 +14,11 @@ const REVEAL_SELECTOR = '[data-hamlet-reveal]';
  */
 export function GlobalMotion() {
   useEffect(() => {
+    // GSAP is only needed once the page is interactive, so it loads as a separate chunk after first paint
+    // instead of weighing down the initial JavaScript.
+    let cancelled = false;
+    let teardown: (() => void) | undefined;
+    const start = (gsap: typeof Gsap, ScrollTrigger: typeof ScrollTriggerPlugin) => {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
 
@@ -62,6 +67,20 @@ export function GlobalMotion() {
     mm.add('(prefers-reduced-motion: reduce)', build(0));
 
     return () => mm.revert();
+    };
+    const load = () => {
+      void Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([core, trigger]) => {
+        if (!cancelled) teardown = start(core.gsap, trigger.ScrollTrigger);
+      });
+    };
+    const win = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    const handle = win.requestIdleCallback ? win.requestIdleCallback(load, { timeout: 1500 }) : window.setTimeout(load, 200);
+    return () => {
+      cancelled = true;
+      if (win.cancelIdleCallback) win.cancelIdleCallback(handle);
+      else window.clearTimeout(handle);
+      teardown?.();
+    };
   }, []);
 
   return null;

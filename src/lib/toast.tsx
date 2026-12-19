@@ -2,7 +2,7 @@ import {
   createContext, useCallback, useContext, useState, type ReactNode,
 } from 'react';
 import { CheckCircle2, AlertTriangle, Info, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { LazyMotion, domAnimation, m, AnimatePresence } from 'motion/react';
 
 export type ToastKind = 'success' | 'error' | 'info';
 interface Toast { id: number; kind: ToastKind; message: string }
@@ -22,9 +22,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={{ toast }}>
       {children}
       <div className="pointer-events-none fixed bottom-5 left-1/2 z-[100] flex w-full max-w-md -translate-x-1/2 flex-col gap-2 px-4">
+        <LazyMotion features={domAnimation}>
         <AnimatePresence>
           {toasts.map(t => (
-            <motion.div
+            <m.div
               key={t.id}
               initial={{ opacity: 0, y: 24, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -38,9 +39,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <button onClick={() => setToasts(x => x.filter(y => y.id !== t.id))} className="shrink-0 text-ink-400 hover:text-white" aria-label="Dismiss">
                 <X size={16} />
               </button>
-            </motion.div>
+            </m.div>
           ))}
         </AnimatePresence>
+        </LazyMotion>
       </div>
     </Ctx.Provider>
   );
