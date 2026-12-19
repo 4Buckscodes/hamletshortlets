@@ -20,14 +20,14 @@ import {
 export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Guest Safety & Booking Protection',
   description:
-    'HAMLET’s four-pillar review for HAMLET-onboarded listings, how RayProp-sourced partner inventory is distinguished, secure booking steps, privacy, and guest issue resolution.',
+    'HAMLET’s listing review, secure booking steps, privacy, and guest issue resolution.',
   pathname: '/safety',
 });
 
 const SAFETY_PAGE_SCHEMA = buildInformationalPageSchema({
   title: 'Guest Safety & Booking Protection | HAMLET',
   description:
-    'How HAMLET reviews its onboarded listings, distinguishes RayProp-sourced partner inventory, handles booking and payment steps, and supports guest privacy and issue resolution in Lagos.',
+    'How HAMLET reviews listings, handles booking and payment steps, and supports guest privacy and issue resolution in Lagos.',
   pathname: '/safety',
   breadcrumbName: 'Guest Safety & Booking Protection',
 });
@@ -90,7 +90,7 @@ export default function SafetyPage() {
             <p className="hm-notice" style={{ marginTop: 18 }}>
               <BadgeCheck size={18} aria-hidden="true" />
               <span>
-                HAMLET’s four-pillar review applies to HAMLET-onboarded listings. The “Verified by HAMLET” badge appears only when all four recorded checks are complete. RayProp-sourced partner listings are identified separately and are not presented as having passed this HAMLET review.
+                HAMLET’s “Verified by HAMLET” badge appears only when all four recorded checks are complete. Listings without that badge have not completed HAMLET’s four-pillar verification. Guests should review each listing’s details and confirm availability and terms before payment.
               </span>
             </p>
           </section>

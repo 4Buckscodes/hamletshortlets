@@ -904,7 +904,7 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
           ) : (
             <span className="pin-property-empty">Property photo coming soon</span>
           )}
-          <span className="pin-property-status" aria-label="RayProp-sourced partner listing">RayProp partner</span>
+          
           <div className="pin-property-overlay">
             <div className="pin-property-title-price">
               <div className="pin-property-heading">

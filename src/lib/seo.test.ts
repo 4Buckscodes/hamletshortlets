@@ -58,7 +58,7 @@ describe('LLMs.txt & LLMs-full.txt specification and accuracy', () => {
     expect(content).toContain('llms-stays.txt');
     expect(content).toContain('HAMLET provides property owners with access to listing, visibility, booking and property management services.');
     expect(content).toContain('Inventory Sources and HAMLET Verification');
-    expect(content).toContain('RayProp-sourced partner inventory may also appear in the marketplace.');
+    expect(content).not.toContain('RayProp');
     expect(content).toContain('An “Approved listing” status is not the same as completing all four verification checks.');
     expect(content).not.toMatch(/\b\d+(?:\.\d+)?%/);
     expect(content).not.toMatch(/payment.{0,20}reserve/i);
@@ -191,8 +191,9 @@ describe('SEO landing page intent and trust copy', () => {
     expect(stayPage).toContain('Listing source: HAMLET-onboarded catalogue.');
     expect(stayPage).toContain('Current status: <strong>{trust.badge}</strong>.');
     expect(stayPage).toContain('Approval is not the same as the “Verified by HAMLET” badge.');
-    expect(stayPage).toContain('Listing source: RayProp partner catalogue.');
-    expect(stayPage).toContain('not presented as having passed HAMLET’s four-pillar verification.');
+    expect(stayPage).toContain('Availability and applicable terms must be confirmed through HAMLET before payment.');
+    expect(stayPage).not.toContain('Partner-supplied stay');
+    expect(stayPage).toContain('This listing is approved but does not have all four recorded checks complete.');
   });
 });
 
@@ -328,7 +329,7 @@ describe('HAMLET AEO guest answer pages', () => {
     expect(faqs).toContain('foreign-issued card');
   });
 
-  it('keeps public verification claims and RayProp source labels accurate', () => {
+  it('keeps public verification claims without exposing inventory source', () => {
     const home = readFileSync(join(ROOT, 'app', 'page.tsx'), 'utf8');
     const safety = readFileSync(join(ROOT, 'app', 'safety', 'page.tsx'), 'utf8');
     const providerCard = readFileSync(join(ROOT, 'src', 'components', 'site', 'DiscoveryMarketplace.tsx'), 'utf8');
@@ -339,11 +340,13 @@ describe('HAMLET AEO guest answer pages', () => {
     expect(home).not.toContain('Verified Shortlets in Lagos');
     expect(home).toContain('any verification badge or status shown');
     expect(safety).toContain('HAMLET-onboarded listings');
-    expect(safety).toContain('RayProp-sourced partner listings');
+    expect(safety).toContain('Listings without that badge have not completed HAMLET’s four-pillar verification.');
+    expect(safety).not.toContain('RayProp');
     expect(safety).not.toContain('Every stay here');
-    expect(providerCard).toContain('RayProp-sourced partner listing');
+    expect(providerCard).not.toContain('RayProp partner');
     expect(providerCard).not.toContain('HAMLET stay</span>');
-    expect(providerDetail).toContain('Listing source: RayProp partner catalogue.');
+    expect(providerDetail).toContain('Availability and applicable terms must be confirmed through HAMLET before payment.');
+    expect(providerDetail).not.toContain('Partner-supplied stay');
     expect(faq).toContain('not presented as having completed HAMLET’s four-pillar review');
   });
 

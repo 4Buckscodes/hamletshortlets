@@ -76,7 +76,7 @@ export function renderLlmStays(stays: PublicStayRecord[]): string {
   const heading = [
     '# HAMLET — Approved HAMLET-Onboarded Lagos Shortlet Listings',
     '',
-    `> A live, limited snapshot of approved HAMLET-onboarded catalogue records only. RayProp-sourced partner inventory shown elsewhere in the marketplace is not included. “Approved listing” does not mean the listing carries the “Verified by HAMLET” badge; verification is listing-specific. This is not an availability calendar or a booking confirmation.`,
+    `> A live, limited snapshot of approved HAMLET catalogue records. “Approved listing” does not mean the listing carries the “Verified by HAMLET” badge; verification is listing-specific. This is not an availability calendar or a booking confirmation.`,
     '',
     `- Canonical marketplace: ${SITE}/stays`,
     `- Records in this feed: ${stays.length}`,
@@ -105,7 +105,7 @@ export function renderLlmMain(): string {
 - [Guest Safety](${SITE}/safety): Learn about listing review and booking safeguards.
 - [About HAMLET](${SITE}/about): Learn about HAMLET and its operating principles.
 - [Guest FAQs](${SITE}/faqs): Answers to common guest questions.
-- [Approved public listing feed](${SITE}/llms-stays.txt): A live snapshot of approved HAMLET-onboarded listings only; RayProp-sourced partner inventory is excluded.
+- [Approved public listing feed](${SITE}/llms-stays.txt): A live snapshot of approved HAMLET listings.
 
 ## Partner Network
 
@@ -164,7 +164,7 @@ HAMLET-onboarded listings follow a four-pillar review covering:
 
 The “Verified by HAMLET” badge appears only when an approved HAMLET-onboarded listing has all four recorded pillars marked verified. An “Approved listing” status is not the same as completing all four verification checks.
 
-RayProp-sourced partner inventory may also appear in the marketplace. Those listings are identified by source and are not presented as having completed HAMLET’s four-pillar review. A self-reported declaration should not be described as independently verified. Guests should check each listing’s source and any verification badge or status shown, then assess the details provided.
+Listings may appear in the marketplace before completing HAMLET’s four-pillar review. A self-reported declaration should not be described as independently verified. Guests should check any verification badge or status shown and assess the details provided.
 
 ## 4. Booking Lifecycle
 

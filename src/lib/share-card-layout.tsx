@@ -126,7 +126,7 @@ export function buildMarketingCardElement(
   const bathCount = input.stay.bathrooms ?? 1;
   const bathText = `${bathCount} ${bathCount === 1 ? 'bath' : 'baths'}`;
   const listingBadge = input.stay.listingSource === 'rayprop'
-    ? 'RayProp partner listing'
+    ? 'HAMLET'
     : getStayTrustStatus({
         status: input.stay.status,
         verification: input.stay.verification ?? null,

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { guestFacingNightlyNgn } from '@/lib/pricing';
 import { createServerUserSupabase } from '@/lib/next-supabase';
 import {
   buildPartnerPropertyTrackingUrl,
@@ -177,7 +178,7 @@ export async function GET(request: Request) {
         bedrooms: Number.isFinite(Number(providerListing.bedrooms)) ? Number(providerListing.bedrooms) : null,
         bathrooms: Number.isFinite(Number(providerListing.bathrooms)) ? Number(providerListing.bathrooms) : null,
         capacity: Number.isFinite(Number(providerListing.max_guests)) ? Number(providerListing.max_guests) : null,
-        guest_nightly_ngn: Number.isFinite(providerPrice) && providerPrice > 0 ? Math.round(providerPrice / 100) : null,
+        guest_nightly_ngn: Number.isFinite(providerPrice) && providerPrice > 0 ? guestFacingNightlyNgn(Math.round(providerPrice / 100)) : null,
         amenities: Array.isArray(providerListing.amenities) ? providerListing.amenities.filter((item: unknown): item is string => typeof item === 'string') : [],
         image_urls: imageUrls,
         status: 'provider',

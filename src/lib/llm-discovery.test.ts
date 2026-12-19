@@ -38,7 +38,7 @@ describe('HAMLET live LLM discovery documents', () => {
     const text = renderLlmMain();
     expect(text).toContain('# HAMLET');
     expect(text).toContain('https://hamlet.rest/llms-stays.txt');
-    expect(text).toContain('RayProp-sourced partner inventory is excluded');
+    expect(text).not.toContain('RayProp');
     expect(text).toContain('A booking request is not a confirmed reservation');
     expect(text).not.toMatch(/\b\d+(?:\.\d+)?%/);
     expect(text).not.toMatch(/payment.{0,20}reserve/i);
@@ -50,7 +50,7 @@ describe('HAMLET live LLM discovery documents', () => {
     expect(text).toContain('Ownership evidence');
     expect(text).toContain('Physical property inspection');
     expect(text).toContain('An “Approved listing” status is not the same as completing all four verification checks.');
-    expect(text).toContain('RayProp-sourced partner inventory may also appear in the marketplace.');
+    expect(text).toContain('Listings may appear in the marketplace before completing HAMLET’s four-pillar review.');
     expect(text).toContain('No particular reward or commercial arrangement should be assumed');
     expect(text).not.toMatch(/\b\d+(?:\.\d+)?%/);
     expect(text).not.toMatch(/owner-only rates/i);

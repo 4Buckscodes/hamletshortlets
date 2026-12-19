@@ -10,7 +10,7 @@ import {
   getStayTrustStatus,
   getValidPublicGuestNightlyNgn,
 } from '@/lib/discovery';
-import { HAMLET_DOMESTIC_MARKUP_RATE, formatNaira } from '@/lib/pricing';
+import { guestFacingNightlyNgn, formatNaira } from '@/lib/pricing';
 import { buildPropertyPreviewVersion } from '@/lib/share-engine';
 import { JsonLd } from '@/components/seo/JsonLd';
 import {
@@ -105,7 +105,7 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
     ? Math.round(listing.price_per_night / 100)
     : 0;
   const nightlyRate = providerBaseNightlyNgn > 0
-    ? Math.round(providerBaseNightlyNgn * (1 + HAMLET_DOMESTIC_MARKUP_RATE))
+    ? guestFacingNightlyNgn(providerBaseNightlyNgn)
     : 0;
 
   return (
@@ -137,7 +137,7 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
 
         <div className="hm-shell hm-section-tight">
           <p className="hm-notice" aria-label="Listing source and verification">
-            <strong>Listing source: RayProp partner catalogue.</strong> This listing is not presented as having passed HAMLET’s four-pillar verification. Availability and applicable terms must be confirmed before payment.
+            Availability and applicable terms must be confirmed through HAMLET before payment.
           </p>
           <div className="hm-detail-layout">
             <div className="hm-detail-content">
@@ -222,7 +222,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const place = [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ');
     return {
       title: searchTitle(`${listing.title || 'Shortlet stay'} in ${place || 'Nigeria'}`),
-      description: `${listing.title || 'This shortlet stay'} in ${place || 'Nigeria'} is listed from the RayProp partner catalogue. Check the listing details and confirm availability and terms before requesting through HAMLET.`,
+      description: `${listing.title || 'This shortlet stay'} in ${place || 'Nigeria'} is available through HAMLET. Check the listing details and confirm availability and terms before requesting.`,
       robots: { index: false, follow: false },
     };
   }
@@ -239,7 +239,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const place = [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ');
     return {
       title: `${listing.title || 'Shortlet stay'} in ${place || 'Nigeria'} | HAMLET`,
-      description: `${listing.title || 'This shortlet stay'} in ${place || 'Nigeria'} is listed from the RayProp partner catalogue. Check the listing details and confirm availability and terms before requesting through HAMLET.`,
+      description: `${listing.title || 'This shortlet stay'} in ${place || 'Nigeria'} is available through HAMLET. Check the listing details and confirm availability and terms before requesting.`,
       robots: { index: false, follow: false },
     };
   }
