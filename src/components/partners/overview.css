@@ -50,3 +50,60 @@
   .po-step > div { flex: 1 1 calc(100% - 44px); }
   .po-step > a { margin-left: 42px; }
 }
+
+
+/* Partner workspace: a single coherent surface system and explicit contrast. */
+.hm-partner-workspace > :first-child {
+  background: transparent;
+  color: var(--hm-text);
+  box-shadow: none;
+  clip-path: none;
+  padding-block: clamp(28px, 4vw, 42px) 8px;
+  margin-bottom: 22px;
+}
+.hm-partner-workspace > :first-child h1,
+.hm-partner-workspace .hm-partner-page-title { color: var(--hm-text) !important; }
+.hm-partner-workspace > :first-child .eyebrow { color: var(--hm-gold); }
+.hm-partner-workspace .hm-stat,
+.hm-partner-workspace .po-card,
+.hm-partner-workspace .po-share.hm-card-band {
+  background: var(--hm-surface);
+  border-color: var(--hm-line);
+  color: var(--hm-text);
+}
+.hm-partner-workspace .hm-stat .hm-meta,
+.hm-partner-workspace .po-sub,
+.hm-partner-workspace .po-facts,
+.hm-partner-workspace .po-share p { color: var(--hm-muted); }
+.hm-partner-workspace .po-share h2,
+.hm-partner-workspace .po-card .po-title,
+.hm-partner-workspace .po-card .po-facts strong { color: var(--hm-text); }
+.hm-partner-workspace .po-card-actions { border-top-color: var(--hm-line-soft); }
+.hm-partner-workspace .po-distribution { background: var(--hm-sand); }
+
+.hm-wordmark-lockup {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  line-height: 1;
+}
+.hm-wordmark-lockup > span {
+  font-family: var(--hm-serif);
+  font-size: 25px;
+  font-weight: 560;
+  letter-spacing: 0.06em;
+}
+.hm-wordmark-lockup small {
+  color: var(--hm-muted);
+  font-family: var(--hm-sans);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1.2;
+}
+@media (max-width: 760px) {
+  .hm-partner-workspace > :first-child { padding-top: 24px; margin-bottom: 18px; }
+  .hm-wordmark-lockup > span { font-size: 22px; }
+  .hm-wordmark-lockup small { font-size: 8px; }
+}
