@@ -5,7 +5,7 @@ import { getBrowserSupabase, isMissingSchemaObjectError } from '@/lib/next-supab
 import { SiteFooter, SiteHeader } from '@/components/site/SiteShell';
 import { Button, Card, StatusPill } from '@/components/ui';
 import '@/components/partners/ledger.css';
-import { PartnerNav } from '../partner-nav';
+import '@/components/partners/deals-desk.css';
 
 type PropertyOption = { id: string; title: string; area: string | null; status: string };
 type PartnerOption = { id: string; full_name: string | null; role: string | null };
@@ -157,22 +157,30 @@ export default function PartnerDealsPage() {
 
   const propertyNames = new Map(properties.map(p => [p.id, p.title]));
   const visibleOffers = offers.filter(o => o.status === 'open' || o.status === 'accepted');
+  const openOffers = offers.filter(o => o.status === 'open');
+  const agreedOffers = offers.filter(o => o.status === 'accepted');
+  const [calcRate, setCalcRate] = useState('48000');
+  const [calcNights, setCalcNights] = useState('3');
+  const [calcPct, setCalcPct] = useState('30');
+  const calcTotal = Math.max(0, Number(calcRate) || 0) * Math.max(0, Math.floor(Number(calcNights) || 0));
+  const calcAgent = Math.round(calcTotal * Math.min(100, Math.max(0, Number(calcPct) || 0)) / 100);
 
   return (
     <div className="hm-page flex min-h-screen flex-col">
       <SiteHeader />
       <main className="hm-main hm-workspace">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">The Partners Network</p>
-            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">Owner-agent deals</h1>
-            <p className="mt-2 max-w-3xl text-sm text-ink-600">
-              Owners and authorised managers publish transparent earning offers; partners review the terms and accept before bringing a guest.
-              An accepted offer is snapshotted when the partner submits an eligible booking. The owner-funded commission is tracked separately from the guest-fee referral allocation and is payable through HAMLET&apos;s approval process after the stay.
-            </p>
-          </div>
-          <PartnerNav current="deals" />
-        </div>
+        <header className="dl-head">
+          <p className="eyebrow">Owner–agent deals</p>
+          <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">Owner-agent deals that work <em>for both sides.</em></h1>
+          <p className="mt-2 max-w-3xl text-sm text-ink-600">
+            Owners and authorised managers publish transparent earning offers; partners review the terms and accept before bringing a guest.
+            An accepted offer is snapshotted when the partner submits an eligible booking, and the commission is payable through HAMLET&apos;s approval process after the stay.
+          </p>
+          <dl className="dl-stats">
+            <div><dt>Open offers</dt><dd>{openOffers.length}</dd></div>
+            <div><dt>Deals agreed</dt><dd>{agreedOffers.length}</dd></div>
+          </dl>
+        </header>
         {error && <p role="alert" className="hm-notice hm-notice-bad mt-5">{error}</p>}
         {notice && <p role="status" className="hm-notice hm-notice-ok mt-5">{notice}</p>}
         {loading ? <p className="mt-8 text-sm text-ink-600">Loading deal board…</p> : (
@@ -219,9 +227,24 @@ export default function PartnerDealsPage() {
                 <Button type="submit" block disabled={saving || !properties.length}>{saving ? 'Saving…' : 'Publish deal offer'}</Button>
               </form>
             </Card>
+            <div className="dl-right">
+            <section className="dl-calc" aria-label="Commission calculator">
+              <h2>Commission calculator</h2>
+              <p>Illustrative only, before HAMLET fees and taxes. The real amount is fixed from your offer when a booking is submitted.</p>
+              <div className="dl-calc-fields">
+                <label>Nightly rate (₦)<input type="number" min="0" value={calcRate} onChange={e => setCalcRate(e.target.value)} /></label>
+                <label>Nights<input type="number" min="0" value={calcNights} onChange={e => setCalcNights(e.target.value)} /></label>
+                <label>Agent share (%)<input type="number" min="0" max="100" value={calcPct} onChange={e => setCalcPct(e.target.value)} /></label>
+              </div>
+              <div className="dl-calc-out">
+                <div><span>Stay value</span><strong>{naira(calcTotal)}</strong></div>
+                <div><span>Agent commission</span><strong>{naira(calcAgent)}</strong></div>
+                <div><span>Owner keeps</span><strong>{naira(calcTotal - calcAgent)}</strong></div>
+              </div>
+            </section>
             <section>
               <div className="flex items-end justify-between gap-3">
-                <div><h2 className="serif text-2xl text-ink-900">Deal board</h2><p className="mt-1 text-xs text-ink-500">Open offers and accepted agreements</p></div>
+                <div><h2 className="serif text-2xl text-ink-900">Deal board</h2><p className="mt-1 text-xs text-ink-500">{openOffers.length} open · {agreedOffers.length} agreed</p></div>
                 <Button variant="ghost" size="sm" onClick={() => void load()}>Refresh</Button>
               </div>
               <div className="mt-4 space-y-3">
@@ -248,6 +271,7 @@ export default function PartnerDealsPage() {
                 }) : <Card className="pl-empty"><p>No open deal offers yet. Publish the first owner-agent deal.</p></Card>}
               </div>
             </section>
+            </div>
           </div>
         )}
       </main>
