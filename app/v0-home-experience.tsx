@@ -40,6 +40,9 @@ const HERO_HEADLINE = 'Find your place to belong.';
 /** Smaller cards fit more on the page: up to this many stays show on the homepage, mixing our own with partner stays. */
 const HOME_CARDS = 24;
 const HOME_PARTNER_CARDS = 12;
+/** Phones show this many stays (less to hydrate); wider screens add the rest once the page is interactive, below the fold. */
+const HOME_PHONE_CARDS = 12;
+const PHONE_MAX_WIDTH_QUERY = '(max-width: 640px)';
 /** The first stays of each pool never move, so the top of the page does not change once the page is interactive. */
 const HOME_PINNED_CARDS = 4;
 
@@ -59,6 +62,10 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   // Shuffling needs the browser (random), so it runs after the first paint to keep server and browser output identical.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setRayPicks(shufflePinningFirst(rayPropStays, Math.random, HOME_PINNED_CARDS).slice(0, HOME_PARTNER_CARDS)); }, [rayPropStays]);
+  // Server and first client render show the phone count, so hydration matches; larger screens then add the remaining cards.
+  const [showAllCards, setShowAllCards] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { if (!window.matchMedia(PHONE_MAX_WIDTH_QUERY).matches) setShowAllCards(true); }, []);
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setFeatured(shufflePinningFirst(featuredStays, Math.random, HOME_PINNED_CARDS).slice(0, HOME_CARDS)); }, [featuredStays]);
   const shortDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -86,9 +93,10 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
     <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} priority={index === 0} />
   ));
   const cards: ReactNode[] = [];
-  for (let index = 0; cards.length < HOME_CARDS && (index < ownCards.length || index < partnerCards.length); index += 1) {
+  const cardLimit = showAllCards ? HOME_CARDS : HOME_PHONE_CARDS;
+  for (let index = 0; cards.length < cardLimit && (index < ownCards.length || index < partnerCards.length); index += 1) {
     if (partnerCards[index]) cards.push(partnerCards[index]);
-    if (ownCards[index] && cards.length < HOME_CARDS) cards.push(ownCards[index]);
+    if (ownCards[index] && cards.length < cardLimit) cards.push(ownCards[index]);
   }
   // Only whole rows of stays show (a count every grid width divides evenly), so the fan below sits on a row of its own.
   const rowsOfCards = cards.length >= 12 ? Math.floor(cards.length / 12) * 12 : cards.length;
