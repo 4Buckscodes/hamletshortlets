@@ -8,8 +8,8 @@
 | S-04 | `pg_net` in `public` | `restrict_pg_net_to_trusted_roles` applied | ACCEPTED_EXCEPTION; relocation risks breaking cron/webhook jobs; revisit with a staging rehearsal |
 | S-05 | `resolve_referral_code` returns `partner_id` to anon | Contract tests assert it | ACCEPTED_EXCEPTION. Risk: profile UUID disclosure per valid code; owner engineering; future: drop field after updating `partner_network_registration` test |
 | S-06 | Leaked-password protection disabled | Advisor | BLOCKED_EXTERNAL: Supabase Auth dashboard toggle |
-| S-07 | Admin reconcile RPC missing in prod | See register F-01 | Change plan CP-01 |
-| S-08 | Share-visit throttle missing in prod | See register S-01 | Change plan CP-02 |
+| S-07 | Admin reconcile RPC missing in prod | See register F-01 | Fixed by CP-01 (applied, verified) |
+| S-08 | Share-visit throttle | Already present in prod (identical body); earlier finding retracted | No change needed |
 | S-09 | `npm audit --omit=dev`: `satori` moderate (SVG escaping) | Server-side flyer rendering of first-party text; upgrade is a breaking major | ACCEPTED_EXCEPTION. Owner engineering; future: upgrade with flyer visual regression |
 
 No secret values were read or printed. Secret-scan of the diff: none added.

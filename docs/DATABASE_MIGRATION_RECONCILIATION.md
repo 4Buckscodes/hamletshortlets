@@ -6,8 +6,8 @@ Production project `jopnnevqnwrpldrojmdu`; repo has 83 migration files at 9a2071
 | Repo file | Prod state | Action |
 |-----------|-----------|--------|
 | `20261130150000_admin_payout_guardrails` | SUPERSEDED. Prod `update_payout_status` comes from the later applied `payout_integrity_terminal_and_beneficiaries`. Re-running would install a weaker older version | `migration repair --status applied`; never execute |
-| `20261201120000_caution_evidence_and_refund_invariants` | Not applied: `caution-evidence` bucket, `reconcile_booking_payment_record`, index `booking_refund_provider_reference_unique` absent; older `record_booking_refund`/`transition_caution_deposit` in place | Apply after approval (CP-01) |
-| `20261219130000_share_link_visit_new_session_throttle` | Not applied | Apply after approval (CP-02) |
+| `20261201120000_caution_evidence_and_refund_invariants` | APPLIED to production on approval (CP-01), recorded as version `20261219201009`; verified read-only | Repair the version to `20261201120000` for history parity |
+| `20261219130000_share_link_visit_new_session_throttle` | Effect present: prod function body is identical to the repo file (it was patched directly as `harden_public_enquiry_and_share_visit_limits`). An earlier version of this table wrongly said unapplied | Repair as applied; do not re-run |
 | `20261219120000_provider_listings_position_index` | Effect present (`provider_listings_provider_position_idx`) | Repair as applied |
 | `20261212190000_restrict_commission_reversal_helper` | Effect present (service_role only) | Repair as applied |
 | `20261130140000_owner_agent_deal_offers`, `20261130143000_hybrid_booking_commercial_snapshot`, `20261130210000_restore_owner_agent_deal_offer_api_grants`, `20261024180000_hamlet_wayfinder_arrival_guidance` | Not applied; owner-agent/wayfinder feature unfinished | Leave unapplied. Not a dependency of core payout hardening |
