@@ -7,7 +7,8 @@ import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { FormField, FIELD_INPUT_CLASS } from '@/components/forms/ProgressiveFormPrimitives';
 import { Button, Card, StatusPill } from '@/components/ui';
 import '@/components/partners/calendar.css';
-import { PartnerNav } from '../partner-nav';
+import '@/components/partners/calendar-desk.css';
+import { MonthCalendar, addDays, nightsOf } from '@/components/partners/MonthCalendar';
 
 type Property = {
   id: string;
@@ -19,6 +20,8 @@ type Property = {
   calendar_responsible_person: string | null;
   last_availability_update: string | null;
 };
+
+type StayRange = { property_id: string; check_in: string; check_out: string };
 
 type Block = {
   id: string;
@@ -48,9 +51,11 @@ function daysSince(iso: string | null) {
 
 export default function PartnerAvailabilityPage() {
   const db = useMemo(() => getBrowserSupabase(), []);
-  const [role, setRole] = useState('');
+  const [, setRole] = useState('');
   const [properties, setProperties] = useState<Property[]>([]);
   const [blocks, setBlocks] = useState<Block[]>([]);
+  const [stays, setStays] = useState<StayRange[]>([]);
+  const [monthOffset, setMonthOffset] = useState(0);
   const [propertyId, setPropertyId] = useState('');
   const [firstDate, setFirstDate] = useState('');
   const [responsiblePerson, setResponsiblePerson] = useState('');
@@ -87,7 +92,7 @@ export default function PartnerAvailabilityPage() {
       return;
     }
 
-    const [propRes, blockRes] = await Promise.all([
+    const [propRes, blockRes, stayRes] = await Promise.all([
       db
         .from('properties')
         .select(
@@ -98,7 +103,13 @@ export default function PartnerAvailabilityPage() {
         .from('property_availability_blocks')
         .select('id,property_id,start_date,end_date,block_type,note')
         .order('start_date', { ascending: true }),
+      db
+        .from('bookings')
+        .select('property_id,check_in,check_out')
+        .in('status', ['awaiting_payment', 'confirmed'])
+        .gte('check_out', new Date().toISOString().slice(0, 10)),
     ]);
+    if (!stayRes.error) setStays((stayRes.data || []) as StayRange[]);
 
     if (propRes.error) {
       setError('Could not load your properties.');
@@ -220,6 +231,88 @@ export default function PartnerAvailabilityPage() {
   }
 
   const today = new Date().toISOString().slice(0, 10);
+  const month = useMemo(() => {
+    const base = new Date(`${today.slice(0, 7)}-01T00:00:00Z`);
+    base.setUTCMonth(base.getUTCMonth() + monthOffset);
+    return base.toISOString().slice(0, 10);
+  }, [today, monthOffset]);
+  const blockedSet = useMemo(() => {
+    const set = new Set<string>();
+    for (const b of blocks) if (b.property_id === propertyId) nightsOf(b.start_date, b.end_date).forEach(n => set.add(n));
+    return set;
+  }, [blocks, propertyId]);
+  const bookedSet = useMemo(() => {
+    const set = new Set<string>();
+    for (const b of stays) if (b.property_id === propertyId) nightsOf(b.check_in, b.check_out).forEach(n => set.add(n));
+    return set;
+  }, [stays, propertyId]);
+  const monthNights = useMemo(() => {
+    const days = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate();
+    return Array.from({ length: days }, (_, i) => addDays(month, i));
+  }, [month]);
+  const monthBlockedCount = monthNights.filter(n => blockedSet.has(n) && !bookedSet.has(n)).length;
+  const monthBookedCount = monthNights.filter(n => bookedSet.has(n)).length;
+  const openNights = monthNights.filter(n => n > today && !blockedSet.has(n) && !bookedSet.has(n)).length;
+
+  async function toggleNight(night: string) {
+    if (!db || !propertyId) return;
+    const covering = blocks.find(b => b.property_id === propertyId && b.start_date <= night && night < b.end_date);
+    setSaving(true);
+    setError('');
+    setNotice('');
+    try {
+      if (!covering) {
+        const { error: rpcError } = await db.rpc('add_property_availability_block', {
+          target_property_id: propertyId,
+          block_start: night,
+          block_end: addDays(night, 1),
+          kind: 'owner_block',
+          block_source: 'partner',
+          block_note: 'Blocked by property partner',
+        });
+        if (rpcError) throw new Error(rpcError.message);
+        setNotice('Night blocked.');
+      } else if (nightsBetween(covering.start_date, covering.end_date) === 1) {
+        const { error: rpcError } = await db.rpc('remove_property_availability_block', { target_block_id: covering.id });
+        if (rpcError) throw new Error(rpcError.message);
+        setNotice('Night reopened.');
+      } else {
+        setNotice('That night is part of a longer block. Remove the range from the list below to reopen it.');
+      }
+      await load();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not update that night.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function blockWeekend() {
+    if (!db || !propertyId) return;
+    const dow = new Date(`${today}T00:00:00Z`).getUTCDay();
+    const friday = addDays(today, ((5 - dow + 7) % 7) || 7);
+    setSaving(true);
+    setError('');
+    setNotice('');
+    try {
+      const { error: rpcError } = await db.rpc('add_property_availability_block', {
+        target_property_id: propertyId,
+        block_start: friday,
+        block_end: addDays(friday, 2),
+        kind: 'owner_block',
+        block_source: 'partner',
+        block_note: 'Weekend blocked by property partner',
+      });
+      if (rpcError) throw new Error(rpcError.message);
+      setNotice('This weekend is blocked.');
+      await load();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not block the weekend.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const activeBlocks = blocks.filter(b => b.property_id === propertyId);
   const upcomingBlocks = activeBlocks.filter(b => b.end_date >= today);
   const pastBlocks = activeBlocks.filter(b => b.end_date < today);
@@ -232,20 +325,17 @@ export default function PartnerAvailabilityPage() {
       <SiteHeader />
 
       <main className="hm-main hm-workspace">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <header className="cal-head">
           <div>
-            <p className="eyebrow">Calendar & Availability</p>
+            <p className="eyebrow">Calendar</p>
             <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
-              Unavailable dates
+              Keep your dates <em>honest.</em>
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-ink-600">
-              Guests only see dates that are free. Block anything you cannot host, and confirm the calendar is current so requests are never for dates you cannot give.
+              Guests only see dates that are free. Tap a night to block or reopen it, and confirm the calendar is current so requests are never for dates you cannot give.
             </p>
           </div>
-          {(role === 'partner' || role === 'admin') && (
-            <PartnerNav current="availability" />
-          )}
-        </div>
+        </header>
 
         {error && (
           <p role="alert" className="hm-notice hm-notice-bad mt-5">
@@ -267,6 +357,38 @@ export default function PartnerAvailabilityPage() {
             <Button href="/partners/properties/new">Add a new listing</Button>
           </Card>
         ) : (
+          <>
+          <div className="cal-month">
+            <section className="cal-panel" aria-label="Month calendar">
+              <div className="cal-stats">
+                <span><b>{openNights}</b>open nights left this month</span>
+                <span><b>{monthBlockedCount}</b>blocked</span>
+                <span><b>{monthBookedCount}</b>guest nights</span>
+              </div>
+              <MonthCalendar
+                month={month}
+                today={today}
+                blocked={blockedSet}
+                booked={bookedSet}
+                canPrev={monthOffset > 0}
+                canNext={monthOffset < 24}
+                disabled={saving}
+                onPrev={() => setMonthOffset(o => Math.max(0, o - 1))}
+                onNext={() => setMonthOffset(o => Math.min(24, o + 1))}
+                onToggle={d => void toggleNight(d)}
+              />
+              <div className="cal-quick">
+                <button type="button" disabled={saving} onClick={() => void blockWeekend()}>Block this weekend</button>
+                <button type="button" disabled={saving || monthOffset === 0} onClick={() => setMonthOffset(0)}>Back to this month</button>
+              </div>
+            </section>
+            <aside className="cal-side">
+              <div className="cal-note">
+                <h2>A calm calendar books more.</h2>
+                <p>Block dates the moment a stay is taken elsewhere. A guest who is told yes and then no rarely comes back.</p>
+              </div>
+            </aside>
+          </div>
           <div className="cal-grid">
             {/* Property selector + Block Date Form */}
             <div className="cal-col">
@@ -415,6 +537,7 @@ export default function PartnerAvailabilityPage() {
               )}
             </Card>
           </div>
+          </>
         )}
       </main>
 
