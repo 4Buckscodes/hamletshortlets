@@ -391,3 +391,4 @@ html[data-theme="light"] .pd-palette-backdrop{background:rgba(20,33,58,.35)}
 .hm-partner-desk-frame .hm-workspace .pd-paper-secondary { border: 1px solid rgba(20, 33, 58, .22); color: var(--pd-paper-ink); }
 .pd-paper-secondary:hover { border-color: #8a6a1f; }
 @media (max-width: 980px) { .pd-spotlight-row { grid-template-columns: 1fr; } .pd-spotlight { min-height: 320px; } }
+.hm-partner-desk-frame .hm-workspace h1 em{color:var(--pd-gold);font-style:italic;font-weight:450}
