@@ -52,34 +52,36 @@
 }
 
 
-/* Partner workspace: a single coherent surface system and explicit contrast. */
+/* Partner workspace: use the dark Partner Desk palette regardless of the guest-site theme. */
 main.hm-partner-workspace > :first-child {
   background: transparent;
-  color: var(--hm-text);
+  color: var(--pd-cream);
   box-shadow: none;
   clip-path: none;
   padding-block: clamp(28px, 4vw, 42px) 8px;
   margin-bottom: 22px;
 }
 .hm-partner-workspace > :first-child h1,
-.hm-partner-workspace .hm-partner-page-title { color: var(--hm-text) !important; }
-.hm-partner-workspace > :first-child .eyebrow { color: var(--hm-gold); }
+.hm-partner-workspace .hm-partner-page-title { color: var(--pd-cream) !important; }
+.hm-partner-workspace > :first-child .eyebrow { color: var(--pd-gold); }
 .hm-partner-workspace .hm-stat,
-.hm-partner-workspace .po-card,
 .hm-partner-workspace .po-share.hm-card-band {
-  background: var(--hm-surface);
-  border-color: var(--hm-line);
-  color: var(--hm-text);
+  background: var(--pd-panel);
+  border-color: var(--pd-line);
+  color: var(--pd-cream);
 }
 .hm-partner-workspace .hm-stat .hm-meta,
 .hm-partner-workspace .po-sub,
 .hm-partner-workspace .po-facts,
-.hm-partner-workspace .po-share p { color: var(--hm-muted); }
+.hm-partner-workspace .po-share p { color: var(--pd-muted); }
 .hm-partner-workspace .po-share h2,
 .hm-partner-workspace .po-card .po-title,
-.hm-partner-workspace .po-card .po-facts strong { color: var(--hm-text); }
-.hm-partner-workspace .po-card-actions { border-top-color: var(--hm-line-soft); }
-.hm-partner-workspace .po-distribution { background: var(--hm-sand); }
+.hm-partner-workspace .po-card .po-facts strong { color: var(--pd-cream); }
+.hm-partner-workspace .po-card-actions { border-top-color: var(--pd-line); }
+.hm-partner-workspace .po-distribution { background: #13243a; color: var(--pd-cream); }
+.hm-partner-workspace .po-linkbtn { color: var(--pd-muted); }
+.hm-partner-workspace .hm-stat strong,
+.hm-partner-workspace .hm-stat .hm-num { color: var(--pd-cream); }
 
 .hm-wordmark-lockup {
   display: inline-flex;
