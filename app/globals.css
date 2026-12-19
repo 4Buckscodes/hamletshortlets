@@ -1,6 +1,20 @@
 @import "../src/index.css";
 @source "../app";
 @source "../src";
+/* Tailwind scans the whole project by default. Keep it to the code the Next app really ships: docs, specs, tests,
+   migrations and the retired Vite app (src/App.tsx, src/legacy-pages) hold class-like words that only bloat the CSS. */
+@source not "../src/legacy-pages";
+@source not "../src/App.tsx";
+@source not "../src/main.tsx";
+@source not "../src/**/*.test.*";
+@source not "../docs";
+@source not "../e2e";
+@source not "../tests";
+@source not "../supabase";
+@source not "../scripts";
+@source not "../*.md";
+@source not "../app/**/*.md";
+@source not "../app/**/*.txt";
 
 @layer base {
   :root {
