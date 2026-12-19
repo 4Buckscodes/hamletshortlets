@@ -18,12 +18,12 @@ const rayPropStay: RayPropListingSummary = {
   listing_images: [{ image_url: '/images/prop/exterior-1.jpg', is_primary: true }],
 };
 
-describe('RayPropStayCard source labelling', () => {
-  it('distinguishes RayProp-sourced inventory from HAMLET verification badges', () => {
+describe('HAMLET public stay card branding', () => {
+  it('does not expose inventory source or imply HAMLET verification', () => {
     const html = render(<RayPropStayCard stay={rayPropStay} />);
 
-    expect(html).toContain('aria-label="RayProp-sourced partner listing"');
-    expect(html).toContain('>RayProp partner</span>');
+    expect(html).not.toContain('RayProp');
+    expect(html).not.toContain('partner-supplied');
     expect(html).not.toContain('HAMLET stay');
     expect(html).not.toContain('Verified by HAMLET');
   });
