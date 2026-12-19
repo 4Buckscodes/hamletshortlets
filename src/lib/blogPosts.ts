@@ -30,9 +30,9 @@ export interface BlogPost {
 export const BLOG_POSTS: readonly BlogPost[] = [
   {
     slug: 'first-time-shortlet-guest-checklist-lagos',
-    title: 'First Time Booking a Shortlet in Lagos? Your Checklist',
+    title: 'First-Time Lagos Shortlet Booking Checklist',
     description:
-      'A simple checklist for first-time shortlet guests in Lagos: what to check before you request, before you pay, on arrival and at check-out, so nothing surprises you.',
+      'First-time Lagos shortlet checklist: what to check before requesting, paying, arriving and checking out.',
     category: 'Booking guide',
     datePublished: '2026-12-11',
     readingMinutes: 4,
@@ -76,7 +76,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'shortlet-vs-hotel-in-lagos',
-    title: 'Shortlet vs Hotel in Lagos: Which Should You Book?',
+    title: 'Lagos Shortlet or Hotel?',
     description:
       'Shortlet or hotel in Lagos? Compare space, privacy, amenities and how booking works, so you can choose the right option for your trip and your group.',
     category: 'Planning',
@@ -125,9 +125,9 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'backup-power-in-lagos-shortlets',
-    title: 'Backup Power in Lagos Shortlets: Generator, Inverter or Estate',
+    title: 'Backup Power in Lagos Shortlets',
     description:
-      'What backup power in a Lagos shortlet means: estate supply, inverter or generator. How to check it on the listing and why it is part of every physical inspection.',
+      'Compare estate power, inverters and generators in Lagos shortlets. Check the listing’s stated backup before you request.',
     category: 'Booking guide',
     datePublished: '2026-12-09',
     readingMinutes: 3,
@@ -177,7 +177,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'weekend-shortlet-in-lagos-how-to-plan',
-    title: 'Planning a Weekend Shortlet in Lagos: A Simple Guide',
+    title: 'Planning a Lagos Weekend Shortlet',
     description:
       'Booking a weekend shortlet in Lagos? How to pick an area, send your request early, understand the 2-hour payment window and plan arrival and check-out.',
     category: 'Planning',
@@ -223,9 +223,9 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'shortlets-in-victoria-island-lagos-guide',
-    title: 'Shortlets in Victoria Island, Lagos: A Guide for Business Trips',
+    title: 'Shortlets in Victoria Island, Lagos',
     description:
-      'Booking a shortlet in Victoria Island? A guide to the Lagos Island business district, from Adeola Odeku to Saka Tinubu, with tips for choosing a verified apartment.',
+      'Explore Victoria Island shortlets near your plans. Compare the exact area, apartment details and booking steps before requesting.',
     category: 'Lagos areas',
     datePublished: '2026-12-07',
     readingMinutes: 4,
@@ -273,9 +273,9 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'shortlets-in-lekki-lagos-guide',
-    title: 'Shortlets in Lekki, Lagos: Phase 1, Oniru and Ikate Guide',
+    title: 'Shortlets in Lekki, Lagos',
     description:
-      'Planning a stay in Lekki? A guide to Lekki Phase 1, Oniru and Ikate: serviced apartments near dining, retail and waterfront venues, and how to book a verified shortlet.',
+      'Compare shortlets in Lekki Phase 1, Oniru and Ikate. Check the exact address, amenities and booking details before requesting.',
     category: 'Lagos areas',
     datePublished: '2026-12-07',
     readingMinutes: 4,
@@ -323,9 +323,9 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'shortlets-in-ikoyi-banana-island-lagos-guide',
-    title: 'Shortlets in Ikoyi and Banana Island, Lagos: A Quiet Base',
+    title: 'Shortlets in Ikoyi & Banana Island',
     description:
-      'Looking for a quiet shortlet in Lagos? A guide to Ikoyi and Banana Island: residential apartments and penthouses with controlled estate access, and what to check.',
+      'Explore shortlets in Ikoyi and Banana Island. Compare the exact location, building access and amenities before you request.',
     category: 'Lagos areas',
     datePublished: '2026-12-05',
     readingMinutes: 4,
@@ -373,9 +373,9 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'shortlets-in-yaba-lagos-guide',
-    title: 'Shortlets in Yaba, Lagos: A Guide for Tech and Campus Visits',
+    title: 'Shortlets in Yaba, Lagos',
     description:
-      'Staying in Yaba? A guide to the Lagos Mainland area known for tech hubs and campuses, with fast Third Mainland Bridge access to the Island and tips for booking.',
+      'Find shortlets in Yaba and nearby areas. Check the property’s location, guest limit and amenities before requesting.',
     category: 'Lagos areas',
     datePublished: '2026-12-03',
     readingMinutes: 4,
@@ -419,9 +419,9 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'shortlets-in-ajah-lagos-guide',
-    title: 'Shortlets in Ajah, Lagos: Space for Families and Longer Stays',
+    title: 'Shortlets in Ajah, Lagos',
     description:
-      'Planning a family trip or a longer stay? A guide to shortlets in Ajah, Lagos, from Chevron to Sangotedo, with spacious duplexes and apartments and tips for booking.',
+      'Compare shortlets in Ajah, Chevron, Orchid Road and Sangotedo. Check the exact address and amenities before you request.',
     category: 'Lagos areas',
     datePublished: '2026-12-02',
     readingMinutes: 4,
@@ -469,7 +469,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'shortlets-in-surulere-lagos-guide',
-    title: 'Shortlets in Surulere, Lagos: A Central Mainland Base',
+    title: 'Shortlets in Surulere, Lagos',
     description:
       'A guide to shortlets in Surulere, Lagos: tree-lined avenues, creative studios and central Mainland and Island links, plus what to check before you book.',
     category: 'Lagos areas',
@@ -519,9 +519,9 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'shortlets-near-lagos-airport-ikeja-guide',
-    title: 'Shortlets Near the Airport: Staying in Ikeja, Lagos',
+    title: 'Shortlets Near Lagos Airport',
     description:
-      'A guide to shortlets in Ikeja GRA, Maryland, Ogudu and Magodo: convenient to Murtala Muhammed Airport and corporate offices, with gated GRAs and verified listings.',
+      'Compare shortlets in Ikeja GRA, Maryland, Ogudu and Magodo. Check the exact address against your airport or office plans.',
     category: 'Lagos areas',
     datePublished: '2026-11-30',
     readingMinutes: 4,
@@ -564,7 +564,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'shortlets-in-shomolu-gbagada-ilupeju-lagos-guide',
-    title: 'Shortlets in Shomolu, Gbagada and Ilupeju, Lagos: A Guide',
+    title: 'Shortlets in Shomolu & Gbagada',
     description:
       'A guide to shortlets in Shomolu, Gbagada and Ilupeju on the Lagos Mainland, with central Ikorodu Road and Gbagada expressway access across the city.',
     category: 'Lagos areas',
@@ -614,9 +614,9 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'shortlet-booking-questions-answered',
-    title: 'Shortlet Booking Questions Answered: Payment, Check-in, Refunds',
+    title: 'Lagos Shortlet Booking FAQs',
     description:
-      'Answers to common shortlet booking questions in Lagos: when you pay, how check-in works, cancellations and refunds, group stays and what to do if something is wrong.',
+      'Shortlet booking FAQs for Lagos: payment timing, check-in, cancellations, refunds, group stays and guest support.',
     category: 'Booking guide',
     datePublished: '2026-11-28',
     readingMinutes: 4,
@@ -665,9 +665,9 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'how-to-book-a-verified-shortlet-in-lagos',
-    title: 'How to Book a Verified Shortlet in Lagos: A Step-by-Step Guide',
+    title: 'How to Book a Shortlet in Lagos',
     description:
-      'What to check before you book a shortlet in Lagos: verified listings, upfront pricing, power backup, caution deposits and how the request-and-pay process works.',
+      'What to check before booking a Lagos shortlet: listing details, fees, power backup, deposits and payment steps.',
     category: 'Booking guide',
     datePublished: '2026-11-26',
     readingMinutes: 5,
@@ -724,9 +724,9 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'lagos-island-vs-mainland-shortlets',
-    title: 'Lagos Island vs Mainland: Where Should You Book a Shortlet?',
+    title: 'Lagos Island vs Mainland Shortlets',
     description:
-      'Compare shortlets on Lagos Island (Victoria Island, Ikoyi, Lekki, Ajah) and the Mainland (Yaba, Surulere, Shomolu, Ikeja) to pick the area that fits your trip.',
+      'Compare shortlets on Lagos Island and Mainland, including Victoria Island, Lekki, Yaba and Ikeja, to choose your base.',
     category: 'Lagos areas',
     datePublished: '2026-11-19',
     readingMinutes: 4,
@@ -774,7 +774,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'shortlet-fees-and-caution-deposits-in-lagos',
-    title: 'Shortlet Fees and Caution Deposits in Lagos, Explained',
+    title: 'Lagos Shortlet Fees Explained',
     description:
       'What you pay for a Lagos shortlet: nightly rate, service fee, cleaning charge, refundable caution deposit and currency conversion, and how to avoid surprises.',
     category: 'Pricing',
@@ -827,9 +827,9 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: 'what-to-look-for-in-a-lagos-shortlet-for-business-travel',
-    title: 'Business Trip to Lagos? What to Look for in a Shortlet',
+    title: 'Business Trip Shortlets in Lagos',
     description:
-      'Choosing a shortlet for a business trip to Lagos: the best areas for meetings, reliable power and Wi-Fi, secure estates, and flexible booking for longer stays.',
+      'Choosing a Lagos shortlet for business: compare location, power, Wi-Fi, access and booking terms before you request.',
     category: 'Travel tips',
     datePublished: '2026-11-05',
     readingMinutes: 4,

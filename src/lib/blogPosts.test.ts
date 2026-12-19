@@ -14,9 +14,9 @@ describe('blog posts', () => {
 
   it('has search-friendly metadata and body content', () => {
     for (const post of BLOG_POSTS) {
-      expect(post.title.length).toBeLessThanOrEqual(70);
+      expect(post.title.length).toBeLessThanOrEqual(46);
       expect(post.description.length).toBeGreaterThanOrEqual(80);
-      expect(post.description.length).toBeLessThanOrEqual(170);
+      expect(post.description.length).toBeLessThanOrEqual(160);
       expect(post.body.length).toBeGreaterThan(3);
       expect(post.related.length).toBeGreaterThan(0);
     }

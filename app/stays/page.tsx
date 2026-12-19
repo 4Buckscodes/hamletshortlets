@@ -21,9 +21,9 @@ import { StaysExplorer } from './stays-explorer';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = buildPublicPageMetadata({
-  title: 'Explore Lagos Shortlet Stays',
+  title: 'Shortlets in Lagos',
   description:
-    'Explore shortlet stays across Lagos Island (Lekki Phase 1, Ikate, Victoria Island, Ikoyi, Ajah) and Lagos Mainland (Yaba, Ikeja GRA, Surulere, Shomolu).',
+    'Browse shortlets across Lagos Island and Mainland. Filter by area, dates, guests and amenities, then request your stay through HAMLET.',
   pathname: '/stays',
 });
 

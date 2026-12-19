@@ -97,9 +97,11 @@ describe('Static crawler files (robots.txt, sitemap.xml, site.webmanifest) & ver
     expect(sitemap).toContain("from('public_properties')");
     expect(sitemap).toContain(".eq('status', 'approved')");
     expect(sitemap).toContain('HAMLET_CANONICAL_ORIGIN');
-    expect(sitemap).toContain('/llms-stays.txt');
-    expect(sitemap).toContain('/llms.md');
-    expect(sitemap).toContain('/llms-full.md');
+    // AI discovery feeds remain available through robots.txt and direct links, but are non-indexable
+    // and therefore must not be submitted as search-result URLs in the XML sitemap.
+    for (const feed of ['/llms.txt', '/llms-full.txt', '/llms-stays.txt', '/llms.md', '/llms-full.md']) {
+      expect(sitemap).not.toContain(feed);
+    }
     expect(sitemap).toContain('{ url: site,');
     expect(sitemap).toContain('parseValidDate');
     expect(sitemap).not.toContain('STATIC_BASELINE_LAST_MODIFIED');
@@ -168,6 +170,17 @@ describe('Static crawler files (robots.txt, sitemap.xml, site.webmanifest) & ver
       expect(routeSource).toContain('export const revalidate = 900');
       expect(routeSource).toContain('s-maxage=900');
     }
+  });
+});
+
+describe('SEO landing page intent and trust copy', () => {
+  it('keeps the catalogue transactional and the Lagos area page informational', () => {
+    const staysPage = readFileSync(join(ROOT, 'app', 'stays', 'page.tsx'), 'utf8');
+    const lagosPage = readFileSync(join(ROOT, 'app', 'lagos', 'page.tsx'), 'utf8');
+
+    expect(staysPage).toContain("title: 'Shortlets in Lagos'");
+    expect(lagosPage).toContain("title: 'Where to Stay in Lagos: Area Guide'");
+    expect(lagosPage).not.toContain('Verified listings on HAMLET.REST');
   });
 });
 

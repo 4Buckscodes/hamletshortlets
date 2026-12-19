@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     pathname: '/',
   }),
   title: {
-    absolute: 'HAMLET.REST — Verified Shortlets in Lagos. Your stay, sorted.',
+    absolute: 'Verified Shortlets in Lagos | HAMLET.REST',
   },
   alternates: {
     canonical: 'https://hamlet.rest',

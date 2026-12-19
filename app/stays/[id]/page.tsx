@@ -195,6 +195,15 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
 }
 
 
+/** Keep property titles concise in search snippets while preserving the full listing title on the page. */
+function searchTitle(text: string, max = 46): string {
+  const clean = text.replace(/\\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const wholeWord = cut.slice(0, cut.lastIndexOf(' ')).replace(/[ ,;:.]+$/, '');
+  return `${wholeWord || cut.trim()}…`;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   if (!isValidStayRef(id)) {
@@ -207,7 +216,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!listing) return { title: 'Stay unavailable', robots: { index: false, follow: false } };
     const place = [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ');
     return {
-      title: `${listing.title || 'Shortlet stay'} in ${place || 'Nigeria'} | HAMLET`,
+      title: searchTitle(`${listing.title || 'Shortlet stay'} in ${place || 'Nigeria'}`),
       description: `Explore ${listing.title || 'this shortlet stay'} in ${place || 'Nigeria'} and request your dates on HAMLET.`,
       robots: { index: false, follow: false },
     };
@@ -238,7 +247,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   );
   const priceSnippet =
     guestNightly !== null ? ` · ${formatNaira(guestNightly)}/night` : '';
-  const title = `${data.title} in ${areaLabel}`;
+  const title = searchTitle(`${data.title} in ${areaLabel}`);
   const description = `${accommodationSummary} in ${areaLabel}, Lagos${priceSnippet}. View photos, verification status, house rules and request dates on HAMLET.`;
   const canonicalUrl = buildNextCanonicalUrl(`/stays/${encodeURIComponent(data.slug || data.id)}`);
   const previewVersion = buildPropertyPreviewVersion(data);
