@@ -762,7 +762,7 @@ export function SiteFooter() {
             <Link href="/" aria-label="HAMLET.REST home" className="hm-wordmark">
               <HamletMark size={30} />HAMLET
             </Link>
-            <p>Your stay, sorted. Verified shortlets across Lagos Mainland and Lagos Island, built by Abundance Abodes.</p>
+            <p>Your stay, sorted. Shortlet listings across Lagos Mainland and Lagos Island. Check each listing’s source and verification status before you request.</p>
             <p>
               Contact: <a href="mailto:hello@hamlet.rest">hello@hamlet.rest</a>
             </p>

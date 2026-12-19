@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPublicPageMetadata({
 const HOW_IT_WORKS_SCHEMA = buildInformationalPageSchema({
   title: 'How HAMLET Works — Booking Shortlets Made Clear',
   description:
-    'Four clear steps to find, request, confirm, and check into a verified Lagos shortlet on HAMLET — with upfront pricing and server-verified Paystack checkout.',
+    'Four clear steps to find, request, confirm, and check into a Lagos shortlet on HAMLET — with upfront pricing and Paystack payment verification.',
   pathname: '/how-it-works',
   breadcrumbName: 'How HAMLET Works',
 });
@@ -95,7 +95,7 @@ export default function HowItWorksPage() {
 
           <div className="flex flex-wrap items-center gap-3">
             <Link href="/stays" className="hm-btn hm-btn-primary">
-              Find a verified shortlet <ArrowRight size={16} aria-hidden="true" />
+              Browse Lagos shortlets <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <Link href="/faqs" className="hm-link">Read the FAQs</Link>
           </div>

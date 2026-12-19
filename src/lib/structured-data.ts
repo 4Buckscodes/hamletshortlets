@@ -30,10 +30,10 @@ export const HAMLET_VERIFIED_SOCIAL_PROFILES: readonly string[] = [
 ];
 
 export const HAMLET_BUSINESS_DESCRIPTION =
-  'HAMLET is a verified shortlet marketplace in Lagos, Nigeria by Abundance Abodes, connecting guests with inspected serviced apartments across Lagos Island and Lagos Mainland.';
+  'HAMLET is a shortlet marketplace in Lagos, Nigeria by Abundance Abodes. Its public catalogue includes HAMLET-onboarded listings and RayProp-sourced partner inventory; verification status is listing-specific.';
 
 export const HAMLET_WEBSITE_DESCRIPTION =
-  'Verified shortlet apartments across Lagos Island and Lagos Mainland — clear details, trusted hosts, and straightforward booking requests.';
+  'Browse shortlet listings across Lagos Island and Lagos Mainland, review each listing’s source and any verification badge or status shown, and send a booking request.';
 
 /**
  * Normalizes a Next.js App Router path into an clean canonical URL on https://hamlet.rest
@@ -104,7 +104,7 @@ export function buildPublicPageMetadata({
   const canonicalUrl = buildNextCanonicalUrl(pathname);
   const resolvedImage = resolveCanonicalAssetUrl(imageUrl) ?? HAMLET_DEFAULT_SHARE_IMAGE;
   const resolvedAlt =
-    imageAlt?.trim() || 'HAMLET — Verified shortlet stays across Lagos Island and Lagos Mainland';
+    imageAlt?.trim() || 'HAMLET — Shortlet listings across Lagos Island and Lagos Mainland';
 
   return {
     title,
@@ -331,8 +331,8 @@ function buildApprovedStaysItemListNode(
 }
 
 /**
- * Homepage structured data (`WebPage` + optional `ItemList` of live approved stays).
- * Only verified, approved properties are emitted as bookable listings.
+ * Homepage structured data (`WebPage` + optional `ItemList` of live approved HAMLET listings).
+ * The `ItemList` is limited to HAMLET-onboarded approved records; it is not the whole mixed catalogue.
  */
 export function buildHomepageSchema(params?: {
   approvedStays?: ReadonlyArray<PublicStayRecord>;
@@ -347,7 +347,7 @@ export function buildHomepageSchema(params?: {
     '@type': 'WebPage',
     '@id': `${pageUrl}/#webpage`,
     url: pageUrl,
-    name: 'HAMLET — Verified Shortlet Stays in Lagos',
+    name: 'HAMLET — Shortlet Stays in Lagos',
     description: HAMLET_WEBSITE_DESCRIPTION,
     inLanguage: 'en-NG',
     isPartOf: { '@id': HAMLET_WEBSITE_ID },
@@ -429,9 +429,9 @@ export function buildPropertyListingPageSchema(params?: {
     '@type': 'CollectionPage',
     '@id': `${pageUrl}#webpage`,
     url: pageUrl,
-    name: 'Explore Verified Shortlet Stays Across Lagos | HAMLET',
+    name: 'Explore Shortlet Stays Across Lagos | HAMLET',
     description:
-      'Compare verified shortlet stays across Lekki Phase 1, Ikate, Victoria Island, Ikoyi, Ajah, Yaba, Ikeja GRA, Surulere, and Shomolu on HAMLET.',
+      'Browse HAMLET-onboarded listings and RayProp-sourced partner inventory across Lagos. Check each listing’s source and any verification badge or status shown, and confirm availability before booking.',
     inLanguage: 'en-NG',
     isPartOf: { '@id': HAMLET_WEBSITE_ID },
     breadcrumb: { '@id': `${pageUrl}#breadcrumb` },

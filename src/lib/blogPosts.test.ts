@@ -29,4 +29,17 @@ describe('blog posts', () => {
       expect(areaTitles).not.toContain(post.title);
     }
   });
+
+  it('does not describe every marketplace listing as HAMLET-verified', () => {
+    for (const post of BLOG_POSTS) {
+      for (const link of post.related) {
+        expect(link.label).not.toMatch(/browse verified shortlets/i);
+      }
+    }
+
+    const trustArticle = getBlogPost('shortlet-vs-hotel-in-lagos');
+    const trustCopy = trustArticle?.body.map(block => block.type === 'p' ? block.text : '').join(' ') ?? '';
+    expect(trustCopy).toContain('HAMLET-onboarded listings');
+    expect(trustCopy).toContain('RayProp-sourced partner listings');
+  });
 });

@@ -1,5 +1,6 @@
 import { PUBLIC_VIEW_SELECT, type PublicStayRecord, toPublicStayRecord } from '@/lib/next-supabase';
 import { stayPath } from './stayRoutes';
+import { getStayTrustStatus } from './discovery';
 import { formatNaira } from '@/lib/pricing';
 import { getPublicSupabase } from '@/lib/supabase-public';
 import { HAMLET_CANONICAL_ORIGIN } from '@/lib/structured-data';
@@ -48,7 +49,9 @@ function publicStayMarkdown(stay: PublicStayRecord): string {
       : null,
     stay.amenities?.length ? `- Recorded amenities: ${stay.amenities.map(safeListText).filter(Boolean).join(', ')}` : null,
     stay.image_urls?.filter(Boolean).length ? `- Photos: ${stay.image_urls.filter(Boolean).length} public image(s)` : null,
-    `- Listing status: approved`,
+    `- Listing source: HAMLET-onboarded catalogue`,
+    `- HAMLET verification status: ${getStayTrustStatus(stay).badge}`,
+    `- HAMLET catalogue status: approved`,
     `- Booking: request; availability and applicable terms must be confirmed before payment.`,
   ].filter((line): line is string => Boolean(line));
   return lines.join('\n');
@@ -71,9 +74,9 @@ export async function getApprovedPublicStays(): Promise<PublicStayRecord[]> {
 
 export function renderLlmStays(stays: PublicStayRecord[]): string {
   const heading = [
-    '# HAMLET — Approved Lagos Shortlet Listings',
+    '# HAMLET — Approved HAMLET-Onboarded Lagos Shortlet Listings',
     '',
-    `> A live, limited snapshot of approved public HAMLET listings. Updated when this feed is revalidated. This is not an availability calendar or a booking confirmation.`,
+    `> A live, limited snapshot of approved HAMLET-onboarded catalogue records only. RayProp-sourced partner inventory shown elsewhere in the marketplace is not included. “Approved listing” does not mean the listing carries the “Verified by HAMLET” badge; verification is listing-specific. This is not an availability calendar or a booking confirmation.`,
     '',
     `- Canonical marketplace: ${SITE}/stays`,
     `- Records in this feed: ${stays.length}`,
@@ -96,13 +99,13 @@ export function renderLlmMain(): string {
 ## Marketplace & Guest Guides
 
 - [HAMLET Home](${SITE}/): Discover the marketplace.
-- [Explore Lagos Shortlets](${SITE}/stays): Browse approved shortlet listings.
+- [Explore Lagos Shortlets](${SITE}/stays): Browse HAMLET-onboarded and partner-sourced shortlet listings; source and verification status are listing-specific.
 - [Lagos Neighbourhood Guide](${SITE}/lagos): Explore Lagos Mainland and Lagos Island neighbourhoods.
 - [How HAMLET Works](${SITE}/how-it-works): Understand booking requests and host confirmation.
 - [Guest Safety](${SITE}/safety): Learn about listing review and booking safeguards.
 - [About HAMLET](${SITE}/about): Learn about HAMLET and its operating principles.
 - [Guest FAQs](${SITE}/faqs): Answers to common guest questions.
-- [Approved public listing feed](${SITE}/llms-stays.txt): A live snapshot of approved public listings.
+- [Approved public listing feed](${SITE}/llms-stays.txt): A live snapshot of approved HAMLET-onboarded listings only; RayProp-sourced partner inventory is excluded.
 
 ## Partner Network
 
@@ -150,16 +153,18 @@ HAMLET's current marketplace focus is Lagos, Nigeria. Public inventory and suppo
 - Legal and privacy terms: ${SITE}/legal
 - Partner application: ${SITE}/partners/apply
 
-## 3. Four Verification Pillars
+## 3. Inventory Sources and HAMLET Verification
 
-Property submissions are reviewed across four areas:
+HAMLET-onboarded listings follow a four-pillar review covering:
 
 1. Ownership evidence.
 2. Identity of the owner or authorised representative.
 3. Authority to list or manage the property.
 4. Physical property inspection and listing accuracy.
 
-A self-reported declaration should not be described as independently verified. Guests should read the verification status displayed on each property page and assess the evidence and listing details provided.
+The “Verified by HAMLET” badge appears only when an approved HAMLET-onboarded listing has all four recorded pillars marked verified. An “Approved listing” status is not the same as completing all four verification checks.
+
+RayProp-sourced partner inventory may also appear in the marketplace. Those listings are identified by source and are not presented as having completed HAMLET’s four-pillar review. A self-reported declaration should not be described as independently verified. Guests should check each listing’s source and any verification badge or status shown, then assess the details provided.
 
 ## 4. Booking Lifecycle
 

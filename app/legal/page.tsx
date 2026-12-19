@@ -49,7 +49,7 @@ export default function LegalPage() {
               1. Marketplace role &amp; booking confirmation
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-600">
-              HAMLET.REST connects guests with verified Lagos shortlet partners. A booking is confirmed only after the partner accepts the requested dates and full stay payment is verified via Paystack.
+              HAMLET.REST connects guests with Lagos shortlet listings from HAMLET’s catalogue and partner-provider catalogues. The source and verification status are listing-specific. A booking is confirmed only after the partner accepts the requested dates and full stay payment is verified via Paystack.
             </p>
           </section>
 
@@ -58,7 +58,7 @@ export default function LegalPage() {
               2. Listing review &amp; verification
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-600">
-              Partners must hold ownership or documented authority for every submitted property. HAMLET records four pillars — Ownership, Identity, Authority to List, and Physical Inspection — and labels unreviewed declarations honestly until verified.
+              For HAMLET-onboarded listings, partners must hold ownership or documented authority for every submitted property. HAMLET records four pillars — Ownership, Identity, Authority to List, and Physical Inspection — and labels unreviewed declarations honestly. “Verified by HAMLET” appears only when all four recorded checks are complete; an approved listing is not automatically verified. RayProp-sourced partner inventory is identified separately and is not represented as having passed HAMLET’s four-pillar review.
             </p>
           </section>
 

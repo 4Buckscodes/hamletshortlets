@@ -93,7 +93,7 @@ export function buildWhatsAppReferralShareUrl(referralCode: string, partnerName?
   const referralUrl = buildPartnerReferralUrl(referralCode);
   const intro = partnerName?.trim()
     ? `${partnerName.trim()} invited you to join the HAMLET Partner Network in Lagos.`
-    : 'Join the HAMLET Partner Network in Lagos to list verified shortlets and close bookings.';
+    : 'Join the HAMLET Partner Network in Lagos to introduce guests to shortlet listings and close bookings.';
   const message = `${intro} Register with my partner referral link: ${referralUrl}`;
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }

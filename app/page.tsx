@@ -16,13 +16,13 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   ...buildPublicPageMetadata({
-    title: 'HAMLET.REST — Verified Shortlets in Lagos. Your stay, sorted.',
+    title: 'HAMLET.REST — Shortlets in Lagos. Your stay, sorted.',
     description:
-      'Verified shortlet apartments across Lagos Island and Lagos Mainland — clear details, trusted hosts, and straightforward booking requests.',
+      'Browse shortlet listings across Lagos Island and Mainland. Review each listing’s source and any verification badge or status shown, then request your stay through HAMLET.',
     pathname: '/',
   }),
   title: {
-    absolute: 'Verified Shortlets in Lagos | HAMLET.REST',
+    absolute: 'Shortlets in Lagos | HAMLET.REST',
   },
   alternates: {
     canonical: 'https://hamlet.rest',

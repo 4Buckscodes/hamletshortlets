@@ -82,7 +82,7 @@ export default function AboutPage() {
               <em>with accountability.</em>
             </h1>
             <p className="hm-body hm-content-intro">
-              Built by <strong className="text-white">{HAMLET_PARENT_COMPANY}</strong> for verified Lagos shortlets.
+              Built by <strong className="text-white">{HAMLET_PARENT_COMPANY}</strong> to make Lagos shortlet stays more accountable.
             </p>
           </div>
         </section>

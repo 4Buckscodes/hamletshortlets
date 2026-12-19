@@ -177,8 +177,9 @@ export async function GET(request: Request) {
         guest_nightly_ngn: Number.isFinite(providerPrice) && providerPrice > 0 ? Math.round(providerPrice / 100) : null,
         amenities: Array.isArray(providerListing.amenities) ? providerListing.amenities.filter((item: unknown): item is string => typeof item === 'string') : [],
         image_urls: imageUrls,
-        status: 'approved',
+        status: 'provider',
         verification: null,
+        listingSource: 'rayprop',
       };
     }
     if (!stayData) {

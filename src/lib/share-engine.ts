@@ -258,7 +258,7 @@ export function buildWhatsAppPropertyShareMessage(input: WhatsAppPropertyShareIn
   const lines: string[] = [
     'Hello!',
     '',
-    'I thought you might like this verified shortlet stay on HAMLET:',
+    'I thought you might like this shortlet listing on HAMLET:',
     '',
     `🏡 ${cleanTitle}`,
   ];

@@ -555,7 +555,7 @@ export default function PartnerApplicationForm() {
                 { value: 'Property owner', label: 'Property owner', description: 'You own the home and set its nightly rate. Guests see it with HAMLET’s 20% service fee included.' },
                 { value: 'Authorised manager', label: 'Authorised manager', description: 'You manage a home with the owner’s written authority to list it.' },
                 { value: 'Multi-property operator', label: 'Multi-property operator', description: 'You run several units across Lagos.' },
-                { value: 'Closing agent', label: 'Closing agent', description: 'You bring guests to verified stays and earn 10% of the owner’s agreed rate on bookings you close, paid from HAMLET’s fee.' },
+                { value: 'Closing agent', label: 'Closing agent', description: 'You introduce guests to eligible HAMLET listings and earn 10% of the owner’s agreed rate on bookings you close, paid from HAMLET’s fee.' },
               ]}
             />
           </div>

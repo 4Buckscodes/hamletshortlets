@@ -369,7 +369,7 @@ export default function PartnerDashboardPage() {
                   <p className="hm-label">HAMLET Share Engine</p>
                   <h2>Market approved stays on WhatsApp with tracked attribution</h2>
                   <p>
-                    Share verified Lagos listings with one tap, send branded flyers and QR codes, and track visits through completed stays.
+                    Share eligible Lagos listings with one tap, send branded flyers and QR codes, and track visits through completed stays.
                   </p>
                 </div>
                 <div className="po-share-actions">

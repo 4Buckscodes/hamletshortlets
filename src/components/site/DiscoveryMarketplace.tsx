@@ -659,7 +659,7 @@ export function DiscoveryMarketplace({
         ) : approvedStays.length === 0 && filteredRayPropStays.length === 0 ? (
           <Card style={{ display: 'grid', gap: 22, padding: 'clamp(20px, 4vw, 40px)' }}>
             <div style={{ display: 'grid', justifyItems: 'center', gap: 12, textAlign: 'center' }}>
-              <span className="hm-status hm-status-info">Verification in progress</span>
+              <span className="hm-status hm-status-info">New listings</span>
               <h3 className="hm-h3" style={{ fontSize: 26 }}>
                 {filters.area ? `No shortlets are currently listed in ${filters.area}.` : 'New Lagos shortlets are being added.'}
               </h3>
@@ -672,7 +672,7 @@ export function DiscoveryMarketplace({
             </div>
             <GuestInterestPanel preferredArea={filters.area} preferredType={filters.type} />
             <p className="hm-meta" style={{ textAlign: 'center' }}>
-              Own or manage a verified shortlet in Lagos?{' '}
+              Own or manage a shortlet in Lagos?{' '}
               <Link href="/partners/apply" className="hm-link" style={{ fontSize: 13 }}>
                 Apply to list on HAMLET
               </Link>
@@ -904,7 +904,7 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
           ) : (
             <span className="pin-property-empty">Property photo coming soon</span>
           )}
-          <span className="pin-property-status">HAMLET stay</span>
+          <span className="pin-property-status" aria-label="RayProp-sourced partner listing">RayProp partner</span>
           <div className="pin-property-overlay">
             <div className="pin-property-title-price">
               <div className="pin-property-heading">

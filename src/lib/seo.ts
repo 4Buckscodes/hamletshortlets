@@ -305,7 +305,7 @@ export function applyDocumentSeo(
   const resolvedOgImage = resolveAbsoluteSeoUrl(options?.ogImage);
   const resolvedOgAlt =
     options?.ogImageAlt?.trim() ||
-    'HAMLET — Verified shortlet apartments across Lagos Mainland and Lagos Island';
+    'HAMLET — Shortlet listings across Lagos Mainland and Lagos Island';
   const ogType = options?.ogType ?? 'website';
 
   document.title = title;

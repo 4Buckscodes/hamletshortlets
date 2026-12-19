@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     template: '%s | HAMLET.REST',
   },
   description:
-    'Find your next shortlet in Lagos across Victoria Island, Ikoyi, Lekki, Yaba, Shomolu, Surulere and Ikeja GRA. Transparent pricing and verified booking steps.',
+    'Find your next shortlet in Lagos across Victoria Island, Ikoyi, Lekki, Yaba, Shomolu, Surulere and Ikeja GRA. Transparent pricing and clear booking steps.',
   applicationName: HAMLET_BRAND,
   manifest: '/site.webmanifest',
   icons: {
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     locale: 'en_NG',
     title: 'HAMLET.REST — Your stay, sorted.',
     description:
-      'Shortlets, with accountability. Verified apartments across Lagos Island and Lagos Mainland.',
+      'Shortlets, with accountability. Browse listings across Lagos Island and Mainland, and review each listing’s source and any verification badge or status shown before requesting.',
     images: [
       {
         url: '/api/og/default',
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'HAMLET.REST — Your stay, sorted.',
-    description: 'Shortlets, with accountability. Verified shortlets across Lagos.',
+    description: 'Shortlets, with accountability. Browse Lagos listings with clear booking steps and listing-specific details.',
     images: ['/api/og/default'],
   },
   robots: { index: true, follow: true },
