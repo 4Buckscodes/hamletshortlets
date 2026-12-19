@@ -265,11 +265,11 @@ export default function PartnerDashboardPage() {
     <div className="hm-page" style={{ display: 'flex', flexDirection: 'column' }}>
       <SiteHeader />
 
-      <main className="hm-main hm-workspace">
+      <main className="hm-main hm-workspace hm-partner-workspace">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="eyebrow">Partner Workspace</p>
-            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
+            <h1 className="serif mt-2 text-3xl font-medium sm:text-5xl hm-partner-page-title">
               {partnerName
                 ? `${partnerName.split(' ')[0]}’s partner desk`
                 : 'Manage stays & bookings'}

@@ -561,7 +561,11 @@ export function SiteHeader() {
     <header className="hm-header">
       <div className="hm-shell hm-header-inner">
         <Link href="/" aria-label="HAMLET.REST home" className="hm-wordmark">
-          <HamletMark size={30} />HAMLET
+          <HamletMark size={38} />
+            <span className="hm-wordmark-lockup">
+              <span>HAMLET</span>
+              {pathname.startsWith('/partners') && <small>PARTNER DESK</small>}
+            </span>
         </Link>
 
         <nav aria-label="Primary navigation" className="hm-header-nav">
@@ -626,7 +630,11 @@ export function SiteHeader() {
           <nav id="hamlet-mobile-drawer" aria-label="Mobile navigation" className="hm-drawer-inner">
             <div className="hm-drawer-top">
               <Link href="/" onClick={() => setDrawerOpen(false)} aria-label="HAMLET.REST home" className="hm-wordmark">
-                <HamletMark size={30} />HAMLET
+                <HamletMark size={38} />
+                <span className="hm-wordmark-lockup">
+                  <span>HAMLET</span>
+                  {pathname.startsWith('/partners') && <small>PARTNER DESK</small>}
+                </span>
               </Link>
               <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close navigation menu" className="hm-header-icon">
                 <X size={18} aria-hidden="true" />
