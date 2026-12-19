@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BLOG_POSTS, getBlogPost } from './blogPosts';
+import { LAGOS_AREA_GUIDES } from './lagosAreaGuides';
 
 describe('blog posts', () => {
   it('has unique URL-safe slugs and valid ISO dates', () => {
@@ -19,6 +20,13 @@ describe('blog posts', () => {
       expect(post.description.length).toBeLessThanOrEqual(160);
       expect(post.body.length).toBeGreaterThan(3);
       expect(post.related.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('keeps blog titles distinct from Lagos area landing-page titles', () => {
+    const areaTitles = LAGOS_AREA_GUIDES.map(guide => `Shortlets in ${guide.name}, Lagos`);
+    for (const post of BLOG_POSTS) {
+      expect(areaTitles).not.toContain(post.title);
     }
   });
 });
