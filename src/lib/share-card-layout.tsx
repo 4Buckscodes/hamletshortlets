@@ -170,7 +170,9 @@ export function buildMarketingCardElement(
   const titleText =
     input.stay.title.length > 64 ? `${input.stay.title.slice(0, 61)}…` : input.stay.title;
   const titleSize = px(input.stay.title.length > 40 ? 52 : 62);
-  const qrSize = px(isStory ? 170 : 150);
+  // Portrait and story have room beside the price and button, so the QR fills that corner; the wide
+  // social card keeps its smaller code.
+  const qrSize = isSocial ? px(150) : px(isStory ? 190 : 200);
   const showCapacity =
     input.showCapacity !== false &&
     typeof input.stay.capacity === 'number' &&
@@ -201,124 +203,6 @@ export function buildMarketingCardElement(
     >
       {badgeText}
     </div>
-  );
-
-  const priceBlock = (size: number) =>
-    guestNightly !== null ? (
-      <div style={{ display: 'flex', flexDirection: 'column' }}>
-        <span style={{ fontSize: px(17), fontWeight: 700, letterSpacing: '0.1em', color: accent }}>ALL-IN STAY RATE</span>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: px(8) }}>
-          <span style={{ fontSize: px(size), fontWeight: 700, lineHeight: 1.05, color: textPrimary }}>{formatNaira(guestNightly)}</span>
-          <span style={{ fontSize: px(24), fontWeight: 600, color: textMuted }}>/ night</span>
-        </div>
-      </div>
-    ) : (
-      <span style={{ fontSize: px(24), fontWeight: 700, color: accent }}>{listingBadge}</span>
-    );
-  const ctaPill = (
-    <div style={{ display: 'flex', alignItems: 'center', gap: px(12), padding: `${px(18)}px ${px(34)}px`, borderRadius: 999, backgroundColor: ctaBg, color: ink, fontSize: px(28), fontWeight: 700 }}>
-      <span>{ctaText}</span>
-      <svg width={px(28)} height={px(28)} viewBox="0 0 24 24" fill="none">
-        <path d="M5 12h13M13 6l6 6-6 6" stroke={ink} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </div>
-  );
-  const qrTile = (size: number, withLabel: boolean) =>
-    qrDataUrl ? (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: px(6) }}>
-        <div style={{ display: 'flex', padding: px(8), borderRadius: px(18), backgroundColor: '#FFFFFF', border: `3px solid ${gold}` }}>
-          <img src={qrDataUrl} alt="Scan QR code" width={px(size)} height={px(size)} style={{ width: px(size), height: px(size), borderRadius: px(10) }} />
-        </div>
-        {withLabel && <span style={{ fontSize: px(14), fontWeight: 700, letterSpacing: '0.08em', color: accent }}>{scanText}</span>}
-      </div>
-    ) : null;
-  const tagline = (
-    <span style={{ fontSize: px(20), fontWeight: 600, color: textMuted }}>hamlet.rest · Your stay, sorted.</span>
-  );
-  // Portrait and story: price on the left, the button on the right, and the footer line with the
-  // booking QR in the bottom-right corner, large enough to scan from a phone screen.
-  const tallBottom = (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: px(22) }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: px(20) }}>
-        {priceBlock(70)}
-        {ctaPill}
-      </div>
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: px(20) }}>
-        <div style={{ display: 'flex', paddingBottom: px(6) }}>{tagline}</div>
-        {qrTile(128, true)}
-      </div>
-    </div>
-  );
-
-  const legacyBottom = (
-    <>
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: px(24) }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: px(12) }}>
-          {guestNightly !== null ? (
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: px(17), fontWeight: 700, letterSpacing: '0.1em', color: accent }}>
-                ALL-IN STAY RATE
-              </span>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: px(10) }}>
-                <span style={{ fontSize: px(76), fontWeight: 700, lineHeight: 1.05, color: textPrimary }}>
-                  {formatNaira(guestNightly)}
-                </span>
-                <span style={{ fontSize: px(26), fontWeight: 600, color: textMuted }}>/ night</span>
-              </div>
-            </div>
-          ) : (
-            <span style={{ fontSize: px(24), fontWeight: 700, color: accent }}>{listingBadge}</span>
-          )}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              alignSelf: 'flex-start',
-              gap: px(12),
-              padding: `${px(15)}px ${px(30)}px`,
-              borderRadius: 999,
-              backgroundColor: ctaBg,
-              color: ink,
-              fontSize: px(26),
-              fontWeight: 700,
-            }}
-          >
-            <span>{ctaText}</span>
-            <svg width={px(26)} height={px(26)} viewBox="0 0 24 24" fill="none">
-              <path d="M5 12h13M13 6l6 6-6 6" stroke={ink} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-          <span style={{ fontSize: px(18), fontWeight: 600, color: textMuted }}>
-            hamlet.rest · Your stay, sorted.
-          </span>
-        </div>
-
-        {qrDataUrl && (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: px(8) }}>
-            <div
-              style={{
-                display: 'flex',
-                padding: px(10),
-                borderRadius: px(22),
-                backgroundColor: '#FFFFFF',
-                border: `3px solid ${gold}`,
-              }}
-            >
-              <img
-                src={qrDataUrl}
-                alt="Scan QR code"
-                width={qrSize}
-                height={qrSize}
-                style={{ width: qrSize, height: qrSize, borderRadius: px(12) }}
-              />
-            </div>
-            <span style={{ fontSize: px(15), fontWeight: 700, letterSpacing: '0.08em', color: accent }}>
-              {scanText}
-            </span>
-          </div>
-        )}
-      </div>
-    </>
   );
 
   const details = (
@@ -433,7 +317,73 @@ export function buildMarketingCardElement(
         </div>
       )}
 
-      {isSocial ? legacyBottom : tallBottom}
+      {/* Price + call to action + scannable QR */}
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: px(24) }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: px(12) }}>
+          {guestNightly !== null ? (
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <span style={{ fontSize: px(17), fontWeight: 700, letterSpacing: '0.1em', color: accent }}>
+                ALL-IN STAY RATE
+              </span>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: px(10) }}>
+                <span style={{ fontSize: px(76), fontWeight: 700, lineHeight: 1.05, color: textPrimary }}>
+                  {formatNaira(guestNightly)}
+                </span>
+                <span style={{ fontSize: px(26), fontWeight: 600, color: textMuted }}>/ night</span>
+              </div>
+            </div>
+          ) : (
+            <span style={{ fontSize: px(24), fontWeight: 700, color: accent }}>{listingBadge}</span>
+          )}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              alignSelf: 'flex-start',
+              gap: px(12),
+              padding: `${px(15)}px ${px(30)}px`,
+              borderRadius: 999,
+              backgroundColor: ctaBg,
+              color: ink,
+              fontSize: px(26),
+              fontWeight: 700,
+            }}
+          >
+            <span>{ctaText}</span>
+            <svg width={px(26)} height={px(26)} viewBox="0 0 24 24" fill="none">
+              <path d="M5 12h13M13 6l6 6-6 6" stroke={ink} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+          <span style={{ fontSize: px(18), fontWeight: 600, color: textMuted }}>
+            hamlet.rest · Your stay, sorted.
+          </span>
+        </div>
+
+        {qrDataUrl && (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: px(8) }}>
+            <div
+              style={{
+                display: 'flex',
+                padding: px(10),
+                borderRadius: px(22),
+                backgroundColor: '#FFFFFF',
+                border: `3px solid ${gold}`,
+              }}
+            >
+              <img
+                src={qrDataUrl}
+                alt="Scan QR code"
+                width={qrSize}
+                height={qrSize}
+                style={{ width: qrSize, height: qrSize, borderRadius: px(12) }}
+              />
+            </div>
+            <span style={{ fontSize: px(15), fontWeight: 700, letterSpacing: '0.08em', color: accent }}>
+              {scanText}
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   );
 
