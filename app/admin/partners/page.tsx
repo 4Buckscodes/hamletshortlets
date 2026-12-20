@@ -10,7 +10,7 @@ import {
   FormField,
   FIELD_INPUT_CLASS,
 } from '@/components/forms/ProgressiveFormPrimitives';
-import { AdminNav } from '../admin-nav';
+import '@/components/admin/admin-desk.css';
 
 type PartnerApp = {
   id: string;
@@ -119,15 +119,12 @@ export default function AdminPartnersPage() {
       <SiteHeader />
 
       <main className="hm-main hm-workspace">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <header className="ad-head">
           <div>
             <p className="eyebrow">Partner Onboarding Review</p>
-            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
-              Partner applications
-            </h1>
+            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">Partner <em>applications</em></h1>
           </div>
-          {allowed && <AdminNav current="partners" />}
-        </div>
+        </header>
 
         {error && (
           <p className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-800">
@@ -143,7 +140,7 @@ export default function AdminPartnersPage() {
         {loading ? (
           <p className="mt-8 text-sm text-ink-600">Loading applications…</p>
         ) : !allowed ? (
-          <p className="mt-8 text-sm text-red-800">Administrator access required.</p>
+          <p className="ad-note ad-note-bad">Administrator access required.</p>
         ) : apps.length > 0 ? (
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {apps.map(app => (

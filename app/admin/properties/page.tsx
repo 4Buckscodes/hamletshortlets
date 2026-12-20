@@ -10,7 +10,7 @@ import {
   FormField,
   FIELD_INPUT_CLASS,
 } from '@/components/forms/ProgressiveFormPrimitives';
-import { AdminNav } from '../admin-nav';
+import '@/components/admin/admin-desk.css';
 
 type PropertyRow = {
   id: string;
@@ -273,15 +273,12 @@ export default function AdminPropertiesPage() {
       <SiteHeader />
 
       <main className="hm-main hm-workspace">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <header className="ad-head">
           <div>
             <p className="eyebrow">Four-Pillar Listing Verification</p>
-            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
-              Property review queue
-            </h1>
+            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">Property <em>review queue</em></h1>
           </div>
-          {allowed && <AdminNav current="properties" />}
-        </div>
+        </header>
 
         {!loading && allowed && (
           <div className="mt-6 flex gap-2">
@@ -326,7 +323,7 @@ export default function AdminPropertiesPage() {
         {loading ? (
           <p className="mt-8 text-sm text-ink-600">Loading property queue…</p>
         ) : !allowed ? (
-          <p className="mt-8 text-sm text-red-800">Administrator access required.</p>
+          <p className="ad-note ad-note-bad">Administrator access required.</p>
         ) : displayed.length > 0 ? (
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {displayed.map(p => (

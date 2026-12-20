@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
-import { AdminNav } from '../../admin-nav';
+import '@/components/admin/admin-desk.css';
 
 type Member = {
   user_id: string;
@@ -92,15 +92,12 @@ export default function PartnerNetworkAdminPage() {
     <div className="hm-page" style={{ display: 'flex', flexDirection: 'column' }}>
       <SiteHeader />
       <main className="hm-main hm-workspace">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <header className="ad-head">
           <div>
             <p className="eyebrow">Administration</p>
-            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
-              Partner network
-            </h1>
+            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">The partner <em>network</em></h1>
           </div>
-          {allowed && <AdminNav current="network" />}
-        </div>
+        </header>
 
         {error && (
           <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-800">

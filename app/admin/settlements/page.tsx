@@ -16,7 +16,7 @@ import {
   FormField,
   FIELD_INPUT_CLASS,
 } from '@/components/forms/ProgressiveFormPrimitives';
-import { AdminNav } from '../admin-nav';
+import '@/components/admin/admin-desk.css';
 
 type LedgerEntry = {
   id: string;
@@ -285,18 +285,15 @@ export default function AdminSettlementsPage() {
       <SiteHeader />
 
       <main className="hm-main hm-workspace">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <header className="ad-head">
           <div>
             <p className="eyebrow">Ledger, Settlements & Caution Deposits</p>
-            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
-              Financial reconciliation
-            </h1>
+            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">Financial <em>reconciliation</em></h1>
             <p className="mt-2 max-w-2xl text-xs leading-relaxed text-ink-600">
               Ledger status tracks reconciliation only — bank transfers run separately.
             </p>
           </div>
-          {allowed && <AdminNav current="settlements" />}
-        </div>
+        </header>
 
         {error && (
           <p className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-800">
@@ -312,7 +309,7 @@ export default function AdminSettlementsPage() {
         {loading ? (
           <p className="mt-8 text-sm text-ink-600">Loading ledger…</p>
         ) : !allowed ? (
-          <p className="mt-8 text-sm text-red-800">Administrator access required.</p>
+          <p className="ad-note ad-note-bad">Administrator access required.</p>
         ) : (
           <div className="mt-8 space-y-8">
             <section className="rounded-3xl border border-ink-100 bg-white p-6">

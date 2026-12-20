@@ -10,7 +10,7 @@ import {
   FormField,
   FIELD_INPUT_CLASS,
 } from '@/components/forms/ProgressiveFormPrimitives';
-import { AdminNav } from '../admin-nav';
+import '@/components/admin/admin-desk.css';
 
 type AdminIssue = {
   id: string;
@@ -126,15 +126,12 @@ export default function AdminIssuesPage() {
       <SiteHeader />
 
       <main className="hm-main hm-workspace">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <header className="ad-head">
           <div>
             <p className="eyebrow">Audited Issue Accountability</p>
-            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
-              Guest & booking support queue
-            </h1>
+            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">Guest &amp; booking <em>support queue</em></h1>
           </div>
-          {allowed && <AdminNav current="issues" />}
-        </div>
+        </header>
 
         {error && (
           <p className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-800">
@@ -150,7 +147,7 @@ export default function AdminIssuesPage() {
         {loading ? (
           <p className="mt-8 text-sm text-ink-600">Loading support queue…</p>
         ) : !allowed ? (
-          <p className="mt-8 text-sm text-red-800">Administrator access required.</p>
+          <p className="ad-note ad-note-bad">Administrator access required.</p>
         ) : issues.length > 0 ? (
           <div className="mt-6 space-y-4">
             {issues.map(issue => (
