@@ -1,5 +1,6 @@
 'use client';
 
+import { VoiceSearch } from '@/components/site/VoiceSearch';
 import { optimizedImageProps } from '@/lib/optimizedImage';
 import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
 import { PartnerSharePropertyButton } from '@/components/pinui/PartnerSharePropertyButton';
@@ -471,6 +472,7 @@ export function DiscoveryMarketplace({
               Find my shortlet
               <ArrowRight size={16} aria-hidden="true" />
             </a>
+            <VoiceSearch />
           </div>
 
           {/* Phones and tablets: Lagos area tiles replace the corridor buttons. */}
