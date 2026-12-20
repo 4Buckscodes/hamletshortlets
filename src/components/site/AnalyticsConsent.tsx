@@ -83,8 +83,7 @@ export function AnalyticsConsent() {
       {bannerOpen ? (
         <div className="hm-consent" role="dialog" aria-label="Cookie preferences" aria-live="polite">
           <p>
-            We use analytics cookies to see which pages help guests find a shortlet. They stay off unless you accept.{' '}
-            <Link href="/legal#privacy">Privacy notice</Link>
+            Analytics cookies? <Link href="/legal#privacy">Details</Link>
           </p>
           <div className="hm-consent-actions">
             <button type="button" className="hm-consent-btn" onClick={() => decide('denied')}>Decline</button>
