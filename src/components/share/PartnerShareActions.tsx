@@ -1,5 +1,6 @@
 'use client';
 
+import './partner-share-actions.css';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Image as ImageIcon, MessageCircle, QrCode, Share2 } from 'lucide-react';
@@ -137,13 +138,13 @@ export function PartnerShareActions({
   }
 
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="psa space-y-2">
+      <div className="psa-row flex flex-wrap items-center gap-2">
         <button
           type="button"
           disabled={busyAction !== null}
           onClick={() => void handleWhatsAppShare()}
-          className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-full bg-emerald-700 px-4 text-xs font-extrabold text-white shadow-2xs transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
+          className="psa-wa inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-full bg-emerald-700 px-4 text-xs font-extrabold text-white shadow-2xs transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <MessageCircle className="h-4 w-4 shrink-0" />
           <span>
@@ -155,7 +156,7 @@ export function PartnerShareActions({
           type="button"
           disabled={busyAction !== null}
           onClick={() => void handleCopyLink()}
-          className="secondary-button min-h-[42px] text-xs"
+          className="psa-sec secondary-button min-h-[42px] text-xs"
         >
           {copied ? (
             <>
@@ -174,19 +175,20 @@ export function PartnerShareActions({
           <>
             <Link
               href={`/partners/marketing?property=${encodeURIComponent(stay.id)}#studio`}
-              className="secondary-button min-h-[42px] text-xs"
+              className="psa-sec secondary-button min-h-[42px] text-xs"
             >
               <ImageIcon className="h-3.5 w-3.5 shrink-0" />
-              <span>Marketing card</span>
+              <span className="psa-full">Marketing card</span>
+              <span className="psa-short" aria-hidden="true">Card</span>
             </Link>
 
             {!isProviderStay && (
               <Link
                 href={`/partners/marketing?property=${encodeURIComponent(stay.id)}&tab=qr#studio`}
-                className="secondary-button min-h-[42px] text-xs"
+                className="psa-sec secondary-button min-h-[42px] text-xs"
               >
                 <QrCode className="h-3.5 w-3.5 shrink-0" />
-                <span>QR code</span>
+                <span>QR</span>
               </Link>
             )}
           </>

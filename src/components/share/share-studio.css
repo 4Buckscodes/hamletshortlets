@@ -43,3 +43,25 @@
   .ss-actions .hm-btn-ghost { width: 48px; padding-inline: 0; }
   .ss-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+
+/* Phones: compact pickers (three shapes and three looks across), shorter hints, tighter cards. */
+@media (max-width: 640px) {
+  .ss { gap: 14px; }
+  .ss-canvas { padding: 10px; }
+  .ss-note { font-size: 12px; }
+  .ss-group { gap: 10px; }
+  .ss-group-title { font-size: 13.5px; }
+  .ss-hint { font-size: 12px; line-height: 1.45; }
+  .ss-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ss-options[aria-label="Flyer audience"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ss-option { padding: 10px; border-radius: 12px; }
+  .ss-option b { font-size: 13px; line-height: 1.25; }
+  .ss-option small { font-size: 11px; line-height: 1.35; }
+  .ss-options[aria-label="Flyer shape"] .ss-option small { display: none; }
+  .ss-swatch { height: 22px; margin-bottom: 6px; }
+  .ss-photo { width: 64px; height: 48px; }
+}
+@media (max-width: 640px) {
+  .ss-group .hm-chip-row { gap: 6px; }
+  .ss-group .hm-chip { min-height: 38px; padding: 0 14px; font-size: 13px; }
+}

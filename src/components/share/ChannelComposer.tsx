@@ -180,7 +180,7 @@ export function ChannelComposer({ stays, selectedId, onSelect, trackedUrl, onSha
           </button>
           {channel === 'whatsapp' && onSendWithImage && (
             <button type="button" className="cc-secondary" disabled={busy} onClick={() => void act('open', true)}>
-              <MessageCircle size={15} aria-hidden="true" /> Send flyer + message
+              <MessageCircle size={15} aria-hidden="true" /> Flyer + message
             </button>
           )}
           {channel === 'whatsapp' && (

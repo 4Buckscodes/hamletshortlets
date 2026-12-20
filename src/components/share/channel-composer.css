@@ -45,3 +45,29 @@
 .cc-x-body { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 1240px) { .cc { grid-template-columns: minmax(0, 1fr); } .cc-channels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .cc-actions > * { flex: 1 1 100%; justify-content: center; } }
+
+/* Phones: tighter panels, a normal-sized checkbox, and the actions as one primary plus a pair. */
+@media (max-width: 640px) {
+  .cc { gap: 12px; margin-top: 16px; }
+  .cc-main, .cc-preview { padding: 16px; border-radius: 16px; }
+  .cc-step { margin: 18px 0 8px; font-size: 10.5px; }
+  .cc-field { margin-bottom: 16px; }
+  .cc-channels { gap: 8px; }
+  .cc-channels button { padding: 10px 12px; }
+  .cc-channels b { font-size: 13.5px; }
+  .cc-channels small { font-size: 11px; }
+  .cc-tones { gap: 6px; }
+  .cc-tones button { padding: 8px 14px; font-size: 12.5px; }
+  .cc-text { min-height: 150px; padding: 12px 14px; font-size: 14px; line-height: 1.55; }
+  .cc-meta { margin-top: 8px; font-size: 12px; }
+  .cc-meta label { gap: 8px; font-size: 13px; }
+  .cc-meta input { width: 18px; height: 18px; flex: none; margin: 0; }
+  .cc-link { padding: 10px 12px; font-size: 12px; }
+  .cc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .cc-actions > :first-child { grid-column: 1 / -1; }
+  .cc-primary, .cc-secondary { min-height: 46px; justify-content: center; padding: 0 12px; font-size: 13.5px; }
+  .cc-note { font-size: 12px; }
+  .cc-wa { padding: 12px; }
+  .cc-wa-body { font-size: 13px; }
+  .cc-wa-media, .cc-x-media { height: 120px; }
+}

@@ -1,0 +1,9 @@
+/* Stay-card share buttons. On phones: WhatsApp on its own full-width row, the rest in one even row. */
+.psa-short { display: none; }
+@media (max-width: 640px) {
+  .psa-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .psa-row > .psa-wa { flex: 1 1 100%; min-height: 46px; font-size: 14px; }
+  .psa-row > .psa-sec { flex: 1 1 0; width: auto; min-width: 0; min-height: 44px; padding: 0 8px; gap: 6px; font-size: 13px; white-space: nowrap; }
+  .psa-full { display: none; }
+  .psa-short { display: inline; }
+}
