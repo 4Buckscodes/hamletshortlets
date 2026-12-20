@@ -459,6 +459,7 @@ export function DiscoveryMarketplace({
             <div className="hm-search-field hm-pin-search-field">
               <span>Destination</span>
               <SearchCard theme="light" corner={16} rows={4} value={filters.area} onChange={area => updateFilters({ area, side: 'all' })} suggestions={DISCOVERY_NEIGHBOURHOODS.map(item => item.name)} placeholder="Search Lagos areas" />
+              <VoiceSearch variant="icon" className="vs-in-field" />
             </div>
             <div className="hm-search-dates-guests">
               <div className="hm-search-range"><DateRangeField start={filters.checkIn} end={filters.checkOut} minDate={todayIso} onChange={(checkIn,checkOut) => updateFilters({ checkIn, checkOut })} /></div>
@@ -472,7 +473,6 @@ export function DiscoveryMarketplace({
               Find my shortlet
               <ArrowRight size={16} aria-hidden="true" />
             </a>
-            <VoiceSearch />
           </div>
 
           {/* Phones and tablets: Lagos area tiles replace the corridor buttons. */}

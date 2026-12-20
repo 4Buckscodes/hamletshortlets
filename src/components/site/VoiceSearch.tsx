@@ -9,7 +9,7 @@ type Phase = 'idle' | 'listening' | 'working';
 const MAX_SECONDS = 15;
 
 /** Speak or type a request; check what was understood; then search. */
-export function VoiceSearch({ className = '' }: { className?: string }) {
+export function VoiceSearch({ className = '', variant = 'pill' }: { className?: string; variant?: 'pill' | 'icon' }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('idle');
@@ -94,9 +94,9 @@ export function VoiceSearch({ className = '' }: { className?: string }) {
 
   return (
     <>
-      <button type="button" className={`vs-trigger ${className}`} onClick={openSheet} aria-label="Search by voice">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
-        <span>Search by voice</span>
+      <button type="button" className={`${variant === 'icon' ? 'vs-icon' : 'vs-trigger'} ${className}`} onClick={openSheet} aria-label="Search by voice" title="Search by voice">
+        <svg width={variant === 'icon' ? 22 : 18} height={variant === 'icon' ? 22 : 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+        {variant === 'pill' && <span>Search by voice</span>}
       </button>
       {open && (
         <div className="vs-backdrop" onMouseDown={e => e.target === e.currentTarget && close()}>
