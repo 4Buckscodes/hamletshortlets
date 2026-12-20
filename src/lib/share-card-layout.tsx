@@ -46,8 +46,6 @@ export interface MarketingCardLayoutInput {
   showCapacity?: boolean;
   partnerDisplayName?: string | null;
   dealTerms?: PartnerDealTerms | null;
-  /** Preview only: which portrait/story bottom layout to draw. */
-  bottomVariant?: 'a' | 'b' | 'c';
 }
 
 export function renderOgHamletLogo({
@@ -237,70 +235,20 @@ export function buildMarketingCardElement(
   const tagline = (
     <span style={{ fontSize: px(20), fontWeight: 600, color: textMuted }}>hamlet.rest · Your stay, sorted.</span>
   );
-  const tallBottom = (variant: 'a' | 'b' | 'c') => {
-    if (variant === 'a') {
-      // Price left, button right. Footer line: tagline left, a small QR at the right.
-      return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: px(20) }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: px(20) }}>
-            {priceBlock(70)}
-            {ctaPill}
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            {tagline}
-            {qrDataUrl && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: px(12) }}>
-                <span style={{ fontSize: px(15), fontWeight: 700, letterSpacing: '0.08em', color: accent }}>{scanText}</span>
-                {qrTile(84, false)}
-              </div>
-            )}
-          </div>
-        </div>
-      );
-    }
-    if (variant === 'b') {
-      // One row: price, button, QR.
-      return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: px(14) }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: px(18) }}>
-            {priceBlock(62)}
-            {ctaPill}
-            {qrTile(104, true)}
-          </div>
-          {tagline}
-        </div>
-      );
-    }
-    // c: a glass booking bar holding price and button; tagline and QR beneath.
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: px(18) }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: px(20),
-            padding: `${px(20)}px ${px(26)}px`,
-            borderRadius: px(30),
-            backgroundColor: 'rgba(255,255,255,0.1)',
-            border: `1px solid ${hairline}`,
-          }}
-        >
-          {priceBlock(66)}
-          {ctaPill}
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          {tagline}
-          {qrDataUrl && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: px(12) }}>
-              <span style={{ fontSize: px(15), fontWeight: 700, letterSpacing: '0.08em', color: accent }}>{scanText}</span>
-              {qrTile(84, false)}
-            </div>
-          )}
-        </div>
+  // Portrait and story: price on the left, the button on the right, and the footer line with the
+  // booking QR in the bottom-right corner, large enough to scan from a phone screen.
+  const tallBottom = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: px(22) }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: px(20) }}>
+        {priceBlock(70)}
+        {ctaPill}
       </div>
-    );
-  };
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: px(20) }}>
+        <div style={{ display: 'flex', paddingBottom: px(6) }}>{tagline}</div>
+        {qrTile(128, true)}
+      </div>
+    </div>
+  );
 
   const legacyBottom = (
     <>
@@ -485,11 +433,7 @@ export function buildMarketingCardElement(
         </div>
       )}
 
-      {isSocial || !input.bottomVariant ? (
-        legacyBottom
-      ) : (
-        tallBottom(input.bottomVariant)
-      )}
+      {isSocial ? legacyBottom : tallBottom}
     </div>
   );
 
