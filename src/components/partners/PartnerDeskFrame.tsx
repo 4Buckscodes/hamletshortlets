@@ -23,7 +23,7 @@ const workspacePrefixes = ['/partners/marketing', '/partners/analytics', '/partn
 
 type Identity = { name: string; stays: number | null; pending: number };
 
-function initialsOf(name: string): string {
+export function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return 'H';
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
@@ -64,9 +64,9 @@ function usePartnerIdentity(enabled: boolean): Identity {
   return identity;
 }
 
-type PaletteItem = { label: string; hint: string; href: string; external?: boolean };
+export type PaletteItem = { label: string; hint: string; href: string; external?: boolean };
 
-function DeskPalette({ open, onClose, items }: { open: boolean; onClose: () => void; items: PaletteItem[] }) {
+export function DeskPalette({ open, onClose, items }: { open: boolean; onClose: () => void; items: PaletteItem[] }) {
   return open ? <PaletteBody onClose={onClose} items={items} /> : null;
 }
 
