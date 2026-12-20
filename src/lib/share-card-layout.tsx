@@ -170,7 +170,9 @@ export function buildMarketingCardElement(
   const titleText =
     input.stay.title.length > 64 ? `${input.stay.title.slice(0, 61)}…` : input.stay.title;
   const titleSize = px(input.stay.title.length > 40 ? 52 : 62);
-  const qrSize = px(isStory ? 170 : 150);
+  // Portrait and story have room beside the price and button, so the QR fills that corner; the wide
+  // social card keeps its smaller code.
+  const qrSize = isSocial ? px(150) : px(isStory ? 190 : 200);
   const showCapacity =
     input.showCapacity !== false &&
     typeof input.stay.capacity === 'number' &&
