@@ -11,11 +11,17 @@ Labelling: all people are AI-generated (turn on the platform's AI label). The sc
 | 01 | Home for December (27 s) | Nigerians abroad | You cannot check the place yourself | Visited before it goes live. Price as a guide in pounds, charged in naira once the host says yes. Address unlocks on confirmation |
 | 02 | The group chat (24 s) | Friend groups, birthdays, long weekends | Nobody wants to send the money first | Request first. Total shown before you ask. ₦0 until the host says yes |
 | 03 | Arrive like you live here (30 s) | Business travellers, first-time visitors | Arriving to a vague address and phone calls at the gate | Address and arrival guide unlock on confirmation. Request first. Same as the photos |
-| 04 | The one weekend (21 s) | Couples, anniversaries | A special weekend ruined by a gamble | A home we've already visited. Request it. Pay when the host says yes |
+| 04 | The one weekend (22 s) | Couples, anniversaries | A special weekend ruined by a gamble | A home we've already visited. Request it. Pay when the host says yes |
+| 05 | Mummy is booking (30 s) | Parents booking for the family | Won't send money to a stranger, and the whole family is relying on them | Start at hamlet.rest. Visited first. Request first. Address unlocks, then send it to the family |
+
+## House rule: make hamlet.rest register
+
+`hamlet.rest` is on screen for the whole video (corner pill), spoken at the end, and spoken once mid-roll with a big gold callout timed to the word. See `.claude/skills/hamlet-video/references/brand-and-claims.md`.
 
 ## Scripts
 
 ### 01 Home for December
+(Updated: line 4 ends "Find it at hamlet dot rest." and the last line ends "hamlet dot rest.")
 You're in London. The flat is in Lekki. / So who's checking it for you? / Not a cousin. Not a stranger on WhatsApp. / On HAMLET, every home is visited before it goes live. / You see the price in pounds. You're charged in naira, only once the host says yes. / And the exact address unlocks when your booking is confirmed. / Home for December. Without the gamble.
 
 ### 02 The group chat
@@ -26,6 +32,9 @@ Meeting at nine. Flight lands at six. Where's the key? / You know the call. I'm 
 
 ### 04 The one weekend
 You get one anniversary weekend a year. / Don't spend it refreshing your phone. / Don't spend it arguing about the photos. / Pick a home we've already visited. Request it. Pay when the host says yes. / Then switch off. / Lagos, verified. Your stay, sorted.
+
+### 05 Mummy is booking
+Your children are flying home. / And somehow, you're the one booking. / You won't send money to a stranger. Not for your children. / So start at hamlet dot rest. Every home there is visited before it goes live. / Request first. ₦0 is charged until the host says yes. / Then the exact address unlocks. Send it to the whole family. / Let them land. Your stay, sorted. hamlet dot rest.
 
 ## Captions
 
@@ -52,3 +61,9 @@ You get one anniversary weekend a year. / Don't spend it refreshing your phone. 
 **X:** One anniversary weekend a year. Pick a home we've already visited, request it, pay when the host says yes. hamlet.rest
 **LinkedIn:** Special occasions deserve fewer surprises. Every HAMLET home is visited before it goes live. hamlet.rest
 **WhatsApp Status:** Plan the weekend, not the gamble. hamlet.rest
+
+### 05 Mummy is booking
+**Instagram / TikTok:** hamlet.rest. Your children are flying home, and somehow you're the one booking. You won't send money to a stranger. Start at hamlet.rest: every home is visited before it goes live, you request first, and ₦0 is charged until the host says yes. Then the exact address unlocks and you can send it to the whole family. Let them land. (Dramatised scene. Images made with AI.) #FamilyBooking #LagosStays #HomeForTheHolidays #HAMLET
+**X:** Booking for the whole family? Start at hamlet.rest. Every home is visited before it goes live, and ₦0 is charged until the host says yes.
+**LinkedIn:** Booking for ageing parents or visiting family? hamlet.rest: every home visited before it goes live, request first, pay when the host accepts.
+**WhatsApp Status:** Forward to the family group. hamlet.rest. Request first, ₦0 until the host says yes.

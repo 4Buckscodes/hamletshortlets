@@ -4,7 +4,7 @@ import { C, SANS, SERIF } from "../brand";
 import { E, seg } from "../anim";
 import { Beats, Sfx, Soundtrack, lines, useSec } from "../kit/kit";
 import { CaptionUntil } from "../videos/EmptyNights";
-import { Bubble, Chip, Glass, Head, Shot, Tag, Tick, TickRow, EndOverlay, beatLen, wt } from "./kit";
+import { Bubble, Chip, Glass, Head, Shot, Tag, Tick, TickRow, EndOverlay, UrlBug, UrlCallout, beatLen, wt, wu } from "./kit";
 import { TIMINGS } from "../vo/timings";
 
 const total = (v: string) => TIMINGS[v].total;
@@ -79,6 +79,7 @@ export const CastDiaspora: React.FC = () => {
         <TickRow text="Visited in person" at={wt(VD, 3, 5) + 0.2} />
         <TickRow text="Photos checked on-site" at={wt(VD, 3, 7) + 0.2} />
       </Glass>
+      <UrlCallout at={wu(VD, 3)} />
     </Shot>
   );
   const B4 = () => {
@@ -116,6 +117,7 @@ export const CastDiaspora: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.deep }}>
       <Beats vid={VD}>{[<B0 />, <B1 />, <B2 />, <B3 />, <B4 />, <B5 />, <B6 />]}</Beats>
+      <UrlBug />
       <CaptionUntil vid={VD} until={L[6].start - 0.12} />
       <Soundtrack vid={VD} sfx={sfx} musicGain={0.5} />
     </AbsoluteFill>
@@ -147,6 +149,7 @@ export const CastGroupChat: React.FC = () => {
       <Chip at={wt(VG, 2, 5)} left={70} top={1240} gold size={42}>1 · Request</Chip>
       <Chip at={wt(VG, 2, 6) + 0.2} left={380} top={1240} size={42}>2 · Host says yes</Chip>
       <Chip at={wt(VG, 2, 6) + 0.6} left={790} top={1240} size={42}>3 · Pay</Chip>
+      <UrlCallout at={wu(VG, 2)} />
     </Shot>
   );
   const B3 = () => (
@@ -180,6 +183,7 @@ export const CastGroupChat: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.deep }}>
       <Beats vid={VG}>{[<B0 />, <B1 />, <B2 />, <B3 />, <B4 />, <B5 />]}</Beats>
+      <UrlBug />
       <CaptionUntil vid={VG} until={L[5].start - 0.12} />
       <Soundtrack vid={VG} sfx={sfx} musicGain={0.5} />
     </AbsoluteFill>
@@ -237,6 +241,7 @@ export const CastArrival: React.FC = () => {
           {steps.map((s, i) => { const p = seg(t, wt(VA, 3, 4) + i * 0.55, 0.4); return <div key={i} style={{ display: "flex", alignItems: "center", gap: 22, fontSize: 44, fontWeight: 500, marginBottom: 18, opacity: 0.2 + 0.8 * p }}><div style={{ width: 52, height: 52, borderRadius: 26, background: C.gold2, color: C.ink, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30 }}>{i + 1}</div>{s}</div>; })}
           <div style={{ fontFamily: SANS, fontSize: 24, color: C.mist }}>Illustrative</div>
         </Glass>
+        <UrlCallout at={wu(VA, 3)} />
       </Shot>
     );
   };
@@ -266,6 +271,7 @@ export const CastArrival: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.deep }}>
       <Beats vid={VA}>{[<B0 />, <B1 />, <B2 />, <B3 />, <B4 />, <B5 />, <B6 />]}</Beats>
+      <UrlBug />
       <CaptionUntil vid={VA} until={L[6].start - 0.12} />
       <Soundtrack vid={VA} sfx={sfx} musicGain={0.5} />
     </AbsoluteFill>
@@ -340,8 +346,79 @@ export const CastWeekend: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.deep }}>
       <Beats vid={VW}>{[<B0 />, <B1 />, <B2 />, <B3 />, <B4 />, <B5 />]}</Beats>
+      <UrlBug />
       <CaptionUntil vid={VW} until={L[5].start - 0.12} />
       <Soundtrack vid={VW} sfx={sfx} musicGain={0.5} />
+    </AbsoluteFill>
+  );
+};
+
+/* ───────────────────────── 5 · Mummy is booking ───────────────────────── */
+const VP = "castParent";
+export const CastParent: React.FC = () => {
+  const L = lines(VP); const T = total(VP); const D = (i: number) => beatLen(VP, i, T);
+  const B0 = () => (
+    <Shot n={43} dur={D(0)} fg={[1, 1.06]} bg={[1, 1.06]} drift={[0, 0]} origin="50% 40%">
+      <Head rows={[["Your children are", 0.1], ["*flying home.*", wt(VP, 0, 3)]]} size={108} />
+    </Shot>
+  );
+  const B1 = () => (
+    <Shot n={43} dur={D(1)} fg={[1.04, 1.1]} bg={[1.04, 1.1]} drift={[0, 0]} origin="50% 28%">
+      <Head rows={[["And you're the one *booking.*", 0.1]]} size={104} />
+      <Tag text="Family group" top={1130} />
+      <Bubble from="Tolu" text="Mummy, can you book a place for all of us?" at={0.35} left={70} top={1200} size={40} />
+      <Bubble from="Amaka" text="Somewhere nice o!" at={1.1} right={70} top={1380} me size={40} maxW={460} />
+    </Shot>
+  );
+  const B2 = () => (
+    <Shot n={43} dur={D(2)} fg={[1.06, 1.12]} bg={[1.06, 1.12]} drift={[0, 0]} origin="50% 24%">
+      <Head rows={[["You won't send money", 0.1], ["to a *stranger.*", wt(VP, 2, 5)]]} size={96} />
+      <Tag text="Dramatisation" top={1130} />
+      <Bubble from="Unknown number" text="Send the deposit today, Ma." at={wt(VP, 2, 6)} left={70} top={1200} size={42} />
+      <Chip at={wt(VP, 2, 9)} left={70} top={1400} gold size={46}>Not for your children.</Chip>
+    </Shot>
+  );
+  const B3 = () => (
+    <Shot n={38} dur={D(3)} fg={[1, 1.07]}>
+      <Head rows={[["Start at *hamlet.rest*", 0.1], ["Visited *before* it goes live.", wt(VP, 3, 8)]]} size={92} />
+      <Glass top={1000} left={70} w={760} at={wt(VP, 3, 9)}>
+        <div style={{ fontSize: 30, fontWeight: 700, color: C.gold2, letterSpacing: ".06em", textTransform: "uppercase", marginBottom: 22 }}>HAMLET visitor</div>
+        <TickRow text="Visited in person" at={wt(VP, 3, 10)} />
+        <TickRow text="Photos checked on-site" at={wt(VP, 3, 12)} />
+      </Glass>
+      <UrlCallout at={wu(VP, 3) - 0.3} />
+    </Shot>
+  );
+  const B4 = () => (
+    <Shot n={27} dur={D(4)} fg={[1, 1.05]}>
+      <Head rows={[["Request *first.*", 0.1], ["₦0 until *yes.*", wt(VP, 4, 2)]]} size={112} />
+      <Receipt top={1010} a={wt(VP, 4, 2)} b={wt(VP, 4, 7)} />
+    </Shot>
+  );
+  const B5 = () => (
+    <Shot n={43} dur={D(5)} fg={[1.0, 1.06]} bg={[1.0, 1.06]} drift={[0, 0]}>
+      <Head rows={[["The address *unlocks.*", 0.1], ["Send it to *everyone.*", wt(VP, 5, 5)]]} size={100} />
+      <AddressCard at={0.5} top={1010} unlockAt={wt(VP, 5, 4)} />
+      <Bubble text="Address sent to Family ✓" at={wt(VP, 5, 8)} right={70} top={1330} me size={40} maxW={620} />
+    </Shot>
+  );
+  const B6 = () => (
+    <Shot n={37} dur={D(6)} fg={[1, 1.05]}><EndOverlay head={["Let them land.", "Your stay, sorted."]} size={100} /></Shot>
+  );
+  const sfx: Sfx[] = [
+    { at: 0.5, name: "tap", vol: 0.3 }, { at: L[1].start + 0.4, name: "notify", vol: 0.4 }, { at: L[1].start + 1.2, name: "notify", vol: 0.4 },
+    { at: L[2].start + wt(VP, 2, 6) - 0.1, name: "notify", vol: 0.4 },
+    { at: L[3].start + wu(VP, 3) - 0.35, name: "chime", vol: 0.45 }, { at: L[3].start + wt(VP, 3, 9) - 0.1, name: "stamp", vol: 0.35 },
+    { at: L[4].start + wt(VP, 4, 2) - 0.1, name: "ding", vol: 0.35 }, { at: L[4].start + wt(VP, 4, 7) - 0.1, name: "chime", vol: 0.35 },
+    { at: L[5].start + wt(VP, 5, 4) - 0.1, name: "lock", vol: 0.5 }, { at: L[5].start + wt(VP, 5, 4) + 0.1, name: "chime", vol: 0.4 }, { at: L[5].start + wt(VP, 5, 8) - 0.1, name: "notify", vol: 0.4 },
+    { at: L[6].start + 0.8, name: "swoosh", vol: 0.3 },
+  ];
+  return (
+    <AbsoluteFill style={{ background: C.deep }}>
+      <Beats vid={VP}>{[<B0 />, <B1 />, <B2 />, <B3 />, <B4 />, <B5 />, <B6 />]}</Beats>
+      <UrlBug />
+      <CaptionUntil vid={VP} until={L[6].start - 0.12} />
+      <Soundtrack vid={VP} sfx={sfx} musicGain={0.5} />
     </AbsoluteFill>
   );
 };

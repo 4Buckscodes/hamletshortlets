@@ -123,3 +123,33 @@ export const Tag: React.FC<{ text: string; top: number; left?: number }> = ({ te
 );
 
 export const clamp01 = clamp;
+
+/** Index of the last word in a line that starts with "hamlet" (the spoken URL), as scene time. */
+export const wu = (vid: string, i: number) => {
+  const ws = lines(vid)[i].words ?? [];
+  let idx = 0; ws.forEach((w, j) => { if (w.w.toLowerCase().startsWith("hamlet")) idx = j; });
+  return (ws[idx]?.s ?? 0) + 0.12;
+};
+
+/** House rule: hamlet.rest is on screen for the whole video. */
+export const UrlBug: React.FC = () => {
+  const t = useSec();
+  const p = seg(t, 0.4, 0.5, E.out);
+  return (
+    <div style={{ position: "absolute", right: 56, top: 56, opacity: p, display: "flex", alignItems: "center", gap: 12, background: "rgba(9,21,40,.72)", border: "2px solid rgba(212,178,104,.7)", borderRadius: 999, padding: "10px 24px 10px 16px", fontFamily: SANS, fontWeight: 700, fontSize: 32, color: C.paper, backdropFilter: "blur(10px)", zIndex: 50 }}>
+      <Mark stem={C.paper} bar={C.gold2} size={34} />hamlet.rest
+    </div>
+  );
+};
+
+/** Big URL moment, timed to the spoken "hamlet dot rest". */
+export const UrlCallout: React.FC<{ at: number; top?: number }> = ({ at, top = 1430 }) => {
+  const t = useSec();
+  const p = seg(t, at - 0.05, 0.45, E.back);
+  const glow = 0.5 + 0.5 * Math.sin((t - at) * 6);
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top, display: "flex", justifyContent: "center", opacity: p > 0 ? 1 : 0, scale: String(0.7 + 0.3 * p) }}>
+      <div style={{ background: `linear-gradient(180deg,#F8DE93,${C.gold2})`, color: C.ink, fontFamily: SANS, fontWeight: 800, fontSize: 64, padding: "22px 56px", borderRadius: 999, boxShadow: `0 20px 50px rgba(212,178,104,${0.35 + 0.25 * glow})` }}>hamlet.rest</div>
+    </div>
+  );
+};

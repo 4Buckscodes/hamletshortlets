@@ -28,7 +28,7 @@ import { AgentExplainer } from "./explain/AgentExplainer";
 import { GuestPhotos } from "./videos/GuestPhotos";
 import { RingLight } from "./videos/RingLight";
 import { GuestDecember } from "./videos/GuestDecember";
-import { CastArrival, CastDiaspora, CastGroupChat, CastWeekend } from "./cast/CastReels";
+import { CastArrival, CastDiaspora, CastGroupChat, CastParent, CastWeekend } from "./cast/CastReels";
 import { totalFrames } from "./kit/kit";
 
 const V = { width: 1080, height: 1920, fps: FPS };
@@ -54,6 +54,7 @@ export const RemotionRoot: React.FC = () => (
       <Composition id="CastGroupChat" component={CastGroupChat} {...V} durationInFrames={totalFrames("castGroupChat")} />
       <Composition id="CastArrival" component={CastArrival} {...V} durationInFrames={totalFrames("castArrival")} />
       <Composition id="CastWeekend" component={CastWeekend} {...V} durationInFrames={totalFrames("castWeekend")} />
+      <Composition id="CastParent" component={CastParent} {...V} durationInFrames={totalFrames("castParent")} />
     </Folder>
     <Folder name="Explainers">
       <Composition id="OwnerExplainer" component={OwnerExplainer} {...V} durationInFrames={totalFrames("explainOwner")} />

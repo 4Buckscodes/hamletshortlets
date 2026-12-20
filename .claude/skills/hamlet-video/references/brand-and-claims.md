@@ -47,6 +47,17 @@ A worked money example is allowed if it uses the pricing contract's own example 
 - 3D cities, maps and UI mock-ups are illustrative. Say so in the doc and caption when it could be mistaken for a real place or a real listing.
 - Don't show a sample interior photo as a specific partner's property.
 
+## The URL rule: make hamlet.rest stick
+
+Every piece of HAMLET content has to leave `hamlet.rest` in the viewer's head, not just on the last frame. This is a house rule from the founder, so check it before delivery.
+
+- **Video:** the URL is on screen from the first second to the last (`UrlBug` in `src/cast/kit.tsx`: small pill top-right, always on). It is also **spoken** at least once, and videos over about 20 s get a second spoken mention mid-roll with a big on-screen `UrlCallout` timed to the word. The last line always ends with it ("hamlet dot rest" in the script).
+- **Carousels and flyers:** `hamlet.rest` on every slide or flyer, not only the last one.
+- **Stories and reels:** same as video; also put it on the link sticker.
+- **Captions and posts:** `hamlet.rest` in the first line or the call-to-action line, every time.
+- **Write it one way:** lowercase `hamlet.rest`, no `www`, no `https://`. In voice scripts write "hamlet dot rest".
+- Owner and partner content shows the root `hamlet.rest` on screen throughout and `hamlet.rest/partners/apply` in the call to action.
+
 ## Calls to action
 
 | Audience | Button / line | URL |

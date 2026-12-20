@@ -42,6 +42,7 @@ HAMLET's credibility is the product, so a video that overclaims does more harm t
 - **Agents.** Never state the agent's percentage. Say "commission", "credited for the stays they close" and "referral rewards". Wherever earnings come up, include the fine print: *"Commission and referral rewards apply to eligible, completed bookings under HAMLET's partner rules."*
 - **Guests.** They request first and pay only when the host accepts. USD/GBP prices are a guide; guests are charged in naira. The address and arrival guide unlock after a confirmed, paid booking.
 - **Listings and Horatio.** Every listing is verified (visited) before it goes live. After submission a listing is "submitted for review", never "live". Horatio drafts one property per brief and never invents facts.
+- **The URL rule.** `hamlet.rest` is on screen for the whole video and spoken at least once (twice if over about 20 s). See `references/brand-and-claims.md`.
 - **Calls to action.** Guests go to `hamlet.rest`. Owners, managers and agents go to `hamlet.rest/partners/apply`.
 
 ## Step 1 · Script

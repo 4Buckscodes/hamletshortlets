@@ -115,6 +115,7 @@ if 'castDiaspora' in T: produce('castDiaspora',96,WARM,2,[(0,75),(3,79),(6,80),(
 if 'castGroupChat' in T: produce('castGroupChat',112,WARM,2,[(0,79),(2,80),(5,84),(8,82),(12,80)])
 if 'castArrival' in T: produce('castArrival',100,WARM,2,[(0,72),(4,75),(8,79),(12,77),(14,75)])
 if 'castWeekend' in T: produce('castWeekend',88,WARM,3,[(0,79),(4,82),(8,80),(12,75),(14,79)])
+if 'castParent' in T: produce('castParent',92,WARM,3,[(0,75),(3,79),(6,80),(9,82),(13,79)])
 # explainers: calm, warm, unobtrusive under a long voice-over
 for vid,bpm in (('explainOwner',96),('explainManager',100),('explainGuest',98),('explainHoratio',104),('explainAgent',102)):
     if vid in T: produce(vid,bpm,WARM,1,[(0,75),(4,79),(8,80),(12,79)])

@@ -830,7 +830,7 @@
     "stretch": 0.9
    },
    {
-    "t": "On HAMLET, every home is visited before it goes live.",
+    "t": "On HAMLET, every home is visited before it goes live. Find it at hamlet dot rest.",
     "pause": 0.6
    },
    {
@@ -842,7 +842,7 @@
     "pause": 0.9
    },
    {
-    "t": "Home for December. Without the gamble.",
+    "t": "Home for December. Without the gamble. hamlet dot rest.",
     "pause": 0.4,
     "stretch": 0.88
    }
@@ -872,7 +872,7 @@
     "voice": "lucy"
    },
    {
-    "t": "Fair. So on HAMLET, you request first.",
+    "t": "Fair. So on HAMLET, you request first. Start at hamlet dot rest.",
     "pause": 0.5
    },
    {
@@ -884,7 +884,7 @@
     "pause": 0.8
    },
    {
-    "t": "Bring your people. Skip the gamble.",
+    "t": "Bring your people. Skip the gamble. hamlet dot rest.",
     "pause": 0.4,
     "stretch": 0.88
    }
@@ -918,7 +918,7 @@
     "pause": 0.6
    },
    {
-    "t": "With an arrival guide, step by step, right to the door.",
+    "t": "With an arrival guide, step by step, right to the door. All at hamlet dot rest.",
     "pause": 0.7
    },
    {
@@ -930,7 +930,7 @@
     "pause": 0.8
    },
    {
-    "t": "Arrive like you live here. Your stay, sorted.",
+    "t": "Arrive like you live here. Your stay, sorted. hamlet dot rest.",
     "pause": 0.4,
     "stretch": 0.9
    }
@@ -974,9 +974,57 @@
     "stretch": 0.85
    },
    {
-    "t": "Lagos, verified. Your stay, sorted.",
+    "t": "Lagos, verified. Your stay, sorted. hamlet dot rest.",
     "pause": 0.4,
     "stretch": 0.88
+   }
+  ]
+ },
+ "castParent": {
+  "spitch_voice": "kani",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "cta": "hamlet.rest",
+  "lead": 0.5,
+  "tail": 3.0,
+  "title": "Mummy is booking",
+  "audience": "Parents booking for the family",
+  "angle": "A parent arranging a home for children flying in. Won't send money to strangers; wants one clear, trustworthy answer.",
+  "direction": "Warm, respectful, a little emotional. Lucy for the worry, Kani for the answer.",
+  "lines": [
+   {
+    "t": "Your children are flying home.",
+    "pause": 0.5,
+    "voice": "lucy"
+   },
+   {
+    "t": "And somehow, you're the one booking.",
+    "pause": 0.7,
+    "voice": "lucy"
+   },
+   {
+    "t": "You won't send money to a stranger. Not for your children.",
+    "pause": 0.9,
+    "voice": "lucy",
+    "stretch": 0.92
+   },
+   {
+    "t": "So start at hamlet dot rest. Every home there is visited before it goes live.",
+    "pause": 0.7
+   },
+   {
+    "t": "Request first. ₦0 is charged until the host says yes.",
+    "pause": 0.7
+   },
+   {
+    "t": "Then the exact address unlocks. Send it to the whole family.",
+    "pause": 0.9
+   },
+   {
+    "t": "Let them land. Your stay, sorted. hamlet dot rest.",
+    "pause": 0.4,
+    "stretch": 0.9
    }
   ]
  }
