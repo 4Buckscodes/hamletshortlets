@@ -9,6 +9,7 @@ import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
 import { RayPropStayCard, type RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
 import { LAGOS_AREAS } from '@/lib/areas';
 import SearchCard from '@/components/pinui/SearchCard';
+import { VoiceSearch } from '@/components/site/VoiceSearch';
 import DateRangeField from '@/components/pinui/DateRangeField';
 import ClothSelect from '@/components/pinui/ClothSelect';
 import { lagosIsoDateOffset } from '@/lib/pricing';
@@ -79,6 +80,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
         <div className="hp-field"><span>Guests</span><ClothSelect name="guests" value={guests} onChange={setGuests} options={[1,2,3,4,5,6,7,8,9,10]} /></div>
       </div>
       <Button type="submit" className="hp-search-submit">Find my shortlet<ArrowRight size={16} aria-hidden="true" /></Button>
+      <VoiceSearch className="hp-voice" />
     </form>
   );
   // A plain text link to a ready-made search sits between the stays, after every row (two cards on phones, three on
