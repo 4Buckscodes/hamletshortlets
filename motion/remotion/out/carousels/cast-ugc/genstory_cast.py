@@ -70,6 +70,7 @@ layer(4, '29', END, 60,
 pop('#btn', s + 0.35, 0.4); pop('#lock', s + 0.2, 0.4, 14)
 
 CSS = f'''
+.urlbug {{ position:absolute; right:64px; top:1596px; z-index:60; font-family:'Jost',Arial,sans-serif; font-weight:600; font-size:42px; color:{IV}; padding:16px 34px; border-radius:999px; background:rgba(2,30,53,.72); border:2px solid rgba(233,191,104,.8); backdrop-filter:blur(10px); }}
 html,body {{ margin:0; background:#000; }}
 #stage {{ width:1080px; height:1920px; position:relative; overflow:hidden; background:{NAVY}; color:{IV}; isolation:isolate; }}
 .layer {{ position:absolute; inset:0; overflow:hidden; isolation:isolate; }}
@@ -100,5 +101,5 @@ window.setT=ms=>{window.__anims.forEach(a=>a.currentTime=ms);};
 setT(0);'''
 html = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>HAMLET Story 6s: The palace was a printout</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&amp;family=Jost:wght@400;500;600&amp;display=swap"><style>{CSS}</style></head>
-<body><div id="stage">{''.join(layers)}</div><script>{js}</script></body></html>'''
+<body><div id="stage">{''.join(layers)}<div class="urlbug">hamlet.rest</div></div><script>{js}</script></body></html>'''
 open(sys.argv[1], 'w').write(html); print('ok', len(anims))
