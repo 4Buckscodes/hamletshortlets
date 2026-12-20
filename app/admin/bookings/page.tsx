@@ -13,7 +13,7 @@ import {
   FormField,
   FIELD_INPUT_CLASS,
 } from '@/components/forms/ProgressiveFormPrimitives';
-import { AdminNav } from '../admin-nav';
+import '@/components/admin/admin-desk.css';
 
 type AdminBooking = {
   id: string;
@@ -292,49 +292,41 @@ export default function AdminBookingsPage() {
       <SiteHeader />
 
       <main className="hm-main hm-workspace">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Booking & Hold Oversight</p>
-            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
-              All bookings
-            </h1>
-          </div>
-          {allowed && <AdminNav current="bookings" />}
-        </div>
+        <header className="ad-head">
+          <p className="eyebrow">Booking &amp; hold oversight</p>
+          <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
+            Every booking, <em>on one desk.</em>
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-ink-600">
+            Search any request, stay or hold, move it through its statuses, and work refunds and no-show reviews.
+          </p>
+        </header>
 
-        {error && (
-          <p className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-800">
-            {error}
-          </p>
-        )}
-        {notice && (
-          <p className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800">
-            {notice}
-          </p>
-        )}
+        {error && <p role="alert" className="ad-note ad-note-bad">{error}</p>}
+        {notice && <p role="status" className="ad-note ad-note-ok">{notice}</p>}
 
         {loading ? (
           <p className="mt-8 text-sm text-ink-600">Loading bookings…</p>
         ) : !allowed ? (
-          <p className="mt-8 text-sm text-red-800">Administrator access required.</p>
+          <p className="ad-note ad-note-bad">Administrator access required.</p>
         ) : items.length > 0 ? (
           <div className="mt-6 space-y-3.5">
             <label className="hm-field" style={{ maxWidth: 420 }}>
               <span className="hm-field-label">Search bookings</span>
               <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Name, email, reference…" className="hm-input" />
             </label>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => setRefundOnly(false)} className={`secondary-button min-h-[38px] ${!refundOnly ? 'border-ink-900' : ''}`}>All bookings ({items.length})</button>
-              <button type="button" onClick={() => setRefundOnly(true)} className={`secondary-button min-h-[38px] ${refundOnly ? 'border-ink-900' : ''}`}>Refunds awaiting action ({items.filter(isRefundReview).length})</button>
+            <div className="ad-tabs" role="tablist" aria-label="Filter bookings">
+              <button type="button" role="tab" aria-selected={!refundOnly} className={`ad-tab${!refundOnly ? ' is-active' : ''}`} onClick={() => setRefundOnly(false)}>All bookings <span>{items.length}</span></button>
+              <button type="button" role="tab" aria-selected={refundOnly} className={`ad-tab${refundOnly ? ' is-active' : ''}`} onClick={() => setRefundOnly(true)}>Refunds awaiting action <span>{items.filter(isRefundReview).length}</span></button>
             </div>
             {visibleItems.length === 0 && <p className="hm-meta">No bookings match that search.</p>}
             {visibleItems.map(b => (
               <article
                 key={b.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-ink-100 bg-white p-5"
+                className="ad-row"
               >
                 <div>
-                  <span className="font-mono text-xs font-extrabold text-brass-700">
+                  <span className="ad-ref">
                     {b.reference}
                   </span>{' '}
                   · <strong className="text-sm text-ink-900">{b.properties?.title || 'Stay'}</strong>
@@ -373,7 +365,7 @@ export default function AdminBookingsPage() {
                       setRefundRef('');
                       setNote('');
                     }}
-                    className="secondary-button min-h-[40px]"
+                    className="ad-btn"
                   >
                     Manage
                   </button>
@@ -382,7 +374,7 @@ export default function AdminBookingsPage() {
             ))}
           </div>
         ) : (
-          <div className="mt-8 rounded-3xl border border-dashed border-ink-300 bg-white p-10 text-center text-sm text-ink-500">
+          <div className="ad-empty">
             No bookings recorded yet.
           </div>
         )}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
-import { AdminNav } from '../../admin-nav';
+import '@/components/admin/admin-desk.css';
 
 type CatalogueState = { name: string; listing_count: number };
 
@@ -107,11 +107,10 @@ export default function RayPropIntegrationPage() {
     <div className="hm-page" style={{ display: 'flex', flexDirection: 'column' }}>
       <SiteHeader />
       <main className="hm-main hm-workspace">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div><p className="eyebrow">HAMLET supply operations</p><h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">Property catalogue connection</h1><p className="mt-2 text-sm text-ink-600">Private sandbox preview. These results are not published to guests or saved to HAMLET's live inventory.</p></div>
-          {allowed && <AdminNav current="integrations" />}
-        </div>
-        {!allowed ? <p className="mt-8 text-sm text-red-800">Administrator access required.</p> : (
+        <header className="ad-head">
+          <div><p className="eyebrow">HAMLET supply operations</p><h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">Property <em>catalogue connection</em></h1><p className="mt-2 text-sm text-ink-600">Private sandbox preview. These results are not published to guests or saved to HAMLET's live inventory.</p></div>
+        </header>
+        {!allowed ? <p className="ad-note ad-note-bad">Administrator access required.</p> : (
           <>
             <section aria-labelledby="rayprop-states-heading" className="mt-7 rounded-3xl border border-ink-100 bg-white p-5 shadow-sm sm:p-7">
               <div className="flex flex-wrap items-start justify-between gap-3">

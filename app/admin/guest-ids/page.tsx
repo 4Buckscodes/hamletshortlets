@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
-import { AdminNav } from '../admin-nav';
+import '@/components/admin/admin-desk.css';
 
 type IdRow = {
   id: string;
@@ -126,10 +126,9 @@ export default function AdminGuestIdsPage() {
     <div className="hm-page" style={{ display: 'flex', flexDirection: 'column' }}>
       <SiteHeader />
       <main className="hm-main hm-workspace">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="serif text-3xl font-medium text-ink-900 sm:text-5xl">Guest IDs</h1>
-          {allowed && <AdminNav current="guest-ids" />}
-        </div>
+        <header className="ad-head">
+          <h1 className="serif text-3xl font-medium text-ink-900 sm:text-5xl">Guest <em>IDs</em></h1>
+        </header>
 
         {error && <p className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-800">{error}</p>}
         {notice && <p className="mt-5 rounded-2xl bg-paper p-4 text-xs font-semibold text-ink-900">{notice}</p>}
@@ -137,7 +136,7 @@ export default function AdminGuestIdsPage() {
         {loading ? (
           <p className="mt-8 text-sm text-ink-600">Loading IDs…</p>
         ) : !allowed ? (
-          <p className="mt-8 text-sm text-red-800">Administrator access required.</p>
+          <p className="ad-note ad-note-bad">Administrator access required.</p>
         ) : (
           <div className="mt-6 space-y-4">
             <p className="m-0 max-w-2xl text-sm text-ink-700">

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
-import { AdminNav } from '../admin-nav';
+import '@/components/admin/admin-desk.css';
 import { RayPropPartnerAssignment } from '@/components/admin/RayPropPartnerAssignment';
 
 type AdminNotification = {
@@ -135,17 +135,16 @@ export default function AdminCommunicationsPage() {
     <div className="hm-page" style={{ display: 'flex', flexDirection: 'column' }}>
       <SiteHeader />
       <main className="hm-main hm-workspace">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <header className="ad-head">
           <div>
             <p className="eyebrow">HAMLET operations</p>
-            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">Communications</h1>
+            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">Operational <em>communications</em></h1>
             <p className="mt-2 text-sm text-ink-600">{unread} unread · Latest 200 operational events</p>
           </div>
-          {allowed && <AdminNav current="communications" />}
-        </div>
+        </header>
         {error && <p role="alert" className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-800">{error}</p>}
         {loading ? <p className="mt-8 text-sm text-ink-600">Loading communications…</p> : !allowed ? (
-          <p className="mt-8 text-sm text-red-800">Administrator access required.</p>
+          <p className="ad-note ad-note-bad">Administrator access required.</p>
         ) : (
           <>
             <RayPropPartnerAssignment />
