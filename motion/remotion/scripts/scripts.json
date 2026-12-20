@@ -1,804 +1,983 @@
 {
-  "emptyNights": {
-    "title": "Empty nights",
-    "angle": "Loss: every empty night is income gone for good",
-    "voice": "af_heart",
-    "lang": "en-us",
+ "emptyNights": {
+  "title": "Empty nights",
+  "angle": "Loss: every empty night is income gone for good",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 0.95,
+  "lines": [
+   "Your shortlet was empty last night.",
+   "And the night before.",
+   "Every empty night is income you never get back.",
+   "HAMLET brings verified guests to verified homes in Lagos.",
+   "Requests come to you. You choose who stays.",
+   "And nothing is confirmed until the guest has paid.",
+   "Stop waiting for the next booking.",
+   "List your shortlet on HAMLET."
+  ]
+ },
+ "yourRules": {
+  "title": "Your rules",
+  "angle": "Control and safety: you decide who stays, and you are protected",
+  "voice": "af_bella",
+  "lang": "en-us",
+  "speed": 0.97,
+  "lines": [
+   "Do you know who's sleeping in your apartment tonight?",
+   "Fake bookings. Guests you know nothing about. Payments that never arrive.",
+   "On HAMLET, nothing happens without you.",
+   "Every request comes to you first. Accept, or decline.",
+   "Guests pay through HAMLET before the booking is confirmed.",
+   "Your exact address stays private until it is.",
+   "And a refundable caution deposit protects your space.",
+   "Your property. Your rules. List it on HAMLET."
+  ]
+ },
+ "londonLekki": {
+  "title": "London to Lekki",
+  "angle": "Diaspora owners: run your Lagos shortlet from anywhere, with clear money",
+  "voice": "bf_emma",
+  "lang": "en-gb",
+  "speed": 0.95,
+  "lines": [
+   "You live in London. Your apartment is in Lekki.",
+   "So who's handling the bookings?",
+   "With HAMLET, you run it all from your phone.",
+   "Requests, availability, bookings and earnings, in one partner workspace.",
+   "Every listing is verified before it goes live, so guests book with confidence.",
+   "Guests abroad can see prices in dollars or pounds.",
+   "And our guest service fee is added on top of your rate, not taken out of it.",
+   "Wherever you are, your place keeps working. List it on HAMLET."
+  ]
+ },
+ "agentEarn": {
+  "title": "Get paid on the stays you close",
+  "audience": "Closing agents and realtors",
+  "angle": "Commission on stays you close, paid from HAMLET's fee, no haggling with owners",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "lines": [
+   "Agents. Get paid on the stays you close.",
+   "You already find guests for apartments across Lagos.",
+   "On HAMLET, the bookings you close earn you a commission.",
+   "It's paid from HAMLET's own fee, so the owner's rate stays whole.",
+   "No haggling with the owner over your cut.",
+   "And every listing is verified, so your clients book with confidence.",
+   "Close stays. Earn more. Join HAMLET as a closing agent."
+  ]
+ },
+ "agentNetwork": {
+  "title": "Your network pays",
+  "audience": "Realtors who know other realtors and owners",
+  "angle": "Referral rewards for inviting other agents and owners",
+  "voice": "af_bella",
+  "lang": "en-us",
+  "speed": 0.97,
+  "lines": [
+   "Your network is worth more than you think.",
+   "Invite other agents and property owners to HAMLET.",
+   "When they make bookings, you earn a referral reward.",
+   "For ninety days, their completed bookings keep paying you.",
+   "And every listing is verified, so they'll thank you for the invite.",
+   "Grow your network. Grow your earnings. Partner with HAMLET."
+  ]
+ },
+ "guestPhotos": {
+  "title": "Same as the photos",
+  "audience": "Guests wary of scams",
+  "angle": "Trust: visited and verified, pay nothing until accepted",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 0.96,
+  "lines": [
+   "Never send money to a stranger for a Lagos shortlet again.",
+   "Every stay on HAMLET is visited before it goes live.",
+   "We check who owns it, who's letting it, and that the photos are real.",
+   "And you pay nothing until the host accepts your request.",
+   "Verified Lagos stays. Find yours at hamlet dot rest."
+  ]
+ },
+ "guestDecember": {
+  "title": "Home for December",
+  "audience": "Nigerians abroad",
+  "angle": "Diaspora: book before you land, prices in pounds or dollars, address unlocked on confirmation",
+  "voice": "af_bella",
+  "lang": "en-us",
+  "speed": 0.97,
+  "lines": [
+   "Flying home for December?",
+   "Book your Lagos stay before you land. See prices in pounds or dollars.",
+   "Every stay is visited and verified, so what you see is what you get.",
+   "Send a request. Pay nothing until the host says yes.",
+   "Your exact address and arrival guide unlock in your account the moment it's confirmed.",
+   "Lagos is waiting. Your stay, sorted. hamlet dot rest."
+  ]
+ },
+ "explainOwner": {
+  "title": "HAMLET for property owners",
+  "audience": "Property owners",
+  "cta": "List your property",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 0.95,
+  "lines": [
+   "Got a home in Lagos that sits empty some nights?",
+   "HAMLET helps you fill those nights with verified guests. Here's how it works, in four simple steps.",
+   "Step one. Join as a partner. Your workspace opens straight away.",
+   "Step two. Add your place. Upload photos, describe it, and set your price per night.",
+   "Step three. We check it. Who owns it, who's allowed to let it, and we visit to make sure the photos are real.",
+   "Only then does your home go live for guests to find.",
+   "Step four. Guests send you requests. You choose. Accept, or decline. Nothing is booked without your yes.",
+   "When you accept, the guest has forty-eight hours to pay. The booking is only confirmed once the payment is verified.",
+   "Guests pay our service fee on top of your price. It never comes out of your rate.",
+   "Your exact address stays private until the guest has paid. And a refundable caution deposit helps protect your home.",
+   "Your bookings and earnings live in one place. We verify your identity before your first payout.",
+   "Your home. Your rules. Verified guests. List your property on HAMLET."
+  ]
+ },
+ "explainManager": {
+  "title": "HAMLET for property managers",
+  "audience": "Authorised property managers and multi-property operators",
+  "cta": "Add your first property",
+  "voice": "bf_emma",
+  "lang": "en-gb",
+  "speed": 0.95,
+  "lines": [
+   "Managing shortlets for other owners?",
+   "Lots of homes. Lots of guests. Lots of messages. HAMLET puts it all in one place.",
+   "Think of it as one front desk for every property you look after.",
+   "Step one. Join as a partner and choose authorised property manager.",
+   "Step two. Add each property with its signed management mandate from the owner. That's how we know you're allowed to let it.",
+   "Not sure how to write the listing? Describe the place in your own words, and Horatio, our assistant, can draft it for you.",
+   "Step three. We visit every property. Photos, backup power and the address are checked on site before it goes live.",
+   "Step four. Requests for all your properties arrive in one workspace. Accept or decline, and keep every calendar up to date.",
+   "Guests pay through HAMLET before a booking is confirmed, so you're not chasing transfers.",
+   "And when you bring other owners and agents to HAMLET, you can earn referral rewards on their completed bookings.",
+   "One workspace. Every property. Add your first property on HAMLET."
+  ]
+ },
+ "explainGuest": {
+  "title": "HAMLET for guests",
+  "audience": "Guests booking a Lagos stay",
+  "cta": "Find your stay",
+  "voice": "af_bella",
+  "lang": "en-us",
+  "speed": 0.96,
+  "lines": [
+   "Booking a shortlet in Lagos shouldn't feel like a gamble.",
+   "On HAMLET, every home is visited before it goes live. We check who owns it, that the photos are real, and the backup power.",
+   "So how does booking work? Four simple steps.",
+   "Step one. Search. Pick an area, your dates, and how many guests.",
+   "Step two. Choose a place you love and send a request. You don't pay anything yet.",
+   "Step three. The host checks the dates. If they say yes, you have forty-eight hours to pay, safely, through Paystack.",
+   "The price you see already includes our fee. Cleaning and a refundable caution deposit are shown before you request. No surprises.",
+   "Step four. Once your stay is confirmed, your exact address and arrival guide unlock in your account.",
+   "Booking from abroad? You can see prices in pounds or dollars. And if you have questions about an area, just ask Horatio.",
+   "Verified stays. Simple booking. Find your stay at hamlet dot rest."
+  ]
+ },
+ "explainHoratio": {
+  "title": "List with Horatio",
+  "audience": "Owners and property managers listing one or many apartments",
+  "cta": "List with Horatio",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 0.98,
+  "lines": [
+   "Listing an apartment used to mean filling in form after form.",
+   "On HAMLET, you just tell Horatio about it.",
+   "Horatio is our listing assistant. Write a short brief, the way you'd describe the place to a friend.",
+   "Bedrooms, bathrooms, how many guests, what's included, and your rate. Then tap, generate listing draft.",
+   "Horatio fills in the form for you. The title, the area, the rooms, the amenities and the price.",
+   "If something's missing, Horatio tells you. It never makes things up. You check the draft, then apply it.",
+   "Next, add your photos straight from your phone. HAMLET optimises them and turns them the right way up. Pick your cover photo.",
+   "Preview what guests will pay, confirm you're allowed to list it, and submit.",
+   "That's one apartment. Got more? Just do it again. A short brief and a few photos for each one.",
+   "Then HAMLET checks every listing before it goes live, so guests can trust it.",
+   "Tell Horatio. Add photos. Submit. List your apartments on HAMLET."
+  ]
+ },
+ "explainAgent": {
+  "title": "HAMLET for closing agents",
+  "audience": "Closing agents and realtors",
+  "cta": "Start sharing",
+  "voice": "af_bella",
+  "lang": "en-us",
+  "speed": 0.97,
+  "lines": [
+   "You're an agent. You already find people places to stay.",
+   "On HAMLET, the stays you close can earn you a commission.",
+   "Here's how it works, in four simple steps.",
+   "Step one. Join the HAMLET partner network as a closing agent.",
+   "Step two. Open Share and Studio, and pick from verified stays that owners have opened to the partner network.",
+   "Make a branded property card with your name on it, or a QR code, and share it on WhatsApp in a tap.",
+   "Every link carries your own tracking code. So when your client books through it, the booking is linked to you.",
+   "Step three. Your client sends a request, the host accepts, and your client pays safely through HAMLET.",
+   "Step four. When the stay is completed, your commission is recorded in your ledger. It's paid from HAMLET's fee, so the owner's rate stays whole.",
+   "And when you invite other partners, you can earn referral rewards on their completed bookings too.",
+   "Share verified stays. Get credited. Join HAMLET as a closing agent."
+  ]
+ },
+ "filmStory": {
+  "title": "The deposit that disappeared",
+  "audience": "Guests",
+  "cta": "Find your stay",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 0.92,
+  "direction": "Warm storyteller. Slow, intimate, tension held in the pauses.",
+  "lines": [
+   {
+    "t": "Friday night. Ada finds the perfect flat in Lekki.",
+    "pause": 0.5
+   },
+   {
+    "t": "Sea view. Two bedrooms. Just one condition.",
+    "pause": 0.35
+   },
+   {
+    "t": "Send a deposit to confirm.",
+    "pause": 0.6,
+    "speed": 0.88
+   },
+   {
+    "t": "So she does.",
+    "pause": 1.0,
+    "speed": 0.72
+   },
+   {
+    "t": "Saturday, she arrives with her bags. The gate is locked. The number is switched off.",
+    "pause": 0.5
+   },
+   {
+    "t": "The flat was never his to let.",
+    "pause": 1.2,
+    "speed": 0.74
+   },
+   {
+    "t": "Now, the same Friday. On HAMLET.",
+    "pause": 0.5
+   },
+   {
+    "t": "The flat has already been visited. Who owns it, who can let it, and that the photos are real.",
+    "pause": 0.35
+   },
+   {
+    "t": "Ada sends a request. Nothing is charged.",
+    "pause": 0.35
+   },
+   {
+    "t": "The host says yes. She pays inside HAMLET, through Paystack.",
+    "pause": 0.35
+   },
+   {
+    "t": "And only then do the address and the gate code appear.",
+    "pause": 0.6
+   },
+   {
+    "t": "Saturday, she arrives. The door opens.",
+    "pause": 0.9,
+    "speed": 0.88
+   },
+   {
+    "t": "Book Lagos without the gamble. HAMLET.",
+    "pause": 0.3,
+    "speed": 0.9
+   }
+  ],
+  "spitch_voice": "kani"
+ },
+ "filmMoney": {
+  "title": "Where the money goes",
+  "audience": "Owners and guests",
+  "cta": "List your property / Find your stay",
+  "voice": "bf_emma",
+  "lang": "en-gb",
+  "speed": 0.93,
+  "direction": "Composed, precise, premium. Numbers land with a beat of silence after them.",
+  "lines": [
+   {
+    "t": "A guest pays two hundred and forty thousand naira for a stay in Lagos.",
+    "pause": 0.6
+   },
+   {
+    "t": "Here's exactly where every naira goes.",
+    "pause": 0.6
+   },
+   {
+    "t": "Two hundred thousand is the owner's agreed rate.",
+    "pause": 0.4
+   },
+   {
+    "t": "It stays whole. Nothing is taken out of it.",
+    "pause": 0.7,
+    "speed": 0.88
+   },
+   {
+    "t": "Forty thousand is HAMLET's guest service fee. Added on top, and already inside the price the guest sees.",
+    "pause": 0.5
+   },
+   {
+    "t": "That fee is what pays the closing agent, any eligible referrer, the payment reserve, and HAMLET.",
+    "pause": 0.5
+   },
+   {
+    "t": "Cleaning, when there is one, sits on its own line.",
+    "pause": 0.35
+   },
+   {
+    "t": "The caution deposit is held separately, and returned after the check-out inspection.",
+    "pause": 0.6
+   },
+   {
+    "t": "Nothing is added at checkout. Nothing is hidden.",
+    "pause": 0.8,
+    "speed": 0.88
+   },
+   {
+    "t": "One price. Every naira explained. HAMLET.",
+    "pause": 0.3,
+    "speed": 0.9
+   }
+  ],
+  "spitch_voice": "lucy"
+ },
+ "filmMyths": {
+  "title": "Five myths about Lagos shortlets",
+  "audience": "Guests and owners",
+  "cta": "Find your stay",
+  "voice": "af_bella",
+  "lang": "en-us",
+  "speed": 1.0,
+  "direction": "Bright and punchy. Myths read light and quick; facts land slower and certain.",
+  "lines": [
+   {
+    "t": "Five things people believe about booking a shortlet in Lagos.",
+    "pause": 0.5,
+    "voice": "lucy"
+   },
+   {
+    "t": "Myth one. You have to pay before anything is confirmed.",
+    "pause": 0.25,
+    "voice": "lucy"
+   },
+   {
+    "t": "Fact. On HAMLET, you send a request first, and pay only once the host says yes.",
+    "pause": 0.5,
     "speed": 0.95,
-    "lines": [
-      "Your shortlet was empty last night.",
-      "And the night before.",
-      "Every empty night is income you never get back.",
-      "HAMLET brings verified guests to verified homes in Lagos.",
-      "Requests come to you. You choose who stays.",
-      "And nothing is confirmed until the guest has paid.",
-      "Stop waiting for the next booking.",
-      "List your shortlet on HAMLET."
-    ]
-  },
-  "yourRules": {
-    "title": "Your rules",
-    "angle": "Control and safety: you decide who stays, and you are protected",
-    "voice": "af_bella",
-    "lang": "en-us",
-    "speed": 0.97,
-    "lines": [
-      "Do you know who's sleeping in your apartment tonight?",
-      "Fake bookings. Guests you know nothing about. Payments that never arrive.",
-      "On HAMLET, nothing happens without you.",
-      "Every request comes to you first. Accept, or decline.",
-      "Guests pay through HAMLET before the booking is confirmed.",
-      "Your exact address stays private until it is.",
-      "And a refundable caution deposit protects your space.",
-      "Your property. Your rules. List it on HAMLET."
-    ]
-  },
-  "londonLekki": {
-    "title": "London to Lekki",
-    "angle": "Diaspora owners: run your Lagos shortlet from anywhere, with clear money",
-    "voice": "bf_emma",
-    "lang": "en-gb",
+    "voice": "kani"
+   },
+   {
+    "t": "Myth two. The photos are never the real flat.",
+    "pause": 0.25,
+    "voice": "lucy"
+   },
+   {
+    "t": "Fact. Every listing is visited before it goes live. Photos, backup power and address, checked on site.",
+    "pause": 0.5,
     "speed": 0.95,
-    "lines": [
-      "You live in London. Your apartment is in Lekki.",
-      "So who's handling the bookings?",
-      "With HAMLET, you run it all from your phone.",
-      "Requests, availability, bookings and earnings, in one partner workspace.",
-      "Every listing is verified before it goes live, so guests book with confidence.",
-      "Guests abroad can see prices in dollars or pounds.",
-      "And our guest service fee is added on top of your rate, not taken out of it.",
-      "Wherever you are, your place keeps working. List it on HAMLET."
-    ]
-  },
-  "agentEarn": {
-    "title": "Get paid on the stays you close",
-    "audience": "Closing agents and realtors",
-    "angle": "Commission on stays you close, paid from HAMLET's fee, no haggling with owners",
-    "voice": "af_heart",
-    "lang": "en-us",
-    "speed": 1.0,
-    "lines": [
-      "Agents. Get paid on the stays you close.",
-      "You already find guests for apartments across Lagos.",
-      "On HAMLET, the bookings you close earn you a commission.",
-      "It's paid from HAMLET's own fee, so the owner's rate stays whole.",
-      "No haggling with the owner over your cut.",
-      "And every listing is verified, so your clients book with confidence.",
-      "Close stays. Earn more. Join HAMLET as a closing agent."
-    ]
-  },
-  "agentNetwork": {
-    "title": "Your network pays",
-    "audience": "Realtors who know other realtors and owners",
-    "angle": "Referral rewards for inviting other agents and owners",
-    "voice": "af_bella",
-    "lang": "en-us",
-    "speed": 0.97,
-    "lines": [
-      "Your network is worth more than you think.",
-      "Invite other agents and property owners to HAMLET.",
-      "When they make bookings, you earn a referral reward.",
-      "For ninety days, their completed bookings keep paying you.",
-      "And every listing is verified, so they'll thank you for the invite.",
-      "Grow your network. Grow your earnings. Partner with HAMLET."
-    ]
-  },
-  "guestPhotos": {
-    "title": "Same as the photos",
-    "audience": "Guests wary of scams",
-    "angle": "Trust: visited and verified, pay nothing until accepted",
-    "voice": "af_heart",
-    "lang": "en-us",
+    "voice": "kani"
+   },
+   {
+    "t": "Myth three. The real price shows up at checkout.",
+    "pause": 0.25,
+    "voice": "lucy"
+   },
+   {
+    "t": "Fact. The price you see already includes our fee. Nothing is added at checkout.",
+    "pause": 0.5,
+    "speed": 0.95,
+    "voice": "kani"
+   },
+   {
+    "t": "Myth four. Owners lose a cut to agents.",
+    "pause": 0.25,
+    "voice": "lucy"
+   },
+   {
+    "t": "Fact. Agent commission comes from HAMLET's fee. The owner's rate stays whole.",
+    "pause": 0.5,
+    "speed": 0.95,
+    "voice": "kani"
+   },
+   {
+    "t": "Myth five. You'll be lost when you land at night.",
+    "pause": 0.25,
+    "voice": "lucy"
+   },
+   {
+    "t": "Fact. Your exact address and arrival guide unlock the moment your stay is confirmed.",
+    "pause": 0.6,
+    "speed": 0.95,
+    "voice": "kani"
+   },
+   {
+    "t": "Five myths. One HAMLET. Find your stay at hamlet dot rest.",
+    "pause": 0.3,
+    "speed": 0.95,
+    "voice": "kani"
+   }
+  ],
+  "spitch_voice": "kani"
+ },
+ "filmGlow": {
+  "title": "From chaos to listed",
+  "audience": "Owners and managers",
+  "cta": "List with Horatio",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "direction": "Confident demo. Chaos lines quick and wry; the reveal slows down; field names staccato.",
+  "lines": [
+   {
+    "t": "This is how a lot of shortlets get listed in Lagos.",
+    "pause": 0.35
+   },
+   {
+    "t": "Endless voice notes. Sideways photos. A price nobody wrote down.",
+    "pause": 0.5
+   },
+   {
+    "t": "Now, watch this.",
+    "pause": 0.8,
+    "speed": 0.9
+   },
+   {
+    "t": "One short brief, in your own words.",
+    "pause": 0.35
+   },
+   {
+    "t": "Horatio, HAMLET's listing assistant, turns it into a full listing draft.",
+    "pause": 0.35
+   },
+   {
+    "t": "Title. Area. Rooms. Amenities. Rate.",
+    "pause": 0.5,
+    "speed": 0.9
+   },
+   {
+    "t": "What's missing, it tells you. What it doesn't know, it never invents.",
+    "pause": 0.5
+   },
+   {
+    "t": "Your photos, straight from your phone. Optimised, turned upright, cover chosen.",
+    "pause": 0.4
+   },
+   {
+    "t": "Preview what guests will pay. Confirm you can let it. Submit.",
+    "pause": 0.4
+   },
+   {
+    "t": "Then HAMLET checks it, before any guest can book.",
+    "pause": 0.6
+   },
+   {
+    "t": "From chaos to listed. List with Horatio, on HAMLET.",
+    "pause": 0.3,
+    "speed": 0.95
+   }
+  ],
+  "spitch_voice": "lucy"
+ },
+ "filmBrand": {
+  "title": "Lagos, verified",
+  "audience": "Everyone",
+  "cta": "hamlet.rest",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 0.9,
+  "direction": "Anthem. Slow, intimate, every line given room. The question hangs.",
+  "lines": [
+   {
+    "t": "Lagos never sleeps.",
+    "pause": 0.9,
+    "speed": 0.8
+   },
+   {
+    "t": "Countless doors. Countless listings.",
+    "pause": 0.6
+   },
+   {
+    "t": "But which ones are real?",
+    "pause": 1.2,
+    "speed": 0.7
+   },
+   {
+    "t": "We visit every home, before it goes live.",
+    "pause": 0.5
+   },
+   {
+    "t": "Who owns it. Who can let it. And that the photos are true.",
+    "pause": 0.6
+   },
+   {
+    "t": "Guests request first, and pay only when the host says yes.",
+    "pause": 0.5
+   },
+   {
+    "t": "Owners keep their rate whole. Agents are credited for the stays they close.",
+    "pause": 0.6
+   },
+   {
+    "t": "One standard, for everyone who opens a door in Lagos.",
+    "pause": 0.9,
+    "speed": 0.87
+   },
+   {
+    "t": "HAMLET. Your stay, sorted.",
+    "pause": 0.3,
+    "speed": 0.85
+   }
+  ],
+  "spitch_voice": "kani"
+ },
+ "filmChecklist": {
+  "title": "5 things to check before you book",
+  "audience": "Guests",
+  "cta": "Find your stay",
+  "voice": "af_bella",
+  "lang": "en-us",
+  "speed": 1.0,
+  "direction": "Bright, quick questions; answers slower and sure. A friend giving you the inside track.",
+  "lines": [
+   {
+    "t": "Five things to check before you book any shortlet in Lagos.",
+    "pause": 0.5,
+    "voice": "lucy"
+   },
+   {
+    "t": "One. Has anyone actually visited it?",
+    "pause": 0.25,
+    "voice": "lucy"
+   },
+   {
+    "t": "On HAMLET, every listing is checked on site. Photos, backup power, and the address.",
+    "pause": 0.45,
     "speed": 0.96,
-    "lines": [
-      "Never send money to a stranger for a Lagos shortlet again.",
-      "Every stay on HAMLET is visited before it goes live.",
-      "We check who owns it, who's letting it, and that the photos are real.",
-      "And you pay nothing until the host accepts your request.",
-      "Verified Lagos stays. Find yours at hamlet dot rest."
-    ]
-  },
-  "guestDecember": {
-    "title": "Home for December",
-    "audience": "Nigerians abroad",
-    "angle": "Diaspora: book before you land, prices in pounds or dollars, address unlocked on confirmation",
-    "voice": "af_bella",
-    "lang": "en-us",
-    "speed": 0.97,
-    "lines": [
-      "Flying home for December?",
-      "Book your Lagos stay before you land. See prices in pounds or dollars.",
-      "Every stay is visited and verified, so what you see is what you get.",
-      "Send a request. Pay nothing until the host says yes.",
-      "Your exact address and arrival guide unlock in your account the moment it's confirmed.",
-      "Lagos is waiting. Your stay, sorted. hamlet dot rest."
-    ]
-  },
-  "explainOwner": {
-    "title": "HAMLET for property owners",
-    "audience": "Property owners",
-    "cta": "List your property",
-    "voice": "af_heart",
-    "lang": "en-us",
-    "speed": 0.95,
-    "lines": [
-      "Got a home in Lagos that sits empty some nights?",
-      "HAMLET helps you fill those nights with verified guests. Here's how it works, in four simple steps.",
-      "Step one. Join as a partner. Your workspace opens straight away.",
-      "Step two. Add your place. Upload photos, describe it, and set your price per night.",
-      "Step three. We check it. Who owns it, who's allowed to let it, and we visit to make sure the photos are real.",
-      "Only then does your home go live for guests to find.",
-      "Step four. Guests send you requests. You choose. Accept, or decline. Nothing is booked without your yes.",
-      "When you accept, the guest has forty-eight hours to pay. The booking is only confirmed once the payment is verified.",
-      "Guests pay our service fee on top of your price. It never comes out of your rate.",
-      "Your exact address stays private until the guest has paid. And a refundable caution deposit helps protect your home.",
-      "Your bookings and earnings live in one place. We verify your identity before your first payout.",
-      "Your home. Your rules. Verified guests. List your property on HAMLET."
-    ]
-  },
-  "explainManager": {
-    "title": "HAMLET for property managers",
-    "audience": "Authorised property managers and multi-property operators",
-    "cta": "Add your first property",
-    "voice": "bf_emma",
-    "lang": "en-gb",
-    "speed": 0.95,
-    "lines": [
-      "Managing shortlets for other owners?",
-      "Lots of homes. Lots of guests. Lots of messages. HAMLET puts it all in one place.",
-      "Think of it as one front desk for every property you look after.",
-      "Step one. Join as a partner and choose authorised property manager.",
-      "Step two. Add each property with its signed management mandate from the owner. That's how we know you're allowed to let it.",
-      "Not sure how to write the listing? Describe the place in your own words, and Horatio, our assistant, can draft it for you.",
-      "Step three. We visit every property. Photos, backup power and the address are checked on site before it goes live.",
-      "Step four. Requests for all your properties arrive in one workspace. Accept or decline, and keep every calendar up to date.",
-      "Guests pay through HAMLET before a booking is confirmed, so you're not chasing transfers.",
-      "And when you bring other owners and agents to HAMLET, you can earn referral rewards on their completed bookings.",
-      "One workspace. Every property. Add your first property on HAMLET."
-    ]
-  },
-  "explainGuest": {
-    "title": "HAMLET for guests",
-    "audience": "Guests booking a Lagos stay",
-    "cta": "Find your stay",
-    "voice": "af_bella",
-    "lang": "en-us",
+    "voice": "kani"
+   },
+   {
+    "t": "Two. Do you pay before the host confirms?",
+    "pause": 0.25,
+    "voice": "lucy"
+   },
+   {
+    "t": "You shouldn't. On HAMLET, you request first, and pay only once the host says yes.",
+    "pause": 0.45,
     "speed": 0.96,
-    "lines": [
-      "Booking a shortlet in Lagos shouldn't feel like a gamble.",
-      "On HAMLET, every home is visited before it goes live. We check who owns it, that the photos are real, and the backup power.",
-      "So how does booking work? Four simple steps.",
-      "Step one. Search. Pick an area, your dates, and how many guests.",
-      "Step two. Choose a place you love and send a request. You don't pay anything yet.",
-      "Step three. The host checks the dates. If they say yes, you have forty-eight hours to pay, safely, through Paystack.",
-      "The price you see already includes our fee. Cleaning and a refundable caution deposit are shown before you request. No surprises.",
-      "Step four. Once your stay is confirmed, your exact address and arrival guide unlock in your account.",
-      "Booking from abroad? You can see prices in pounds or dollars. And if you have questions about an area, just ask Horatio.",
-      "Verified stays. Simple booking. Find your stay at hamlet dot rest."
-    ]
-  },
-  "explainHoratio": {
-    "title": "List with Horatio",
-    "audience": "Owners and property managers listing one or many apartments",
-    "cta": "List with Horatio",
-    "voice": "af_heart",
-    "lang": "en-us",
-    "speed": 0.98,
-    "lines": [
-      "Listing an apartment used to mean filling in form after form.",
-      "On HAMLET, you just tell Horatio about it.",
-      "Horatio is our listing assistant. Write a short brief, the way you'd describe the place to a friend.",
-      "Bedrooms, bathrooms, how many guests, what's included, and your rate. Then tap, generate listing draft.",
-      "Horatio fills in the form for you. The title, the area, the rooms, the amenities and the price.",
-      "If something's missing, Horatio tells you. It never makes things up. You check the draft, then apply it.",
-      "Next, add your photos straight from your phone. HAMLET optimises them and turns them the right way up. Pick your cover photo.",
-      "Preview what guests will pay, confirm you're allowed to list it, and submit.",
-      "That's one apartment. Got more? Just do it again. A short brief and a few photos for each one.",
-      "Then HAMLET checks every listing before it goes live, so guests can trust it.",
-      "Tell Horatio. Add photos. Submit. List your apartments on HAMLET."
-    ]
-  },
-  "explainAgent": {
-    "title": "HAMLET for closing agents",
-    "audience": "Closing agents and realtors",
-    "cta": "Start sharing",
-    "voice": "af_bella",
-    "lang": "en-us",
-    "speed": 0.97,
-    "lines": [
-      "You're an agent. You already find people places to stay.",
-      "On HAMLET, the stays you close can earn you a commission.",
-      "Here's how it works, in four simple steps.",
-      "Step one. Join the HAMLET partner network as a closing agent.",
-      "Step two. Open Share and Studio, and pick from verified stays that owners have opened to the partner network.",
-      "Make a branded property card with your name on it, or a QR code, and share it on WhatsApp in a tap.",
-      "Every link carries your own tracking code. So when your client books through it, the booking is linked to you.",
-      "Step three. Your client sends a request, the host accepts, and your client pays safely through HAMLET.",
-      "Step four. When the stay is completed, your commission is recorded in your ledger. It's paid from HAMLET's fee, so the owner's rate stays whole.",
-      "And when you invite other partners, you can earn referral rewards on their completed bookings too.",
-      "Share verified stays. Get credited. Join HAMLET as a closing agent."
-    ]
-  },
-  "filmStory": {
-    "title": "The deposit that disappeared",
-    "audience": "Guests",
-    "cta": "Find your stay",
-    "voice": "af_heart",
-    "lang": "en-us",
-    "speed": 0.92,
-    "direction": "Warm storyteller. Slow, intimate, tension held in the pauses.",
-    "lines": [
-      {
-        "t": "Friday night. Ada finds the perfect flat in Lekki.",
-        "pause": 0.5
-      },
-      {
-        "t": "Sea view. Two bedrooms. Just one condition.",
-        "pause": 0.35
-      },
-      {
-        "t": "Send a deposit to confirm.",
-        "pause": 0.6,
-        "speed": 0.88
-      },
-      {
-        "t": "So she does.",
-        "pause": 1.0,
-        "speed": 0.72
-      },
-      {
-        "t": "Saturday, she arrives with her bags. The gate is locked. The number is switched off.",
-        "pause": 0.5
-      },
-      {
-        "t": "The flat was never his to let.",
-        "pause": 1.2,
-        "speed": 0.74
-      },
-      {
-        "t": "Now, the same Friday. On HAMLET.",
-        "pause": 0.5
-      },
-      {
-        "t": "The flat has already been visited. Who owns it, who can let it, and that the photos are real.",
-        "pause": 0.35
-      },
-      {
-        "t": "Ada sends a request. Nothing is charged.",
-        "pause": 0.35
-      },
-      {
-        "t": "The host says yes. She pays inside HAMLET, through Paystack.",
-        "pause": 0.35
-      },
-      {
-        "t": "And only then do the address and the gate code appear.",
-        "pause": 0.6
-      },
-      {
-        "t": "Saturday, she arrives. The door opens.",
-        "pause": 0.9,
-        "speed": 0.88
-      },
-      {
-        "t": "Book Lagos without the gamble. HAMLET.",
-        "pause": 0.3,
-        "speed": 0.9
-      }
-    ],
-    "spitch_voice": "kani"
-  },
-  "filmMoney": {
-    "title": "Where the money goes",
-    "audience": "Owners and guests",
-    "cta": "List your property / Find your stay",
-    "voice": "bf_emma",
-    "lang": "en-gb",
-    "speed": 0.93,
-    "direction": "Composed, precise, premium. Numbers land with a beat of silence after them.",
-    "lines": [
-      {
-        "t": "A guest pays two hundred and forty thousand naira for a stay in Lagos.",
-        "pause": 0.6
-      },
-      {
-        "t": "Here's exactly where every naira goes.",
-        "pause": 0.6
-      },
-      {
-        "t": "Two hundred thousand is the owner's agreed rate.",
-        "pause": 0.4
-      },
-      {
-        "t": "It stays whole. Nothing is taken out of it.",
-        "pause": 0.7,
-        "speed": 0.88
-      },
-      {
-        "t": "Forty thousand is HAMLET's guest service fee. Added on top, and already inside the price the guest sees.",
-        "pause": 0.5
-      },
-      {
-        "t": "That fee is what pays the closing agent, any eligible referrer, the payment reserve, and HAMLET.",
-        "pause": 0.5
-      },
-      {
-        "t": "Cleaning, when there is one, sits on its own line.",
-        "pause": 0.35
-      },
-      {
-        "t": "The caution deposit is held separately, and returned after the check-out inspection.",
-        "pause": 0.6
-      },
-      {
-        "t": "Nothing is added at checkout. Nothing is hidden.",
-        "pause": 0.8,
-        "speed": 0.88
-      },
-      {
-        "t": "One price. Every naira explained. HAMLET.",
-        "pause": 0.3,
-        "speed": 0.9
-      }
-    ],
-    "spitch_voice": "lucy"
-  },
-  "filmMyths": {
-    "title": "Five myths about Lagos shortlets",
-    "audience": "Guests and owners",
-    "cta": "Find your stay",
-    "voice": "af_bella",
-    "lang": "en-us",
-    "speed": 1.0,
-    "direction": "Bright and punchy. Myths read light and quick; facts land slower and certain.",
-    "lines": [
-      {
-        "t": "Five things people believe about booking a shortlet in Lagos.",
-        "pause": 0.5,
-        "voice": "lucy"
-      },
-      {
-        "t": "Myth one. You have to pay before anything is confirmed.",
-        "pause": 0.25,
-        "voice": "lucy"
-      },
-      {
-        "t": "Fact. On HAMLET, you send a request first, and pay only once the host says yes.",
-        "pause": 0.5,
-        "speed": 0.95,
-        "voice": "kani"
-      },
-      {
-        "t": "Myth two. The photos are never the real flat.",
-        "pause": 0.25,
-        "voice": "lucy"
-      },
-      {
-        "t": "Fact. Every listing is visited before it goes live. Photos, backup power and address, checked on site.",
-        "pause": 0.5,
-        "speed": 0.95,
-        "voice": "kani"
-      },
-      {
-        "t": "Myth three. The real price shows up at checkout.",
-        "pause": 0.25,
-        "voice": "lucy"
-      },
-      {
-        "t": "Fact. The price you see already includes our fee. Nothing is added at checkout.",
-        "pause": 0.5,
-        "speed": 0.95,
-        "voice": "kani"
-      },
-      {
-        "t": "Myth four. Owners lose a cut to agents.",
-        "pause": 0.25,
-        "voice": "lucy"
-      },
-      {
-        "t": "Fact. Agent commission comes from HAMLET's fee. The owner's rate stays whole.",
-        "pause": 0.5,
-        "speed": 0.95,
-        "voice": "kani"
-      },
-      {
-        "t": "Myth five. You'll be lost when you land at night.",
-        "pause": 0.25,
-        "voice": "lucy"
-      },
-      {
-        "t": "Fact. Your exact address and arrival guide unlock the moment your stay is confirmed.",
-        "pause": 0.6,
-        "speed": 0.95,
-        "voice": "kani"
-      },
-      {
-        "t": "Five myths. One HAMLET. Find your stay at hamlet dot rest.",
-        "pause": 0.3,
-        "speed": 0.95,
-        "voice": "kani"
-      }
-    ],
-    "spitch_voice": "kani"
-  },
-  "filmGlow": {
-    "title": "From chaos to listed",
-    "audience": "Owners and managers",
-    "cta": "List with Horatio",
-    "voice": "af_heart",
-    "lang": "en-us",
-    "speed": 1.0,
-    "direction": "Confident demo. Chaos lines quick and wry; the reveal slows down; field names staccato.",
-    "lines": [
-      {
-        "t": "This is how a lot of shortlets get listed in Lagos.",
-        "pause": 0.35
-      },
-      {
-        "t": "Endless voice notes. Sideways photos. A price nobody wrote down.",
-        "pause": 0.5
-      },
-      {
-        "t": "Now, watch this.",
-        "pause": 0.8,
-        "speed": 0.9
-      },
-      {
-        "t": "One short brief, in your own words.",
-        "pause": 0.35
-      },
-      {
-        "t": "Horatio, HAMLET's listing assistant, turns it into a full listing draft.",
-        "pause": 0.35
-      },
-      {
-        "t": "Title. Area. Rooms. Amenities. Rate.",
-        "pause": 0.5,
-        "speed": 0.9
-      },
-      {
-        "t": "What's missing, it tells you. What it doesn't know, it never invents.",
-        "pause": 0.5
-      },
-      {
-        "t": "Your photos, straight from your phone. Optimised, turned upright, cover chosen.",
-        "pause": 0.4
-      },
-      {
-        "t": "Preview what guests will pay. Confirm you can let it. Submit.",
-        "pause": 0.4
-      },
-      {
-        "t": "Then HAMLET checks it, before any guest can book.",
-        "pause": 0.6
-      },
-      {
-        "t": "From chaos to listed. List with Horatio, on HAMLET.",
-        "pause": 0.3,
-        "speed": 0.95
-      }
-    ],
-    "spitch_voice": "lucy"
-  },
-  "filmBrand": {
-    "title": "Lagos, verified",
-    "audience": "Everyone",
-    "cta": "hamlet.rest",
-    "voice": "af_heart",
-    "lang": "en-us",
-    "speed": 0.9,
-    "direction": "Anthem. Slow, intimate, every line given room. The question hangs.",
-    "lines": [
-      {
-        "t": "Lagos never sleeps.",
-        "pause": 0.9,
-        "speed": 0.8
-      },
-      {
-        "t": "Countless doors. Countless listings.",
-        "pause": 0.6
-      },
-      {
-        "t": "But which ones are real?",
-        "pause": 1.2,
-        "speed": 0.7
-      },
-      {
-        "t": "We visit every home, before it goes live.",
-        "pause": 0.5
-      },
-      {
-        "t": "Who owns it. Who can let it. And that the photos are true.",
-        "pause": 0.6
-      },
-      {
-        "t": "Guests request first, and pay only when the host says yes.",
-        "pause": 0.5
-      },
-      {
-        "t": "Owners keep their rate whole. Agents are credited for the stays they close.",
-        "pause": 0.6
-      },
-      {
-        "t": "One standard, for everyone who opens a door in Lagos.",
-        "pause": 0.9,
-        "speed": 0.87
-      },
-      {
-        "t": "HAMLET. Your stay, sorted.",
-        "pause": 0.3,
-        "speed": 0.85
-      }
-    ],
-    "spitch_voice": "kani"
-  },
-  "filmChecklist": {
-    "title": "5 things to check before you book",
-    "audience": "Guests",
-    "cta": "Find your stay",
-    "voice": "af_bella",
-    "lang": "en-us",
-    "speed": 1.0,
-    "direction": "Bright, quick questions; answers slower and sure. A friend giving you the inside track.",
-    "lines": [
-      {
-        "t": "Five things to check before you book any shortlet in Lagos.",
-        "pause": 0.5,
-        "voice": "lucy"
-      },
-      {
-        "t": "One. Has anyone actually visited it?",
-        "pause": 0.25,
-        "voice": "lucy"
-      },
-      {
-        "t": "On HAMLET, every listing is checked on site. Photos, backup power, and the address.",
-        "pause": 0.45,
-        "speed": 0.96,
-        "voice": "kani"
-      },
-      {
-        "t": "Two. Do you pay before the host confirms?",
-        "pause": 0.25,
-        "voice": "lucy"
-      },
-      {
-        "t": "You shouldn't. On HAMLET, you request first, and pay only once the host says yes.",
-        "pause": 0.45,
-        "speed": 0.96,
-        "voice": "kani"
-      },
-      {
-        "t": "Three. Is the full price shown before you request?",
-        "pause": 0.25,
-        "voice": "lucy"
-      },
-      {
-        "t": "Our fee is already inside the price. Cleaning has its own line. Nothing is added at checkout.",
-        "pause": 0.45,
-        "speed": 0.96,
-        "voice": "kani"
-      },
-      {
-        "t": "Four. Is the caution deposit refundable, and written down?",
-        "pause": 0.25,
-        "voice": "lucy"
-      },
-      {
-        "t": "On HAMLET, it's itemised, held separately, and returned after the check-out inspection.",
-        "pause": 0.45,
-        "speed": 0.96,
-        "voice": "kani"
-      },
-      {
-        "t": "Five. Will you get the address and directions in writing?",
-        "pause": 0.25,
-        "voice": "lucy"
-      },
-      {
-        "t": "Your exact address and arrival guide unlock in your account, the moment it's confirmed.",
-        "pause": 0.55,
-        "speed": 0.96,
-        "voice": "kani"
-      },
-      {
-        "t": "Save this. Then book Lagos the safe way, at hamlet dot rest.",
-        "pause": 0.3,
-        "speed": 0.96,
-        "voice": "kani"
-      }
-    ],
-    "spitch_voice": "kani"
-  },
-  "filmQA": {
-    "title": "You asked, we answered",
-    "audience": "Guests",
-    "cta": "Find your stay",
-    "spitch_voice": "kani",
-    "voice": "af_heart",
-    "lang": "en-us",
-    "speed": 1.0,
-    "direction": "Lucy reads each question like a curious guest; Kani answers warmly and plainly.",
-    "lines": [
-      {
-        "t": "You asked. We answered. Four questions we hear about HAMLET.",
-        "voice": "kani",
-        "pause": 0.5
-      },
-      {
-        "t": "Is the caution deposit refundable?",
-        "voice": "lucy",
-        "pause": 0.3
-      },
-      {
-        "t": "Yes. It's itemised before you request, held separately, and returned after the check-out inspection.",
-        "voice": "kani",
-        "pause": 0.5
-      },
-      {
-        "t": "Why can't I see the exact address before I pay?",
-        "voice": "lucy",
-        "pause": 0.3
-      },
-      {
-        "t": "To protect the home and the host. Your exact address, directions and gate code unlock in your account the moment your stay is confirmed.",
-        "voice": "kani",
-        "pause": 0.5
-      },
-      {
-        "t": "Can I pay in dollars or pounds?",
-        "voice": "lucy",
-        "pause": 0.3
-      },
-      {
-        "t": "You can see prices in dollars or pounds while you browse. The charge itself is in naira, through Paystack.",
-        "voice": "kani",
-        "pause": 0.5
-      },
-      {
-        "t": "What happens if the host doesn't accept?",
-        "voice": "lucy",
-        "pause": 0.3
-      },
-      {
-        "t": "Nothing. You haven't paid anything, so you can simply request another stay.",
-        "voice": "kani",
-        "pause": 0.6
-      },
-      {
-        "t": "Got a question? Drop it in the comments. Or find your stay at hamlet dot rest.",
-        "voice": "kani",
-        "pause": 0.3
-      }
-    ]
-  },
-  "filmHero": {
-    "title": "HAMLET: the standard",
-    "audience": "Everyone",
-    "cta": "hamlet.rest",
-    "spitch_voice": "kani",
-    "voice": "af_heart",
-    "lang": "en-us",
-    "speed": 1.0,
-    "direction": "Signature anthem. Kani, unhurried and warm. Silence carries the turn.",
-    "lines": [
-      {
-        "t": "Every evening, Lagos lights up.",
-        "pause": 1.2,
-        "stretch": 0.86
-      },
-      {
-        "t": "Somewhere out there, a guest is landing. An owner is waiting. An agent is on the phone.",
-        "pause": 1.0,
-        "stretch": 0.88
-      },
-      {
-        "t": "They all want the same thing.",
-        "pause": 1.4,
-        "stretch": 0.8
-      },
-      {
-        "t": "A home they can trust.",
-        "pause": 1.7,
-        "stretch": 0.78
-      },
-      {
-        "t": "So we built a standard.",
-        "pause": 1.0,
-        "stretch": 0.84
-      },
-      {
-        "t": "Every home is visited, before it goes live.",
-        "pause": 0.8,
-        "stretch": 0.86
-      },
-      {
-        "t": "Guests request first, and pay only when the host says yes.",
-        "pause": 0.8,
-        "stretch": 0.88
-      },
-      {
-        "t": "Owners keep their rate whole. Managers run every property from one place. Agents are credited for the stays they close.",
-        "pause": 1.0,
-        "stretch": 0.88
-      },
-      {
-        "t": "And when the stay is confirmed, the door opens.",
-        "pause": 1.6,
-        "stretch": 0.84
-      },
-      {
-        "t": "Lagos, verified.",
-        "pause": 1.3,
-        "stretch": 0.78
-      },
-      {
-        "t": "HAMLET. Your stay, sorted.",
-        "pause": 0.3,
-        "stretch": 0.82
-      }
-    ],
-    "lead": 2.2,
-    "tail": 4.2
-  },
-  "viralRingLight": {
-    "title": "The ring light (expectation vs reality)",
-    "audience": "Guests",
-    "cta": "Find your stay",
-    "spitch_voice": "lucy",
-    "voice": "af_heart",
-    "lang": "en-us",
-    "speed": 1.0,
-    "direction": "UGC storytime. Lucy plays Tolu talking to her phone camera: chatty, amused, then the laugh drains out at the turn. Kani lands the answer, calm and warm.",
-    "lead": 0.4,
-    "tail": 3.2,
-    "lines": [
-      {
-        "t": "So I ordered a ring light online.",
-        "pause": 0.25
-      },
-      {
-        "t": "Look at what they sent me.",
-        "pause": 0.9
-      },
-      {
-        "t": "It's the size of my thumb.",
-        "pause": 0.7
-      },
-      {
-        "t": "Funny, right? It wasn't funny in December.",
-        "pause": 1.1,
-        "stretch": 0.9
-      },
-      {
-        "t": "Same story, different order. The apartment I booked for my family.",
-        "pause": 0.4
-      },
-      {
-        "t": "The photos? A palace. The arrival? No light, no water, and a host who stopped picking up.",
-        "pause": 1.2
-      },
-      {
-        "t": "You can laugh off a ring light. You can't laugh off a trip home.",
-        "voice": "kani",
-        "pause": 0.7,
-        "stretch": 0.9
-      },
-      {
-        "t": "On HAMLET, every home is visited before it goes live.",
-        "voice": "kani",
-        "pause": 0.4
-      },
-      {
-        "t": "You request first, and pay only when the host says yes.",
-        "voice": "kani",
-        "pause": 0.5
-      },
-      {
-        "t": "Same as the photos. Book Lagos without the gamble, at hamlet dot rest.",
-        "voice": "kani",
-        "pause": 0.3
-      }
-    ]
-  }
+    "voice": "kani"
+   },
+   {
+    "t": "Three. Is the full price shown before you request?",
+    "pause": 0.25,
+    "voice": "lucy"
+   },
+   {
+    "t": "Our fee is already inside the price. Cleaning has its own line. Nothing is added at checkout.",
+    "pause": 0.45,
+    "speed": 0.96,
+    "voice": "kani"
+   },
+   {
+    "t": "Four. Is the caution deposit refundable, and written down?",
+    "pause": 0.25,
+    "voice": "lucy"
+   },
+   {
+    "t": "On HAMLET, it's itemised, held separately, and returned after the check-out inspection.",
+    "pause": 0.45,
+    "speed": 0.96,
+    "voice": "kani"
+   },
+   {
+    "t": "Five. Will you get the address and directions in writing?",
+    "pause": 0.25,
+    "voice": "lucy"
+   },
+   {
+    "t": "Your exact address and arrival guide unlock in your account, the moment it's confirmed.",
+    "pause": 0.55,
+    "speed": 0.96,
+    "voice": "kani"
+   },
+   {
+    "t": "Save this. Then book Lagos the safe way, at hamlet dot rest.",
+    "pause": 0.3,
+    "speed": 0.96,
+    "voice": "kani"
+   }
+  ],
+  "spitch_voice": "kani"
+ },
+ "filmQA": {
+  "title": "You asked, we answered",
+  "audience": "Guests",
+  "cta": "Find your stay",
+  "spitch_voice": "kani",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "direction": "Lucy reads each question like a curious guest; Kani answers warmly and plainly.",
+  "lines": [
+   {
+    "t": "You asked. We answered. Four questions we hear about HAMLET.",
+    "voice": "kani",
+    "pause": 0.5
+   },
+   {
+    "t": "Is the caution deposit refundable?",
+    "voice": "lucy",
+    "pause": 0.3
+   },
+   {
+    "t": "Yes. It's itemised before you request, held separately, and returned after the check-out inspection.",
+    "voice": "kani",
+    "pause": 0.5
+   },
+   {
+    "t": "Why can't I see the exact address before I pay?",
+    "voice": "lucy",
+    "pause": 0.3
+   },
+   {
+    "t": "To protect the home and the host. Your exact address, directions and gate code unlock in your account the moment your stay is confirmed.",
+    "voice": "kani",
+    "pause": 0.5
+   },
+   {
+    "t": "Can I pay in dollars or pounds?",
+    "voice": "lucy",
+    "pause": 0.3
+   },
+   {
+    "t": "You can see prices in dollars or pounds while you browse. The charge itself is in naira, through Paystack.",
+    "voice": "kani",
+    "pause": 0.5
+   },
+   {
+    "t": "What happens if the host doesn't accept?",
+    "voice": "lucy",
+    "pause": 0.3
+   },
+   {
+    "t": "Nothing. You haven't paid anything, so you can simply request another stay.",
+    "voice": "kani",
+    "pause": 0.6
+   },
+   {
+    "t": "Got a question? Drop it in the comments. Or find your stay at hamlet dot rest.",
+    "voice": "kani",
+    "pause": 0.3
+   }
+  ]
+ },
+ "filmHero": {
+  "title": "HAMLET: the standard",
+  "audience": "Everyone",
+  "cta": "hamlet.rest",
+  "spitch_voice": "kani",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "direction": "Signature anthem. Kani, unhurried and warm. Silence carries the turn.",
+  "lines": [
+   {
+    "t": "Every evening, Lagos lights up.",
+    "pause": 1.2,
+    "stretch": 0.86
+   },
+   {
+    "t": "Somewhere out there, a guest is landing. An owner is waiting. An agent is on the phone.",
+    "pause": 1.0,
+    "stretch": 0.88
+   },
+   {
+    "t": "They all want the same thing.",
+    "pause": 1.4,
+    "stretch": 0.8
+   },
+   {
+    "t": "A home they can trust.",
+    "pause": 1.7,
+    "stretch": 0.78
+   },
+   {
+    "t": "So we built a standard.",
+    "pause": 1.0,
+    "stretch": 0.84
+   },
+   {
+    "t": "Every home is visited, before it goes live.",
+    "pause": 0.8,
+    "stretch": 0.86
+   },
+   {
+    "t": "Guests request first, and pay only when the host says yes.",
+    "pause": 0.8,
+    "stretch": 0.88
+   },
+   {
+    "t": "Owners keep their rate whole. Managers run every property from one place. Agents are credited for the stays they close.",
+    "pause": 1.0,
+    "stretch": 0.88
+   },
+   {
+    "t": "And when the stay is confirmed, the door opens.",
+    "pause": 1.6,
+    "stretch": 0.84
+   },
+   {
+    "t": "Lagos, verified.",
+    "pause": 1.3,
+    "stretch": 0.78
+   },
+   {
+    "t": "HAMLET. Your stay, sorted.",
+    "pause": 0.3,
+    "stretch": 0.82
+   }
+  ],
+  "lead": 2.2,
+  "tail": 4.2
+ },
+ "viralRingLight": {
+  "title": "The ring light (expectation vs reality)",
+  "audience": "Guests",
+  "cta": "Find your stay",
+  "spitch_voice": "lucy",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "direction": "UGC storytime. Lucy plays Tolu talking to her phone camera: chatty, amused, then the laugh drains out at the turn. Kani lands the answer, calm and warm.",
+  "lead": 0.4,
+  "tail": 3.2,
+  "lines": [
+   {
+    "t": "So I ordered a ring light online.",
+    "pause": 0.25
+   },
+   {
+    "t": "Look at what they sent me.",
+    "pause": 0.9
+   },
+   {
+    "t": "It's the size of my thumb.",
+    "pause": 0.7
+   },
+   {
+    "t": "Funny, right? It wasn't funny in December.",
+    "pause": 1.1,
+    "stretch": 0.9
+   },
+   {
+    "t": "Same story, different order. The apartment I booked for my family.",
+    "pause": 0.4
+   },
+   {
+    "t": "The photos? A palace. The arrival? No light, no water, and a host who stopped picking up.",
+    "pause": 1.2
+   },
+   {
+    "t": "You can laugh off a ring light. You can't laugh off a trip home.",
+    "voice": "kani",
+    "pause": 0.7,
+    "stretch": 0.9
+   },
+   {
+    "t": "On HAMLET, every home is visited before it goes live.",
+    "voice": "kani",
+    "pause": 0.4
+   },
+   {
+    "t": "You request first, and pay only when the host says yes.",
+    "voice": "kani",
+    "pause": 0.5
+   },
+   {
+    "t": "Same as the photos. Book Lagos without the gamble, at hamlet dot rest.",
+    "voice": "kani",
+    "pause": 0.3
+   }
+  ]
+ },
+ "castDiaspora": {
+  "spitch_voice": "kani",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "cta": "hamlet.rest",
+  "lead": 0.5,
+  "tail": 3.0,
+  "title": "The house is in Lekki. You're in London.",
+  "audience": "Nigerians abroad",
+  "angle": "Diaspora: can't check the place yourself. Visited first, pay in naira once the host says yes, address unlocks on confirmation.",
+  "direction": "Warm, a little wry, then reassuring.",
+  "lines": [
+   {
+    "t": "You're in London. The flat is in Lekki.",
+    "pause": 0.5,
+    "voice": "lucy"
+   },
+   {
+    "t": "So who's checking it for you?",
+    "pause": 0.7,
+    "voice": "lucy"
+   },
+   {
+    "t": "Not a cousin. Not a stranger on WhatsApp.",
+    "pause": 0.9,
+    "stretch": 0.9
+   },
+   {
+    "t": "On HAMLET, every home is visited before it goes live.",
+    "pause": 0.6
+   },
+   {
+    "t": "You see the price in pounds. You're charged in naira, only once the host says yes.",
+    "pause": 0.6
+   },
+   {
+    "t": "And the exact address unlocks when your booking is confirmed.",
+    "pause": 0.9
+   },
+   {
+    "t": "Home for December. Without the gamble.",
+    "pause": 0.4,
+    "stretch": 0.88
+   }
+  ]
+ },
+ "castGroupChat": {
+  "spitch_voice": "kani",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "cta": "hamlet.rest",
+  "lead": 0.5,
+  "tail": 3.0,
+  "title": "The group chat",
+  "audience": "Friend groups, birthdays and long weekends",
+  "angle": "Group trips: nobody wants to send money first. Request first, total shown before you request.",
+  "direction": "Playful and fast, Lucy opens, Kani lands it.",
+  "lines": [
+   {
+    "t": "The group chat is on fire.",
+    "pause": 0.4,
+    "voice": "lucy"
+   },
+   {
+    "t": "Everyone wants Lekki. Nobody wants to send the money first.",
+    "pause": 0.7,
+    "voice": "lucy"
+   },
+   {
+    "t": "Fair. So on HAMLET, you request first.",
+    "pause": 0.5
+   },
+   {
+    "t": "The total is shown before you ask. And ₦0 is charged until the host says yes.",
+    "pause": 0.7
+   },
+   {
+    "t": "Then the only thing left to argue about is who gets the big room.",
+    "pause": 0.8
+   },
+   {
+    "t": "Bring your people. Skip the gamble.",
+    "pause": 0.4,
+    "stretch": 0.88
+   }
+  ]
+ },
+ "castArrival": {
+  "spitch_voice": "kani",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "cta": "hamlet.rest",
+  "lead": 0.5,
+  "tail": 3.0,
+  "title": "Arrive like you live here",
+  "audience": "Business travellers and first-timers in Lagos",
+  "angle": "Arrival anxiety: vague addresses, phone calls at the gate. Address and arrival guide unlock on confirmation.",
+  "direction": "Brisk, then calm.",
+  "lines": [
+   {
+    "t": "Meeting at nine. Flight lands at six. Where's the key?",
+    "pause": 0.7,
+    "voice": "lucy"
+   },
+   {
+    "t": "You know the call. I'm at the gate. Which gate?",
+    "pause": 0.8,
+    "voice": "lucy"
+   },
+   {
+    "t": "On HAMLET, the exact address unlocks once your booking is confirmed.",
+    "pause": 0.6
+   },
+   {
+    "t": "With an arrival guide, step by step, right to the door.",
+    "pause": 0.7
+   },
+   {
+    "t": "And before any of that, you request first. ₦0 until the host says yes.",
+    "pause": 0.7
+   },
+   {
+    "t": "Same as the photos, when you walk in.",
+    "pause": 0.8
+   },
+   {
+    "t": "Arrive like you live here. Your stay, sorted.",
+    "pause": 0.4,
+    "stretch": 0.9
+   }
+  ]
+ },
+ "castWeekend": {
+  "spitch_voice": "kani",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "cta": "hamlet.rest",
+  "lead": 0.5,
+  "tail": 3.0,
+  "title": "The one weekend",
+  "audience": "Couples and anniversary weekends",
+  "angle": "Stakes: one special weekend. Don't spend it on a gamble. Visited, request first.",
+  "direction": "Intimate, unhurried.",
+  "lines": [
+   {
+    "t": "You get one anniversary weekend a year.",
+    "pause": 0.6,
+    "voice": "lucy"
+   },
+   {
+    "t": "Don't spend it refreshing your phone.",
+    "pause": 0.5,
+    "voice": "lucy"
+   },
+   {
+    "t": "Don't spend it arguing about the photos.",
+    "pause": 0.8,
+    "voice": "lucy"
+   },
+   {
+    "t": "Pick a home we've already visited. Request it. Pay when the host says yes.",
+    "pause": 0.8
+   },
+   {
+    "t": "Then switch off.",
+    "pause": 1.1,
+    "stretch": 0.85
+   },
+   {
+    "t": "Lagos, verified. Your stay, sorted.",
+    "pause": 0.4,
+    "stretch": 0.88
+   }
+  ]
+ }
 }

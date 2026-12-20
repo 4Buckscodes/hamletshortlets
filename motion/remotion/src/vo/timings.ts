@@ -10844,5 +10844,1422 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
    }
   ],
   "total": 40.83
+ },
+ "castDiaspora": {
+  "title": "The house is in Lekki. You're in London.",
+  "lines": [
+   {
+    "text": "You're in London. The flat is in Lekki.",
+    "file": "vo/castDiaspora/01.wav",
+    "start": 0.5,
+    "dur": 2.039,
+    "words": [
+     {
+      "w": "You're",
+      "s": 0.0,
+      "e": 0.18
+     },
+     {
+      "w": "in",
+      "s": 0.16,
+      "e": 0.28
+     },
+     {
+      "w": "London.",
+      "s": 0.26,
+      "e": 0.84
+     },
+     {
+      "w": "The",
+      "s": 0.82,
+      "e": 0.98
+     },
+     {
+      "w": "flat",
+      "s": 0.96,
+      "e": 1.26
+     },
+     {
+      "w": "is",
+      "s": 1.24,
+      "e": 1.4
+     },
+     {
+      "w": "in",
+      "s": 1.38,
+      "e": 1.54
+     },
+     {
+      "w": "Lekki.",
+      "s": 1.52,
+      "e": 2.04
+     }
+    ]
+   },
+   {
+    "text": "So who's checking it for you?",
+    "file": "vo/castDiaspora/02.wav",
+    "start": 3.039,
+    "dur": 1.489,
+    "words": [
+     {
+      "w": "So",
+      "s": 0.0,
+      "e": 0.14
+     },
+     {
+      "w": "who's",
+      "s": 0.12,
+      "e": 0.5
+     },
+     {
+      "w": "checking",
+      "s": 0.48,
+      "e": 0.88
+     },
+     {
+      "w": "it",
+      "s": 0.86,
+      "e": 1.06
+     },
+     {
+      "w": "for",
+      "s": 1.04,
+      "e": 1.24
+     },
+     {
+      "w": "you?",
+      "s": 1.22,
+      "e": 1.5
+     }
+    ]
+   },
+   {
+    "text": "Not a cousin. Not a stranger on WhatsApp.",
+    "file": "vo/castDiaspora/03.wav",
+    "start": 5.229,
+    "dur": 2.355,
+    "words": [
+     {
+      "w": "Not",
+      "s": 0.0,
+      "e": 0.24
+     },
+     {
+      "w": "a",
+      "s": 0.22,
+      "e": 0.42
+     },
+     {
+      "w": "cousin.",
+      "s": 0.4,
+      "e": 0.96
+     },
+     {
+      "w": "Not",
+      "s": 0.94,
+      "e": 1.18
+     },
+     {
+      "w": "a",
+      "s": 1.16,
+      "e": 1.28
+     },
+     {
+      "w": "stranger",
+      "s": 1.26,
+      "e": 1.76
+     },
+     {
+      "w": "on",
+      "s": 1.74,
+      "e": 1.9
+     },
+     {
+      "w": "WhatsApp.",
+      "s": 1.88,
+      "e": 2.36
+     }
+    ]
+   },
+   {
+    "text": "On HAMLET, every home is visited before it goes live.",
+    "file": "vo/castDiaspora/04.wav",
+    "start": 8.484,
+    "dur": 3.168,
+    "words": [
+     {
+      "w": "On",
+      "s": 0.0,
+      "e": 0.16
+     },
+     {
+      "w": "HAMLET,",
+      "s": 0.14,
+      "e": 0.78
+     },
+     {
+      "w": "every",
+      "s": 0.76,
+      "e": 1.32
+     },
+     {
+      "w": "home",
+      "s": 1.3,
+      "e": 1.56
+     },
+     {
+      "w": "is",
+      "s": 1.54,
+      "e": 1.7
+     },
+     {
+      "w": "visited",
+      "s": 1.68,
+      "e": 2.16
+     },
+     {
+      "w": "before",
+      "s": 2.14,
+      "e": 2.48
+     },
+     {
+      "w": "it",
+      "s": 2.46,
+      "e": 2.64
+     },
+     {
+      "w": "goes",
+      "s": 2.62,
+      "e": 2.88
+     },
+     {
+      "w": "live.",
+      "s": 2.86,
+      "e": 3.18
+     }
+    ]
+   },
+   {
+    "text": "You see the price in pounds. You're charged in naira, only once the host says yes.",
+    "file": "vo/castDiaspora/05.wav",
+    "start": 12.252,
+    "dur": 4.604,
+    "words": [
+     {
+      "w": "You",
+      "s": 0.0,
+      "e": 0.12
+     },
+     {
+      "w": "see",
+      "s": 0.1,
+      "e": 0.26
+     },
+     {
+      "w": "the",
+      "s": 0.24,
+      "e": 0.38
+     },
+     {
+      "w": "price",
+      "s": 0.36,
+      "e": 0.7
+     },
+     {
+      "w": "in",
+      "s": 0.68,
+      "e": 0.8
+     },
+     {
+      "w": "pounds.",
+      "s": 0.78,
+      "e": 1.58
+     },
+     {
+      "w": "You're",
+      "s": 1.56,
+      "e": 1.82
+     },
+     {
+      "w": "charged",
+      "s": 1.8,
+      "e": 2.2
+     },
+     {
+      "w": "in",
+      "s": 2.18,
+      "e": 2.32
+     },
+     {
+      "w": "naira,",
+      "s": 2.3,
+      "e": 2.96
+     },
+     {
+      "w": "only",
+      "s": 2.94,
+      "e": 3.26
+     },
+     {
+      "w": "once",
+      "s": 3.24,
+      "e": 3.58
+     },
+     {
+      "w": "the",
+      "s": 3.56,
+      "e": 3.72
+     },
+     {
+      "w": "host",
+      "s": 3.7,
+      "e": 4.0
+     },
+     {
+      "w": "says",
+      "s": 3.98,
+      "e": 4.28
+     },
+     {
+      "w": "yes.",
+      "s": 4.26,
+      "e": 4.6
+     }
+    ]
+   },
+   {
+    "text": "And the exact address unlocks when your booking is confirmed.",
+    "file": "vo/castDiaspora/06.wav",
+    "start": 17.456,
+    "dur": 3.376,
+    "words": [
+     {
+      "w": "And",
+      "s": 0.0,
+      "e": 0.14
+     },
+     {
+      "w": "the",
+      "s": 0.12,
+      "e": 0.24
+     },
+     {
+      "w": "exact",
+      "s": 0.22,
+      "e": 0.66
+     },
+     {
+      "w": "address",
+      "s": 0.64,
+      "e": 1.1
+     },
+     {
+      "w": "unlocks",
+      "s": 1.08,
+      "e": 1.9
+     },
+     {
+      "w": "when",
+      "s": 1.88,
+      "e": 2.08
+     },
+     {
+      "w": "your",
+      "s": 2.06,
+      "e": 2.24
+     },
+     {
+      "w": "booking",
+      "s": 2.22,
+      "e": 2.62
+     },
+     {
+      "w": "is",
+      "s": 2.6,
+      "e": 2.78
+     },
+     {
+      "w": "confirmed.",
+      "s": 2.76,
+      "e": 3.38
+     }
+    ]
+   },
+   {
+    "text": "Home for December. Without the gamble.",
+    "file": "vo/castDiaspora/07.wav",
+    "start": 21.732,
+    "dur": 2.286,
+    "words": [
+     {
+      "w": "Home",
+      "s": 0.0,
+      "e": 0.24
+     },
+     {
+      "w": "for",
+      "s": 0.22,
+      "e": 0.38
+     },
+     {
+      "w": "December.",
+      "s": 0.36,
+      "e": 1.02
+     },
+     {
+      "w": "Without",
+      "s": 1.0,
+      "e": 1.62
+     },
+     {
+      "w": "the",
+      "s": 1.6,
+      "e": 1.76
+     },
+     {
+      "w": "gamble.",
+      "s": 1.74,
+      "e": 2.3
+     }
+    ]
+   }
+  ],
+  "total": 27.42
+ },
+ "castGroupChat": {
+  "title": "The group chat",
+  "lines": [
+   {
+    "text": "The group chat is on fire.",
+    "file": "vo/castGroupChat/01.wav",
+    "start": 0.5,
+    "dur": 1.408,
+    "words": [
+     {
+      "w": "The",
+      "s": 0.0,
+      "e": 0.12
+     },
+     {
+      "w": "group",
+      "s": 0.1,
+      "e": 0.3
+     },
+     {
+      "w": "chat",
+      "s": 0.28,
+      "e": 0.68
+     },
+     {
+      "w": "is",
+      "s": 0.66,
+      "e": 0.8
+     },
+     {
+      "w": "on",
+      "s": 0.78,
+      "e": 0.94
+     },
+     {
+      "w": "fire.",
+      "s": 0.92,
+      "e": 1.42
+     }
+    ]
+   },
+   {
+    "text": "Everyone wants Lekki. Nobody wants to send the money first.",
+    "file": "vo/castGroupChat/02.wav",
+    "start": 2.308,
+    "dur": 3.17,
+    "words": [
+     {
+      "w": "Everyone",
+      "s": 0.0,
+      "e": 0.38
+     },
+     {
+      "w": "wants",
+      "s": 0.36,
+      "e": 0.7
+     },
+     {
+      "w": "Lekki.",
+      "s": 0.68,
+      "e": 1.36
+     },
+     {
+      "w": "Nobody",
+      "s": 1.34,
+      "e": 1.7
+     },
+     {
+      "w": "wants",
+      "s": 1.68,
+      "e": 1.96
+     },
+     {
+      "w": "to",
+      "s": 1.94,
+      "e": 2.06
+     },
+     {
+      "w": "send",
+      "s": 2.04,
+      "e": 2.28
+     },
+     {
+      "w": "the",
+      "s": 2.26,
+      "e": 2.4
+     },
+     {
+      "w": "money",
+      "s": 2.38,
+      "e": 2.64
+     },
+     {
+      "w": "first.",
+      "s": 2.62,
+      "e": 3.18
+     }
+    ]
+   },
+   {
+    "text": "Fair. So on HAMLET, you request first.",
+    "file": "vo/castGroupChat/03.wav",
+    "start": 6.179,
+    "dur": 1.917,
+    "words": [
+     {
+      "w": "Fair.",
+      "s": 0.0,
+      "e": 0.267
+     },
+     {
+      "w": "So",
+      "s": 0.267,
+      "e": 0.427
+     },
+     {
+      "w": "on",
+      "s": 0.427,
+      "e": 0.587
+     },
+     {
+      "w": "HAMLET,",
+      "s": 0.587,
+      "e": 0.96
+     },
+     {
+      "w": "you",
+      "s": 0.96,
+      "e": 1.173
+     },
+     {
+      "w": "request",
+      "s": 1.173,
+      "e": 1.6
+     },
+     {
+      "w": "first.",
+      "s": 1.6,
+      "e": 1.92
+     }
+    ]
+   },
+   {
+    "text": "The total is shown before you ask. And \u20a60 is charged until the host says yes.",
+    "file": "vo/castGroupChat/04.wav",
+    "start": 8.595,
+    "dur": 4.54,
+    "words": [
+     {
+      "w": "The",
+      "s": 0.0,
+      "e": 0.239
+     },
+     {
+      "w": "total",
+      "s": 0.239,
+      "e": 0.597
+     },
+     {
+      "w": "is",
+      "s": 0.597,
+      "e": 0.777
+     },
+     {
+      "w": "shown",
+      "s": 0.777,
+      "e": 1.135
+     },
+     {
+      "w": "before",
+      "s": 1.135,
+      "e": 1.553
+     },
+     {
+      "w": "you",
+      "s": 1.553,
+      "e": 1.792
+     },
+     {
+      "w": "ask.",
+      "s": 1.792,
+      "e": 2.031
+     },
+     {
+      "w": "And",
+      "s": 2.031,
+      "e": 2.27
+     },
+     {
+      "w": "\u20a60",
+      "s": 2.27,
+      "e": 2.449
+     },
+     {
+      "w": "is",
+      "s": 2.449,
+      "e": 2.628
+     },
+     {
+      "w": "charged",
+      "s": 2.628,
+      "e": 3.106
+     },
+     {
+      "w": "until",
+      "s": 3.106,
+      "e": 3.465
+     },
+     {
+      "w": "the",
+      "s": 3.465,
+      "e": 3.704
+     },
+     {
+      "w": "host",
+      "s": 3.704,
+      "e": 4.002
+     },
+     {
+      "w": "says",
+      "s": 4.002,
+      "e": 4.301
+     },
+     {
+      "w": "yes.",
+      "s": 4.301,
+      "e": 4.54
+     }
+    ]
+   },
+   {
+    "text": "Then the only thing left to argue about is who gets the big room.",
+    "file": "vo/castGroupChat/05.wav",
+    "start": 13.836,
+    "dur": 3.765,
+    "words": [
+     {
+      "w": "Then",
+      "s": 0.0,
+      "e": 0.18
+     },
+     {
+      "w": "the",
+      "s": 0.16,
+      "e": 0.28
+     },
+     {
+      "w": "only",
+      "s": 0.26,
+      "e": 0.54
+     },
+     {
+      "w": "thing",
+      "s": 0.52,
+      "e": 0.76
+     },
+     {
+      "w": "left",
+      "s": 0.74,
+      "e": 1.06
+     },
+     {
+      "w": "to",
+      "s": 1.04,
+      "e": 1.18
+     },
+     {
+      "w": "argue",
+      "s": 1.16,
+      "e": 1.56
+     },
+     {
+      "w": "about",
+      "s": 1.54,
+      "e": 1.92
+     },
+     {
+      "w": "is",
+      "s": 1.9,
+      "e": 2.08
+     },
+     {
+      "w": "who",
+      "s": 2.06,
+      "e": 2.28
+     },
+     {
+      "w": "gets",
+      "s": 2.26,
+      "e": 2.6
+     },
+     {
+      "w": "the",
+      "s": 2.58,
+      "e": 3.06
+     },
+     {
+      "w": "big",
+      "s": 3.04,
+      "e": 3.32
+     },
+     {
+      "w": "room.",
+      "s": 3.3,
+      "e": 3.78
+     }
+    ]
+   },
+   {
+    "text": "Bring your people. Skip the gamble.",
+    "file": "vo/castGroupChat/06.wav",
+    "start": 18.401,
+    "dur": 2.197,
+    "words": [
+     {
+      "w": "Bring",
+      "s": 0.0,
+      "e": 0.22
+     },
+     {
+      "w": "your",
+      "s": 0.2,
+      "e": 0.38
+     },
+     {
+      "w": "people.",
+      "s": 0.36,
+      "e": 0.8
+     },
+     {
+      "w": "Skip",
+      "s": 0.78,
+      "e": 1.44
+     },
+     {
+      "w": "the",
+      "s": 1.42,
+      "e": 1.64
+     },
+     {
+      "w": "gamble.",
+      "s": 1.62,
+      "e": 2.2
+     }
+    ]
+   }
+  ],
+  "total": 24.0
+ },
+ "castArrival": {
+  "title": "Arrive like you live here",
+  "lines": [
+   {
+    "text": "Meeting at nine. Flight lands at six. Where's the key?",
+    "file": "vo/castArrival/01.wav",
+    "start": 0.5,
+    "dur": 2.972,
+    "words": [
+     {
+      "w": "Meeting",
+      "s": 0.0,
+      "e": 0.28
+     },
+     {
+      "w": "at",
+      "s": 0.26,
+      "e": 0.42
+     },
+     {
+      "w": "nine.",
+      "s": 0.4,
+      "e": 0.78
+     },
+     {
+      "w": "Flight",
+      "s": 0.76,
+      "e": 1.1
+     },
+     {
+      "w": "lands",
+      "s": 1.08,
+      "e": 1.36
+     },
+     {
+      "w": "at",
+      "s": 1.34,
+      "e": 1.54
+     },
+     {
+      "w": "six.",
+      "s": 1.52,
+      "e": 1.76
+     },
+     {
+      "w": "Where's",
+      "s": 1.74,
+      "e": 2.56
+     },
+     {
+      "w": "the",
+      "s": 2.54,
+      "e": 2.7
+     },
+     {
+      "w": "key?",
+      "s": 2.68,
+      "e": 2.98
+     }
+    ]
+   },
+   {
+    "text": "You know the call. I'm at the gate. Which gate?",
+    "file": "vo/castArrival/02.wav",
+    "start": 4.172,
+    "dur": 2.451,
+    "words": [
+     {
+      "w": "You",
+      "s": 0.0,
+      "e": 0.1
+     },
+     {
+      "w": "know",
+      "s": 0.08,
+      "e": 0.22
+     },
+     {
+      "w": "the",
+      "s": 0.2,
+      "e": 0.34
+     },
+     {
+      "w": "call.",
+      "s": 0.32,
+      "e": 0.68
+     },
+     {
+      "w": "I'm",
+      "s": 0.66,
+      "e": 0.94
+     },
+     {
+      "w": "at",
+      "s": 0.92,
+      "e": 1.06
+     },
+     {
+      "w": "the",
+      "s": 1.04,
+      "e": 1.18
+     },
+     {
+      "w": "gate.",
+      "s": 1.16,
+      "e": 1.54
+     },
+     {
+      "w": "Which",
+      "s": 1.52,
+      "e": 2.1
+     },
+     {
+      "w": "gate?",
+      "s": 2.08,
+      "e": 2.46
+     }
+    ]
+   },
+   {
+    "text": "On HAMLET, the exact address unlocks once your booking is confirmed.",
+    "file": "vo/castArrival/03.wav",
+    "start": 7.424,
+    "dur": 4.274,
+    "words": [
+     {
+      "w": "On",
+      "s": 0.0,
+      "e": 0.14
+     },
+     {
+      "w": "HAMLET,",
+      "s": 0.12,
+      "e": 0.96
+     },
+     {
+      "w": "the",
+      "s": 0.94,
+      "e": 1.12
+     },
+     {
+      "w": "exact",
+      "s": 1.1,
+      "e": 1.56
+     },
+     {
+      "w": "address",
+      "s": 1.54,
+      "e": 1.98
+     },
+     {
+      "w": "unlocks",
+      "s": 1.96,
+      "e": 2.46
+     },
+     {
+      "w": "once",
+      "s": 2.44,
+      "e": 2.68
+     },
+     {
+      "w": "your",
+      "s": 2.66,
+      "e": 2.84
+     },
+     {
+      "w": "booking",
+      "s": 2.82,
+      "e": 3.2
+     },
+     {
+      "w": "is",
+      "s": 3.18,
+      "e": 3.62
+     },
+     {
+      "w": "confirmed.",
+      "s": 3.6,
+      "e": 4.28
+     }
+    ]
+   },
+   {
+    "text": "With an arrival guide, step by step, right to the door.",
+    "file": "vo/castArrival/04.wav",
+    "start": 12.298,
+    "dur": 3.223,
+    "words": [
+     {
+      "w": "With",
+      "s": 0.0,
+      "e": 0.14
+     },
+     {
+      "w": "an",
+      "s": 0.12,
+      "e": 0.24
+     },
+     {
+      "w": "arrival",
+      "s": 0.22,
+      "e": 0.78
+     },
+     {
+      "w": "guide,",
+      "s": 0.76,
+      "e": 1.14
+     },
+     {
+      "w": "step",
+      "s": 1.12,
+      "e": 1.38
+     },
+     {
+      "w": "by",
+      "s": 1.36,
+      "e": 1.56
+     },
+     {
+      "w": "step,",
+      "s": 1.54,
+      "e": 1.9
+     },
+     {
+      "w": "right",
+      "s": 1.88,
+      "e": 2.52
+     },
+     {
+      "w": "to",
+      "s": 2.5,
+      "e": 2.76
+     },
+     {
+      "w": "the",
+      "s": 2.74,
+      "e": 2.9
+     },
+     {
+      "w": "door.",
+      "s": 2.88,
+      "e": 3.22
+     }
+    ]
+   },
+   {
+    "text": "And before any of that, you request first. \u20a60 until the host says yes.",
+    "file": "vo/castArrival/05.wav",
+    "start": 16.221,
+    "dur": 4.164,
+    "words": [
+     {
+      "w": "And",
+      "s": 0.0,
+      "e": 0.245
+     },
+     {
+      "w": "before",
+      "s": 0.245,
+      "e": 0.673
+     },
+     {
+      "w": "any",
+      "s": 0.673,
+      "e": 0.918
+     },
+     {
+      "w": "of",
+      "s": 0.918,
+      "e": 1.101
+     },
+     {
+      "w": "that,",
+      "s": 1.101,
+      "e": 1.407
+     },
+     {
+      "w": "you",
+      "s": 1.407,
+      "e": 1.652
+     },
+     {
+      "w": "request",
+      "s": 1.652,
+      "e": 2.141
+     },
+     {
+      "w": "first.",
+      "s": 2.141,
+      "e": 2.508
+     },
+     {
+      "w": "\u20a60",
+      "s": 2.508,
+      "e": 2.692
+     },
+     {
+      "w": "until",
+      "s": 2.692,
+      "e": 3.059
+     },
+     {
+      "w": "the",
+      "s": 3.059,
+      "e": 3.304
+     },
+     {
+      "w": "host",
+      "s": 3.304,
+      "e": 3.609
+     },
+     {
+      "w": "says",
+      "s": 3.609,
+      "e": 3.915
+     },
+     {
+      "w": "yes.",
+      "s": 3.915,
+      "e": 4.16
+     }
+    ]
+   },
+   {
+    "text": "Same as the photos, when you walk in.",
+    "file": "vo/castArrival/06.wav",
+    "start": 21.085,
+    "dur": 1.832,
+    "words": [
+     {
+      "w": "Same",
+      "s": 0.0,
+      "e": 0.2
+     },
+     {
+      "w": "as",
+      "s": 0.18,
+      "e": 0.32
+     },
+     {
+      "w": "the",
+      "s": 0.3,
+      "e": 0.44
+     },
+     {
+      "w": "photos,",
+      "s": 0.42,
+      "e": 0.92
+     },
+     {
+      "w": "when",
+      "s": 0.9,
+      "e": 1.22
+     },
+     {
+      "w": "you",
+      "s": 1.2,
+      "e": 1.36
+     },
+     {
+      "w": "walk",
+      "s": 1.34,
+      "e": 1.6
+     },
+     {
+      "w": "in.",
+      "s": 1.58,
+      "e": 1.84
+     }
+    ]
+   },
+   {
+    "text": "Arrive like you live here. Your stay, sorted.",
+    "file": "vo/castArrival/07.wav",
+    "start": 23.716,
+    "dur": 2.591,
+    "words": [
+     {
+      "w": "Arrive",
+      "s": 0.0,
+      "e": 0.423
+     },
+     {
+      "w": "like",
+      "s": 0.423,
+      "e": 0.726
+     },
+     {
+      "w": "you",
+      "s": 0.726,
+      "e": 0.967
+     },
+     {
+      "w": "live",
+      "s": 0.967,
+      "e": 1.27
+     },
+     {
+      "w": "here.",
+      "s": 1.27,
+      "e": 1.572
+     },
+     {
+      "w": "Your",
+      "s": 1.572,
+      "e": 1.874
+     },
+     {
+      "w": "stay,",
+      "s": 1.874,
+      "e": 2.177
+     },
+     {
+      "w": "sorted.",
+      "s": 2.177,
+      "e": 2.6
+     }
+    ]
+   }
+  ],
+  "total": 29.71
+ },
+ "castWeekend": {
+  "title": "The one weekend",
+  "lines": [
+   {
+    "text": "You get one anniversary weekend a year.",
+    "file": "vo/castWeekend/01.wav",
+    "start": 0.5,
+    "dur": 2.103,
+    "words": [
+     {
+      "w": "You",
+      "s": 0.0,
+      "e": 0.14
+     },
+     {
+      "w": "get",
+      "s": 0.12,
+      "e": 0.4
+     },
+     {
+      "w": "one",
+      "s": 0.38,
+      "e": 0.6
+     },
+     {
+      "w": "anniversary",
+      "s": 0.58,
+      "e": 1.16
+     },
+     {
+      "w": "weekend",
+      "s": 1.14,
+      "e": 1.66
+     },
+     {
+      "w": "a",
+      "s": 1.64,
+      "e": 1.82
+     },
+     {
+      "w": "year.",
+      "s": 1.8,
+      "e": 2.1
+     }
+    ]
+   },
+   {
+    "text": "Don't spend it refreshing your phone.",
+    "file": "vo/castWeekend/02.wav",
+    "start": 3.203,
+    "dur": 1.877,
+    "words": [
+     {
+      "w": "Don't",
+      "s": 0.0,
+      "e": 0.22
+     },
+     {
+      "w": "spend",
+      "s": 0.2,
+      "e": 0.52
+     },
+     {
+      "w": "it",
+      "s": 0.5,
+      "e": 0.66
+     },
+     {
+      "w": "refreshing",
+      "s": 0.64,
+      "e": 1.28
+     },
+     {
+      "w": "your",
+      "s": 1.26,
+      "e": 1.48
+     },
+     {
+      "w": "phone.",
+      "s": 1.46,
+      "e": 1.88
+     }
+    ]
+   },
+   {
+    "text": "Don't spend it arguing about the photos.",
+    "file": "vo/castWeekend/03.wav",
+    "start": 5.58,
+    "dur": 2.039,
+    "words": [
+     {
+      "w": "Don't",
+      "s": 0.0,
+      "e": 0.24
+     },
+     {
+      "w": "spend",
+      "s": 0.22,
+      "e": 0.5
+     },
+     {
+      "w": "it",
+      "s": 0.48,
+      "e": 0.64
+     },
+     {
+      "w": "arguing",
+      "s": 0.62,
+      "e": 1.12
+     },
+     {
+      "w": "about",
+      "s": 1.1,
+      "e": 1.38
+     },
+     {
+      "w": "the",
+      "s": 1.36,
+      "e": 1.5
+     },
+     {
+      "w": "photos.",
+      "s": 1.48,
+      "e": 2.04
+     }
+    ]
+   },
+   {
+    "text": "Pick a home we've already visited. Request it. Pay when the host says yes.",
+    "file": "vo/castWeekend/04.wav",
+    "start": 8.419,
+    "dur": 4.24,
+    "words": [
+     {
+      "w": "Pick",
+      "s": 0.0,
+      "e": 0.16
+     },
+     {
+      "w": "a",
+      "s": 0.14,
+      "e": 0.24
+     },
+     {
+      "w": "home",
+      "s": 0.22,
+      "e": 0.52
+     },
+     {
+      "w": "we've",
+      "s": 0.5,
+      "e": 0.74
+     },
+     {
+      "w": "already",
+      "s": 0.72,
+      "e": 1.1
+     },
+     {
+      "w": "visited.",
+      "s": 1.08,
+      "e": 1.64
+     },
+     {
+      "w": "Request",
+      "s": 1.62,
+      "e": 2.24
+     },
+     {
+      "w": "it.",
+      "s": 2.22,
+      "e": 2.54
+     },
+     {
+      "w": "Pay",
+      "s": 2.52,
+      "e": 2.98
+     },
+     {
+      "w": "when",
+      "s": 2.96,
+      "e": 3.2
+     },
+     {
+      "w": "the",
+      "s": 3.18,
+      "e": 3.34
+     },
+     {
+      "w": "host",
+      "s": 3.32,
+      "e": 3.62
+     },
+     {
+      "w": "says",
+      "s": 3.6,
+      "e": 3.96
+     },
+     {
+      "w": "yes.",
+      "s": 3.94,
+      "e": 4.24
+     }
+    ]
+   },
+   {
+    "text": "Then switch off.",
+    "file": "vo/castWeekend/05.wav",
+    "start": 13.459,
+    "dur": 0.92,
+    "words": [
+     {
+      "w": "Then",
+      "s": 0.0,
+      "e": 0.2
+     },
+     {
+      "w": "switch",
+      "s": 0.18,
+      "e": 0.64
+     },
+     {
+      "w": "off.",
+      "s": 0.62,
+      "e": 0.92
+     }
+    ]
+   },
+   {
+    "text": "Lagos, verified. Your stay, sorted.",
+    "file": "vo/castWeekend/06.wav",
+    "start": 15.479,
+    "dur": 2.054,
+    "words": [
+     {
+      "w": "Lagos,",
+      "s": 0.0,
+      "e": 0.5
+     },
+     {
+      "w": "verified.",
+      "s": 0.48,
+      "e": 1.08
+     },
+     {
+      "w": "Your",
+      "s": 1.06,
+      "e": 1.26
+     },
+     {
+      "w": "stay,",
+      "s": 1.24,
+      "e": 1.6
+     },
+     {
+      "w": "sorted.",
+      "s": 1.58,
+      "e": 2.06
+     }
+    ]
+   }
+  ],
+  "total": 20.93
  }
 };

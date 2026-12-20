@@ -1,0 +1,51 @@
+1
+00:00:00,500 --> 00:00:01,340
+You're in London.
+
+2
+00:00:01,320 --> 00:00:02,989
+The flat is in Lekki.
+
+3
+00:00:03,039 --> 00:00:05,039
+So who's checking it for you?
+
+4
+00:00:05,229 --> 00:00:08,089
+Not a cousin. Not a stranger on WhatsApp.
+
+5
+00:00:08,484 --> 00:00:10,644
+On HAMLET, every home is visited
+
+6
+00:00:10,624 --> 00:00:12,164
+before it goes live.
+
+7
+00:00:12,252 --> 00:00:13,832
+You see the price in pounds.
+
+8
+00:00:13,812 --> 00:00:15,212
+You're charged in naira,
+
+9
+00:00:15,192 --> 00:00:17,352
+only once the host says yes.
+
+10
+00:00:17,456 --> 00:00:19,356
+And the exact address unlocks
+
+11
+00:00:19,336 --> 00:00:21,336
+when your booking is confirmed.
+
+12
+00:00:21,732 --> 00:00:22,752
+Home for December.
+
+13
+00:00:22,732 --> 00:00:24,532
+Without the gamble.
