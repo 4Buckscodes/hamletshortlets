@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
-import { AdminNav } from './admin-nav';
+import '@/components/admin/admin-desk.css';
 
 export default function AdminOverviewPage() {
   const db = useMemo(() => getBrowserSupabase(), []);
@@ -111,6 +111,18 @@ export default function AdminOverviewPage() {
     return () => window.clearTimeout(timer);
   }, [load]);
 
+  const today = new Date().toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'long' });
+  const queues = [
+    { label: 'Listings to review', count: counts.pendingProperties, hint: `${counts.approvedProperties} live`, href: '/admin/properties', alert: true },
+    { label: 'Partner applications', count: counts.pendingPartners, hint: 'Pending review', href: '/admin/partners', alert: true },
+    { label: 'Active bookings & holds', count: counts.activeBookings, hint: 'Active requests & stays', href: '/admin/bookings', alert: false },
+    { label: 'Open support issues', count: counts.openIssues, hint: 'Open reports', href: '/admin/issues', alert: true },
+    { label: 'Ledger & deposits', count: counts.pendingLedger, hint: 'Pending reconciliation', href: '/admin/settlements', alert: true },
+    { label: 'Payment exceptions & caution reviews', count: counts.flaggedLedger + counts.cautionReviews, hint: `${counts.flaggedLedger} flagged payments · ${counts.cautionReviews} deposits to review`, href: '/admin/settlements', alert: true },
+    { label: 'Refund / no-show reviews', count: counts.refundsPending, hint: 'Cancellations, disputes and no-shows', href: '/admin/bookings', alert: true },
+  ];
+  const attention = queues.filter(q => q.alert && q.count > 0).map(q => ({ ...q }));
+
   async function sweepOverdueHolds() {
     if (!db) return;
     if (!window.confirm('Release every awaiting-payment hold that is past its payment deadline and 15-minute verification grace? Guests on those holds lose the dates.')) return;
@@ -134,15 +146,19 @@ export default function AdminOverviewPage() {
       <SiteHeader />
 
       <main className="hm-main hm-workspace">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">HAMLET Operations Console</p>
-            <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
-              Marketplace operations overview
-            </h1>
-          </div>
-          {allowed && <AdminNav current="overview" />}
-        </div>
+        <header className="ad-head">
+          <p className="eyebrow">{today}</p>
+          <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
+            {allowed && attention.length === 0 ? <>Everything is <em>in order.</em></> : <>Marketplace operations, <em>at a glance.</em></>}
+          </h1>
+          {allowed && (
+            <p className="mt-2 max-w-2xl text-sm text-ink-600">
+              {attention.length === 0
+                ? 'Nothing is waiting on you right now. Queues below stay live.'
+                : `${attention.reduce((n, a) => n + a.count, 0)} items across ${attention.length} ${attention.length === 1 ? 'queue need' : 'queues need'} you.`}
+            </p>
+          )}
+        </header>
 
         {loading ? (
           <p className="mt-8 text-sm text-ink-600">Checking administrator access…</p>
@@ -166,134 +182,50 @@ export default function AdminOverviewPage() {
               </p>
             )}
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <Link
-                href="/admin/properties"
-                className={`hm-admin-tile ${counts.pendingProperties > 0 ? 'hm-admin-tile-attention' : ''}`}
-              >
-                <span className="hm-label">
-                  Listings to review
-                </span>
-                <p className="hm-money m-0 mt-2 text-3xl font-extrabold text-ink-900">
-                  {counts.pendingProperties}
-                </p>
-                <p className="m-0 mt-1 text-xs text-ink-500">
-                  {counts.approvedProperties} live
-                </p>
-              </Link>
+            {attention.length > 0 && (
+              <section className="ad-attn" aria-label="Needs your attention">
+                <h2>Needs your attention</h2>
+                <ul>
+                  {attention.map(item => (
+                    <li key={item.label}>
+                      <Link href={item.href}>
+                        <b>{item.count}</b>
+                        <span>{item.label}<small>{item.hint}</small></span>
+                        <i aria-hidden="true">›</i>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
-              <Link
-                href="/admin/partners"
-                className={`hm-admin-tile ${counts.pendingPartners > 0 ? 'hm-admin-tile-attention' : ''}`}
-              >
-                <span className="hm-label">
-                  Partner applications
-                </span>
-                <p className="hm-money m-0 mt-2 text-3xl font-extrabold text-ink-900">
-                  {counts.pendingPartners}
-                </p>
-                <p className="m-0 mt-1 text-xs text-ink-500">
-                  Pending review
-                </p>
-              </Link>
-
-              <Link
-                href="/admin/bookings"
-                className={`hm-admin-tile `}
-              >
-                <span className="hm-label">
-                  Active Bookings & Holds
-                </span>
-                <p className="hm-money m-0 mt-2 text-3xl font-extrabold text-ink-900">
-                  {counts.activeBookings}
-                </p>
-                <p className="m-0 mt-1 text-xs text-ink-500">
-                  Active requests & stays
-                </p>
-              </Link>
-
-              <Link
-                href="/admin/issues"
-                className={`hm-admin-tile ${counts.openIssues > 0 ? 'hm-admin-tile-attention' : ''}`}
-              >
-                <span className="hm-label">
-                  Open support issues
-                </span>
-                <p className="hm-money m-0 mt-2 text-3xl font-extrabold text-ink-900">
-                  {counts.openIssues}
-                </p>
-                <p className="m-0 mt-1 text-xs text-ink-500">
-                  Open reports
-                </p>
-              </Link>
-
-              <Link
-                href="/admin/settlements"
-                className={`hm-admin-tile ${counts.pendingLedger > 0 ? 'hm-admin-tile-attention' : ''}`}
-              >
-                <span className="hm-label">
-                  Ledger & deposits
-                </span>
-                <p className="hm-money m-0 mt-2 text-3xl font-extrabold text-ink-900">
-                  {counts.pendingLedger}
-                </p>
-                <p className="m-0 mt-1 text-xs text-ink-500">
-                  Pending reconciliation
-                </p>
-              </Link>
-
-              <Link
-                href="/admin/settlements"
-                className={`hm-admin-tile ${counts.flaggedLedger > 0 || counts.cautionReviews > 0 ? 'hm-admin-tile-attention' : ''}`}
-              >
-                <span className="hm-label">Payment exceptions & caution reviews</span>
-                <p className="hm-money m-0 mt-2 text-3xl font-extrabold text-ink-900">{counts.flaggedLedger + counts.cautionReviews}</p>
-                <p className="m-0 mt-1 text-xs text-ink-500">{counts.flaggedLedger} flagged payments · {counts.cautionReviews} deposits to review</p>
-              </Link>
-
-              <Link
-                href="/admin/bookings"
-                className={`hm-admin-tile ${counts.refundsPending > 0 ? 'hm-admin-tile-attention' : ''}`}
-              >
-                <span className="hm-label">Refund / no-show reviews</span>
-                <p className="hm-money m-0 mt-2 text-3xl font-extrabold text-ink-900">{counts.refundsPending}</p>
-                <p className="m-0 mt-1 text-xs text-ink-500">Review cancellations, disputes and no-shows</p>
-              </Link>
-
-              <Link
-                href="/admin/audit"
-                className="hm-admin-tile"
-              >
-                <span className="hm-label">
-                  Accounts & audit
-                </span>
-                <p className="m-0 mt-2 text-xl font-bold text-ink-900">
-                  Directory and audit log
-                </p>
-                <p className="m-0 mt-1 text-xs text-ink-500">
-                  Directory & audit log
-                </p>
-              </Link>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-ink-100 bg-white p-5">
-              <div>
-                <p className="m-0 text-sm font-bold text-ink-900">
-                  Unpaid 2-hour booking holds
-                </p>
-                <p className="m-0 text-xs text-ink-500">
-                  These expire automatically every 5 minutes after the deadline and a 15-minute grace. Run the sweep now if needed.
-                </p>
+            <section aria-label="All queues">
+              <h2 className="ad-h">All queues</h2>
+              <div className="ad-grid">
+                {queues.map(q => (
+                  <Link key={q.label} href={q.href} className={`ad-tile${q.count > 0 && q.alert ? ' is-attn' : ''}`}>
+                    <span className="ad-tile-label">{q.label}</span>
+                    <p className="ad-tile-num">{q.count}</p>
+                    <p className="ad-tile-hint">{q.hint}</p>
+                  </Link>
+                ))}
+                <Link href="/admin/audit" className="ad-tile">
+                  <span className="ad-tile-label">Accounts &amp; audit</span>
+                  <p className="ad-tile-text">Directory and audit log</p>
+                  <p className="ad-tile-hint">Who did what, and when</p>
+                </Link>
               </div>
-              <button
-                type="button"
-                disabled={sweeping}
-                onClick={() => void sweepOverdueHolds()}
-                className="secondary-button min-h-[44px]"
-              >
+            </section>
+
+            <aside className="ad-paper">
+              <div>
+                <h2>Unpaid 2-hour booking holds</h2>
+                <p>These expire automatically every 5 minutes after the deadline and a 15-minute grace. Run the sweep now if needed.</p>
+              </div>
+              <button type="button" disabled={sweeping} onClick={() => void sweepOverdueHolds()}>
                 {sweeping ? 'Sweeping…' : 'Sweep overdue holds'}
               </button>
-            </div>
+            </aside>
           </div>
         )}
       </main>
