@@ -12798,5 +12798,407 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
    }
   ],
   "total": 29.99
+ },
+ "castPrice": {
+  "title": "No surprises at checkout",
+  "lines": [
+   {
+    "text": "That price looked fine. Until checkout.",
+    "file": "vo/castPrice/01.wav",
+    "start": 0.5,
+    "dur": 2.319,
+    "words": [
+     {
+      "w": "That",
+      "s": 0.0,
+      "e": 0.18
+     },
+     {
+      "w": "price",
+      "s": 0.16,
+      "e": 0.5
+     },
+     {
+      "w": "looked",
+      "s": 0.48,
+      "e": 0.76
+     },
+     {
+      "w": "fine.",
+      "s": 0.74,
+      "e": 1.28
+     },
+     {
+      "w": "Until",
+      "s": 1.26,
+      "e": 1.6
+     },
+     {
+      "w": "checkout.",
+      "s": 1.58,
+      "e": 2.32
+     }
+    ]
+   },
+   {
+    "text": "Cleaning fee. Service fee. A deposit nobody explained.",
+    "file": "vo/castPrice/02.wav",
+    "start": 3.419,
+    "dur": 3.346,
+    "words": [
+     {
+      "w": "Cleaning",
+      "s": 0.0,
+      "e": 0.42
+     },
+     {
+      "w": "fee.",
+      "s": 0.4,
+      "e": 0.88
+     },
+     {
+      "w": "Service",
+      "s": 0.86,
+      "e": 1.32
+     },
+     {
+      "w": "fee.",
+      "s": 1.3,
+      "e": 1.82
+     },
+     {
+      "w": "A",
+      "s": 1.8,
+      "e": 1.92
+     },
+     {
+      "w": "deposit",
+      "s": 1.9,
+      "e": 2.44
+     },
+     {
+      "w": "nobody",
+      "s": 2.42,
+      "e": 2.8
+     },
+     {
+      "w": "explained.",
+      "s": 2.78,
+      "e": 3.36
+     }
+    ]
+   },
+   {
+    "text": "Suddenly your budget is a different number.",
+    "file": "vo/castPrice/03.wav",
+    "start": 7.465,
+    "dur": 2.411,
+    "words": [
+     {
+      "w": "Suddenly",
+      "s": 0.0,
+      "e": 0.44
+     },
+     {
+      "w": "your",
+      "s": 0.42,
+      "e": 0.66
+     },
+     {
+      "w": "budget",
+      "s": 0.64,
+      "e": 1.14
+     },
+     {
+      "w": "is",
+      "s": 1.12,
+      "e": 1.3
+     },
+     {
+      "w": "a",
+      "s": 1.28,
+      "e": 1.42
+     },
+     {
+      "w": "different",
+      "s": 1.4,
+      "e": 1.98
+     },
+     {
+      "w": "number.",
+      "s": 1.96,
+      "e": 2.42
+     }
+    ]
+   },
+   {
+    "text": "On HAMLET, the total is shown before you request. Start at hamlet dot rest.",
+    "file": "vo/castPrice/04.wav",
+    "start": 10.776,
+    "dur": 4.297,
+    "words": [
+     {
+      "w": "On",
+      "s": 0.0,
+      "e": 0.177
+     },
+     {
+      "w": "HAMLET,",
+      "s": 0.177,
+      "e": 0.589
+     },
+     {
+      "w": "the",
+      "s": 0.589,
+      "e": 0.825
+     },
+     {
+      "w": "total",
+      "s": 0.825,
+      "e": 1.178
+     },
+     {
+      "w": "is",
+      "s": 1.178,
+      "e": 1.355
+     },
+     {
+      "w": "shown",
+      "s": 1.355,
+      "e": 1.708
+     },
+     {
+      "w": "before",
+      "s": 1.708,
+      "e": 2.121
+     },
+     {
+      "w": "you",
+      "s": 2.121,
+      "e": 2.356
+     },
+     {
+      "w": "request.",
+      "s": 2.356,
+      "e": 2.827
+     },
+     {
+      "w": "Start",
+      "s": 2.827,
+      "e": 3.181
+     },
+     {
+      "w": "at",
+      "s": 3.181,
+      "e": 3.358
+     },
+     {
+      "w": "hamlet",
+      "s": 3.358,
+      "e": 3.77
+     },
+     {
+      "w": "dot",
+      "s": 3.77,
+      "e": 4.005
+     },
+     {
+      "w": "rest.",
+      "s": 4.005,
+      "e": 4.3
+     }
+    ]
+   },
+   {
+    "text": "Cleaning is its own line. The caution deposit is refundable, and itemised.",
+    "file": "vo/castPrice/05.wav",
+    "start": 15.773,
+    "dur": 4.295,
+    "words": [
+     {
+      "w": "Cleaning",
+      "s": 0.0,
+      "e": 0.44
+     },
+     {
+      "w": "is",
+      "s": 0.42,
+      "e": 0.6
+     },
+     {
+      "w": "its",
+      "s": 0.58,
+      "e": 0.8
+     },
+     {
+      "w": "own",
+      "s": 0.78,
+      "e": 1.06
+     },
+     {
+      "w": "line.",
+      "s": 1.04,
+      "e": 1.42
+     },
+     {
+      "w": "The",
+      "s": 1.4,
+      "e": 1.76
+     },
+     {
+      "w": "caution",
+      "s": 1.74,
+      "e": 2.1
+     },
+     {
+      "w": "deposit",
+      "s": 2.08,
+      "e": 2.58
+     },
+     {
+      "w": "is",
+      "s": 2.56,
+      "e": 2.74
+     },
+     {
+      "w": "refundable,",
+      "s": 2.72,
+      "e": 3.52
+     },
+     {
+      "w": "and",
+      "s": 3.5,
+      "e": 3.68
+     },
+     {
+      "w": "itemised.",
+      "s": 3.66,
+      "e": 4.3
+     }
+    ]
+   },
+   {
+    "text": "And \u20a60 is charged until the host says yes.",
+    "file": "vo/castPrice/06.wav",
+    "start": 20.768,
+    "dur": 2.639,
+    "words": [
+     {
+      "w": "And",
+      "s": 0.0,
+      "e": 0.251
+     },
+     {
+      "w": "\u20a60",
+      "s": 0.251,
+      "e": 0.44
+     },
+     {
+      "w": "is",
+      "s": 0.44,
+      "e": 0.629
+     },
+     {
+      "w": "charged",
+      "s": 0.629,
+      "e": 1.131
+     },
+     {
+      "w": "until",
+      "s": 1.131,
+      "e": 1.509
+     },
+     {
+      "w": "the",
+      "s": 1.509,
+      "e": 1.76
+     },
+     {
+      "w": "host",
+      "s": 1.76,
+      "e": 2.074
+     },
+     {
+      "w": "says",
+      "s": 2.074,
+      "e": 2.389
+     },
+     {
+      "w": "yes.",
+      "s": 2.389,
+      "e": 2.64
+     }
+    ]
+   },
+   {
+    "text": "Know the number before you ask. Your stay, sorted. hamlet dot rest.",
+    "file": "vo/castPrice/07.wav",
+    "start": 24.207,
+    "dur": 4.486,
+    "words": [
+     {
+      "w": "Know",
+      "s": 0.0,
+      "e": 0.352
+     },
+     {
+      "w": "the",
+      "s": 0.352,
+      "e": 0.633
+     },
+     {
+      "w": "number",
+      "s": 0.633,
+      "e": 1.125
+     },
+     {
+      "w": "before",
+      "s": 1.125,
+      "e": 1.617
+     },
+     {
+      "w": "you",
+      "s": 1.617,
+      "e": 1.898
+     },
+     {
+      "w": "ask.",
+      "s": 1.898,
+      "e": 2.18
+     },
+     {
+      "w": "Your",
+      "s": 2.18,
+      "e": 2.531
+     },
+     {
+      "w": "stay,",
+      "s": 2.531,
+      "e": 2.883
+     },
+     {
+      "w": "sorted.",
+      "s": 2.883,
+      "e": 3.375
+     },
+     {
+      "w": "hamlet",
+      "s": 3.375,
+      "e": 3.867
+     },
+     {
+      "w": "dot",
+      "s": 3.867,
+      "e": 4.148
+     },
+     {
+      "w": "rest.",
+      "s": 4.148,
+      "e": 4.5
+     }
+    ]
+   }
+  ],
+  "total": 32.09
  }
 };

@@ -14,6 +14,8 @@ Labelling: all people are AI-generated (turn on the platform's AI label). The sc
 | 04 | The one weekend (22 s) | Couples, anniversaries | A special weekend ruined by a gamble | A home we've already visited. Request it. Pay when the host says yes |
 | 05 | Mummy is booking (30 s) | Parents booking for the family | Won't send money to a stranger, and the whole family is relying on them | Start at hamlet.rest. Visited first. Request first. Address unlocks, then send it to the family |
 
+| 06 | No surprises at checkout (32 s) | Budget-conscious guests and young renters | The price that grows at checkout: cleaning, service, a deposit nobody explained | Total shown before you request. Cleaning its own line. Caution deposit refundable and itemised. ₦0 until the host says yes |
+
 ## House rule: make hamlet.rest register
 
 `hamlet.rest` is on screen for the whole video (corner pill), spoken at the end, and spoken once mid-roll with a big gold callout timed to the word. See `.claude/skills/hamlet-video/references/brand-and-claims.md`.
@@ -35,6 +37,9 @@ You get one anniversary weekend a year. / Don't spend it refreshing your phone. 
 
 ### 05 Mummy is booking
 Your children are flying home. / And somehow, you're the one booking. / You won't send money to a stranger. Not for your children. / So start at hamlet dot rest. Every home there is visited before it goes live. / Request first. ₦0 is charged until the host says yes. / Then the exact address unlocks. Send it to the whole family. / Let them land. Your stay, sorted. hamlet dot rest.
+
+### 06 No surprises at checkout
+That price looked fine. Until checkout. / Cleaning fee. Service fee. A deposit nobody explained. / Suddenly your budget is a different number. / On HAMLET, the total is shown before you request. Start at hamlet dot rest. / Cleaning is its own line. The caution deposit is refundable, and itemised. / And ₦0 is charged until the host says yes. / Know the number before you ask. Your stay, sorted. hamlet dot rest.
 
 ## Captions
 
@@ -67,3 +72,9 @@ Your children are flying home. / And somehow, you're the one booking. / You won'
 **X:** Booking for the whole family? Start at hamlet.rest. Every home is visited before it goes live, and ₦0 is charged until the host says yes.
 **LinkedIn:** Booking for ageing parents or visiting family? hamlet.rest: every home visited before it goes live, request first, pay when the host accepts.
 **WhatsApp Status:** Forward to the family group. hamlet.rest. Request first, ₦0 until the host says yes.
+
+### 06 No surprises at checkout
+**Instagram / TikTok:** hamlet.rest. That price looked fine until checkout. Cleaning fee, service fee, a deposit nobody explained. On HAMLET the total is shown before you request, cleaning is its own line, the caution deposit is refundable and itemised, and ₦0 is charged until the host says yes. Know the number before you ask. (The "extras" scene is a dramatisation. Images made with AI.) #NoHiddenFees #LagosShortlets #BudgetTravel #HAMLET
+**X:** Know the number before you ask. On hamlet.rest the total is shown before you request, and ₦0 is charged until the host says yes.
+**LinkedIn:** Transparent pricing, plainly: the total is shown before you request, cleaning is its own line, and the caution deposit is refundable and itemised. hamlet.rest
+**WhatsApp Status:** Price shock at checkout? Not here. hamlet.rest

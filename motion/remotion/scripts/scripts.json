@@ -1027,5 +1027,53 @@
     "stretch": 0.9
    }
   ]
+ },
+ "castPrice": {
+  "spitch_voice": "kani",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "cta": "hamlet.rest",
+  "lead": 0.5,
+  "tail": 3.0,
+  "title": "No surprises at checkout",
+  "audience": "Budget-conscious guests and young renters",
+  "angle": "Price shock at checkout. Total shown before you request; cleaning its own line; caution deposit refundable and itemised; ₦0 until the host says yes.",
+  "direction": "Wry then reassuring. Lucy for the frustration, Kani for the answer.",
+  "lines": [
+   {
+    "t": "That price looked fine. Until checkout.",
+    "pause": 0.6,
+    "voice": "lucy"
+   },
+   {
+    "t": "Cleaning fee. Service fee. A deposit nobody explained.",
+    "pause": 0.7,
+    "voice": "lucy"
+   },
+   {
+    "t": "Suddenly your budget is a different number.",
+    "pause": 0.9,
+    "voice": "lucy",
+    "stretch": 0.92
+   },
+   {
+    "t": "On HAMLET, the total is shown before you request. Start at hamlet dot rest.",
+    "pause": 0.7
+   },
+   {
+    "t": "Cleaning is its own line. The caution deposit is refundable, and itemised.",
+    "pause": 0.7
+   },
+   {
+    "t": "And ₦0 is charged until the host says yes.",
+    "pause": 0.8
+   },
+   {
+    "t": "Know the number before you ask. Your stay, sorted. hamlet dot rest.",
+    "pause": 0.4,
+    "stretch": 0.9
+   }
+  ]
  }
 }

@@ -422,3 +422,88 @@ export const CastParent: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/* ───────────────────────── 6 · No surprises at checkout ───────────────────────── */
+const VX = "castPrice";
+export const CastPrice: React.FC = () => {
+  const L = lines(VX); const T = total(VX); const D = (i: number) => beatLen(VX, i, T);
+  const B0 = () => (
+    <Shot n={25} dur={D(0)} fg={[1, 1.07]} origin="50% 40%">
+      <Head rows={[["That price looked *fine.*", 0.1], ["Until *checkout.*", wt(VX, 0, 4)]]} size={92} />
+      <Chip at={wt(VX, 0, 5)} left={70} top={1240} gold size={46}>Checkout</Chip>
+    </Shot>
+  );
+  const B1 = () => {
+    const t = useSec();
+    const rows: [string, number][] = [["Cleaning fee", wt(VX, 1, 0)], ["Service fee", wt(VX, 1, 2)], ["A deposit nobody explained", wt(VX, 1, 5)]];
+    return (
+      <Shot n={25} dur={D(1)} fg={[1.12, 1.19]} origin="50% 33%" drift={[0, 0]}>
+        <Head rows={[["Then the *extras.*", 0.1]]} size={112} />
+        <Tag text="Dramatisation" top={900} />
+        <Glass top={970} left={70} right={70} at={0.2} pad="18px 40px">
+          {rows.map(([a, at], i) => { const p = seg(t, at, 0.4, E.back); return (
+            <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 42, padding: "20px 0", borderBottom: i < 2 ? "2px solid rgba(255,255,255,.15)" : "none", opacity: p > 0 ? 1 : 0, translate: `${(1 - p) * 60}px 0` }}>
+              <span>{a}</span><b style={{ color: "#ff9b8a" }}>+ ₦ ?</b>
+            </div>); })}
+        </Glass>
+      </Shot>
+    );
+  };
+  const B2 = () => {
+    const t = useSec(); const s = seg(t, wt(VX, 2, 5), 0.4, E.inOut);
+    return (
+      <Shot n={23} dur={D(2)} fg={[1, 1.06]}>
+        <Head rows={[["Suddenly your budget", 0.1], ["is a *different number.*", wt(VX, 2, 4)]]} size={94} />
+        <Glass top={1130} left={70} w={620} at={wt(VX, 2, 2)} pad="26px 36px">
+          <div style={{ fontSize: 28, color: C.mist, fontWeight: 600 }}>Your budget</div>
+          <div style={{ position: "relative", fontFamily: SERIF, fontSize: 80, letterSpacing: "-0.02em" }}>₦ ••••••<div style={{ position: "absolute", left: 0, top: "52%", height: 7, width: `${s * 100}%`, background: "#ff9b8a", borderRadius: 4 }} /></div>
+        </Glass>
+      </Shot>
+    );
+  };
+  const B3 = () => (
+    <Shot n={22} dur={D(3)} fg={[1, 1.07]}>
+      <Head rows={[["The total, *shown first.*", 0.1]]} size={104} />
+      <Glass top={1020} left={70} w={900} at={wt(VX, 3, 3)}>
+        <TickRow text="Total shown before you request" at={wt(VX, 3, 3) + 0.15} />
+      </Glass>
+      <UrlCallout at={wu(VX, 3)} />
+    </Shot>
+  );
+  const B4 = () => (
+    <Shot n={39} dur={D(4)} fg={[1, 1.08]} origin="50% 38%">
+      <Head rows={[["Cleaning: *its own line.*", 0.1], ["Deposit: *refundable.*", wt(VX, 4, 5)]]} size={90} />
+      <Glass top={1000} left={70} w={900} at={0.3}>
+        <TickRow text="Cleaning is its own line" at={wt(VX, 4, 0) + 0.1} />
+        <TickRow text="Caution deposit is refundable" at={wt(VX, 4, 6) + 0.1} />
+        <TickRow text="Everything itemised" at={wt(VX, 4, 11) + 0.1} />
+      </Glass>
+    </Shot>
+  );
+  const B5 = () => (
+    <Shot n={31} dur={D(5)} fg={[1, 1.06]}>
+      <Head rows={[["₦0 until *yes.*", 0.1]]} size={120} />
+      <Receipt top={1010} a={wt(VX, 5, 1)} b={wt(VX, 5, 6)} />
+    </Shot>
+  );
+  const B6 = () => (
+    <Shot n={37} dur={D(6)} fg={[1, 1.05]}><EndOverlay head={["Know the number", "before you ask."]} size={100} /></Shot>
+  );
+  const sfx: Sfx[] = [
+    { at: 0.5, name: "tap", vol: 0.3 }, { at: L[0].start + wt(VX, 0, 4) - 0.1, name: "buzz", vol: 0.3 },
+    { at: L[1].start + wt(VX, 1, 0), name: "notify", vol: 0.4 }, { at: L[1].start + wt(VX, 1, 2), name: "notify", vol: 0.4 }, { at: L[1].start + wt(VX, 1, 5), name: "notify", vol: 0.4 },
+    { at: L[2].start + wt(VX, 2, 5), name: "swoosh", vol: 0.3 },
+    { at: L[3].start + wu(VX, 3) - 0.35, name: "chime", vol: 0.45 }, { at: L[3].start + wt(VX, 3, 3) + 0.1, name: "stamp", vol: 0.35 },
+    ...[0, 6, 11].map((k) => ({ at: L[4].start + wt(VX, 4, k), name: "tap", vol: 0.4 })),
+    { at: L[5].start + wt(VX, 5, 1) - 0.1, name: "ding", vol: 0.35 }, { at: L[5].start + wt(VX, 5, 6) - 0.1, name: "chime", vol: 0.35 },
+    { at: L[6].start + 0.8, name: "swoosh", vol: 0.3 },
+  ];
+  return (
+    <AbsoluteFill style={{ background: C.deep }}>
+      <Beats vid={VX}>{[<B0 />, <B1 />, <B2 />, <B3 />, <B4 />, <B5 />, <B6 />]}</Beats>
+      <UrlBug />
+      <CaptionUntil vid={VX} until={L[6].start - 0.12} />
+      <Soundtrack vid={VX} sfx={sfx} musicGain={0.5} />
+    </AbsoluteFill>
+  );
+};

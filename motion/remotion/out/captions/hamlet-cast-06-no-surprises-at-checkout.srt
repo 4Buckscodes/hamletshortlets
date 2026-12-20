@@ -1,0 +1,63 @@
+1
+00:00:00,500 --> 00:00:01,780
+That price looked fine.
+
+2
+00:00:01,760 --> 00:00:03,320
+Until checkout.
+
+3
+00:00:03,419 --> 00:00:05,239
+Cleaning fee. Service fee.
+
+4
+00:00:05,219 --> 00:00:07,279
+A deposit nobody explained.
+
+5
+00:00:07,465 --> 00:00:08,605
+Suddenly your budget
+
+6
+00:00:08,585 --> 00:00:10,385
+is a different number.
+
+7
+00:00:10,776 --> 00:00:12,131
+On HAMLET, the total is
+
+8
+00:00:12,131 --> 00:00:13,603
+shown before you request.
+
+9
+00:00:13,603 --> 00:00:15,576
+Start at hamlet dot rest.
+
+10
+00:00:15,773 --> 00:00:17,193
+Cleaning is its own line.
+
+11
+00:00:17,173 --> 00:00:19,293
+The caution deposit is refundable,
+
+12
+00:00:19,273 --> 00:00:20,573
+and itemised.
+
+13
+00:00:20,768 --> 00:00:23,908
+And ₦0 is charged until the host says yes.
+
+14
+00:00:24,207 --> 00:00:26,387
+Know the number before you ask.
+
+15
+00:00:26,387 --> 00:00:27,582
+Your stay, sorted.
+
+16
+00:00:27,582 --> 00:00:29,207
+hamlet dot rest.
