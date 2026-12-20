@@ -29,6 +29,247 @@ export interface BlogPost {
 
 export const BLOG_POSTS: readonly BlogPost[] = [
   {
+    slug: 'how-hamlet-verifies-shortlets-four-checks',
+    title: 'How HAMLET Verifies a Shortlet',
+    description:
+      'What the four HAMLET checks cover (ownership, identity, authority to list and a physical inspection) and how to read the verification badge on a listing.',
+    category: 'Trust and safety',
+    datePublished: '2026-12-19',
+    readingMinutes: 4,
+    body: [
+      {
+        type: 'p',
+        text: 'Trust is the first question most guests have about a shortlet. Can you be sure the apartment exists, that the person renting it out is who they say they are, and that it matches the photos? Here is what HAMLET checks, and how to read the result on a listing.',
+      },
+      { type: 'h2', text: 'The four checks' },
+      {
+        type: 'ul',
+        items: [
+          'Ownership: the title or deed is checked.',
+          'Identity: the host’s government ID is verified.',
+          'Authority to list: ownership or a signed mandate is confirmed.',
+          'Physical inspection: photos, backup power and the address are verified on-site.',
+        ],
+      },
+      { type: 'h2', text: 'What the badge means' },
+      {
+        type: 'p',
+        text: 'The “Verified by HAMLET” badge is reserved for HAMLET-onboarded listings where all four recorded checks are complete. Some listings come from partner catalogues, such as RayProp-sourced listings, and are not presented as having completed the four-check review. Always look at the source and any badge or status shown on the listing itself.',
+      },
+      { type: 'h2', text: 'Why the inspection matters' },
+      {
+        type: 'p',
+        text: 'Photos can flatter an apartment. During the physical inspection, the photos, the backup power and the address are verified on-site, which is why the amenities list on an onboarded listing is worth trusting.',
+      },
+      { type: 'h2', text: 'What you can still do yourself' },
+      {
+        type: 'ul',
+        items: [
+          'Read the amenities list and the house rules before you request.',
+          'Pay only through Paystack inside your HAMLET account, never to a host directly.',
+          'If the apartment is not as described, report it from My Account under Report Issue.',
+        ],
+      },
+    ],
+    related: [
+      { label: 'Safety and verification', href: '/safety' },
+      { label: 'Booking FAQs', href: '/faqs' },
+      { label: 'How HAMLET works', href: '/how-it-works' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
+    ],
+  },
+  {
+    slug: 'paying-for-a-lagos-shortlet-from-abroad',
+    title: 'Paying for a Lagos Shortlet From Abroad',
+    description:
+      'Booking from abroad? How USD, GBP and EUR quotes work, why you pay in naira through Paystack, and what to know about foreign cards before you book.',
+    category: 'Booking guide',
+    datePublished: '2026-12-17',
+    readingMinutes: 4,
+    body: [
+      {
+        type: 'p',
+        text: 'If you are booking a Lagos shortlet from the UK, the US, Europe or anywhere else, the main question is usually money. In what currency do you pay, and what will it cost on your card? This is how it works on HAMLET.',
+      },
+      { type: 'h2', text: 'Quotes in your currency' },
+      {
+        type: 'p',
+        text: 'Eligible international quotes can be shown in USD, GBP or EUR. The figure is the naira total divided by HAMLET’s active reference exchange rate, and HAMLET adds no exchange-rate markup, margin or fee to it.',
+      },
+      { type: 'h2', text: 'You pay in naira' },
+      {
+        type: 'p',
+        text: 'The displayed equivalent is for reference and is valid for 30 minutes. If it expires, you will see a refreshed figure, but the naira amount you pay does not change with it. Payment is processed through Paystack and charged in Nigerian naira.',
+      },
+      { type: 'h2', text: 'What about foreign cards?' },
+      {
+        type: 'p',
+        text: 'If you pay with a foreign-issued card, the conversion is applied by your card issuer or the payment route, not by HAMLET, so the rate and any charges may differ from the displayed equivalent. Acceptance depends on the payment method shown at checkout and your bank’s international settings, so HAMLET cannot guarantee that every foreign card will work.',
+      },
+      { type: 'h2', text: 'Keep the order of steps in mind' },
+      {
+        type: 'ul',
+        items: [
+          'Sending a request does not charge you.',
+          'The host confirms first, then you have 2 hours to pay through Paystack.',
+          'Your booking is confirmed once the payment is verified.',
+          'Never transfer money directly to a host or agent.',
+        ],
+      },
+    ],
+    related: [
+      { label: 'International currency quotes', href: '/foreign-card-payment' },
+      { label: 'Fees and pricing', href: '/fees' },
+      { label: 'Pay only after the host confirms', href: '/pay-after-host-confirms' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
+    ],
+  },
+  {
+    slug: 'how-to-read-a-lagos-shortlet-listing',
+    title: 'How to Read a Lagos Shortlet Listing',
+    description:
+      'A quick guide to reading a Lagos shortlet listing: the source and badge, amenities, guest limit, house rules, fees and caution deposit, before you request.',
+    category: 'Booking guide',
+    datePublished: '2026-12-15',
+    readingMinutes: 3,
+    body: [
+      {
+        type: 'p',
+        text: 'A good listing tells you most of what you need before you send a request. Here is what to look at, and in what order.',
+      },
+      { type: 'h2', text: 'Source and verification status' },
+      {
+        type: 'p',
+        text: 'Check where the listing comes from and whether it carries a verification badge or status. The “Verified by HAMLET” badge appears only on HAMLET-onboarded listings with all four recorded checks complete.',
+      },
+      { type: 'h2', text: 'Amenities' },
+      {
+        type: 'p',
+        text: 'Wi-Fi and air conditioning are included where listed, and backup power (24/7 estate supply, inverter or generator) is shown under amenities. If something matters to you, look for it by name rather than assuming.',
+      },
+      { type: 'h2', text: 'Guest limit and house rules' },
+      {
+        type: 'p',
+        text: 'The guest limit is firm and unauthorised parties are not allowed. House rules also tell you what the host expects during your stay.',
+      },
+      { type: 'h2', text: 'Price and charges' },
+      {
+        type: 'ul',
+        items: [
+          'The nightly rate includes HAMLET’s 20% guest service fee, so it is not added again at checkout.',
+          'Any cleaning or turnover charge is shown separately before you request.',
+          'The refundable caution deposit is itemised separately and reviewed after check-out.',
+        ],
+      },
+      { type: 'h2', text: 'Then send your request' },
+      {
+        type: 'p',
+        text: 'Sending a request does not charge you. Once the host confirms your dates you have 2 hours to pay through Paystack.',
+      },
+    ],
+    related: [
+      { label: 'Fees and pricing', href: '/fees' },
+      { label: 'Safety and verification', href: '/safety' },
+      { label: 'Booking FAQs', href: '/faqs' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
+    ],
+  },
+  {
+    slug: 'family-and-group-shortlets-in-lagos',
+    title: 'Family and Group Shortlets in Lagos',
+    description:
+      'Travelling with family or friends? How to choose a Lagos shortlet for a group: guest limits, house rules, amenities and what to confirm before you pay.',
+    category: 'Planning',
+    datePublished: '2026-12-14',
+    readingMinutes: 3,
+    body: [
+      {
+        type: 'p',
+        text: 'A shortlet is a whole apartment, which is why many families and groups prefer it to booking several hotel rooms. A little planning up front keeps the stay smooth for everyone.',
+      },
+      { type: 'h2', text: 'Start with the guest limit' },
+      {
+        type: 'p',
+        text: 'Each listing states a guest limit, and bookings must stay within it. Unauthorised parties are not allowed, so count everyone who will sleep or stay over and choose a listing that fits.',
+      },
+      { type: 'h2', text: 'Read the house rules together' },
+      {
+        type: 'p',
+        text: 'House rules are shown on the listing. If you have children, older relatives or a late arrival, check the rules before you request rather than after you arrive.',
+      },
+      { type: 'h2', text: 'Check the amenities that matter to a group' },
+      {
+        type: 'ul',
+        items: [
+          'Bedrooms and bathrooms, shown on each listing.',
+          'Air conditioning and Wi-Fi, where listed.',
+          'Backup power, listed under amenities.',
+        ],
+      },
+      { type: 'h2', text: 'Pick the area for your plans' },
+      {
+        type: 'p',
+        text: 'Island and mainland areas feel quite different, so choose where most of your plans are, then read the area guide for that part of Lagos.',
+      },
+      { type: 'h2', text: 'Agree who pays' },
+      {
+        type: 'p',
+        text: 'Whoever books pays through Paystack inside their HAMLET account within 2 hours of the host confirming. Decide how to split the cost before you send the request, and never pay anyone outside your account.',
+      },
+    ],
+    related: [
+      { label: 'Lagos area guides', href: '/lagos' },
+      { label: 'Booking FAQs', href: '/faqs' },
+      { label: 'Pay only after the host confirms', href: '/pay-after-host-confirms' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
+    ],
+  },
+  {
+    slug: 'remote-work-from-a-lagos-shortlet',
+    title: 'Working Remotely From a Lagos Shortlet',
+    description:
+      'Planning to work from a Lagos shortlet? What to check for Wi-Fi, backup power and air conditioning, and how to choose an area that suits your routine.',
+    category: 'Planning',
+    datePublished: '2026-12-12',
+    readingMinutes: 3,
+    body: [
+      {
+        type: 'p',
+        text: 'More visitors now combine work with a stay in Lagos. A shortlet gives you your own space to take calls and focus, as long as the basics are in place before you book.',
+      },
+      { type: 'h2', text: 'Look for the essentials by name' },
+      {
+        type: 'ul',
+        items: [
+          'Wi-Fi: included where listed, so confirm it on the listing.',
+          'Backup power: 24/7 estate supply, inverter or generator, shown under amenities.',
+          'Air conditioning: included where listed.',
+        ],
+      },
+      { type: 'h2', text: 'Ask before you pay' },
+      {
+        type: 'p',
+        text: 'If a detail is not clear on the listing, check it before you pay. For HAMLET-onboarded listings, the physical inspection verifies the photos, backup power and address on-site.',
+      },
+      { type: 'h2', text: 'Choose the area for your routine' },
+      {
+        type: 'p',
+        text: 'Meetings on Lagos Island call for a different base than work on the mainland. The area guides explain how each part of the city differs, so you can pick the one closest to where you will spend your days.',
+      },
+      { type: 'h2', text: 'If something is not as described' },
+      {
+        type: 'p',
+        text: 'Report it from My Account under Report Issue and the HAMLET operations team will follow up.',
+      },
+    ],
+    related: [
+      { label: 'Backup power in Lagos shortlets', href: '/blog/backup-power-in-lagos-shortlets' },
+      { label: 'Lagos area guides', href: '/lagos' },
+      { label: 'Booking FAQs', href: '/faqs' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
+    ],
+  },
+  {
     slug: 'first-time-shortlet-guest-checklist-lagos',
     title: 'First-Time Lagos Shortlet Booking Checklist',
     description:
