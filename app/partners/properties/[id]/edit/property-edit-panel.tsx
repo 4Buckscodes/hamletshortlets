@@ -10,6 +10,7 @@ import {
   PARTNER_PROPERTY_SELECT,
 } from '@/lib/next-supabase';
 import { LiveListingEditor } from '@/components/forms/LiveListingEditor';
+import { StayFileEditor } from '@/components/forms/StayFileEditor';
 import {
   PropertyListingWizard,
   type PropertyWizardValues,
@@ -271,6 +272,10 @@ export default function PropertyEditPanel({ propertyId }: { propertyId: string }
           }}
           onSaved={() => void load()}
         />
+      )}
+
+      {!canResubmit && ['approved', 'paused'].includes(property.status) && (
+        <StayFileEditor propertyId={property.id} />
       )}
 
       {canResubmit && (

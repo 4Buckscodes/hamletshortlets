@@ -75,4 +75,30 @@ describe('stay file', () => {
     });
     expect(open.codes.rows).toEqual([{ label: 'Gate code', value: '1234' }]);
   });
+
+  it('shows host essentials and quirks only with a sign-off date, but always shows house rules', () => {
+    const host = {
+      house_rules: ['No parties', '  '],
+      essentials: [
+        { key: 'power' as const, headline: 'Grid and inverter', note: 'Inverter lasts 8 hours.', status: 'warn' as const, status_label: 'Mostly steady' },
+        { key: 'water' as const, headline: '' },
+      ],
+      quirks: ['Pump runs at 6 am', ''],
+      places: [{ category: 'eat', name: 'Mama Cass', distance_label: '10 min by car' }, { category: 'eat', name: ' ' }],
+    };
+    const unsigned = buildStayFile({ booking, wayfinder: null, host });
+    expect(unsigned.essentials).toEqual([]);
+    expect(unsigned.quirks).toEqual([]);
+    expect(unsigned.hostSignedOff).toBeNull();
+    expect(unsigned.houseRules).toEqual(['No parties']);
+
+    const signed = buildStayFile({ booking, wayfinder: null, host: { ...host, signed_off_at: '2026-12-20T10:00:00Z' } });
+    expect(signed.essentials).toHaveLength(1);
+    expect(signed.essentials[0]).toMatchObject({ label: 'Power', chip: { tone: 'warn', text: 'Mostly steady' } });
+    expect(signed.quirks).toEqual(['Pump runs at 6 am']);
+    expect(signed.hostSignedOff).toMatch(/2026/);
+    expect(signed.places).toEqual([
+      { category: 'eat', categoryLabel: 'Eat', name: 'Mama Cass', note: null, distance: '10 min by car' },
+    ]);
+  });
 });

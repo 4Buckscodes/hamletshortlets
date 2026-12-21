@@ -10,6 +10,7 @@ import {
   buildStayFile,
   canOpenStayFile,
   type StayFile,
+  type StayFileHostPayload,
   type StayFileInput,
   type WayfinderPayload,
 } from '@/lib/stayFile';
@@ -77,8 +78,9 @@ export default function StayFilePage() {
       return;
     }
 
-    const [wayfinderResult, profileResult] = await Promise.all([
+    const [wayfinderResult, hostResult, profileResult] = await Promise.all([
       db.rpc('get_guest_booking_wayfinder', { target_booking_id: booking.id }),
+      db.rpc('get_guest_booking_stay_file', { target_booking_id: booking.id }),
       db.from('profiles').select('full_name').eq('id', session.session.user.id).maybeSingle(),
     ]);
     // A missing guide is normal: the file still opens with what the booking record holds.
@@ -88,11 +90,16 @@ export default function StayFilePage() {
     } else {
       wayfinder = (wayfinderResult.data ?? null) as WayfinderPayload | null;
     }
+    // The host sections are optional: a function not deployed yet, or any error, leaves them out.
+    const host =
+      hostResult.error || isMissingSchemaObjectError(hostResult.error)
+        ? null
+        : ((hostResult.data ?? null) as StayFileHostPayload | null);
     const fullName = String((profileResult.data as { full_name?: string } | null)?.full_name ?? '').trim();
 
     setState({
       kind: 'ready',
-      file: buildStayFile({ booking, wayfinder, guestFirstName: fullName.split(/\s+/)[0] || null }),
+      file: buildStayFile({ booking, wayfinder, host, guestFirstName: fullName.split(/\s+/)[0] || null }),
     });
   }, [db, reference]);
 
@@ -248,6 +255,46 @@ export default function StayFilePage() {
               </section>
             )}
 
+            {f.essentials.length > 0 && (
+              <section className="sf-section" id="essentials">
+                <h2>The essentials</h2>
+                <div className="sf-truth">
+                  {f.essentials.map(item => (
+                    <div className="sf-truth-row" key={item.key}>
+                      <p className="sf-truth-k">{item.label}</p>
+                      <div>
+                        <p className="sf-truth-v">
+                          {item.headline}
+                          {item.chip && <span className={`sf-chip sf-chip-${item.chip.tone}`}>{item.chip.text}</span>}
+                        </p>
+                        {item.note && <p className="sf-truth-n">{item.note}</p>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {f.hostSignedOff && <p className="sf-note">Confirmed by your host on {f.hostSignedOff}.</p>}
+              </section>
+            )}
+
+            {(f.houseRules.length > 0 || f.quirks.length > 0) && (
+              <section className="sf-section" id="house">
+                <h2>The house, in plain words</h2>
+                {f.houseRules.length > 0 && (
+                  <ul className="sf-rules">
+                    {f.houseRules.map(rule => (<li key={rule}>{rule}</li>))}
+                  </ul>
+                )}
+                {f.quirks.length > 0 && (
+                  <div className="sf-callout">
+                    <p>
+                      <strong>{f.quirks.length === 1 ? 'One honest quirk' : 'Honest quirks'}</strong>
+                      {f.quirks.join(' ')}
+                    </p>
+                  </div>
+                )}
+              </section>
+            )}
+
             <section className="sf-section" id="money">
               <h2>Money, clearly</h2>
               <dl className="sf-ledger">
@@ -260,6 +307,21 @@ export default function StayFilePage() {
                 </p>
               )}
             </section>
+
+            {f.places.length > 0 && (
+              <section className="sf-section" id="around">
+                <h2>Around you</h2>
+                <div className="sf-around">
+                  {f.places.map(place => (
+                    <div className="sf-place" key={`${place.category}-${place.name}`}>
+                      <p className="sf-place-k">{[place.categoryLabel, place.distance].filter(Boolean).join(' · ')}</p>
+                      <p className="sf-place-name">{place.name}</p>
+                      {place.note && <p className="sf-place-meta">{place.note}</p>}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
 
             <section className="sf-section sf-section-last" id="help">
               <p className="sf-keep">Keep this page · put it by the door</p>

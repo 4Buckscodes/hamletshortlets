@@ -7,6 +7,44 @@ export type StayFileRow = { label: string; value: string };
 
 export type StayFileCheck = { label: string; done: boolean };
 
+export const ESSENTIAL_KEYS = ['power', 'water', 'internet', 'cooling', 'kitchen', 'security'] as const;
+export type EssentialKey = (typeof ESSENTIAL_KEYS)[number];
+export const ESSENTIAL_LABELS: Record<EssentialKey, string> = {
+  power: 'Power',
+  water: 'Water',
+  internet: 'Internet',
+  cooling: 'Cooling',
+  kitchen: 'Kitchen',
+  security: 'Security',
+};
+
+export interface HostEssential {
+  key: EssentialKey;
+  headline: string;
+  note?: string | null;
+  status?: 'ok' | 'warn' | null;
+  status_label?: string | null;
+}
+
+/** Response of `get_guest_booking_stay_file`. */
+export interface StayFileHostPayload {
+  house_rules?: string[] | null;
+  essentials?: HostEssential[] | null;
+  quirks?: string[] | null;
+  signed_off_at?: string | null;
+  places?: Array<{ category: string; name: string; note?: string | null; distance_label?: string | null }> | null;
+}
+
+export const PLACE_CATEGORY_LABELS: Record<string, string> = {
+  eat: 'Eat',
+  coffee: 'Coffee',
+  groceries: 'Groceries',
+  pharmacy: 'Pharmacy',
+  hospital: 'Hospital',
+  cash: 'Cash',
+  transport: 'Transport',
+};
+
 export interface StayFileInput {
   booking: {
     id: string;
@@ -23,6 +61,8 @@ export interface StayFileInput {
   };
   /** Response of the `get_guest_booking_wayfinder` RPC. */
   wayfinder: WayfinderPayload | null;
+  /** Host-authored sections; null when the function is not deployed or returned nothing. */
+  host?: StayFileHostPayload | null;
   guestFirstName?: string | null;
 }
 
@@ -83,6 +123,12 @@ export interface StayFile {
   codes: { rows: StayFileRow[]; unlockAt: string | null };
   contact: { name: string; role: string | null; phone: string } | null;
   ledger: { rows: StayFileRow[]; total: StayFileRow | null; deposit: number };
+  essentials: Array<{ key: EssentialKey; label: string; headline: string; note: string | null; chip: { tone: 'ok' | 'warn'; text: string } | null }>;
+  /** Date the host confirmed the essentials and quirks, or null when they never did. */
+  hostSignedOff: string | null;
+  quirks: string[];
+  houseRules: string[];
+  places: Array<{ category: string; categoryLabel: string; name: string; note: string | null; distance: string | null }>;
 }
 
 const clean = (value: string | null | undefined): string | null => {
@@ -208,6 +254,42 @@ export function buildStayFile(input: StayFileInput): StayFile {
   }
   const held = booking.guest_total + Math.max(0, booking.refundable_deposit);
 
+  // Host sections. The essentials and quirks count only with a sign-off date.
+  const host = input.host ?? null;
+  const signedOff = clean(host?.signed_off_at);
+  const signedDate = signedOff ? new Date(signedOff) : null;
+  const hostSignedOff =
+    signedDate && !Number.isNaN(signedDate.getTime())
+      ? signedDate.toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Lagos' })
+      : null;
+  const essentials = hostSignedOff
+    ? (host?.essentials ?? [])
+        .filter(item => (ESSENTIAL_KEYS as readonly string[]).includes(item?.key) && clean(item.headline))
+        .map(item => {
+          const chipText = clean(item.status_label);
+          return {
+            key: item.key,
+            label: ESSENTIAL_LABELS[item.key],
+            headline: clean(item.headline) as string,
+            note: clean(item.note),
+            chip: chipText && (item.status === 'ok' || item.status === 'warn')
+              ? { tone: item.status, text: chipText }
+              : null,
+          };
+        })
+    : [];
+  const quirks = hostSignedOff ? (host?.quirks ?? []).map(q => clean(q)).filter((q): q is string => Boolean(q)) : [];
+  const houseRules = (host?.house_rules ?? []).map(r => clean(r)).filter((r): r is string => Boolean(r));
+  const places = (host?.places ?? [])
+    .filter(place => clean(place.name))
+    .map(place => ({
+      category: place.category,
+      categoryLabel: PLACE_CATEGORY_LABELS[place.category] ?? place.category,
+      name: clean(place.name) as string,
+      note: clean(place.note),
+      distance: clean(place.distance_label),
+    }));
+
   const verifiedAt = clean(guide?.verified_at);
   const verifiedDate = verifiedAt ? new Date(verifiedAt) : null;
   const verification =
@@ -244,6 +326,11 @@ export function buildStayFile(input: StayFileInput): StayFile {
       total: { label: 'Total held', value: naira(held) },
       deposit: Math.max(0, booking.refundable_deposit),
     },
+    essentials,
+    hostSignedOff,
+    quirks,
+    houseRules,
+    places,
   };
 }
 
