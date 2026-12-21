@@ -201,9 +201,9 @@ export function ShareStudio({
           <ChipRow label="Flyer details">
             <Chip pressed={showAmenities} onClick={() => onShowAmenities(!showAmenities)}>Amenities</Chip>
             <Chip pressed={showCapacity} onClick={() => onShowCapacity(!showCapacity)}>Guests and bedrooms</Chip>
-            {!isProviderListing ? <Chip pressed={includeQr} onClick={() => onIncludeQr(!includeQr)}>Booking QR code</Chip> : null}
+            <Chip pressed={includeQr} onClick={() => onIncludeQr(!includeQr)}>{isProviderListing ? 'QR code' : 'Booking QR code'}</Chip>
           </ChipRow>
-          {isProviderListing ? <p className="ss-hint">Guest flyer only. Booking QR and partner commission are unavailable for this listing.</p> : null}
+          {isProviderListing ? <p className="ss-hint">Guest flyer only. The QR opens the listing page; partner commission is unavailable for this listing.</p> : null}
           <Field label="Your name on the flyer (shown as “by …”)" hint="Guests see who shared the stay with them.">
             <SelectInput value={identity} onChange={event => onIdentity(event.target.value as PartnerIdentityDisplay)}>
               <option value="company">{names.company ? `My business: ${names.company}` : 'My business name (add one in Profile)'}</option>
