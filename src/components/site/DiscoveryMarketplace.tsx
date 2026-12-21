@@ -1,5 +1,6 @@
 'use client';
 
+import { trackMetaEvent } from '@/lib/analyticsConsent';
 import { VoiceSearch } from '@/components/site/VoiceSearch';
 import { optimizedImageProps } from '@/lib/optimizedImage';
 import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
@@ -175,6 +176,14 @@ export function DiscoveryMarketplace({
     },
     [syncUrlParams],
   );
+
+  // Meta Search event once the guest narrows to a place; debounced so typing is one event.
+  useEffect(() => {
+    const place = [filters.area, filters.state].filter(Boolean).join(', ');
+    if (!place || (!filters.area && !initialFilters?.area)) return;
+    const timer = window.setTimeout(() => trackMetaEvent('Search', { search_string: place, content_category: 'shortlet' }), 1200);
+    return () => window.clearTimeout(timer);
+  }, [filters.area, filters.state, initialFilters?.area]);
 
   const clearAllFilters = useCallback(() => {
     setFilters(DEFAULT_DISCOVERY_FILTERS);

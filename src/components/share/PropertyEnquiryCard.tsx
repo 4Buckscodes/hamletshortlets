@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, MessageSquare } from 'lucide-react';
+import { trackMetaEvent } from '@/lib/analyticsConsent';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import {
   extractShareTokenFromSearchParams,
@@ -85,6 +86,7 @@ export function PropertyEnquiryCard({
         throw new Error(payload.error || 'Could not send enquiry.');
       }
 
+      trackMetaEvent('Lead', { content_ids: [propertyId], content_type: 'product', content_category: 'enquiry' });
       setSent(true);
       setMessage('');
     } catch (caught) {

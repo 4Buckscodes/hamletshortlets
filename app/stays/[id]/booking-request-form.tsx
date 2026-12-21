@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { trackMetaEvent } from '@/lib/analyticsConsent';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { formatNaira, lagosIsoDateOffset, nightsBetween } from '@/lib/pricing';
@@ -52,6 +53,21 @@ export default function BookingRequestForm({
     const today = lagosIsoDateOffset(0);
     return firstAvailableDate && firstAvailableDate > today ? firstAvailableDate : today;
   }, [firstAvailableDate]);
+
+  useEffect(() => {
+    // The pixel loads after consent, so retry briefly; trackMetaEvent ignores the call until then.
+    const timer = window.setTimeout(() => {
+      trackMetaEvent('ViewContent', {
+        content_ids: [propertyId],
+        content_type: 'product',
+        content_name: propertyTitle,
+        content_category: 'shortlet',
+        currency: 'NGN',
+        value: Math.max(0, Math.round(guestNightlyRate || 0)),
+      });
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [propertyId, propertyTitle, guestNightlyRate]);
 
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
@@ -256,6 +272,13 @@ export default function BookingRequestForm({
         }
         throw new Error(result.error || 'We couldn’t send your request. Nothing has been charged; please try again.');
       }
+      trackMetaEvent('Lead', {
+        content_ids: [propertyId],
+        content_type: 'product',
+        content_name: propertyTitle,
+        currency: 'NGN',
+        value: Math.max(0, Math.round((guestNightlyRate || 0) * nights)),
+      });
       setCreatedReference(result.booking?.reference || null);
       setMessage(
         result.message ||
