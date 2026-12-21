@@ -18,7 +18,7 @@ function limited(ip: string) {
   return recent.length > MAX_PER_WINDOW;
 }
 
-const HINT = 'Shortlet apartment search in Lagos, Nigeria. Areas: Shomolu, Ikoyi, Victoria Island, Lekki Phase 1, Ikate, Oniru, Banana Island, Ajah, Yaba, Surulere, Ikeja GRA, Gbagada, Maryland, Ilupeju, Ogudu, Magodo. Prices in naira, for example 100,000 or 200k.';
+const HINT = 'A Nigerian guest speaking Nigerian English, searching for a shortlet apartment in Lagos. Areas: Shomolu, Somolu, Bariga, Yaba, Surulere, Ikoyi, Victoria Island, V.I., Lekki Phase 1, Chevron, Osapa London, Ikota, Ikate, Oniru, Banana Island, Ajah, Sangotedo, Ikeja GRA, Opebi, Allen, Gbagada, Maryland, Ilupeju, Ogudu, Magodo, Omole, Ebute Metta. Words: shortlet, mini flat, self-contain, two-bedroom, below, under, above, naira, N100,000, 150k, two hundred thousand, one million, half a million.';
 
 export async function POST(request: Request) {
   const apiKey = process.env.GROQ_API_KEY?.trim();
