@@ -26,4 +26,13 @@ describe('parseVoiceQuery', () => {
     expect(voiceChips(f).map(c => c.label)).toEqual(['Ikoyi', '2 bedrooms', 'under ₦200,000']);
     expect(voiceSearchHref(f)).toBe('/stays?area=Ikoyi&bedrooms=2&maxPrice=200000');
   });
+  it('understands Nigerian English phrasing', () => {
+    expect(parseVoiceQuery('shortlet below one hundred thousand naira').maxPrice).toBe(100_000);
+    expect(parseVoiceQuery('two bedroom in Chevron under two hundred and fifty thousand')).toMatchObject({ area: 'Lekki Phase 1', bedrooms: 2, maxPrice: 250_000 });
+    expect(parseVoiceQuery('V.I. mini flat below 150 k')).toMatchObject({ area: 'Victoria Island', bedrooms: 1, maxPrice: 150_000 });
+    expect(parseVoiceQuery('below N80,000 in Bariga').maxPrice).toBe(80_000);
+    expect(parseVoiceQuery('under half a million').maxPrice).toBe(500_000);
+    expect(parseVoiceQuery('under a million').maxPrice).toBe(1_000_000);
+    expect(parseVoiceQuery('somewhere in Sangotedo for four people')).toMatchObject({ area: 'Ajah', guests: 4 });
+  });
 });
