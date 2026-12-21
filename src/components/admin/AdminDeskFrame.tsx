@@ -17,6 +17,7 @@ const items: Item[] = [
   { href: '/admin/issues', label: 'Issues', group: 'Operations', match: starts('/admin/issues') },
   { href: '/admin/communications', label: 'Communications', group: 'Operations', match: starts('/admin/communications') },
   { href: '/admin/properties', label: 'Property review', group: 'Supply', match: starts('/admin/properties') },
+  { href: '/admin/places', label: 'Area guides', group: 'Supply', match: starts('/admin/places') },
   { href: '/admin/integrations/rayprop', label: 'Supply catalogue', group: 'Supply', match: starts('/admin/integrations') },
   { href: '/admin/partners', label: 'Partner queue', group: 'People', match: p => p === '/admin/partners' },
   { href: '/admin/partners/network', label: 'Partner network', group: 'People', match: starts('/admin/partners/network') },
