@@ -3,17 +3,14 @@
 import Link from 'next/link';
 import { ArrowRight, Search } from 'lucide-react';
 import { FocusedDrawer } from '@/components/forms/ProgressiveFormPrimitives';
-import type { PublicStayRecord } from '@/lib/next-supabase';
-// StayListingCard remains available for legacy routes; the homepage now uses the Pin UI-inspired card.
-import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
-import { RayPropStayCard, type RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
+import type { RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
 import { LAGOS_AREAS } from '@/lib/areas';
 import SearchCard from '@/components/pinui/SearchCard';
 import { VoiceSearch } from '@/components/site/VoiceSearch';
 import DateRangeField from '@/components/pinui/DateRangeField';
 import ClothSelect from '@/components/pinui/ClothSelect';
 import { lagosIsoDateOffset } from '@/lib/pricing';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { m } from '@/components/ui/motion';
 import { shufflePinningFirst } from '@/lib/shuffle';
@@ -51,7 +48,38 @@ const HOME_PINNED_CARDS = 4;
 /** The stays grid is 2 columns on phones, 3 on tablets and laptops, 4 on wide screens (see pin-property-card.css). */
 const GRID_COLUMN_COUNTS = [2, 3, 4] as const;
 
-export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { featuredStays: { stay: PublicStayRecord }[]; rayPropStays?: RayPropListingSummary[] }) {
+/** A stay card drawn on the server (see HomeStayCards), with the id the browser needs to shuffle it. */
+export type HomeCardSlot = { id: string; node: ReactNode };
+
+/** Hides a stay card whose photo fails to load, instead of showing a blank picture. Cards are server-rendered, so one listener on the grid does what a per-card hook used to. */
+function useHideBrokenCards(gridRef: { current: HTMLElement | null }, active: boolean) {
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || !active) return;
+    const hide = (img: Element) => {
+      const card = img.closest('article');
+      if (card instanceof HTMLElement) card.style.display = 'none';
+    };
+    // Photos that failed before the page became interactive have already fired their error event.
+    grid.querySelectorAll<HTMLImageElement>('img.pin-property-cover').forEach(img => {
+      if (img.complete && img.naturalWidth === 0) hide(img);
+    });
+    const onError = (event: Event) => {
+      if (event.target instanceof HTMLImageElement && event.target.classList.contains('pin-property-cover')) hide(event.target);
+    };
+    // Image errors do not bubble, so listen while the event travels down to the image.
+    grid.addEventListener('error', onError, true);
+    return () => grid.removeEventListener('error', onError, true);
+  }, [gridRef, active]);
+}
+
+export function V0HomeExperience({ ownCards: ownPool, partnerCards: partnerPool, fanOwn, fanPartner }: {
+  ownCards: HomeCardSlot[];
+  partnerCards: HomeCardSlot[];
+  /** Cover photos of the own stays and the partner listings, used for the fanned photos at the end of the list. */
+  fanOwn: { image_urls?: string[] }[];
+  fanPartner: RayPropListingSummary[];
+}) {
   const today = lagosIsoDateOffset(0);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
@@ -59,17 +87,20 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   const [guests, setGuests] = useState('2');
   const [searchOpen, setSearchOpen] = useState(false);
   // Partner stays come in a bigger pool. Each visitor sees a different eight, so the same ones are not always first.
-  const [featured, setFeatured] = useState(() => featuredStays.slice(0, HOME_CARDS));
-  const [rayPicks, setRayPicks] = useState(() => rayPropStays.slice(0, HOME_PARTNER_CARDS));
+  const [ownPicks, setOwnPicks] = useState(() => ownPool.slice(0, HOME_CARDS));
+  const [partnerPicks, setPartnerPicks] = useState(() => partnerPool.slice(0, HOME_PARTNER_CARDS));
+  const staysRef = useRef<HTMLDivElement>(null);
   // Shuffling needs the browser (random), so it runs after the first paint to keep server and browser output identical.
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setRayPicks(shufflePinningFirst(rayPropStays, Math.random, HOME_PINNED_CARDS).slice(0, HOME_PARTNER_CARDS)); }, [rayPropStays]);
+  useEffect(() => { setPartnerPicks(shufflePinningFirst(partnerPool, Math.random, HOME_PINNED_CARDS).slice(0, HOME_PARTNER_CARDS)); }, [partnerPool]);
   // Server and first client render show the phone count, so hydration matches; larger screens then add the remaining cards.
   const [showAllCards, setShowAllCards] = useState(false);
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { if (!window.matchMedia(PHONE_MAX_WIDTH_QUERY).matches) setShowAllCards(true); }, []);
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setFeatured(shufflePinningFirst(featuredStays, Math.random, HOME_PINNED_CARDS).slice(0, HOME_CARDS)); }, [featuredStays]);
+  useEffect(() => { setOwnPicks(shufflePinningFirst(ownPool, Math.random, HOME_PINNED_CARDS).slice(0, HOME_CARDS)); }, [ownPool]);
+  const hasCards = ownPool.length > 0 || partnerPool.length > 0;
+  useHideBrokenCards(staysRef, hasCards);
   const shortDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const pillDates = checkIn && checkOut ? `${shortDate(checkIn)} – ${shortDate(checkOut)}` : 'Add dates';
   const searchForm = (variant: 'inline' | 'sheet') => (
@@ -88,12 +119,9 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   const links = getFeaturedLinks();
   // Interleave provider and HAMLET inventory from the first row so guests see the full marketplace immediately.
   // Keep the total card count bounded and gracefully fill with HAMLET stays when provider inventory is smaller.
-  const ownCards = featured.slice(0, HOME_CARDS).map(({ stay }, index) => (
-    <PinPropertyCard key={stay.id} stay={stay} priority={index === 0} />
-  ));
-  const partnerCards = rayPicks.map((stay, index) => (
-    <RayPropStayCard key={stay.id || stay.unique_listing_id || `home-listing-${index}`} stay={stay} priority={index === 0} />
-  ));
+  // The cards themselves are built on the server (priority goes to the first of each pool, which the shuffle never moves).
+  const ownCards = ownPicks.slice(0, HOME_CARDS).map(slot => <Fragment key={slot.id}>{slot.node}</Fragment>);
+  const partnerCards = partnerPicks.map(slot => <Fragment key={slot.id}>{slot.node}</Fragment>);
   const cards: ReactNode[] = [];
   const cardLimit = showAllCards ? HOME_CARDS : HOME_PHONE_CARDS;
   for (let index = 0; cards.length < cardLimit && (index < ownCards.length || index < partnerCards.length); index += 1) {
@@ -114,7 +142,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
     }
   });
   // A fanned hand of photos closes the list as one full row and opens all stays.
-  const photos = pickFanPhotos({ own: featuredStays.map(({ stay }) => stay), partner: rayPropStays, partnerShownKeys: rayPicks.map(stay => stay.id || stay.unique_listing_id || '') });
+  const photos = pickFanPhotos({ own: fanOwn, partner: fanPartner, partnerShownKeys: partnerPicks.map(slot => slot.id) });
   if (shownCards.length > 0) {
     staysWithLinks.push(photos.length > 0
       ? <HomeFanMore key="fan-more" photos={photos} />
@@ -153,8 +181,8 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
 
       <section className="hp-section hp-listings" aria-label="Available shortlets">
         <div className="hp-shell">
-          {featured.length > 0 || rayPropStays.length > 0 ? (
-            <div className="hp-stays">
+          {hasCards ? (
+            <div className="hp-stays" ref={staysRef}>
               {staysWithLinks}
             </div>
           ) : (

@@ -8,7 +8,8 @@ import {
   buildPublicPageMetadata,
 } from '@/lib/structured-data';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
-import { V0HomeExperience } from './v0-home-experience';
+import { V0HomeExperience, type HomeCardSlot } from './v0-home-experience';
+import { HomeRayPropCard, HomeStayCard } from '@/components/site/HomeStayCards';
 import { getRayPropPublicListings } from '@/lib/rayprop-public';
 import { hasOwnStayPhoto, hasProviderStayPhoto } from '@/lib/stayPhotos';
 
@@ -62,13 +63,22 @@ export default async function HomePage() {
     return { stay: { ...stay, image_urls: cover ? [cover] : [] } };
   });
 
+  // The stay cards are drawn here, on the server, so the browser never has to run them. The first card of each pool gets
+  // the high-priority photo; the homepage shuffles the rest but never moves the first few.
+  const ownCards: HomeCardSlot[] = featuredStays.map(({ stay }, index) => ({ id: stay.id, node: <HomeStayCard stay={stay} priority={index === 0} /> }));
+  const partnerCards: HomeCardSlot[] = rayPropStays.map((stay, index) => ({
+    id: stay.id || stay.unique_listing_id || `home-listing-${index}`,
+    node: <HomeRayPropCard stay={stay} priority={index === 0} />,
+  }));
+  const fanPartner = rayPropStays.map(stay => ({ id: stay.id, unique_listing_id: stay.unique_listing_id, listing_images: stay.listing_images }));
+
   return (
     <div className="hm-page" style={{ display: 'flex', flexDirection: 'column' }}>
       <SiteHeader />
       <JsonLd id="hamlet-homepage-jsonld" data={pageSchema} />
 
       <main style={{ flex: 1 }}>
-        <V0HomeExperience featuredStays={featuredStays} rayPropStays={rayPropStays} />
+        <V0HomeExperience ownCards={ownCards} partnerCards={partnerCards} fanOwn={featuredStays.map(({ stay }) => ({ image_urls: stay.image_urls ?? [] }))} fanPartner={fanPartner} />
       </main>
 
       <SiteFooter />

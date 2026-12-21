@@ -34,7 +34,8 @@ describe('mobile-first editorial Lagos hospitality redesign', () => {
 
   it('shows live stays and a helpful empty state rather than a blank section', () => {
     const homeSource = readRepoFile('app/v0-home-experience.tsx');
-    expect(homeSource).toContain('StayListingCard');
+    // The stay cards are drawn on the server (app/page.tsx) and handed to the homepage.
+    expect(readRepoFile('app/page.tsx')).toContain('<HomeStayCard');
     expect(homeSource).toContain('New shortlets are on their way.');
     expect(homeSource).toContain('Nothing to pay until accepted');
   });
