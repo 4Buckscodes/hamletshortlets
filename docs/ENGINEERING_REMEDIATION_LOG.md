@@ -12,3 +12,10 @@ Branch `claude/engineering-completion-1797698196` from `origin/main` 9a20714. Pr
 
 ## Not done in this pass
 Vercel deployment parity, Playwright E2E on this SHA, frontend/accessibility and SEO sweeps, env-var inventory, and monitoring evidence. These are tracked NOT_STARTED in the register.
+
+
+## B-05 schema parity pass
+Read-only comparison of public tables and views between production and a repo-built database. A NOT NULL-as-constraint artefact of the test engine was identified and excluded. Result: 32 of 36 shared relations identical; four differ only through the unapplied wayfinder and hybrid-snapshot migrations; no policy, grant or RLS differences. No production change and no code change.
+
+## Enquiry-cap regression test
+Added `supabase/tests/enquiry_rate_caps.test.ts` (12 tests) pinning the production-captured limits of `submit_property_enquiry`: anonymous 20 per property and 300 site-wide per 10 minutes, 5 per email per hour, signed-in callers exempt from the anonymous caps, window expiry, per-property isolation, and email-shape and unavailable-property rejection. No migration or production change.

@@ -77,3 +77,24 @@ Method: whitespace-normalised bodies of all public functions were hashed in prod
 | `admin_assign_provider_partner` | Production wraps the membership test in an extra pair of parentheses: `and (exists (select 1 from partner_network_memberships ... status = 'active'));` versus the repo's `and exists (...)`. Same condition, so both require an active Partner Network membership | EQUIVALENT (formatting residue of the production-only RayProp membership change and its restore) |
 
 Conclusion: no behavioural drift in public functions remains. Not compared: table definitions, constraints, indexes, RLS policies, grants, triggers and storage policies. A schema-level comparison would need the Supabase CLI (`db diff`) or a catalogue export and is listed as future work.
+
+
+### B-05 Schema-level parity between production and a repo-built database
+Method (read-only on production, aggregate hashes only, no row data): for every public table and view, six-character md5 hashes of the columns (type, nullability, default, identity), constraints, indexes, policies, triggers, anon/authenticated/service_role grants and RLS flags were computed in production and in a database built from all repo migrations. Repo hashes were sent to production as a values list so only mismatches came back.
+
+Artefact found and removed: the first pass flagged almost every table on constraints. The test engine (newer Postgres) lists NOT NULL as constraint rows, production does not. After excluding NOT NULL rows the artefact disappeared (verified on `profiles` and `admin_audit_log`, where all real constraints matched text for text).
+
+Result after the correction:
+
+| Relation | Differing facets | Cause |
+|---|---|---|
+| 32 relations, including `profiles`, `property_enquiries`, `property_share_events` | none | identical on all seven facets |
+| `bookings` | columns, constraints, triggers | unapplied `20261130143000_hybrid_booking_commercial_snapshot` (snapshot columns, constraints and `z9_apply_owner_agent_deal_to_booking` / immutability triggers) and the wayfinder alter |
+| `booking_payment_records` | constraints, indexes, triggers | unapplied hybrid-snapshot migration (owner-agent deal triggers and `booking_payment_records_owner_agent_deal_once_idx`) |
+| `booking_issues` | columns, constraints, indexes | unapplied `20261024180000_hamlet_wayfinder_arrival_guidance` (arrival columns, `booking_issues_arrival_type_idx`) |
+| `properties` | columns, constraints, indexes | unapplied wayfinder migration (`properties_wayfinder_status_idx` and status columns) |
+| `owner_agent_deal_offers`, six `property_wayfinder_*` / `wayfinder_events` tables | repo only | unapplied owner-agent and wayfinder migrations |
+
+Policies, grants and RLS flags: zero differences on any relation present in both. No production-only relation exists.
+
+Attribution of the four differing tables to the unapplied migrations is by the objects those files create or alter (checked in the migration text); the individual column and constraint names were not diffed one by one. Conclusion: no unexplained schema drift. Applying those four migrations remains a separate production decision and is not requested here.
