@@ -790,6 +790,15 @@ export default function GuestBookingsPage() {
                     </button>
                   )}
 
+                  {!b.requiresConfirmation && (b.status === 'confirmed' || b.status === 'completed') && (
+                    <Link
+                      href={`/account/bookings/${encodeURIComponent(b.reference)}/stay-file`}
+                      className="hm-btn hm-btn-ghost min-h-[46px]"
+                    >
+                      Open Stay File
+                    </Link>
+                  )}
+
                   {!b.requiresConfirmation && <Link
                     href={`/account/issues?bookingId=${encodeURIComponent(b.id)}`}
                     className="hm-btn hm-btn-ghost min-h-[46px]"
