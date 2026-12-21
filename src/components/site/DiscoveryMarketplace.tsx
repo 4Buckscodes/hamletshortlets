@@ -444,6 +444,7 @@ export function DiscoveryMarketplace({
       {/* Search strip: dates, guests and quick filters, directly under the band (design: Stays). */}
       {mode !== 'homepage' && (
         <section className="hm-stays-strip" aria-label="Search and filter stays" data-open={searchOpen ? 'true' : undefined}>
+          <div className="vs-row">
           <button type="button" className="hm-strip-summary" aria-expanded={searchOpen} onClick={() => setSearchOpen(true)}>
             <span className="hm-strip-summary-text">
               <b>{filters.area || 'Anywhere in Lagos'}</b>
@@ -455,11 +456,12 @@ export function DiscoveryMarketplace({
               <Search size={18} />
             </span>
           </button>
+          <VoiceSearch variant="icon" className="vs-beside" />
+          </div>
           <div className="hm-search hm-strip-search">
             <div className="hm-search-field hm-pin-search-field">
               <span>Destination</span>
               <SearchCard theme="light" corner={16} rows={4} value={filters.area} onChange={area => updateFilters({ area, side: 'all' })} suggestions={DISCOVERY_NEIGHBOURHOODS.map(item => item.name)} placeholder="Search Lagos areas" />
-              <VoiceSearch variant="icon" className="vs-in-field" />
             </div>
             <div className="hm-search-dates-guests">
               <div className="hm-search-range"><DateRangeField start={filters.checkIn} end={filters.checkOut} minDate={todayIso} onChange={(checkIn,checkOut) => updateFilters({ checkIn, checkOut })} /></div>

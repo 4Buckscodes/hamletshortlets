@@ -74,7 +74,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   const pillDates = checkIn && checkOut ? `${shortDate(checkIn)} – ${shortDate(checkOut)}` : 'Add dates';
   const searchForm = (variant: 'inline' | 'sheet') => (
     <form action="/stays" method="get" className={`hp-search-form hp-search-form-${variant}`} role="search" aria-label="Search Lagos shortlets">
-      <div className="hp-field hp-field-wide"><span>Destination</span><SearchCard theme="light" corner={18} rows={4} value={area} onChange={setArea} suggestions={LAGOS_AREAS} placeholder="Search Lagos areas" /><input type="hidden" name="area" value={area} /><VoiceSearch variant="icon" className="vs-in-field" /></div>
+      <div className="hp-field hp-field-wide"><span>Destination</span><SearchCard theme="light" corner={18} rows={4} value={area} onChange={setArea} suggestions={LAGOS_AREAS} placeholder="Search Lagos areas" /><input type="hidden" name="area" value={area} /></div>
       <div className="hp-search-dates-guests">
         <div className="hp-search-range"><DateRangeField start={checkIn} end={checkOut} minDate={today} onChange={(start,end) => { setCheckIn(start); setCheckOut(end); }} /><input type="hidden" name="checkIn" value={checkIn} /><input type="hidden" name="checkOut" value={checkOut} /></div>
         <div className="hp-field"><span>Guests</span><ClothSelect name="guests" value={guests} onChange={setGuests} options={[1,2,3,4,5,6,7,8,9,10]} /></div>
@@ -136,10 +136,13 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
             <h2 className="hp-h2">Where to?</h2>
             <Link href="/partners/apply" className="hp-list-link">List your shortlet<ArrowRight size={14} aria-hidden="true" /></Link>
           </div>
+          <div className="vs-row">
           <button type="button" className="hp-pill" onClick={() => setSearchOpen(true)} aria-haspopup="dialog" aria-label="Search Lagos shortlets: choose area, dates and guests">
             <span className="hp-pill-text"><b>{area.trim() || 'Anywhere in Lagos'}</b><span>{pillDates} · {guests} {guests === '1' ? 'guest' : 'guests'}</span></span>
             <span className="hp-pill-icon" aria-hidden="true"><Search size={18} /></span>
           </button>
+          <VoiceSearch variant="icon" className="vs-beside" />
+          </div>
           {searchForm('inline')}
           <HomeAreaRail />
         </div>

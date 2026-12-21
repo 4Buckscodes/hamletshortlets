@@ -25,7 +25,9 @@
 .vs-sheet, .vs-sheet * { box-sizing: border-box; }
 .vs-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--hm-line, #d9d5c8); border-radius: 50%; background: var(--hm-surface, #fff); color: var(--hm-text, #1a2233); cursor: pointer; }
 .vs-icon:hover { border-color: var(--hm-text, #1a2233); }
-/* Sits at the right edge of the destination field. */
-.hp-field-wide, .hm-pin-search-field { position: relative; }
-.vs-icon.vs-in-field { position: absolute; right: 8px; bottom: 6px; width: 40px; height: 40px; z-index: 2; }
-.hp-field-wide input[type="text"], .hp-field-wide input[type="search"], .hm-pin-search-field input[type="text"], .hm-pin-search-field input[type="search"] { padding-right: 56px; }
+/* Standalone round button beside the collapsed search bar (always visible, mobile first). */
+.vs-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-bottom: 10px; }
+.vs-row > :first-child { flex: 1 1 auto; min-width: 0; }
+.vs-icon.vs-beside { flex: 0 0 auto; width: 54px; height: 54px; background: var(--hm-accent, #b4531d); border-color: var(--hm-accent, #b4531d); color: #fff; }
+.vs-icon.vs-beside:hover { filter: brightness(.94); border-color: var(--hm-accent, #b4531d); }
+.vs-icon:focus-visible { outline: 2px solid var(--hm-text, #1a2233); outline-offset: 2px; }
