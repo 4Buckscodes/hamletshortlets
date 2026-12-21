@@ -12,3 +12,7 @@ Branch `claude/engineering-completion-1797698196` from `origin/main` 9a20714. Pr
 
 ## Not done in this pass
 Vercel deployment parity, Playwright E2E on this SHA, frontend/accessibility and SEO sweeps, env-var inventory, and monitoring evidence. These are tracked NOT_STARTED in the register.
+
+
+## B-05 schema parity pass
+Read-only comparison of public tables and views between production and a repo-built database. A NOT NULL-as-constraint artefact of the test engine was identified and excluded. Result: 32 of 36 shared relations identical; four differ only through the unapplied wayfinder and hybrid-snapshot migrations; no policy, grant or RLS differences. No production change and no code change.
