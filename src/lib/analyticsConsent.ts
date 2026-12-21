@@ -36,3 +36,9 @@ export function getMeasurementId(raw: string | undefined = process.env.NEXT_PUBL
   const id = raw?.trim() ?? '';
   return /^G-[A-Z0-9]{6,}$/.test(id) ? id : null;
 }
+
+/** A valid Meta Pixel id is a 15-16 digit number. Anything else disables the pixel entirely. */
+export function getMetaPixelId(raw: string | undefined = process.env.NEXT_PUBLIC_META_PIXEL_ID): string | null {
+  const id = raw?.trim() ?? '';
+  return /^\d{15,16}$/.test(id) ? id : null;
+}
