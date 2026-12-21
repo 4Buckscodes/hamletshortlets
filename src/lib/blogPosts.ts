@@ -29,6 +29,102 @@ export interface BlogPost {
 
 export const BLOG_POSTS: readonly BlogPost[] = [
   {
+    slug: 'what-happens-after-you-request-a-lagos-shortlet',
+    title: 'What Happens After You Request a Shortlet',
+    description:
+      'Step by step: what happens after you send a shortlet request in Lagos, from host confirmation to the 2-hour Paystack payment window and booking confirmation.',
+    category: 'Booking guide',
+    datePublished: '2026-12-21',
+    readingMinutes: 3,
+    body: [
+      {
+        type: 'p',
+        text: 'Sending a request is not the same as booking. Knowing what happens next helps you plan, especially if you are booking close to your travel dates.',
+      },
+      { type: 'h2', text: 'Step 1: you send a request' },
+      {
+        type: 'p',
+        text: 'You choose your dates and guest count, review the itemised amount and submit the request. No payment is taken at this stage and the reservation is not confirmed.',
+      },
+      { type: 'h2', text: 'Step 2: the host confirms' },
+      {
+        type: 'p',
+        text: 'The host or authorised partner checks availability and accepts the request. The payment window only begins after acceptance.',
+      },
+      { type: 'h2', text: 'Step 3: you pay within 2 hours' },
+      {
+        type: 'p',
+        text: 'You have 2 hours to pay through Paystack inside your HAMLET account. You can ask the host once for a 30-minute extension. If the hold goes unpaid it expires automatically and the dates are released.',
+      },
+      { type: 'h2', text: 'Step 4: HAMLET verifies the payment' },
+      {
+        type: 'p',
+        text: 'Your booking is confirmed only after HAMLET verifies the Paystack payment. The exact address and arrival guide then unlock in your account.',
+      },
+      { type: 'h2', text: 'If your plans change' },
+      {
+        type: 'p',
+        text: 'Unpaid requests can be cancelled free of charge. Paid bookings follow the cancellation terms shown on your reservation.',
+      },
+    ],
+    related: [
+      { label: 'Pay only after the host confirms', href: '/pay-after-host-confirms' },
+      { label: 'How HAMLET works', href: '/how-it-works' },
+      { label: 'Booking FAQs', href: '/faqs' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
+    ],
+  },
+  {
+    slug: 'book-a-lagos-shortlet-safely',
+    title: 'Booking a Lagos Shortlet Safely',
+    description:
+      'Simple habits for booking a Lagos shortlet safely: pay only inside your account, check the listing source and badge, read the rules and report problems.',
+    category: 'Trust and safety',
+    datePublished: '2026-12-20',
+    readingMinutes: 3,
+    body: [
+      {
+        type: 'p',
+        text: 'Most bookings go smoothly, and a few habits make them smoother still. Here are the ones that matter most when you book a shortlet in Lagos.',
+      },
+      { type: 'h2', text: 'Pay only inside your account' },
+      {
+        type: 'p',
+        text: 'Pay only through the Paystack checkout opened inside your HAMLET account. Never send money directly to a host or agent, and never pay outside the platform, because your booking and caution deposit are protected only inside your account.',
+      },
+      { type: 'h2', text: 'Check the source and the badge' },
+      {
+        type: 'p',
+        text: 'Look at where a listing comes from and any verification badge or status shown. The “Verified by HAMLET” badge is reserved for HAMLET-onboarded listings with all four recorded checks complete.',
+      },
+      { type: 'h2', text: 'Read before you request' },
+      {
+        type: 'ul',
+        items: [
+          'The amenities list, including backup power and security amenities.',
+          'The guest limit and the house rules.',
+          'The itemised price, cleaning charge and caution deposit.',
+        ],
+      },
+      { type: 'h2', text: 'Know what confirms a booking' },
+      {
+        type: 'p',
+        text: 'A request is not a reservation. The host confirms first, then you pay within 2 hours, and your booking is confirmed once HAMLET verifies the payment.',
+      },
+      { type: 'h2', text: 'Report anything that is wrong' },
+      {
+        type: 'p',
+        text: 'If the apartment is not as described, report it from My Account under Report Issue. In an emergency, contact local emergency services first.',
+      },
+    ],
+    related: [
+      { label: 'Safety and verification', href: '/safety' },
+      { label: 'Fees and pricing', href: '/fees' },
+      { label: 'Booking FAQs', href: '/faqs' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
+    ],
+  },
+  {
     slug: 'how-hamlet-verifies-shortlets-four-checks',
     title: 'How HAMLET Verifies a Shortlet',
     description:
@@ -79,6 +175,51 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     ],
   },
   {
+    slug: 'check-in-and-check-out-lagos-shortlet-guide',
+    title: 'Lagos Shortlet Check-In and Check-Out',
+    description:
+      'How check-in and check-out work for a Lagos shortlet: when the address unlocks, what to compare on arrival, house rules and how the caution deposit is returned.',
+    category: 'Booking guide',
+    datePublished: '2026-12-18',
+    readingMinutes: 3,
+    body: [
+      {
+        type: 'p',
+        text: 'Arrival and departure are the two moments of a stay where small details count. Here is how they work for a shortlet booked on HAMLET.',
+      },
+      { type: 'h2', text: 'Before you arrive' },
+      {
+        type: 'p',
+        text: 'The exact address and arrival guide unlock in your HAMLET account once your booking is confirmed. Check them in advance so you know where you are going and how to get in.',
+      },
+      { type: 'h2', text: 'When you arrive' },
+      {
+        type: 'ul',
+        items: [
+          'Compare the apartment with the listing photos and amenities.',
+          'Note anything that is missing or not working.',
+          'Report problems straight away from My Account under Report Issue.',
+        ],
+      },
+      { type: 'h2', text: 'During your stay' },
+      {
+        type: 'p',
+        text: 'Follow the house rules and stay within the guest limit. Unauthorised parties are not allowed.',
+      },
+      { type: 'h2', text: 'At check-out' },
+      {
+        type: 'p',
+        text: 'Leave the apartment as you found it. The refundable caution deposit is itemised separately from the accommodation price, and it is returned after the check-out inspection under the booking’s inspection terms.',
+      },
+    ],
+    related: [
+      { label: 'How HAMLET works', href: '/how-it-works' },
+      { label: 'Fees and pricing', href: '/fees' },
+      { label: 'Booking FAQs', href: '/faqs' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
+    ],
+  },
+  {
     slug: 'paying-for-a-lagos-shortlet-from-abroad',
     title: 'Paying for a Lagos Shortlet From Abroad',
     description:
@@ -121,6 +262,56 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       { label: 'International currency quotes', href: '/foreign-card-payment' },
       { label: 'Fees and pricing', href: '/fees' },
       { label: 'Pay only after the host confirms', href: '/pay-after-host-confirms' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
+    ],
+  },
+  {
+    slug: 'what-to-do-if-your-lagos-shortlet-is-not-as-described',
+    title: 'If Your Shortlet Is Not as Described',
+    description:
+      'What to do if your Lagos shortlet does not match its listing: where to report the problem, what to note down and when to contact emergency services first.',
+    category: 'Trust and safety',
+    datePublished: '2026-12-16',
+    readingMinutes: 3,
+    body: [
+      {
+        type: 'p',
+        text: 'It does not happen often, but if an apartment is not what the listing promised, you want a clear plan. Here is what to do.',
+      },
+      { type: 'h2', text: 'Safety comes first' },
+      {
+        type: 'p',
+        text: 'In an emergency, contact local emergency services first. Everything else can wait until you are safe.',
+      },
+      { type: 'h2', text: 'Report it straight away' },
+      {
+        type: 'p',
+        text: 'Go to My Account and choose Report Issue so the HAMLET operations team can follow up. Reporting early matters, because it is easier to sort out while you are still at the apartment.',
+      },
+      { type: 'h2', text: 'What to note down' },
+      {
+        type: 'ul',
+        items: [
+          'What the listing said and what you found instead.',
+          'Which amenities, such as Wi-Fi, air conditioning or backup power, are missing or not working.',
+          'The time you arrived and when you reported it.',
+        ],
+      },
+      { type: 'h2', text: 'Keep everything inside your account' },
+      {
+        type: 'p',
+        text: 'Do not settle anything by sending money directly to a host or agent. Keep payments and messages inside your HAMLET account so your booking and caution deposit stay protected.',
+      },
+      { type: 'h2', text: 'Check before you book next time' },
+      {
+        type: 'p',
+        text: 'The listing source, any verification badge or status, the amenities list and the house rules are the best clues before you request.',
+      },
+    ],
+    related: [
+      { label: 'Safety and verification', href: '/safety' },
+      { label: 'Booking FAQs', href: '/faqs' },
+      { label: 'Legal, privacy and cancellations', href: '/legal' },
       { label: 'Browse Lagos shortlets', href: '/stays' },
     ],
   },
@@ -221,6 +412,51 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       { label: 'Lagos area guides', href: '/lagos' },
       { label: 'Booking FAQs', href: '/faqs' },
       { label: 'Pay only after the host confirms', href: '/pay-after-host-confirms' },
+      { label: 'Browse Lagos shortlets', href: '/stays' },
+    ],
+  },
+  {
+    slug: 'which-lagos-area-should-you-stay-in',
+    title: 'Which Lagos Area Should You Stay In?',
+    description:
+      'Choosing a Lagos area for your shortlet? A quick comparison of Victoria Island, Ikoyi, Lekki, Ajah, Yaba, Surulere, Shomolu and Ikeja by what each suits.',
+    category: 'Planning',
+    datePublished: '2026-12-13',
+    readingMinutes: 4,
+    body: [
+      {
+        type: 'p',
+        text: 'The best area depends on what you are in Lagos to do. Here is a short comparison of the areas HAMLET covers, with a link to each full guide.',
+      },
+      { type: 'h2', text: 'Lagos Island and Lekki' },
+      {
+        type: 'ul',
+        items: [
+          'Victoria Island: a central Island base for business districts, meetings, dining and events.',
+          'Ikoyi: a residential Island option close to Victoria Island and Lagos Island destinations.',
+          'Lekki: a broad Island corridor with residential estates, dining, retail and leisure options.',
+          'Ajah: a longer-stay option along the eastern Lekki corridor, with varied residential communities.',
+        ],
+      },
+      { type: 'h2', text: 'The Mainland' },
+      {
+        type: 'ul',
+        items: [
+          'Yaba: a Mainland base around education, technology, markets and local business activity.',
+          'Surulere: a central Mainland area with residential streets, local commerce and sports venues.',
+          'Shomolu: a cluster of Mainland neighbourhoods connecting residential areas with major city routes.',
+          'Ikeja: a Mainland option for airport plans, government and corporate appointments, and northern Lagos destinations.',
+        ],
+      },
+      { type: 'h2', text: 'How to decide' },
+      {
+        type: 'p',
+        text: 'Start from where you will spend most of your days: a business district, a campus, a family home or the airport. Pick the area closest to that, then compare listings on amenities, guest limit and house rules.',
+      },
+    ],
+    related: [
+      { label: 'All Lagos area guides', href: '/lagos' },
+      { label: 'Lagos Island vs mainland', href: '/blog/lagos-island-vs-mainland-shortlets' },
       { label: 'Browse Lagos shortlets', href: '/stays' },
     ],
   },
