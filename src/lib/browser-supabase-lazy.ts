@@ -25,6 +25,34 @@ export function whenIdle(task: () => void, timeout = 1500): () => void {
   return () => window.clearTimeout(id);
 }
 
+/**
+ * Runs `task` once, the first time the visitor scrolls, taps, clicks or types, or after `lateMs` if they never do.
+ * Work that only matters once someone is actually using the page waits for this instead of competing with the
+ * page becoming interactive. Returns a cancel function.
+ */
+export function whenVisitorActs(task: () => void, lateMs = 12000): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const events = ['scroll', 'pointerdown', 'touchstart', 'keydown', 'wheel'] as const;
+  let done = false;
+  let timer = 0;
+  const cleanup = () => {
+    events.forEach(name => window.removeEventListener(name, run));
+    window.clearTimeout(timer);
+  };
+  function run() {
+    if (done) return;
+    done = true;
+    cleanup();
+    task();
+  }
+  events.forEach(name => window.addEventListener(name, run, { passive: true, once: true }));
+  timer = window.setTimeout(run, lateMs);
+  return () => {
+    done = true;
+    cleanup();
+  };
+}
+
 /** True when Supabase has a saved sign-in on this device, so the account check should not wait for idle time. */
 export function hasStoredSession(): boolean {
   try {
@@ -38,11 +66,11 @@ export function hasStoredSession(): boolean {
   return false;
 }
 
-/** Starts `task` right away for a returning signed-in visitor, otherwise when the browser is idle. */
+/** Starts `task` right away for a returning signed-in visitor, otherwise when the visitor first acts (sign-in needs a tap or key press, so the listener is always in place before one can happen). */
 export function whenIdleUnlessSignedIn(task: () => void): () => void {
   if (typeof window !== 'undefined' && hasStoredSession()) {
     task();
     return () => {};
   }
-  return whenIdle(task);
+  return whenVisitorActs(task);
 }

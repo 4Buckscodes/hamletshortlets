@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { whenVisitorActs } from '@/lib/browser-supabase-lazy';
 import type { gsap as Gsap } from 'gsap';
 import type { ScrollTrigger as ScrollTriggerPlugin } from 'gsap/ScrollTrigger';
 
@@ -73,12 +74,11 @@ export function GlobalMotion() {
         if (!cancelled) teardown = start(core.gsap, trigger.ScrollTrigger);
       });
     };
-    const win = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
-    const handle = win.requestIdleCallback ? win.requestIdleCallback(load, { timeout: 1500 }) : window.setTimeout(load, 200);
+    // The reveals only hide content that is below the fold, so nothing is lost by waiting for the first scroll or tap.
+    const cancelLoad = whenVisitorActs(load);
     return () => {
       cancelled = true;
-      if (win.cancelIdleCallback) win.cancelIdleCallback(handle);
-      else window.clearTimeout(handle);
+      cancelLoad();
       teardown?.();
     };
   }, []);
