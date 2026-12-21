@@ -99,7 +99,7 @@ export async function GET(request: Request) {
     const imageIndex = Math.max(0, Number(searchParams.get('imageIndex') || 0) || 0);
     const showAmenities = searchParams.get('showAmenities') !== '0';
     const showCapacity = searchParams.get('showCapacity') !== '0';
-    const includeQr = !isRayProp && searchParams.get('includeQr') !== '0';
+    const includeQr = searchParams.get('includeQr') !== '0';
     if (isRayProp && cardType !== 'guest') {
       return NextResponse.json({ error: 'Provider listings can only be shared in guest-facing format.' }, { status: 400 });
     }

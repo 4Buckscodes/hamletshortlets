@@ -284,8 +284,10 @@ function PartnerMarketingContent() {
   );
   const flyerPhotoUrl = selectedStay?.image_urls?.[imageIndex] ?? selectedStay?.image_urls?.[0] ?? null;
   const flyerQrTarget =
-    selectedStay && includeQr && !selectedStay.id.startsWith('rayprop:')
-      ? buildPartnerPropertyTrackingUrl(selectedStay.id, selectedStay.share_token || '')
+    selectedStay && includeQr
+      ? selectedStay.id.startsWith('rayprop:')
+        ? new URL(`/stays/${encodeURIComponent(selectedStay.id.slice('rayprop:'.length))}`, 'https://hamlet.rest').toString()
+        : buildPartnerPropertyTrackingUrl(selectedStay.id, selectedStay.share_token || '')
       : null;
 
   const availableAreas = useMemo(() => {
@@ -324,7 +326,7 @@ function PartnerMarketingContent() {
         imageIndex: String(imageIndex),
         showAmenities: showAmenities ? '1' : '0',
         showCapacity: showCapacity ? '1' : '0',
-        includeQr: !isRayProp && includeQr ? '1' : '0',
+        includeQr: includeQr ? '1' : '0',
         ...(download ? { download: '1' } : {}),
       });
       return `/api/partner/share/card?${params.toString()}`;
