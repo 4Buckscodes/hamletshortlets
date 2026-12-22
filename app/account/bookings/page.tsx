@@ -5,10 +5,7 @@ import { loadBookingPropertySummaries, withPropertySummaries } from '@/lib/booki
 import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  CreditCard,
   RefreshCcw,
-  Compass,
-  MessageSquarePlus,
   AlertCircle,
 } from 'lucide-react';
 import { extractEdgeFunctionError } from '@/lib/supabase';
@@ -18,37 +15,15 @@ import {
   triggerBookingNotificationDispatchBestEffort,
 } from '@/lib/next-supabase';
 import { isQuoteExpired } from '@/lib/pricing';
-import { formatCurrencyAmount, useCurrency, type DisplayCurrency } from '@/lib/currency';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import {
   FocusedDrawer,
   FormField,
 } from '@/components/forms/ProgressiveFormPrimitives';
-import { Chip, ChipRow, StatusPill } from '@/components/ui';
-import { statusEntry } from '@/lib/statusLabels';
-import { formatNaira } from '@/lib/pricing';
+import { Chip, ChipRow } from '@/components/ui';
+import BookingCard, { type GuestBooking } from '@/components/booking/BookingCard';
+import { bookingGroup, sortBookings, type BookingGroup } from '@/lib/bookingNextStep';
 import { AccountNav } from '../account-nav';
-
-type Booking = {
-  id: string;
-  reference: string;
-  property_id: string;
-  requiresConfirmation?: boolean;
-  check_in: string;
-  check_out: string;
-  guest_count: number;
-  guest_total: number;
-  refundable_deposit: number;
-  status: string;
-  payment_deadline?: string | null;
-  payment_extension_status?: 'requested' | 'approved' | 'declined' | null;
-  payment_reference?: string | null;
-  quote_currency?: string | null;
-  quoted_guest_total?: number | null;
-  quote_expires_at?: string | null;
-  created_at: string;
-  properties?: { title?: string; area?: string; image_urls?: string[] | null } | null;
-};
 
 type ExternalBookingRequestRow = {
   id: string;
@@ -80,65 +55,19 @@ function guestIdFileProblem(file: File | null): string {
   return '';
 }
 
-type BookingFilter = 'all' | 'upcoming' | 'requests' | 'past' | 'cancelled';
+type BookingFilter = 'all' | BookingGroup;
 const BOOKING_FILTERS: Array<{ id: BookingFilter; label: string }> = [
   { id: 'all', label: 'All' },
+  { id: 'pay', label: 'To pay' },
   { id: 'upcoming', label: 'Upcoming' },
-  { id: 'requests', label: 'Action needed' },
+  { id: 'waiting', label: 'Waiting' },
   { id: 'past', label: 'Past' },
-  { id: 'cancelled', label: 'Cancelled' },
+  { id: 'closed', label: 'Closed' },
 ];
-
-function bookingGroup(b: { status: string; check_out: string }, today: string): Exclude<BookingFilter, 'all'> {
-  if (['requested', 'checking', 'awaiting_payment'].includes(b.status)) return 'requests';
-  if (['cancelled', 'expired', 'refunded', 'declined'].includes(b.status)) return 'cancelled';
-  if (b.status === 'confirmed' && b.check_out >= today) return 'upcoming';
-  return 'past';
-}
-
-function formatStayDates(checkIn: string, checkOut: string) {
-  const fmt = (iso: string) => {
-    const date = new Date(`${iso}T00:00:00Z`);
-    return Number.isNaN(date.getTime()) ? iso : date.toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-  };
-  return `${fmt(checkIn)} → ${fmt(checkOut)}`;
-}
-
-/** True once the 2-hour payment deadline has passed (checkout can no longer start). */
-function paymentWindowClosed(deadline: string | null | undefined, nowMs: number) {
-  if (!deadline) return false;
-  const when = new Date(deadline).getTime();
-  return !Number.isNaN(when) && when <= nowMs;
-}
-
-/** "1 hr 24 min left · pay by Sat 21 Nov, 22:16 Lagos time (21:16 your time)" */
-function deadlineLabel(deadline: string, nowMs: number) {
-  const when = new Date(deadline);
-  if (Number.isNaN(when.getTime())) return 'Pay within 2 hours of acceptance to keep these dates.';
-  const lagos = when.toLocaleString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' });
-  const local = when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-  const minutesLeft = Math.floor((when.getTime() - nowMs) / 60000);
-  if (when.getTime() <= nowMs) {
-    return `Payment window closed at ${lagos} Lagos time. If you already paid, we are verifying it; otherwise these dates will be released.`;
-  }
-  const left =
-    minutesLeft < 1
-      ? 'Less than a minute left'
-      : minutesLeft < 60
-        ? `${minutesLeft} min left`
-        : `${Math.floor(minutesLeft / 60)} hr ${minutesLeft % 60} min left`;
-  return `${left} · pay by ${lagos} Lagos time (${local} your time)`;
-}
-
-function nightsLabel(checkIn: string, checkOut: string) {
-  const n = Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86400000);
-  return Number.isFinite(n) && n > 0 ? ` · ${n} ${n === 1 ? 'night' : 'nights'}` : '';
-}
 
 export default function GuestBookingsPage() {
   const db = useMemo(() => getBrowserSupabase(), []);
-  const { formatPrice } = useCurrency();
-  const [items, setItems] = useState<Booking[]>([]);
+  const [items, setItems] = useState<GuestBooking[]>([]);
   const [filter, setFilter] = useState<BookingFilter>('all');
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState('');
@@ -150,24 +79,17 @@ export default function GuestBookingsPage() {
     const timer = window.setInterval(() => setNowMs(Date.now()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
-  const visibleItems = useMemo(() => {
-    if (filter === 'all') return items;
-    const today = new Date().toISOString().slice(0, 10);
-    return items.filter(b => bookingGroup(b, today) === filter);
-  }, [items, filter]);
-  const filterCounts = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10);
-    const counts: Record<string, number> = { all: items.length };
-    for (const b of items) {
-      const group = bookingGroup(b, today);
-      counts[group] = (counts[group] ?? 0) + 1;
-    }
-    return counts;
-  }, [items]);
+  const sortedItems = useMemo(() => sortBookings(items, nowMs), [items, nowMs]);
+  const visibleItems = filter === 'all' ? sortedItems : sortedItems.filter(b => bookingGroup(b, nowMs) === filter);
+  const filterCounts: Partial<Record<BookingFilter, number>> = { all: items.length };
+  for (const b of items) {
+    const group = bookingGroup(b, nowMs);
+    filterCounts[group] = (filterCounts[group] ?? 0) + 1;
+  }
   const [paymentReturnRef, setPaymentReturnRef] = useState<string | null>(null);
 
   // Wayfinder probe drawer state
-  const [wayfinderBooking, setWayfinderBooking] = useState<Booking | null>(null);
+  const [wayfinderBooking, setWayfinderBooking] = useState<GuestBooking | null>(null);
   const [wayfinderState, setWayfinderState] = useState<{
     loading: boolean;
     deployed: boolean;
@@ -180,10 +102,10 @@ export default function GuestBookingsPage() {
   } | null>(null);
 
   // Post-stay feedback drawer state
-  const [feedbackBooking, setFeedbackBooking] = useState<Booking | null>(null);
+  const [feedbackBooking, setFeedbackBooking] = useState<GuestBooking | null>(null);
   const [rating, setRating] = useState(0);
   const [drawerError, setDrawerError] = useState('');
-  const [idBooking, setIdBooking] = useState<Booking | null>(null);
+  const [idBooking, setIdBooking] = useState<GuestBooking | null>(null);
   const [idDrawerError, setIdDrawerError] = useState('');
   const [idRejectionNote, setIdRejectionNote] = useState('');
   const [idType, setIdType] = useState<GuestIdType>('passport');
@@ -229,9 +151,9 @@ export default function GuestBookingsPage() {
       setError('We could not load your booking requests. Please refresh and try again.');
     } else {
       const summaries = await loadBookingPropertySummaries(db);
-      const hamletItems = withPropertySummaries((data || []) as unknown as Booking[], summaries) as unknown as Booking[];
+      const hamletItems = withPropertySummaries((data || []) as unknown as GuestBooking[], summaries) as unknown as GuestBooking[];
       const providerRows = providerError ? [] : (providerData ?? []) as ExternalBookingRequestRow[];
-      const providerItems: Booking[] = providerRows.map(row => ({
+      const providerItems: GuestBooking[] = providerRows.map(row => ({
         id: row.id,
         reference: row.reference,
         property_id: '',
@@ -262,7 +184,7 @@ export default function GuestBookingsPage() {
     return () => window.clearTimeout(timer);
   }, [load]);
 
-  async function cancelBooking(booking: Booking) {
+  async function cancelBooking(booking: GuestBooking) {
     if (
       !db ||
       !window.confirm(
@@ -300,7 +222,7 @@ export default function GuestBookingsPage() {
     }
   }
 
-  async function requestMoreTime(booking: Booking) {
+  async function requestMoreTime(booking: GuestBooking) {
     if (
       !db ||
       !window.confirm(
@@ -326,7 +248,7 @@ export default function GuestBookingsPage() {
     }
   }
 
-  async function startPaystackCheckout(booking: Booking) {
+  async function startPaystackCheckout(booking: GuestBooking) {
     if (!db) return;
     setError('');
     setNotice('');
@@ -458,7 +380,7 @@ export default function GuestBookingsPage() {
     }
   }
 
-  async function openWayfinder(booking: Booking) {
+  async function openWayfinder(booking: GuestBooking) {
     setDrawerError('');
     if (!db) return;
     setWayfinderBooking(booking);
@@ -575,15 +497,13 @@ export default function GuestBookingsPage() {
       <SiteHeader />
 
       <main className="hm-main" style={{ flex: 1 }}>
-        <section className="hm-band hm-band-arrive" aria-labelledby="account-title">
+        <section className="hm-band hm-band-arrive hm-band-compact" aria-labelledby="account-title">
           <div className="hm-shell hm-band-inner">
             <div className="hm-band-row">
               <div className="hm-band-copy">
                 <p className="hm-label">Guest account</p>
-                <h1 id="account-title" className="hm-display" style={{ fontSize: 'clamp(40px, 5.4vw, 72px)' }}>
-                  Your bookings,
-                  <br />
-                  <em>all in one place.</em>
+                <h1 id="account-title" className="hm-display">
+                  Your bookings
                 </h1>
               </div>
               <Link href="/stays" className="hm-btn hm-btn-lime">
@@ -642,7 +562,7 @@ export default function GuestBookingsPage() {
         ) : items.length > 0 ? (
           <div className="hm-booking-list">
             <ChipRow label="Filter bookings" className="hm-chip-row-scroll">
-              {BOOKING_FILTERS.map(f => (
+              {BOOKING_FILTERS.filter(f => filterCounts[f.id] || f.id === filter).map(f => (
                 <Chip key={f.id} pressed={filter === f.id} onClick={() => setFilter(f.id)}>
                   {f.label}
                   {filterCounts[f.id] ? <span className="hm-chip-count">{filterCounts[f.id]}</span> : null}
@@ -653,160 +573,21 @@ export default function GuestBookingsPage() {
               <div className="hm-empty"><p className="hm-empty-title">Nothing under {BOOKING_FILTERS.find(f => f.id === filter)?.label.toLowerCase()}.</p><p className="hm-body">Bookings move here as their status changes. Switch filter to see the rest.</p></div>
             )}
             {visibleItems.map(b => (
-              <article key={b.id} className="hm-booking-item" data-hamlet-reveal>
-                <div className="hm-media hm-booking-item-media">
-                  {b.properties?.image_urls?.[0] ? (
-                    <img src={b.properties.image_urls[0]} alt="" loading="lazy" decoding="async" />
-                  ) : null}
-                </div>
-                <div className="hm-booking-item-body">
-                  <StatusPill tone={statusEntry(b.status).tone}>{statusEntry(b.status).label}</StatusPill>
-                  <h2 className="hm-h3" style={{ fontSize: 22 }}>
-                    {b.properties?.title || 'HAMLET stay'}
-                    {b.properties?.area ? `, ${b.properties.area}` : ''}
-                  </h2>
-                  <p className="hm-meta">
-                    {formatStayDates(b.check_in, b.check_out)}
-                    {nightsLabel(b.check_in, b.check_out)} · {b.guest_count} {b.guest_count === 1 ? 'guest' : 'guests'}
-                  </p>
-                <div className="hm-booking-item-facts">
-                  {b.requiresConfirmation ? (
-                    <span>Final price: <strong className="text-ink-900">To be confirmed by HAMLET before payment</strong></span>
-                  ) : <>
-                  <span>
-                    Stay total:{' '}
-                    <strong className="font-mono text-ink-900">
-                      {b.quote_currency &&
-                      (b.quote_currency === 'USD' || b.quote_currency === 'GBP' || b.quote_currency === 'EUR') &&
-                      Number.isFinite(Number(b.quoted_guest_total))
-                        ? formatCurrencyAmount(
-                            Number(b.quoted_guest_total),
-                            b.quote_currency as DisplayCurrency,
-                          )
-                        : formatPrice(Number(b.guest_total || 0))}
-                    </strong>
-                    {b.quote_currency && b.quote_currency !== 'NGN' && (
-                      <span className="ml-1 text-[12px] font-medium text-ink-500">
-                        {isQuoteExpired(b.quote_expires_at)
-                          ? `· ${b.quote_currency} rate refreshes when you pay`
-                          : `· ${b.quote_currency} rate valid for 30 minutes from the quote`}
-                      </span>
-                    )}
-                  </span>
-                  <span>
-                    Charged in naira: <strong className="text-ink-900">{formatNaira(Number(b.guest_total || 0))}</strong>
-                  </span>
-                  </>}
-                  {Number(b.refundable_deposit) > 0 && (
-                    <span>
-                      Refundable caution deposit:{' '}
-                      <strong className="font-mono text-ink-900">
-                        {formatNaira(Number(b.refundable_deposit))}
-                      </strong>
-                    </span>
-                  )}
-                  {b.status === 'awaiting_payment' && b.payment_deadline && (
-                    <span className="hm-notice hm-notice-warn" style={{ flexBasis: '100%', margin: '4px 0 0' }}>
-                      {deadlineLabel(b.payment_deadline, nowMs)}
-                    </span>
-                  )}
-                  {b.status === 'awaiting_payment' && b.payment_extension_status && (
-                    <span className="hm-notice" style={{ flexBasis: '100%', margin: '4px 0 0' }}>
-                      {b.payment_extension_status === 'requested'
-                        ? "You've asked the host for 30 more minutes. Until they answer, the deadline above applies."
-                        : b.payment_extension_status === 'approved'
-                          ? 'The host gave you 30 more minutes. The deadline above includes them.'
-                          : "The host couldn't give you more time. The deadline above still applies."}
-                    </span>
-                  )}
-                  <span>Ref. <span className="font-mono">{b.reference}</span></span>
-                  {b.payment_reference && (
-                    <span>
-                      Payment ref: <span className="font-mono">{b.payment_reference}</span>
-                    </span>
-                  )}
-                </div>
-                </div>
-
-                <div className="hm-booking-item-actions">
-                  {!b.requiresConfirmation && b.status === 'awaiting_payment' && (
-                    <button
-                      type="button"
-                      disabled={busyId === b.id || paymentWindowClosed(b.payment_deadline, nowMs)}
-                      onClick={() => void startPaystackCheckout(b)}
-                      className="hm-btn hm-btn-primary min-h-[46px]"
-                    >
-                      <CreditCard className="h-4 w-4 shrink-0" />
-                      {busyId === b.id ? 'Preparing Paystack…' : 'Pay securely via Paystack'}
-                    </button>
-                  )}
-
-                  {!b.requiresConfirmation && b.status === 'awaiting_payment' &&
-                    !b.payment_extension_status &&
-                    !paymentWindowClosed(b.payment_deadline, nowMs) && (
-                      <button
-                        type="button"
-                        disabled={busyId === b.id}
-                        onClick={() => void requestMoreTime(b)}
-                        className="hm-btn hm-btn-ghost min-h-[46px]"
-                      >
-                        Ask for 30 more minutes
-                      </button>
-                    )}
-
-                  {!b.requiresConfirmation && b.status === 'confirmed' && (
-                    <button
-                      type="button"
-                      onClick={() => void openWayfinder(b)}
-                      className="hm-btn hm-btn-ghost min-h-[46px]"
-                    >
-                      <Compass className="h-4 w-4 shrink-0" />
-                      Arrival guide
-                    </button>
-                  )}
-
-                  {!b.requiresConfirmation && b.status === 'completed' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDrawerError('');
-                        setFeedbackBooking(b);
-                      }}
-                      className="hm-btn hm-btn-ghost min-h-[46px]"
-                    >
-                      <MessageSquarePlus className="h-4 w-4 shrink-0" />
-                      Leave stay feedback
-                    </button>
-                  )}
-
-                  {['requested', 'checking', 'awaiting_payment'].includes(b.status) && (
-                    <button
-                      type="button"
-                      disabled={busyId === b.id}
-                      onClick={() => void cancelBooking(b)}
-                      className="hm-btn hm-btn-ghost min-h-[46px]"
-                    >
-                      {busyId === b.id ? 'Cancelling…' : 'Cancel request'}
-                    </button>
-                  )}
-
-                  {!b.requiresConfirmation && (b.status === 'confirmed' || b.status === 'completed') && (
-                    <Link
-                      href={`/account/bookings/${encodeURIComponent(b.reference)}/stay-file`}
-                      className="hm-btn hm-btn-ghost min-h-[46px]"
-                    >
-                      Open Stay File
-                    </Link>
-                  )}
-
-                  {!b.requiresConfirmation && <Link
-                    href={`/account/issues?bookingId=${encodeURIComponent(b.id)}`}
-                    className="hm-btn hm-btn-ghost min-h-[46px]"
-                  >
-                    Report an issue
-                  </Link>}
-                </div>
-              </article>
+              <BookingCard
+                key={b.id}
+                booking={b}
+                nowMs={nowMs}
+                busy={busyId === b.id}
+                onPay={() => void startPaystackCheckout(b)}
+                onMoreTime={() => void requestMoreTime(b)}
+                onGuide={() => void openWayfinder(b)}
+                onFeedback={() => {
+                  setDrawerError('');
+                  setFeedbackBooking(b);
+                }}
+                onCancel={() => void cancelBooking(b)}
+                onRefresh={() => void load()}
+              />
             ))}
           </div>
         ) : (

@@ -81,22 +81,8 @@
 .hm-booking-scope .hm-date-wrap { position: relative; display: block; }
 .hm-booking-scope .hm-date-ph { left: 15px; }
 .hm-booking-form { display: flex; flex-direction: column; gap: 14px; }
-.hm-booking-list { display: flex; flex-direction: column; margin-top: 24px; border-top: 1px solid var(--hm-text); }
-.hm-booking-list > .hm-chip-row { margin-block: 20px; }
-.hm-booking-item { display: grid; grid-template-columns: 180px minmax(0, 1fr) auto; align-items: center; gap: 28px; padding: 28px 0; border-bottom: 1px solid var(--hm-line); transition: background-color var(--hm-t-micro) var(--hm-ease-soft); }
-.hm-booking-item-media { align-self: stretch; min-height: 130px; border-radius: var(--hm-r-media); background: var(--hm-sand); }
-.hm-booking-item-body { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 8px; }
-.hm-booking-item-facts { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--hm-muted); font-size: 13px; }
-.hm-booking-item-facts strong { color: var(--hm-text); }
-.hm-booking-item-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 190px; }
-@media (max-width: 900px) {
-  .hm-booking-item { grid-template-columns: 120px minmax(0, 1fr); }
-  .hm-booking-item-actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; min-width: 0; } }
-@media (max-width: 560px) {
-  .hm-booking-item { grid-template-columns: 76px minmax(0, 1fr); align-items: start; gap: 14px; padding: 20px 0; }
-  .hm-booking-item-media { align-self: start; min-height: 76px; height: 76px; }
-  .hm-booking-item-body .hm-h3 { font-size: 20px !important; }
-  .hm-booking-item-actions > * { flex: 1 1 100%; } }
+.hm-booking-list { display: flex; flex-direction: column; }
+.hm-booking-list > .hm-chip-row { margin-bottom: 20px; }
 .hm-booking-line small { display: block; margin-top: 2px; color: var(--hm-muted); font-size: 12px; font-weight: 500; }
 .hm-detail-band .hm-band-row { align-items: flex-end; }
 .hm-detail-band-action { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 12px; }
@@ -155,3 +141,67 @@
 .hm-request-steps b { display: block; font-size: 15px; font-weight: 650; line-height: 24px; }
 .hm-request-steps small { display: block; color: var(--hm-muted); font-size: 13px; line-height: 1.45; }
 .hm-request-steps [data-state="later"] b { color: var(--hm-muted); }
+
+/* Progress in one row, for lists of bookings. */
+.hm-request-steps-compact { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 4px; }
+.hm-request-steps-compact li { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 6px; padding: 0; }
+.hm-request-steps-compact li:not(:last-child)::before { top: 8px; right: 0; bottom: auto; left: 18px; width: auto; height: 2px; }
+.hm-request-steps-compact .hm-request-dot { width: 18px; height: 18px; }
+.hm-request-steps-compact [data-state="now"] .hm-request-dot { box-shadow: inset 0 0 0 3px var(--hm-surface); }
+.hm-request-steps-compact b { font-size: 12px; font-weight: 600; line-height: 1.3; }
+
+/* ---------- My bookings ---------- */
+.hm-trip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 24px 40px; padding: 28px 0; border-top: 1px solid var(--hm-line); }
+.hm-trip-head { display: grid; grid-template-columns: 148px minmax(0, 1fr); align-items: start; gap: 22px; min-width: 0; }
+.hm-trip-photo { display: grid; aspect-ratio: 1; place-items: center; color: var(--hm-muted); border-radius: var(--hm-r-media); background: var(--hm-sand); }
+.hm-trip-copy { display: grid; min-width: 0; justify-items: start; gap: 5px; }
+.hm-trip-copy .hm-h3 { margin-top: 5px; font-size: 22px; line-height: 1.2; overflow-wrap: anywhere; }
+.hm-trip-copy p, .hm-trip-next p { margin: 0; }
+.hm-trip-dates { font-size: 15px; font-weight: 600; }
+.hm-booking-money { font-size: 15px; }
+.hm-booking-money b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.hm-trip-next { display: grid; min-width: 0; align-content: start; gap: 10px; }
+.hm-trip-next-title { font-size: 16px; font-weight: 700; line-height: 1.35; }
+.hm-trip-deadline { display: grid; gap: 2px; padding: 11px 14px; border-radius: var(--hm-r-field); background: var(--hm-warn-soft); color: var(--hm-warn); font-size: 13px; line-height: 1.4; }
+.hm-trip-deadline b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hm-trip-deadline[data-urgent] { background: var(--hm-bad-soft); color: var(--hm-bad); }
+.hm-trip-next .hm-btn { min-height: 50px; }
+.hm-trip-secure { color: var(--hm-muted); font-size: 12px; text-align: center; }
+/* The one booking to act on is lifted out of the list. */
+.hm-trip[data-action="pay"] { margin-bottom: 16px; padding: 22px; border: 1px solid var(--hm-text); border-radius: var(--hm-r-card); background: var(--hm-surface); }
+.hm-trip[data-action="pay"] + .hm-trip:not([data-action="pay"]) { border-top: 0; }
+/* Finished and closed bookings step back. */
+.hm-trip[data-quiet] { padding-block: 20px; }
+.hm-trip[data-quiet] .hm-trip-head { grid-template-columns: 92px minmax(0, 1fr); }
+.hm-trip[data-quiet] .hm-trip-copy .hm-h3 { font-size: 19px; }
+.hm-trip[data-quiet] .hm-trip-dates { font-weight: 500; }
+.hm-trip[data-quiet] .hm-trip-next { gap: 6px; }
+.hm-trip[data-quiet] .hm-btn { min-height: 44px; }
+.hm-trip-more { margin-block: -4px -8px; }
+.hm-trip-more summary { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; color: var(--hm-text); font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
+.hm-trip-more summary::-webkit-details-marker { display: none; }
+.hm-trip-more summary svg { transition: transform var(--hm-t-micro); }
+.hm-trip-more[open] summary svg { transform: rotate(180deg); }
+.hm-trip-more ul { display: grid; margin: 0; padding: 0; border-top: 1px solid var(--hm-line-soft); list-style: none; }
+.hm-trip-more li { border-bottom: 1px solid var(--hm-line-soft); }
+.hm-trip-more li > :is(a, button) { display: flex; width: 100%; min-height: 46px; align-items: center; padding: 0; border: 0; background: none; color: var(--hm-text); font: inherit; font-size: 15px; font-weight: 550; text-align: left; text-decoration: none; cursor: pointer; }
+.hm-trip-more li > :is(a, button):hover { text-decoration: underline; text-underline-offset: 3px; }
+.hm-trip-more li > [data-danger] { color: var(--hm-bad); }
+.hm-trip-ref { display: flex; justify-content: space-between; gap: 12px; padding-block: 12px; color: var(--hm-muted); font-size: 13px; }
+.hm-trip-ref span { color: var(--hm-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+main .hm-band.hm-band-compact .hm-band-row h1.hm-display { font-size: clamp(30px, 4.6vw, 60px) !important; }
+.hm-band-compact .hm-band-inner { gap: 20px; padding-block: 32px 20px; }
+@media (max-width: 900px) {
+  .hm-trip { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 22px 0; }
+  /* The photo floats, so dates and price get the full width below it. */
+  .hm-trip .hm-trip-head { display: flow-root; }
+  .hm-trip-photo { float: right; width: 84px; margin: 0 0 8px 14px; }
+  .hm-trip[data-quiet] { gap: 8px; }
+  .hm-trip[data-quiet] .hm-trip-photo { width: 64px; }
+  .hm-trip .hm-trip-copy { display: block; }
+  .hm-trip-copy > * + * { margin-top: 5px !important; }
+  .hm-trip-copy .hm-h3 { font-size: 20px; }
+  .hm-trip[data-action="pay"] { padding: 16px; }
+  .hm-band-compact .hm-band-row { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+  .hm-band-compact .hm-band-inner { padding-block: 20px 14px; }
+  .hm-band-compact .hm-band-row .hm-btn { flex: none; min-height: 44px; padding-inline: 14px; font-size: 14px; } }

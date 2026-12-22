@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarDays, LifeBuoy, Building2, ShieldCheck } from 'lucide-react';
+import { paymentWindowClosed } from '@/lib/bookingNextStep';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { FormField } from '@/components/forms/ProgressiveFormPrimitives';
@@ -54,7 +55,7 @@ export default function GuestAccountOverviewPage() {
         .eq('id', user.id)
         .maybeSingle(),
       db.from('partner_network_memberships').select('status').eq('user_id', user.id).maybeSingle(),
-      db.from('bookings').select('id,status').eq('guest_id', user.id),
+      db.from('bookings').select('id,status,payment_deadline').eq('guest_id', user.id),
       db.from('booking_issues').select('id,status').eq('reporter_id', user.id),
     ]);
     setPartnerMembershipActive(membershipRes.data?.status === 'active' && profileRes.data?.account_status !== 'suspended');
@@ -69,7 +70,8 @@ export default function GuestAccountOverviewPage() {
     const bookings = bookingsRes.data ?? [];
     setBookingCount(bookings.length);
     setAwaitingPaymentCount(
-      bookings.filter(b => b.status === 'awaiting_payment').length,
+      // A booking whose payment time has run out can no longer be paid, so it is not a next step.
+      bookings.filter(b => b.status === 'awaiting_payment' && !paymentWindowClosed(b.payment_deadline, Date.now())).length,
     );
     const issues = issuesRes.data ?? [];
     setOpenIssueCount(
@@ -159,7 +161,7 @@ export default function GuestAccountOverviewPage() {
               )}
 
               {/* Quick Summary Cards */}
-              <div className="grid gap-3.5 sm:grid-cols-3">
+              <div className="hm-account-stats">
                 <Link
                   href="/account/bookings"
                   className="hm-admin-tile"

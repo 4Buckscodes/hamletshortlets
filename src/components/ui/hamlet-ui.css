@@ -727,6 +727,8 @@ input, textarea { caret-color: var(--hm-blue); }
 .hm-accept-summary p { margin: 6px 0 0; color: var(--hm-text); font-size: 13px; line-height: 1.55; }
 /* Admin overview: tiles flat at rest; any queue with work waiting is marked so the eye goes there first. */
 .hm-admin-tile { display: block; padding: 24px; border: 1px solid var(--hm-line); border-radius: var(--hm-r-card); background: var(--hm-surface); color: var(--hm-text); text-decoration: none; transition: border-color var(--hm-t-ui); }
+.hm-account-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 639px) { .hm-account-stats { gap: 8px; } .hm-account-stats .hm-admin-tile { padding: 14px 12px; } }
 .hm-admin-tile:hover { border-color: var(--hm-text); }
 .hm-admin-tile-attention { border-color: var(--hm-warn); background: var(--hm-warn-soft); }
 .hm-admin-tile-attention .hm-label::after { content: " · needs attention"; color: var(--hm-warn); }
