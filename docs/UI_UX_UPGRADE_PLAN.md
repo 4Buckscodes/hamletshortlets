@@ -1,6 +1,10 @@
 # HAMLET UI/UX upgrade plan
 
-Status: proposed, 22 December 2026. No interface code has changed yet.
+Status, 22 December 2026: Phase 1 is done. Phase 2 is done except for renaming old colour tokens, merging duplicate button styles in `globals.css`, and refreshing `.impeccable/design.json`. Phases 3 to 7 have not started.
+
+Added on request: a redesign of Horatio (guide panel, listing helper, voice search).
+
+Decisions: (1) shadows only on photos and floating layers; (2) partner and admin match the guest site; (3) each check is shown on HAMLET listings, and outside listings say our checks have not been completed for them.
 
 ## The idea
 

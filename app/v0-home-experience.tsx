@@ -19,7 +19,6 @@ import { m } from '@/components/ui/motion';
 import { shufflePinningFirst } from '@/lib/shuffle';
 import { HomeAreaRail } from '@/components/site/HomeAreaRail';
 import { HomeFanMore } from '@/components/site/HomeFanMore';
-import { HeroDepth } from '@/components/site/HeroDepth';
 import { optimizedImageProps } from '@/lib/optimizedImage';
 import { pickFanPhotos } from '@/lib/fanPhotos';
 import { getFeaturedLinks } from '@/lib/featuredLinks';
@@ -109,7 +108,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
     for (const every of GRID_COLUMN_COUNTS) {
       const link = links[(index + 1) / every - 1];
       if ((index + 1) % every === 0 && index + 1 < shownCards.length && link) {
-        staysWithLinks.push(<p className={`hp-stays-link hp-link-e${every}`} data-hamlet-reveal key={`link-${every}-${link.label}`}><Link href={link.href}>{link.label} <span aria-hidden="true">→</span></Link></p>);
+        staysWithLinks.push(<p className={`hp-stays-link hp-link-e${every}`} data-hamlet-reveal key={`link-${every}-${link.label}`}><Link href={link.href}>{link.label}<ArrowRight size={16} aria-hidden="true" /></Link></p>);
       }
     }
   });
@@ -118,12 +117,11 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   if (shownCards.length > 0) {
     staysWithLinks.push(photos.length > 0
       ? <HomeFanMore key="fan-more" photos={photos} />
-      : <p className="hp-stays-link" key="more-link"><Link href="/stays">See more shortlets <span aria-hidden="true">→</span></Link></p>);
+      : <p className="hp-stays-link" key="more-link"><Link href="/stays">See more shortlets<ArrowRight size={16} aria-hidden="true" /></Link></p>);
   }
   return (
     <div className="hp">
       <section className="hp-hero hp-hero-compact" aria-labelledby="home-title">
-        <HeroDepth />
         <div className="hp-shell">
           <h1 id="home-title">{HERO_HEADLINE}</h1>
           <p className="hp-sub">Shortlets across Lagos</p>
@@ -136,6 +134,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
             <h2 className="hp-h2">Where to?</h2>
             <Link href="/partners/apply" className="hp-list-link">List your shortlet<ArrowRight size={14} aria-hidden="true" /></Link>
           </div>
+          <div className="vs-bar">
           <div className="vs-row">
           <button type="button" className="hp-pill" onClick={() => setSearchOpen(true)} aria-haspopup="dialog" aria-label="Search Lagos shortlets: choose area, dates and guests">
             <span className="hp-pill-text"><b>{area.trim() || 'Anywhere in Lagos'}</b><span>{pillDates} · {guests} {guests === '1' ? 'guest' : 'guests'}</span></span>
@@ -144,6 +143,7 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
           <VoiceSearch variant="icon" className="vs-beside" />
           </div>
           {searchForm('inline')}
+          </div>
           <HomeAreaRail />
         </div>
         <FocusedDrawer open={searchOpen} onClose={() => setSearchOpen(false)} title="Find a shortlet" subtitle="Where, when and how many">

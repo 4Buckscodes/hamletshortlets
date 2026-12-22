@@ -422,3 +422,59 @@ test('completes the destination, date and guest search journey on mobile and des
     await context.close();
   }
 });
+
+test.describe('HAMLET interface repairs', () => {
+  test('the partner header keeps its menu button on screen on phones', async ({ page }) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/partners/apply');
+      const menu = await page.getByRole('button', { name: /Open navigation menu/i }).boundingBox();
+      expect(menu, `menu button at ${width}px`).not.toBeNull();
+      expect(menu!.x + menu!.width).toBeLessThanOrEqual(width);
+    }
+  });
+
+  test('the phone search sheet opens with dates, guests and the search button uncovered', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.locator('.hp-pill').click();
+    const sheet = page.getByRole('dialog', { name: 'Find a shortlet' });
+    await expect(sheet.getByRole('button', { name: /Find my shortlet/i })).toBeVisible();
+    await expect(sheet.locator('.psearch__panel')).toHaveCount(0);
+    await sheet.getByPlaceholder('Search Lagos areas').click();
+    await expect(sheet.locator('.psearch__panel')).toBeVisible();
+  });
+
+  test('voice search sits in line with the search bar on desktop', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const [route, bar] of [['/', '.hp-search-form-inline'], ['/stays', '.hm-strip-search']] as const) {
+      await page.goto(route);
+      const searchBar = page.locator(bar).first();
+      const voice = page.getByRole('button', { name: 'Search by voice' }).first();
+      await expect(searchBar).toBeVisible();
+      await expect(voice).toBeVisible();
+      const form = (await searchBar.boundingBox())!;
+      const mic = (await voice.boundingBox())!;
+      expect(mic.x, route).toBeGreaterThanOrEqual(form.x + form.width);
+      expect(Math.abs(mic.y + mic.height / 2 - (form.y + form.height / 2)), route).toBeLessThan(4);
+    }
+  });
+
+  test('Horatio keeps keyboard focus inside and gives it back on close', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/faqs');
+    const opener = page.getByRole('main').getByRole('button', { name: 'Ask Horatio' });
+    await opener.click();
+    const panel = page.getByRole('dialog', { name: /Horatio/ });
+    expect(await panel.evaluate(node => node.contains(document.activeElement))).toBe(true);
+    for (let i = 0; i < 12; i += 1) {
+      await page.keyboard.press('Tab');
+      expect(await panel.evaluate(node => node.contains(document.activeElement))).toBe(true);
+    }
+    await panel.getByRole('button', { name: 'When do I pay for a booking?' }).click();
+    await expect(panel.getByText(/you have 2 hours to pay/)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+});

@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { parseVoiceQuery, voiceChips, voiceSearchHref } from '@/lib/voice-search';
+import { Mic, Square, X } from 'lucide-react';
+import { HoratioMark } from './Horatio';
+import { useModalFocus } from './use-modal-focus';
 import './voice-search.css';
 
 type Phase = 'idle' | 'listening' | 'working';
@@ -20,14 +23,10 @@ export function VoiceSearch({ className = '', variant = 'pill' }: { className?: 
   const stream = useRef<MediaStream | null>(null);
   const chunks = useRef<Blob[]>([]);
   const timer = useRef<number | null>(null);
+  const sheet = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => () => stopTracks(), []);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  });
+  useModalFocus(sheet, open, close);
 
   function stopTracks() {
     if (timer.current) window.clearTimeout(timer.current);
@@ -95,32 +94,39 @@ export function VoiceSearch({ className = '', variant = 'pill' }: { className?: 
   return (
     <>
       <button type="button" className={`${variant === 'icon' ? 'vs-icon' : 'vs-trigger'} ${className}`} onClick={openSheet} aria-label="Search by voice" title="Search by voice">
-        <svg width={variant === 'icon' ? 22 : 18} height={variant === 'icon' ? 22 : 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+        <Mic size={variant === 'icon' ? 22 : 18} strokeWidth={1.8} aria-hidden="true" />
         {variant === 'pill' && <span>Search by voice</span>}
       </button>
       {open && (
         <div className="vs-backdrop" onMouseDown={e => e.target === e.currentTarget && close()}>
-          <div className="vs-sheet" role="dialog" aria-modal="true" aria-label="Search by voice">
+          <div ref={sheet} tabIndex={-1} className="vs-sheet" role="dialog" aria-modal="true" aria-label="Search by voice">
             <div className="vs-head">
+              <HoratioMark />
               <h2>Tell Horatio what you need</h2>
-              <button type="button" className="vs-x" onClick={close} aria-label="Close">×</button>
+              <button type="button" className="vs-x" onClick={close} aria-label="Close"><X size={20} aria-hidden="true" /></button>
             </div>
             <p className="vs-hint">Try: “A shortlet in Ikoyi, 2 bedroom, below 200,000.”</p>
 
             {canRecord && (
-              <button
-                type="button"
-                className={`vs-mic${phase === 'listening' ? ' is-live' : ''}`}
-                disabled={phase === 'working'}
-                onClick={() => (phase === 'listening' ? stop() : void start())}
-                aria-pressed={phase === 'listening'}
-              >
-                {phase === 'listening' ? 'Tap to finish' : phase === 'working' ? 'Listening back…' : 'Tap and speak'}
-              </button>
+              <div className="vs-speak">
+                <button
+                  type="button"
+                  className={`vs-mic${phase === 'listening' ? ' is-live' : ''}`}
+                  disabled={phase === 'working'}
+                  onClick={() => (phase === 'listening' ? stop() : void start())}
+                  aria-pressed={phase === 'listening'}
+                  aria-label={phase === 'listening' ? 'Stop and use what I said' : 'Start speaking'}
+                >
+                  {phase === 'listening' ? <Square size={22} fill="currentColor" aria-hidden="true" /> : <Mic size={28} aria-hidden="true" />}
+                </button>
+                <p role="status">
+                  {phase === 'listening' ? 'Listening. Tap when you finish.' : phase === 'working' ? 'Turning your words into a search…' : 'Tap and speak'}
+                </p>
+              </div>
             )}
 
             <label className="vs-field">
-              <span>{canRecord ? 'What we heard (edit if wrong)' : 'Type what you need'}</span>
+              <span>{canRecord ? 'Or type it, and fix anything we misheard' : 'Type what you need'}</span>
               <input
                 value={text}
                 onChange={e => setText(e.target.value)}

@@ -1,6 +1,7 @@
 'use client';
 
 import { CookieSettingsButton } from '@/components/site/AnalyticsConsent';
+import { HoratioMark, HoratioPanel, type HoratioMessage } from '@/components/site/Horatio';
 import { HamletMark } from '@/components/Logo';
 import { HoverImage } from '@/components/ui/motion';
 import Link from 'next/link';
@@ -13,7 +14,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type FormEvent,
   type ReactNode,
 } from 'react';
 import {
@@ -26,8 +26,6 @@ import {
   BadgeCheck,
   CheckCircle2,
   Images,
-  Sparkles,
-  Send,
   LayoutDashboard,
   Instagram,
 } from 'lucide-react';
@@ -91,13 +89,6 @@ const NextHoratioContext = createContext<NextHoratioContextValue>({
 
 export function useNextHoratio() {
   return useContext(NextHoratioContext);
-}
-
-interface HoratioMessage {
-  id: string;
-  role: 'user' | 'horatio';
-  text: string;
-  links?: Array<{ label: string; href: string }>;
 }
 
 const HORATIO_SUGGESTIONS = [
@@ -173,7 +164,6 @@ function NextHoratioDrawer({
   onClearInitialPrompt: () => void;
 }) {
   const { currency } = useCurrency();
-  const [input, setInput] = useState('');
   const [messages, setMessages] = useState<HoratioMessage[]>([]);
 
   const ask = useCallback(
@@ -199,123 +189,9 @@ function NextHoratioDrawer({
     return () => window.clearTimeout(timer);
   }, [open, initialPrompt, ask, onClearInitialPrompt]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-
   if (!open) return null;
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!input.trim()) return;
-    ask(input);
-    setInput('');
-  }
-
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Horatio — HAMLET Lagos concierge"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink-950/60 backdrop-blur-xs sm:items-stretch sm:justify-end"
-    >
-      <div className="absolute inset-0" onClick={onClose} aria-hidden="true" />
-      <div className="relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-paper shadow-2xl sm:h-dvh sm:max-h-dvh sm:max-w-md sm:rounded-none">
-        <div className="flex items-center justify-between gap-3 border-b border-ink-800 bg-ink-950 px-5 py-4 text-paper">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brass-500/20 text-brass-300">
-              <Sparkles className="h-4 w-4 shrink-0" />
-            </span>
-            <div>
-              <h2 className="font-display text-lg font-bold text-white">Horatio</h2>
-              <p className="text-[11px] font-medium text-ink-300">
-                Shortlets, pricing &amp; booking guide
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close Horatio"
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20"
-          >
-            <X className="h-4 w-4 shrink-0" />
-          </button>
-        </div>
-
-        <div className="flex-1 space-y-4 overflow-y-auto overscroll-y-contain p-5">
-          <div className="rounded-2xl border border-ink-100 bg-white p-4 text-xs leading-relaxed text-ink-700 shadow-2xs">
-            <p className="font-bold text-ink-900">Quick questions</p>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {HORATIO_SUGGESTIONS.map(prompt => (
-                <button
-                  key={prompt}
-                  type="button"
-                  onClick={() => ask(prompt)}
-                  className="cursor-pointer rounded-full border border-ink-200 bg-paper px-3 py-1.5 text-left text-[11px] font-bold text-ink-800 transition hover:border-ink-900 hover:bg-ink-900 hover:text-white"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {messages.map(msg => (
-            <div
-              key={msg.id}
-              className={`rounded-2xl p-4 text-xs leading-relaxed ${
-                msg.role === 'user'
-                  ? 'ml-8 bg-ink-900 font-semibold text-white'
-                  : 'mr-4 border border-ink-100 bg-white text-ink-800 shadow-2xs'
-              }`}
-            >
-              <p className="m-0">{msg.text}</p>
-              {msg.links && msg.links.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {msg.links.map(link => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={onClose}
-                      className="inline-flex items-center gap-1 rounded-full border border-brass-400/60 bg-brass-200/30 px-3 py-1 text-[11px] font-extrabold text-ink-900 hover:bg-brass-300/50"
-                    >
-                      {link.label} <ArrowRight className="h-3 w-3 shrink-0" />
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        <form
-          onSubmit={onSubmit}
-          className="flex items-center gap-2 border-t border-ink-100 bg-white p-3.5"
-        >
-          <input
-            type="text"
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            placeholder="Ask Horatio about Lagos shortlets…"
-            aria-label="Ask Horatio a question"
-            className="min-h-[44px] flex-1 rounded-full border border-ink-200 bg-paper/60 px-4 text-xs font-semibold text-ink-900 placeholder-ink-400 focus:border-ink-900 focus:outline-none"
-          />
-          <button
-            type="submit"
-            aria-label="Send question"
-            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-ink-900 text-white transition hover:bg-ink-800"
-          >
-            <Send className="h-4 w-4 shrink-0" />
-          </button>
-        </form>
-      </div>
-    </div>
-  );
+  return <HoratioPanel messages={messages} suggestions={HORATIO_SUGGESTIONS} onAsk={ask} onClose={onClose} />;
 }
 
 export function SiteProviders({ children }: { children: ReactNode }) {
@@ -573,7 +449,7 @@ export function SiteHeader() {
           <HamletMark size={38} />
             <span className="hm-wordmark-lockup">
               <span>HAMLET</span>
-              {pathname.startsWith('/partners') && <small>PARTNER DESK</small>}
+              {pathname.startsWith('/partners') && <small>Partner desk</small>}
             </span>
         </Link>
 
@@ -587,7 +463,7 @@ export function SiteHeader() {
 
         <div className="hm-header-actions">
           <button type="button" onClick={() => openHoratio()} aria-label="Ask Horatio — HAMLET assistant" className="hm-header-pill">
-            <Sparkles size={14} aria-hidden="true" />
+            <HoratioMark size={24} />
             <span>Horatio</span>
           </button>
 
@@ -642,7 +518,7 @@ export function SiteHeader() {
                 <HamletMark size={38} />
                 <span className="hm-wordmark-lockup">
                   <span>HAMLET</span>
-                  {pathname.startsWith('/partners') && <small>PARTNER DESK</small>}
+                  {pathname.startsWith('/partners') && <small>Partner desk</small>}
                 </span>
               </Link>
               <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close navigation menu" className="hm-header-icon">
@@ -679,7 +555,7 @@ export function SiteHeader() {
               }}
               className="hm-drawer-horatio"
             >
-              <span>Ask Horatio — HAMLET assistant</span>
+              <span className="inline-flex items-center gap-2"><HoratioMark size={26} /> Ask Horatio</span>
               <ArrowRight size={18} aria-hidden="true" />
             </button>
 
@@ -891,7 +767,7 @@ export function StayNightlyPrice({
   return (
     <span className={className}>
       <strong className="hm-money text-lg font-extrabold text-ink-900">
-        {currency === 'NGN' ? formatCompactNaira(domesticNightly) : formatPrice(domesticNightly, { roundWhole: true })}
+        {currency === 'NGN' ? formatNaira(domesticNightly) : formatPrice(domesticNightly, { roundWhole: true })}
       </strong>{' '}
       <span className="text-xs font-medium text-ink-500">
         / night{withFeesNote ? ' · fees included' : ''}

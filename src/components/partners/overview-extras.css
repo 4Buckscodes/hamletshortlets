@@ -1,6 +1,6 @@
 /* Overview extras: activity chart and availability cards (palette via --pd-* variables). */
 .hm-partner-desk-frame .ox-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; margin-top: 8px; }
-.hm-partner-desk-frame .ox-card { padding: 22px; border: 1px solid var(--pd-line); border-radius: 16px; background: var(--pd-panel); }
+.hm-partner-desk-frame .ox-card { padding: 22px; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); background: var(--pd-panel); }
 .hm-partner-desk-frame .ox-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .hm-partner-desk-frame .ox-head h2 { margin: 0; font-size: 22px; font-weight: 500; }
 .hm-partner-desk-frame .ox-head p { margin: 4px 0 0; color: var(--pd-muted); font-size: 13px; }

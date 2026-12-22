@@ -83,7 +83,7 @@ export function AdminDeskFrame({ children }: { children: React.ReactNode }) {
       <div className="pd-mobilebar">
         <Link className="pd-brand" href="/admin" aria-label="HAMLET Admin home">
           <HamletMark size={38} light />
-          <span className="pd-brand-wordmark">HAMLET<span className="pd-brand-sub">ADMIN</span></span>
+          <span className="pd-brand-wordmark">HAMLET<span className="pd-brand-sub">Admin</span></span>
         </Link>
         <button className="pd-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="pd-navigation" onClick={() => setMenuOpen(value => !value)}>
           <span className="pd-menu-icon" aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
@@ -94,7 +94,7 @@ export function AdminDeskFrame({ children }: { children: React.ReactNode }) {
       <aside id="pd-navigation" className={`pd-sidebar${menuOpen ? ' is-open' : ''}`} aria-label="Administrator navigation">
         <Link className="pd-brand pd-desktop-brand" href="/admin" aria-label="HAMLET Admin home">
           <HamletMark size={38} light />
-          <span className="pd-brand-wordmark">HAMLET<span className="pd-brand-sub">ADMIN</span></span>
+          <span className="pd-brand-wordmark">HAMLET<span className="pd-brand-sub">Admin</span></span>
         </Link>
         <div className="pd-identity">
           <span className="pd-avatar" aria-hidden="true">{initials}</span>

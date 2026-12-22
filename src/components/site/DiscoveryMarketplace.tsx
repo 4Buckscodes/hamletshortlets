@@ -444,6 +444,7 @@ export function DiscoveryMarketplace({
       {/* Search strip: dates, guests and quick filters, directly under the band (design: Stays). */}
       {mode !== 'homepage' && (
         <section className="hm-stays-strip" aria-label="Search and filter stays" data-open={searchOpen ? 'true' : undefined}>
+          <div className="vs-bar">
           <div className="vs-row">
           <button type="button" className="hm-strip-summary" aria-expanded={searchOpen} onClick={() => setSearchOpen(true)}>
             <span className="hm-strip-summary-text">
@@ -475,6 +476,7 @@ export function DiscoveryMarketplace({
               Find my shortlet
               <ArrowRight size={16} aria-hidden="true" />
             </a>
+          </div>
           </div>
 
           {/* Phones and tablets: Lagos area tiles replace the corridor buttons. */}

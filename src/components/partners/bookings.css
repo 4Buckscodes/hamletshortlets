@@ -1,10 +1,8 @@
 /* Partner booking requests: one card per request, answer-first. */
 .bk-list { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
-.bk-card { display: flex; flex-direction: column; gap: 14px; border-left: 4px solid var(--hm-line-soft); }
-.bk-card.bk-needs { border-left-color: var(--hm-warn); }
-.bk-card.bk-upcoming { border-left-color: var(--hm-ok); }
+.bk-card { display: flex; flex-direction: column; gap: 14px; }
 .bk-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 14px; }
-.bk-ref { color: var(--hm-gold-ink); font-family: var(--hm-mono, ui-monospace, monospace); font-size: 12px; font-weight: 800; }
+.bk-ref { color: var(--hm-gold-ink); font-family: var(--hm-mono, ui-monospace, monospace); font-size: 12px; font-weight: 650; }
 .bk-title { margin: 2px 0 0; color: var(--hm-text); font-family: var(--hm-serif); font-size: 24px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
 .bk-meta { margin: 6px 0 0; color: var(--hm-muted); font-size: 14px; }
 .bk-meta strong { color: var(--hm-text); }

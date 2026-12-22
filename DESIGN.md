@@ -113,5 +113,8 @@ Motion library handles hover and press on buttons, links, chips and photos (200 
 
 - Do keep one accent, hairlines and plain sentence-case labels.
 - Do show verification and "nothing to pay until accepted" where a guest hesitates.
-- Don't add gradients, shadows, nested cards, pulsing dots or looping motion.
+- Don't add gradients, nested cards, pulsing dots or looping motion. A gradient is allowed only as the dark field behind text on a photo.
+- Don't add shadows except the two shared ones: `--hm-shadow-photo` on photos, and `--hm-shadow-float` on things that float above the page (search bar, sheets, menus, the booking card). Buttons, fields, chips, notices, tables and text cards are flat with hairlines.
+- Don't give the partner desk or admin console their own colours. Their `--pd-*` values point at the site tokens: navy acts (gold in dark mode), gold only marks.
+- Don't style Horatio per page. The guide panel, listing helper and voice search share one mark (`HoratioMark`) and one stylesheet (`src/components/site/horatio.css`).
 - Don't number sections unless the content is a sequence.

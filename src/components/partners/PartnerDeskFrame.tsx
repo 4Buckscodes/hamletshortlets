@@ -168,7 +168,7 @@ export function PartnerDeskFrame({ children }: { children: React.ReactNode }) {
       <div className="pd-mobilebar">
         <Link className="pd-brand" href="/partners" aria-label="HAMLET Partner Desk home">
           <HamletMark size={38} light />
-          <span className="pd-brand-wordmark">HAMLET<span className="pd-brand-sub">PARTNER DESK</span></span>
+          <span className="pd-brand-wordmark">HAMLET<span className="pd-brand-sub">Partner desk</span></span>
         </Link>
         <button className="pd-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="pd-navigation" onClick={() => setMenuOpen(value => !value)}>
           <span className="pd-menu-icon" aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
@@ -179,7 +179,7 @@ export function PartnerDeskFrame({ children }: { children: React.ReactNode }) {
       <aside id="pd-navigation" className={`pd-sidebar${menuOpen ? ' is-open' : ''}`} aria-label="Partner Desk">
         <Link className="pd-brand pd-desktop-brand" href="/partners" aria-label="HAMLET Partner Desk home">
           <HamletMark size={38} light />
-          <span className="pd-brand-wordmark">HAMLET<span className="pd-brand-sub">PARTNER DESK</span></span>
+          <span className="pd-brand-wordmark">HAMLET<span className="pd-brand-sub">Partner desk</span></span>
         </Link>
         <Link className="pd-identity" href="/partners/profile" aria-label="Your profile and payout">
           <span className="pd-avatar" aria-hidden="true">{initials}</span>

@@ -7,7 +7,6 @@ import { getPublicSupabase } from '@/lib/supabase-public';
 import {
   formatAccommodationLabel,
   formatBedroomCountLabel,
-  getStayTrustStatus,
   getValidPublicGuestNightlyNgn,
 } from '@/lib/discovery';
 import { guestFacingNightlyNgn, formatNaira } from '@/lib/pricing';
@@ -25,6 +24,7 @@ import {
   HAMLET_CANONICAL_ORIGIN,
 } from '@/lib/structured-data';
 import { SiteHeader, SiteFooter, StayNightlyPrice } from '@/components/site/SiteShell';
+import { UncheckedStayNote, StayTrustPanel } from '@/components/site/StayTrustPanel';
 import { StayGallery } from './stay-gallery';
 import BookingRequestForm from './booking-request-form';
 import { StayVideo } from '@/components/site/StayVideo';
@@ -136,9 +136,6 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
         </section>
 
         <div className="hm-shell hm-section-tight">
-          <p className="hm-notice" aria-label="Listing source and verification">
-            Availability and applicable terms must be confirmed through HAMLET before payment.
-          </p>
           <div className="hm-detail-layout">
             <div className="hm-detail-content">
               <ul className="hm-detail-specs" aria-label="Key facts">
@@ -148,6 +145,8 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
                 {listing.property_category ? <li>{formatAccommodationLabel(listing.property_category, listing.bedrooms)}</li> : null}
                 {typeof listing.minimum_stay === 'number' ? <li>Minimum stay: {listing.minimum_stay} nights</li> : null}
               </ul>
+
+              <UncheckedStayNote />
 
               <section className="hm-detail-block" aria-labelledby="stay-location">
                 <p className="hm-label">Location</p>
@@ -347,10 +346,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
   });
 
   const place = stay.area || wayfinderMeta.city || 'Lagos';
-  const trust = getStayTrustStatus(stay);
   const hasAmenities = Boolean(stay.amenities && stay.amenities.length > 0);
-  let section = 0;
-  const label = (text: string) => `${String(++section).padStart(2, '0')} / ${text}`;
 
   return (
     <div className="hm-page" style={{ display: 'flex', flexDirection: 'column' }}>
@@ -397,17 +393,6 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
             }}
           />
 
-          <aside className="hm-notice" aria-label="Listing source and verification status">
-            <p className="hm-body">
-              <strong>Listing source: HAMLET-onboarded catalogue.</strong> Current status: <strong>{trust.badge}</strong>.
-            </p>
-            <p className="hm-meta">
-              {trust.verified
-                ? 'All four recorded checks — ownership, identity, authority to list, and physical inspection — are complete.'
-                : 'This listing is approved but does not have all four recorded checks complete. Approval is not the same as the “Verified by HAMLET” badge.'}
-            </p>
-          </aside>
-
           <div className="hm-detail-layout">
             <div className="hm-detail-content">
               <ul className="hm-detail-specs" aria-label="Key facts">
@@ -427,13 +412,15 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
                     Up to {stay.capacity} guests
                   </li>
                 )}
-                <li>{accommodationLabel}</li>
+                <li className="first-letter:uppercase">{accommodationLabel}</li>
                 {stay.bed_setup && <li>{stay.bed_setup}</li>}
               </ul>
 
+              <StayTrustPanel stay={stay} />
+
               {tourVideo && (
                 <section className="hm-detail-block" aria-labelledby="stay-video">
-                  <p className="hm-label">{label('Video tour')}</p>
+                  <p className="hm-label">Video tour</p>
                   <h2 id="stay-video" className="hm-h3">
                     Take a look around
                   </h2>
@@ -442,7 +429,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
               )}
 
               <section className="hm-detail-block" aria-labelledby="stay-location">
-                <p className="hm-label">{label('Location')}</p>
+                <p className="hm-label">Location</p>
                 <h2 id="stay-location" className="hm-h3">
                   {place}
                 </h2>
@@ -465,7 +452,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
                 <>
                   <hr className="hm-rule" />
                   <section className="hm-detail-block" aria-labelledby="stay-amenities">
-                    <p className="hm-label" id="stay-amenities">{label('Amenities')}</p>
+                    <p className="hm-label" id="stay-amenities">Amenities</p>
                     <ul className="hm-detail-amenities">
                       {stay.amenities!.map(amenity => (
                         <li key={amenity}>
@@ -481,7 +468,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
               <hr className="hm-rule" />
               <div className="hm-detail-pair">
                 <section className="hm-card hm-detail-mini" aria-labelledby="stay-rules">
-                  <p className="hm-label" id="stay-rules">{label('House rules')}</p>
+                  <p className="hm-label" id="stay-rules">House rules</p>
                   {stay.house_rules && stay.house_rules.length > 0 ? (
                     <ul className="hm-detail-rules">
                       {stay.house_rules.map(rule => (
@@ -493,7 +480,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
                   )}
                 </section>
                 <section className="hm-card hm-detail-mini" aria-labelledby="stay-caution">
-                  <p className="hm-label" id="stay-caution">{label('Caution terms')}</p>
+                  <p className="hm-label" id="stay-caution">Caution terms</p>
                   <p className="hm-meta">
                     {Number(stay.refundable_deposit || 0) > 0
                       ? 'A refundable caution deposit is held for this stay and returned after check-out inspection, under the partner’s caution terms.'

@@ -361,7 +361,7 @@ export default function PartnerDashboardPage() {
                 hint={pendingBookingCount === 0 ? 'Inbox zero' : 'Reply to keep guests booking'}
               />
               <StatTile label="Needs correction or draft" value={correctionCount} hint={correctionCount === 0 ? 'All clear' : 'Finish these to go live'} />
-              <StatTile label="Your listings" value={properties.length} />
+              <StatTile label="Your listings" value={properties.length} hint="In every status" />
             </StatGrid>
 
             {spotlight && (

@@ -5,13 +5,13 @@
 .po-head-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
 
 .po-attn-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.po-attn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 16px; border: 1px solid var(--hm-line); border-left-width: 4px; border-radius: var(--hm-r-field); background: var(--hm-surface); }
+.po-attn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 16px; border: 1px solid var(--hm-line); border-radius: var(--hm-r-field); background: var(--hm-surface); }
 .po-attn b { display: block; color: var(--hm-text); font-size: 15px; font-weight: 700; }
 .po-attn p { margin: 2px 0 0; color: var(--hm-muted); font-size: 13px; line-height: 1.5; }
 .po-attn > div { flex: 1 1 260px; min-width: 0; }
-.po-attn-warn { border-left-color: var(--hm-warn); }
-.po-attn-bad { border-left-color: var(--hm-bad); }
-.po-attn-info { border-left-color: var(--hm-gold); }
+.po-attn-warn { border-color: var(--hm-warn); }
+.po-attn-bad { border-color: var(--hm-bad); }
+.po-attn-info { border-color: var(--hm-gold); }
 
 .po-share { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
 .po-share h2 { margin: 4px 0 0; font-family: var(--hm-serif); font-size: clamp(20px, 2.2vw, 26px); font-weight: 500; letter-spacing: -0.02em; }
@@ -83,29 +83,6 @@ main.hm-partner-workspace > :first-child {
 .hm-partner-workspace .hm-stat strong,
 .hm-partner-workspace .hm-stat .hm-num { color: var(--pd-cream); }
 
-.hm-wordmark-lockup {
-  display: inline-flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  line-height: 1;
-}
-.hm-wordmark-lockup > span {
-  font-family: var(--hm-serif);
-  font-size: 25px;
-  font-weight: 560;
-  letter-spacing: 0.06em;
-}
-.hm-wordmark-lockup small {
-  color: var(--hm-muted);
-  font-family: var(--hm-sans);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  line-height: 1.2;
-}
 @media (max-width: 760px) {
   main.hm-partner-workspace > :first-child { padding-top: 24px; margin-bottom: 18px; }
-  .hm-wordmark-lockup > span { font-size: 22px; }
-  .hm-wordmark-lockup small { font-size: 8px; }
 }

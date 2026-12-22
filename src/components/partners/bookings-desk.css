@@ -4,12 +4,12 @@
 .hm-partner-desk-frame .bk-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
 .hm-partner-desk-frame .bk-grid .bk-list { margin-top: 18px; }
 .hm-partner-desk-frame .bk-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
-.hm-partner-desk-frame .bk-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 15px; border: 1px solid var(--pd-line); border-radius: 999px; background: transparent; color: var(--pd-muted); font: inherit; font-size: 13px; cursor: pointer; }
+.hm-partner-desk-frame .bk-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 15px; border: 1px solid var(--pd-line); border-radius: 999px; background: transparent; color: var(--pd-muted); font: inherit; font-size: 13px; cursor: pointer; }
 .hm-partner-desk-frame .bk-tab:hover { color: var(--pd-cream); }
 .hm-partner-desk-frame .bk-tab.is-active { background: var(--pd-cream); border-color: var(--pd-cream); color: var(--pd-bg); font-weight: 680; }
 .hm-partner-desk-frame .bk-tab-n { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--pd-chip); font-size: 11px; text-align: center; }
 .hm-partner-desk-frame .bk-tab.is-active .bk-tab-n { background: rgba(0, 0, 0, .14); }
-.hm-partner-desk-frame .bk-flow { margin-top: 18px; padding: 22px; border: 1px solid var(--pd-line); border-radius: 16px; background: var(--pd-panel); }
+.hm-partner-desk-frame .bk-flow { margin-top: 18px; padding: 22px; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); background: var(--pd-panel); }
 .hm-partner-desk-frame .bk-flow h2 { margin: 0; font-size: 22px; font-weight: 500; }
 .hm-partner-desk-frame .bk-flow-sub { margin: 4px 0 14px; color: var(--pd-muted); font-size: 13px; }
 .hm-partner-desk-frame .bk-flow ol { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }

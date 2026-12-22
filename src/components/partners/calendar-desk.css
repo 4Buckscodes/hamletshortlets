@@ -1,15 +1,15 @@
 /* Month calendar in the Partner Desk style (palette via --pd-* variables). */
 .hm-partner-desk-frame .cal-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .hm-partner-desk-frame .cal-month { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; align-items: start; margin-top: 22px; }
-.hm-partner-desk-frame .cal-panel { padding: 22px; border: 1px solid var(--pd-line); border-radius: 16px; background: var(--pd-panel); }
+.hm-partner-desk-frame .cal-panel { padding: 22px; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); background: var(--pd-panel); }
 .hm-partner-desk-frame .cal-stats { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0 0 16px; color: var(--pd-muted); font-size: 13px; }
 .hm-partner-desk-frame .cal-stats b { color: var(--pd-cream); font-family: var(--pd-serif); font-size: 26px; font-weight: 500; margin-right: 5px; }
 .hm-partner-desk-frame .cal-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.hm-partner-desk-frame .cal-quick button { min-height: 38px; padding: 0 14px; border: 1px solid var(--pd-line); border-radius: 999px; background: transparent; color: var(--pd-cream); font: inherit; font-size: 13px; cursor: pointer; }
+.hm-partner-desk-frame .cal-quick button { min-height: 44px; padding: 0 14px; border: 1px solid var(--pd-line); border-radius: 999px; background: transparent; color: var(--pd-cream); font: inherit; font-size: 13px; cursor: pointer; }
 .hm-partner-desk-frame .cal-quick button:hover:not(:disabled) { border-color: var(--pd-gold); color: var(--pd-gold); }
 .hm-partner-desk-frame .cal-quick button:disabled { opacity: .5; cursor: default; }
 .hm-partner-desk-frame .cal-side { display: grid; gap: 16px; }
-.hm-partner-desk-frame .cal-note { padding: 20px; border-radius: 16px; background: var(--pd-cream); color: var(--pd-bg); }
+.hm-partner-desk-frame .cal-note { padding: 20px; border-radius: var(--hm-r-card); background: var(--pd-cream); color: var(--pd-bg); }
 .hm-partner-desk-frame .cal-note h2 { margin: 0 0 6px; font-size: 20px; font-weight: 500; color: var(--pd-bg); }
 .hm-partner-desk-frame .cal-note p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--pd-bg); opacity: .8; }
 .hm-partner-desk-frame .mc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
@@ -18,15 +18,15 @@
 .hm-partner-desk-frame .mc-head button:disabled { opacity: .35; cursor: default; }
 .hm-partner-desk-frame .mc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .hm-partner-desk-frame .mc-wd { padding: 4px 0; color: var(--pd-faint); font-size: 11px; text-align: center; }
-.hm-partner-desk-frame .mc-day { aspect-ratio: 1; min-height: 40px; border: 1px solid var(--pd-line); border-radius: 10px; background: transparent; color: var(--pd-cream); font: inherit; font-size: 14px; cursor: pointer; }
+.hm-partner-desk-frame .mc-day { aspect-ratio: 1; min-height: 44px; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); background: transparent; color: var(--pd-cream); font: inherit; font-size: 14px; cursor: pointer; }
 .hm-partner-desk-frame .mc-day:hover:not(:disabled) { border-color: var(--pd-gold); }
 .hm-partner-desk-frame .mc-day.is-past { opacity: .35; cursor: default; }
 .hm-partner-desk-frame .mc-day.is-today { border-color: var(--pd-gold); color: var(--pd-gold); opacity: 1; }
 .hm-partner-desk-frame .mc-day.is-blocked { background: var(--pd-chip); border-style: dashed; color: var(--pd-muted); text-decoration: line-through; }
-.hm-partner-desk-frame .mc-day.is-booked { background: var(--pd-gold); border-color: var(--pd-gold); color: var(--pd-on-gold); cursor: default; }
+.hm-partner-desk-frame .mc-day.is-booked { background: var(--pd-action); border-color: var(--pd-action); color: var(--pd-on-action); cursor: default; }
 .hm-partner-desk-frame .mc-key { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0 0; padding: 0; list-style: none; color: var(--pd-muted); font-size: 12.5px; }
 .hm-partner-desk-frame .mc-key li { display: flex; align-items: center; gap: 7px; }
 .hm-partner-desk-frame .mc-key i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--pd-line); }
 .hm-partner-desk-frame .mc-k-blocked { background: var(--pd-chip); border-style: dashed !important; }
-.hm-partner-desk-frame .mc-k-booked { background: var(--pd-gold); border-color: var(--pd-gold) !important; }
+.hm-partner-desk-frame .mc-k-booked { background: var(--pd-action); border-color: var(--pd-gold) !important; }
 @media (max-width: 960px) { .hm-partner-desk-frame .cal-month { grid-template-columns: 1fr; } }
