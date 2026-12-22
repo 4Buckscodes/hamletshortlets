@@ -59,14 +59,13 @@ describe('mobile-first editorial Lagos hospitality redesign', () => {
     expect(kitCss).toContain('min-height: 100dvh');
     expect(siteShell).toContain('M4 8h16M4 16h16');
     expect(siteShell).toContain('Ask Horatio');
-    expect(siteShell).toContain('For guests');
+    expect(siteShell).toContain("{ href: '/blog', label: 'Blog' }");
     expect(siteShell).toContain("{ href: '/stays', label: 'Explore shortlets' }");
     expect(siteShell).toContain("{ href: '/lagos', label: 'Lagos guide' }");
     expect(siteShell).toContain("{ href: '/how-it-works', label: 'How it works' }");
     expect(siteShell).toContain("{ href: '/safety', label: 'Safety' }");
     expect(siteShell).toContain("{ href: '/faqs', label: 'FAQs' }");
-    expect(siteShell).toContain('For hosts &amp; about');
-    expect(siteShell).toContain("{ href: '/partners/apply', label: 'Partner with us' }");
+    expect(siteShell).toContain("<b>Partner with us</b>");
     expect(siteShell).toContain("{ href: '/about', label: 'About HAMLET' }");
     expect(siteShell).toContain('Create guest account');
 

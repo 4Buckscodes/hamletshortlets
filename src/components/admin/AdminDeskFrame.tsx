@@ -2,29 +2,30 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { CalendarCheck, ClipboardCheck, House, IdCard, Layers, LifeBuoy, Mail, MapPin, Network, Scale, ScrollText, UserPlus, Users, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { HamletMark } from '@/components/Logo';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { DeskPalette, initialsOf, type PaletteItem } from '@/components/partners/PartnerDeskFrame';
 
-type Item = { href: string; label: string; group: string; match: (p: string) => boolean };
+type Item = { href: string; label: string; group: string; icon: LucideIcon; match: (p: string) => boolean };
 
 const starts = (prefix: string) => (p: string) => p.startsWith(prefix);
 
 const items: Item[] = [
-  { href: '/admin', label: 'Overview', group: 'Operations', match: p => p === '/admin' },
-  { href: '/admin/bookings', label: 'Bookings', group: 'Operations', match: starts('/admin/bookings') },
-  { href: '/admin/issues', label: 'Issues', group: 'Operations', match: starts('/admin/issues') },
-  { href: '/admin/communications', label: 'Communications', group: 'Operations', match: starts('/admin/communications') },
-  { href: '/admin/properties', label: 'Property review', group: 'Supply', match: starts('/admin/properties') },
-  { href: '/admin/places', label: 'Area guides', group: 'Supply', match: starts('/admin/places') },
-  { href: '/admin/integrations/rayprop', label: 'Supply catalogue', group: 'Supply', match: starts('/admin/integrations') },
-  { href: '/admin/partners', label: 'Partner queue', group: 'People', match: p => p === '/admin/partners' },
-  { href: '/admin/partners/network', label: 'Partner network', group: 'People', match: starts('/admin/partners/network') },
-  { href: '/admin/accounts', label: 'Accounts', group: 'People', match: starts('/admin/accounts') },
-  { href: '/admin/guest-ids', label: 'Guest IDs', group: 'People', match: starts('/admin/guest-ids') },
-  { href: '/admin/settlements', label: 'Ledger & caution', group: 'Records', match: starts('/admin/settlements') },
-  { href: '/admin/audit', label: 'Audit log', group: 'Records', match: starts('/admin/audit') },
+  { href: '/admin', label: 'Overview', group: 'Operations', icon: House, match: p => p === '/admin' },
+  { href: '/admin/bookings', label: 'Bookings', group: 'Operations', icon: CalendarCheck, match: starts('/admin/bookings') },
+  { href: '/admin/issues', label: 'Issues', group: 'Operations', icon: LifeBuoy, match: starts('/admin/issues') },
+  { href: '/admin/communications', label: 'Communications', group: 'Operations', icon: Mail, match: starts('/admin/communications') },
+  { href: '/admin/properties', label: 'Property review', group: 'Supply', icon: ClipboardCheck, match: starts('/admin/properties') },
+  { href: '/admin/places', label: 'Area guides', group: 'Supply', icon: MapPin, match: starts('/admin/places') },
+  { href: '/admin/integrations/rayprop', label: 'Supply catalogue', group: 'Supply', icon: Layers, match: starts('/admin/integrations') },
+  { href: '/admin/partners', label: 'Partner queue', group: 'People', icon: UserPlus, match: p => p === '/admin/partners' },
+  { href: '/admin/partners/network', label: 'Partner network', group: 'People', icon: Network, match: starts('/admin/partners/network') },
+  { href: '/admin/accounts', label: 'Accounts', group: 'People', icon: Users, match: starts('/admin/accounts') },
+  { href: '/admin/guest-ids', label: 'Guest IDs', group: 'People', icon: IdCard, match: starts('/admin/guest-ids') },
+  { href: '/admin/settlements', label: 'Ledger & caution', group: 'Records', icon: Scale, match: starts('/admin/settlements') },
+  { href: '/admin/audit', label: 'Audit log', group: 'Records', icon: ScrollText, match: starts('/admin/audit') },
 ];
 
 const GROUPS = ['Operations', 'Supply', 'People', 'Records'] as const;
@@ -110,7 +111,7 @@ export function AdminDeskFrame({ children }: { children: React.ReactNode }) {
                 <p className="pd-nav-group-label">{group}</p>
                 {items.filter(item => item.group === group).map(item => (
                   <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} aria-current={item.match(pathname) ? 'page' : undefined}>
-                    <span className="pd-nav-dot" aria-hidden="true" />{item.label}
+                    <item.icon size={18} strokeWidth={1.8} aria-hidden="true" />{item.label}
                   </Link>
                 ))}
               </div>

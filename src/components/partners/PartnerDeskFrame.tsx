@@ -4,18 +4,19 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { CalendarDays, ChartNoAxesColumn, Handshake, House, Inbox, Share2, UserRound, Wallet } from 'lucide-react';
 import { HamletMark } from '@/components/Logo';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 
 const items = [
-  { href: '/partners', label: 'Overview', group: 'Workspace', match: (p: string) => p === '/partners' },
-  { href: '/partners/marketing', label: 'Share & Studio', group: 'Workspace', match: (p: string) => p.startsWith('/partners/marketing') },
-  { href: '/partners/analytics', label: 'Performance', group: 'Workspace', match: (p: string) => p.startsWith('/partners/analytics') },
-  { href: '/partners/bookings', label: 'Booking requests', group: 'Workspace', match: (p: string) => p.startsWith('/partners/bookings') },
-  { href: '/partners/availability', label: 'Calendar', group: 'Grow', match: (p: string) => p.startsWith('/partners/availability') },
-  { href: '/partners/deals', label: 'Owner-agent deals', group: 'Grow', match: (p: string) => p.startsWith('/partners/deals') },
-  { href: '/partners/earnings', label: 'Earnings & referrals', group: 'Grow', match: (p: string) => p.startsWith('/partners/earnings') },
-  { href: '/partners/profile', label: 'Profile & payout', group: 'Account', match: (p: string) => p.startsWith('/partners/profile') },
+  { href: '/partners', label: 'Overview', group: 'Day to day', icon: House, match: (p: string) => p === '/partners' },
+  { href: '/partners/bookings', label: 'Booking requests', group: 'Day to day', icon: Inbox, match: (p: string) => p.startsWith('/partners/bookings') },
+  { href: '/partners/availability', label: 'Calendar', group: 'Day to day', icon: CalendarDays, match: (p: string) => p.startsWith('/partners/availability') },
+  { href: '/partners/marketing', label: 'Share & Studio', group: 'Grow', icon: Share2, match: (p: string) => p.startsWith('/partners/marketing') },
+  { href: '/partners/analytics', label: 'Performance', group: 'Grow', icon: ChartNoAxesColumn, match: (p: string) => p.startsWith('/partners/analytics') },
+  { href: '/partners/deals', label: 'Owner-agent deals', group: 'Grow', icon: Handshake, match: (p: string) => p.startsWith('/partners/deals') },
+  { href: '/partners/earnings', label: 'Earnings & referrals', group: 'Grow', icon: Wallet, match: (p: string) => p.startsWith('/partners/earnings') },
+  { href: '/partners/profile', label: 'Profile & payout', group: 'Account', icon: UserRound, match: (p: string) => p.startsWith('/partners/profile') },
 ];
 
 const workspacePrefixes = ['/partners/marketing', '/partners/analytics', '/partners/bookings', '/partners/availability', '/partners/deals', '/partners/earnings', '/partners/profile'];
@@ -189,13 +190,14 @@ export function PartnerDeskFrame({ children }: { children: React.ReactNode }) {
           </span>
         </Link>
         <nav className="pd-nav" aria-label="Partner workspace">
-          {(['Workspace', 'Grow', 'Account'] as const).map(group => (
+          {(['Day to day', 'Grow', 'Account'] as const).map(group => (
             <div className="pd-nav-group" key={group}>
               <p className="pd-nav-group-label">{group}</p>
               {items.filter(item => item.group === group).map(item => {
                 const active = item.match(pathname);
                 return <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} aria-current={active ? 'page' : undefined}>
-                  <span className="pd-nav-dot" aria-hidden="true" />{item.label}
+                  <item.icon size={18} strokeWidth={1.8} aria-hidden="true" />{item.label}
+                  {item.href === '/partners/bookings' && identity.pending > 0 && <span className="pd-nav-count">{identity.pending}<span className="hm-sr-only"> waiting</span></span>}
                 </Link>;
               })}
             </div>

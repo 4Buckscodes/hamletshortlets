@@ -11,8 +11,9 @@
 .hm-partner-desk-frame .pd-nav a{display:flex;min-height:43px;align-items:center;gap:11px;padding:10px 12px;border:1px solid transparent;border-radius: var(--hm-r-card);color:var(--pd-soft);font-size:13px;font-weight:600;text-decoration:none;transition:background .18s ease,color .18s ease,border-color .18s ease}
 .hm-partner-desk-frame .pd-nav a:hover{background:var(--pd-hover);color:var(--pd-strong)}
 .hm-partner-desk-frame .pd-nav a[aria-current=page]{border-color:transparent;background:var(--pd-chip);color:var(--pd-active-fg)}
-.hm-partner-desk-frame .pd-nav-dot{width:6px;height:6px;flex:none;border-radius:50%;background:var(--pd-dot)}
-.hm-partner-desk-frame .pd-nav a[aria-current=page] .pd-nav-dot{background:var(--pd-gold)}
+.hm-partner-desk-frame .pd-nav a>svg{flex:none;color:var(--pd-muted)}
+.hm-partner-desk-frame .pd-nav a[aria-current=page]>svg{color:var(--pd-gold)}
+.hm-partner-desk-frame .pd-nav-count{min-width:22px;margin-left:auto;padding:2px 7px;border-radius:999px;background:var(--pd-action);color:var(--pd-on-action);font-size:12px;font-weight:700;line-height:18px;text-align:center}
 .hm-partner-desk-frame .pd-sidebar-bottom{display:grid;gap:12px;margin-top:auto;padding:18px 8px 0;border-top:1px solid var(--pd-line)}
 .hm-partner-desk-frame .pd-add-listing{display:flex;min-height:44px;align-items:center;justify-content:center;border-radius: var(--hm-r-card);background:var(--pd-action);color:var(--pd-on-action);font-size:14px;font-weight:600;text-decoration:none}
 .hm-partner-desk-frame .pd-sidebar-bottom p{margin:0;color:var(--pd-soft);font-family:var(--hm-serif,Georgia,serif);font-size:17px}

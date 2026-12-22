@@ -196,7 +196,7 @@
 }
 
 /* Frosted-glass area tiles: soft colour behind, translucent blurred tiles on top. */
-.hp-rail-wrap { position: relative; margin-block: 22px 30px; isolation: isolate; }
+.hp-rail-wrap { position: relative; margin-block: 22px 8px; isolation: isolate; }
 .hp-rail-wrap .hp-rail { margin: 0 0 -12px; padding: 10px 4px 30px; }
 .hp-rail .hm-rail-item { min-height: 74px; border: 1px solid var(--hm-line); border-radius: 18px; background: var(--hm-surface); transition: border-color var(--hm-t-micro); }
 .hp-rail .hm-rail-item:hover { border-color: var(--hm-text); }
@@ -204,7 +204,7 @@
 .hp-rail .hm-rail-item-all { border-color: var(--hm-accent); background: var(--hm-accent); color: var(--hm-on-accent); }
 .hp-rail .hm-rail-item-all small, .hp-rail .hm-rail-item-all .hm-rail-item-text span { color: inherit; opacity: 0.8; }
 @media (max-width: 760px) {
-  .hp-rail-wrap { margin-block: 16px 22px; }
+  .hp-rail-wrap { margin-block: 16px 0; }
   .hp-rail-wrap .hp-rail { margin: 0 -18px -10px; padding: 8px 18px 26px; scroll-padding-inline: 18px; }
   .hp-rail .hm-rail-item { min-height: 62px; border-radius: 16px; }
 }
@@ -230,7 +230,6 @@
   .hp-rail-wrap .hp-rail { padding-block: 6px 20px; margin-bottom: -8px; }
 }
 
-/* On the stays page the tiles are filter buttons: only the chosen tile is dark. */
 
 /* Quick searches between the stays: plain text links, one full-width line, no button box. */
 .hp-stays-link { grid-column: 1 / -1; margin: 2px 0; font-family: var(--hm-serif); font-size: clamp(19px, 2vw, 24px); line-height: 1.2; }

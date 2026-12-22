@@ -47,9 +47,12 @@
 .ho-note a { color: var(--hm-text); text-decoration: underline; text-underline-offset: 3px; }
 :is(.ho-close, .ho-starters button, .ho-links a, .ho-more button, .ho-form button, .ho-note a):focus-visible { outline: 2px solid var(--hm-text); outline-offset: 2px; }
 
+/* Before the first question the panel is only as tall as its content. It opens to full height once there is a conversation. */
+.ho-panel:not([data-started]) { height: auto; max-height: 90dvh; }
 @media (min-width: 640px) {
-  .ho-layer { align-items: stretch; justify-content: flex-end; }
-  .ho-panel { width: min(440px, 100%); height: 100dvh; border-radius: 0; }
+  .ho-layer { justify-content: flex-end; padding: 20px; }
+  .ho-panel { width: min(420px, 100%); height: min(720px, 100%); border-radius: 20px; }
+  .ho-panel:not([data-started]) { max-height: 100%; }
   .ho-head { padding: 20px 16px 20px 24px; }
   .ho-body { padding: 32px 24px; }
   .ho-foot { padding-inline: 24px; }

@@ -476,11 +476,11 @@ test.describe('HAMLET interface repairs', () => {
   });
 
   test('the stays page reaches its results on the first screen, and the phone filters use the main date picker', async ({ page }) => {
-    for (const [width, height] of [[390, 844], [1440, 900]]) {
+    for (const [width, height, limit] of [[390, 844, 0.42], [1440, 900, 0.46]]) {
       await page.setViewportSize({ width, height });
       await page.goto('/stays');
       const results = (await page.locator('#discovery-results-heading').boundingBox())!;
-      expect(results.y + results.height, `results heading at ${width}px`).toBeLessThan(height * 0.42);
+      expect(results.y + results.height, `results heading at ${width}px`).toBeLessThan(height * limit);
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/stays');

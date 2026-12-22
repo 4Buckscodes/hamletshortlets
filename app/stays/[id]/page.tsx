@@ -119,7 +119,7 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
               <Link href="/stays" className="hm-detail-back">
                 <ArrowLeft size={16} aria-hidden="true" /> All shortlets
               </Link>
-              <PartnerSharePropertyButton propertyId={`rayprop:${listingId}`} title={title} location={place} />
+              <PartnerSharePropertyButton propertyId={`rayprop:${listingId}`} title={title} />
             </div>
             <div className="hm-band-row">
               <div className="hm-band-copy">
@@ -364,7 +364,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
               <Link href="/stays" className="hm-detail-back">
                 <ArrowLeft size={16} aria-hidden="true" /> All Lagos shortlets · {place}
               </Link>
-              <PartnerSharePropertyButton propertyId={stay.id} title={stay.title} location={place} />
+              <PartnerSharePropertyButton propertyId={stay.id} title={stay.title} />
             </div>
             <div className="hm-band-row">
               <div className="hm-band-copy">

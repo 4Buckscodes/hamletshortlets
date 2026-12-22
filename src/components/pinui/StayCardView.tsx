@@ -80,7 +80,7 @@ export function StayCardView({
           )}
         </div>
       </Link>
-      {sharePropertyId ? <PartnerSharePropertyButton propertyId={sharePropertyId} title={title} location={location} /> : null}
+      {sharePropertyId ? <PartnerSharePropertyButton propertyId={sharePropertyId} title={title} /> : null}
     </article>
   );
 }

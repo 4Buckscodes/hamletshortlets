@@ -786,15 +786,23 @@ function PartnerMarketingContent() {
           </section>
         ) : (
           <>
+            {!selectedStay ? (
+              // Never load a different stay in its place: a partner could send the wrong flyer.
+              <div role="alert" className="hm-notice hm-notice-warn">
+                <p>That stay is not open for partner sharing right now.</p>
+                <button type="button" className="hm-link" onClick={() => setSelectedPropertyId('')}>Choose another stay</button>
+              </div>
+            ) : (
             <ChannelComposer
               stays={composerStays}
-              selectedId={selectedStay?.id ?? ''}
+              selectedId={selectedStay.id}
               onSelect={setSelectedPropertyId}
               trackedUrl={composerUrl}
               onShare={recordComposerShare}
               onSendWithImage={sendFlyerWithCaption}
               onOpenFlyer={() => document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
             />
+            )}
 
             {/* Interactive Marketing Studio & QR Generator */}
             <section
@@ -829,9 +837,7 @@ function PartnerMarketingContent() {
               </div>
 
               {studioTab === 'card' ? (
-                selectedPropertyId && !selectedStay && !loading ? (
-                  <p role="alert" className="hm-notice hm-notice-warn">That property is not available in the share catalogue right now. Return to Explore and choose a currently listed property.</p>
-                ) : selectedStay && flyerLayout ? (
+                selectedStay && flyerLayout ? (
                   <ShareStudio
                     selected={selectedStay}
                     cardType={cardType}

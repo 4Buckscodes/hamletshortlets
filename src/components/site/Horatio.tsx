@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight, SendHorizontal, X } from 'lucide-react';
+import { greetingForHour } from '@/lib/lagosClock';
 import { useModalFocus } from './use-modal-focus';
 import './horatio.css';
 
@@ -59,7 +60,7 @@ export function HoratioPanel({
   return (
     <div role="dialog" aria-modal="true" aria-label="Horatio — HAMLET Lagos concierge" className="ho-layer">
       <div className="ho-scrim" onClick={onClose} aria-hidden="true" />
-      <div ref={panel} tabIndex={-1} className="ho-panel">
+      <div ref={panel} tabIndex={-1} className="ho-panel" data-started={started || undefined}>
         <header className="ho-head">
           <HoratioMark />
           <div className="ho-head-text">
@@ -74,7 +75,7 @@ export function HoratioPanel({
         <div className="ho-body">
           {!started && (
             <div className="ho-welcome">
-              <p className="ho-welcome-title">What would you like to know?</p>
+              <p className="ho-welcome-title">{greetingForHour(new Date().getHours())} What would you like to know?</p>
               <ul className="ho-starters">
                 {suggestions.map(prompt => (
                   <li key={prompt}>

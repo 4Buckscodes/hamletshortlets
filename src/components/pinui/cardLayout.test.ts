@@ -25,8 +25,8 @@ describe('property card layout specification', () => {
   });
 
   it('keeps the partner share button a small circle with a full-size tap area', () => {
-    expect(cardCss).toMatch(/\.pin-share-button \{[^}]*width: 44px; height: 44px/);
-    expect(cardCss).toMatch(/\.pin-share-button > span \{[^}]*width: 36px; height: 36px[^}]*border-radius: 50%/);
+    expect(cardCss).toMatch(/\.pin-share \{[^}]*width: 44px; height: 44px/);
+    expect(cardCss).toMatch(/\.pin-share > span \{[^}]*width: 36px; height: 36px[^}]*border-radius: 50%/);
   });
 
   it('uses three columns on desktop and four on wide screens, for the homepage and the results grid', () => {

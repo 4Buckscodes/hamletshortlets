@@ -116,7 +116,7 @@ Fix B1 to B5 and T3. Raise the smallest text to 11px at least and phone controls
 
 - Card details sit below the photo instead of on it. With beds, guests and a total added, text would have covered 69 to 85% of a phone photo.
 - After review, card text was cut to three short lines: name; area with bed and guest icons; price, or the stay total once dates are chosen. Baths and the cleaning note are on the stay page.
-- Partners share from a small round button on the photo and on the stay page. One tap opens the phone's share menu with their tracked link.
+- Partners share from a small round button on the photo and on the stay page. It opens the media and share page with that stay ready for a flyer.
 - The only card label is "Verified by HAMLET", for listings with all four checks recorded. "Approved listing" is gone from cards because it explained nothing.
 - The stay total matches the booking form. Listings whose final price HAMLET confirms after the request say "About".
 - Voice search on the stays page used to change the address but not the results. It now changes both.
@@ -181,3 +181,7 @@ Compare before and after, using consented analytics where it is switched on:
 - partner time to first reply
 
 No baseline exists in the repository. Record one before Phase 3 ships.
+
+## Added after Phase 3 review
+
+Requested by the owner on the Phase 3 result, ahead of Phase 4: shorter cards, a round partner share button, one row of phone controls on the stays page, the support band, a content-height Horatio panel, a simpler header and phone menu, and icons in the partner and admin side menus. The share studio no longer swaps in another stay when the chosen one cannot be shared.

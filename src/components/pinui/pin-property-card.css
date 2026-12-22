@@ -47,16 +47,14 @@ body .hp-stays, body .hm-stay-grid { display: grid; grid-template-columns: repea
 @media (hover: hover) { .pin-property-card-link:hover .pin-property-cover { transform: scale(1.025); } }
 @media (prefers-reduced-motion: reduce) { .pin-property-cover { transition: none; transform: none !important; } }
 
-/* Partner-only share: a small round button on the photo's corner, beside the card link and never inside it.
+/* Partner-only: a small round button on the photo's corner, beside the card link and never inside it.
    The circle is 36px; the tap area around it is 44px. */
 .pin-property-card { position: relative; }
-.pin-share { position: relative; display: inline-flex; flex: none; }
+.pin-share { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border-radius: 50%; color: var(--hm-text); }
 .pin-property-card > .pin-share { position: absolute; z-index: 2; top: 4px; right: 4px; }
-.pin-share-button { display: grid; width: 44px; height: 44px; padding: 0; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--hm-text); cursor: pointer; }
-.pin-share-button > span { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--hm-line); border-radius: 50%; background: var(--hm-surface); transition: border-color .18s ease; }
-.pin-share-button:hover > span { border-color: var(--hm-text); }
-.pin-share-button:focus-visible { outline: 3px solid var(--hm-accent); outline-offset: -1px; }
-.pin-share-message { position: absolute; z-index: 3; top: 100%; right: 4px; padding: 7px 11px; border-radius: 10px; background: var(--hm-text); color: var(--hm-page); font-size: 12px; font-weight: 600; line-height: 1.3; width: max-content; max-width: 136px; text-align: center; }
+.pin-share > span { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--hm-line); border-radius: 50%; background: var(--hm-surface); transition: border-color .18s ease; }
+.pin-share:hover > span { border-color: var(--hm-text); }
+.pin-share:focus-visible { outline: 3px solid var(--hm-accent); outline-offset: -1px; }
 .hm-detail-top .pin-share { margin-right: -4px; }
 .pin-share-message:empty { display: none; }
 /* The smallest phones: a long total takes a second line rather than being cut. */

@@ -121,3 +121,11 @@ Motion library handles hover and press on buttons, links, chips and photos (200 
 - Don't make pickers or menus see-through. Only the header and the search bar use glass.
 - Don't style Horatio per page. The guide panel, listing helper and voice search share one mark (`HoratioMark`) and one stylesheet (`src/components/site/horatio.css`).
 - Don't number sections unless the content is a sequence.
+
+## Navigation and support
+
+- **Header:** four links, "Partner with us" as plain text, Horatio, and one filled button. A gold line marks the current page. Safety and the blog live in the phone menu and the footer.
+- **Phone menu:** two levels. Three main links in the serif, everything else smaller in two columns. Help and account actions sit at the bottom, near the thumb.
+- **Partner and admin side menus:** every item has an icon. A count appears only when something is waiting.
+- **Support band** (`SupportBand`): always navy, above the footer. The Lagos skyline lights its windows at night in Lagos, and the clock shows the real time there. Never add invented activity, reply times or online status.
+- **Stays page controls on phones:** search, then one row with Filters and areas. Sort sits beside the results count.

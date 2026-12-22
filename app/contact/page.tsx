@@ -3,11 +3,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
+import { GUEST_WHATSAPP_MESSAGE, hamletWhatsAppUrl } from '@/lib/whatsapp';
 import { buildInformationalPageSchema, buildPublicPageMetadata } from '@/lib/structured-data';
 
 const TITLE = 'Contact HAMLET';
 const DESCRIPTION =
-  'How to reach HAMLET: booking issues from your account, partner enquiries, and email for everything else.';
+  'How to reach HAMLET: WhatsApp, booking issues from your account, partner enquiries, and email for everything else.';
 
 export const metadata: Metadata = buildPublicPageMetadata({
   title: TITLE,
@@ -23,6 +24,11 @@ const CONTACT_SCHEMA = buildInformationalPageSchema({
 });
 
 const ROUTES = [
+  {
+    title: 'Talk to a person',
+    body: 'Message the HAMLET team on WhatsApp about a stay, a booking or your shortlet.',
+    action: { href: hamletWhatsAppUrl(GUEST_WHATSAPP_MESSAGE), label: 'Message us on WhatsApp' },
+  },
   {
     title: 'A booking you have made',
     body: 'Report the issue from your account so it is attached to the booking, the stay and the people involved.',
@@ -67,7 +73,9 @@ export default function ContactPage() {
                   <h2 className="hm-h3">{route.title}</h2>
                   <p className="hm-body">{route.body}</p>
                 </div>
-                {route.action.href.startsWith('mailto:') ? (
+                {route.action.href.startsWith('https:') ? (
+                  <a className="hm-link" href={route.action.href} target="_blank" rel="noopener noreferrer">{route.action.label}</a>
+                ) : route.action.href.startsWith('mailto:') ? (
                   <a className="hm-link" href={route.action.href}>{route.action.label}</a>
                 ) : (
                   <Link className="hm-link" href={route.action.href}>{route.action.label}</Link>
