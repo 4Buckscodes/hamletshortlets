@@ -36,3 +36,28 @@ export function getMeasurementId(raw: string | undefined = process.env.NEXT_PUBL
   const id = raw?.trim() ?? '';
   return /^G-[A-Z0-9]{6,}$/.test(id) ? id : null;
 }
+
+export type MetaEventName =
+  | 'ViewContent'
+  | 'Search'
+  | 'Lead'
+  | 'Contact';
+
+/**
+ * Sends a standard Meta Pixel event. A no-op unless the visitor accepted analytics and the pixel has loaded,
+ * so it is safe to call anywhere on the client. Never pass names, emails, phones, references or payment data.
+ */
+export function trackMetaEvent(name: MetaEventName, params?: Record<string, string | number | string[]>): void {
+  if (typeof window === 'undefined') return;
+  const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
+  if (typeof fbq !== 'function') return;
+  if (readConsent() !== 'granted' || !isMeasurablePath(window.location.pathname)) return;
+  if (params) fbq('track', name, params);
+  else fbq('track', name);
+}
+
+/** A valid Meta Pixel id is a 15-16 digit number. Anything else disables the pixel entirely. */
+export function getMetaPixelId(raw: string | undefined = process.env.NEXT_PUBLIC_META_PIXEL_ID): string | null {
+  const id = raw?.trim() ?? '';
+  return /^\d{15,16}$/.test(id) ? id : null;
+}

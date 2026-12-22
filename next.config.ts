@@ -19,8 +19,10 @@ const SHARE_ARTWORK_TRACED_ASSETS = [
 const SUPABASE_ORIGINS = 'https://*.supabase.co';
 // Google Analytics hosts are allowed only when a GA4 measurement id is configured.
 const ANALYTICS_ENABLED = /^G-[A-Z0-9]{6,}$/.test((process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? '').trim());
-const ANALYTICS_SCRIPT = ANALYTICS_ENABLED ? ' https://www.googletagmanager.com' : '';
-const ANALYTICS_CONNECT = ANALYTICS_ENABLED ? ' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com' : '';
+// The Meta Pixel hosts are allowed only when a pixel id is configured.
+const META_PIXEL_ENABLED = /^\d{15,16}$/.test((process.env.NEXT_PUBLIC_META_PIXEL_ID ?? '').trim());
+const ANALYTICS_SCRIPT = `${ANALYTICS_ENABLED ? ' https://www.googletagmanager.com' : ''}${META_PIXEL_ENABLED ? ' https://connect.facebook.net' : ''}`;
+const ANALYTICS_CONNECT = `${ANALYTICS_ENABLED ? ' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com' : ''}${META_PIXEL_ENABLED ? ' https://www.facebook.com https://connect.facebook.net' : ''}`;
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${ANALYTICS_SCRIPT}${process.env.NODE_ENV === 'production' ? '' : " 'unsafe-eval'"}`,

@@ -1,3 +1,4 @@
+import { ContactLink } from '@/components/site/ContactLink';
 import '@/components/ui/hamlet-content.css';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -68,7 +69,7 @@ export default function ContactPage() {
                   <p className="hm-body">{route.body}</p>
                 </div>
                 {route.action.href.startsWith('mailto:') ? (
-                  <a className="hm-link" href={route.action.href}>{route.action.label}</a>
+                  <ContactLink className="hm-link" href={route.action.href}>{route.action.label}</ContactLink>
                 ) : (
                   <Link className="hm-link" href={route.action.href}>{route.action.label}</Link>
                 )}
