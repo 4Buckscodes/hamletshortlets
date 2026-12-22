@@ -645,6 +645,8 @@ html[data-hm-dark="on"][data-theme="dark"] :is(.bg-ink-100, .bg-ink-50) { backgr
 .hm-chip-select option { color: #172119; }
 html[data-hm-dark="on"][data-theme="dark"] .hm-stays-strip .hm-chip[aria-pressed="true"] { border-color: var(--hm-lime); background: var(--hm-lime); color: var(--hm-on-accent); }
 .hm-price-pop { position: relative; }
+.hm-amenity-panel.hm-amenity-panel { display: block; width: 380px; outline: 0; }
+@media (max-width: 1320px) { .hm-amenity-panel.hm-amenity-panel { right: 0; left: auto; } }
 .hm-price-panel { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 320px; padding: 14px; border: 1px solid var(--hm-line); border-radius: 16px; background: var(--hm-surface); color: var(--hm-text); box-shadow: 0 18px 40px -12px rgba(23, 33, 25, 0.3); }
 
 @media (max-width: 760px) {
@@ -727,6 +729,8 @@ input, textarea { caret-color: var(--hm-blue); }
 .hm-accept-summary p { margin: 6px 0 0; color: var(--hm-text); font-size: 13px; line-height: 1.55; }
 /* Admin overview: tiles flat at rest; any queue with work waiting is marked so the eye goes there first. */
 .hm-admin-tile { display: block; padding: 24px; border: 1px solid var(--hm-line); border-radius: var(--hm-r-card); background: var(--hm-surface); color: var(--hm-text); text-decoration: none; transition: border-color var(--hm-t-ui); }
+.hm-account-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 639px) { .hm-account-stats { gap: 8px; } .hm-account-stats .hm-admin-tile { padding: 14px 12px; } }
 .hm-admin-tile:hover { border-color: var(--hm-text); }
 .hm-admin-tile-attention { border-color: var(--hm-warn); background: var(--hm-warn-soft); }
 .hm-admin-tile-attention .hm-label::after { content: " · needs attention"; color: var(--hm-warn); }

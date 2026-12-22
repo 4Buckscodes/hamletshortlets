@@ -164,6 +164,25 @@ Keyboard and screen-reader checks, contrast in both themes, reduced motion, and 
 - **Also fixed:** the booking bar covered the end of the footer; short names were pushed to the right on phones; "Lagos, Lagos"; "1 bedrooms"; opening the sheet did not move keyboard focus into it. Photos can be swiped.
 - **Not built:** blocked days inside the calendar, which needs a new database function and separate approval.
 
+## Phase 5 as built
+
+- **One next step:** `src/lib/bookingNextStep.ts` decides the main action from the status: pay, arrival guide, leave feedback, find another stay or refresh. Everything else says "Nothing to do". A test covers every status.
+- **Paying:** time left and the deadline sit directly above "Pay ₦…", which shows the exact naira amount charged. The box turns red in the last 20 minutes. The guest's own time appears only when it differs from Lagos.
+- **More:** extra time, Stay File, report an issue, cancel and references.
+- **Money:** one total. Naira is repeated only when the guest is reading another currency.
+- **Order and filters:** bookings to pay come first, then upcoming, waiting, past and closed. "Action needed" used to count requests the guest could only wait for; it is now "To pay" and "Waiting".
+- **Progress:** `RequestTimeline` in one row. Finished and closed bookings drop it and take less room.
+- **Account overview:** three figures share one row on phones, and the payment count leaves out bookings whose time has run out.
+- Payment, cancellation and extension calls are unchanged.
+
+## Amenity filter
+
+- `/stays` can be narrowed by swimming pool, 24/7 power, backup power, gym, gated security, security cameras, games, Wi-Fi, air conditioning and parking. A stay must list every one chosen. The choice is kept in the link (`?amenities=pool,gym`).
+- `src/lib/amenities.ts` matches both partners' own words and the codes used by outside listings. "Up to 24 hours power" does not count as 24/7 power, and a generator that only pumps water does not count as backup power.
+- On 22 December 2026 all 910 outside stays listed Wi-Fi, air conditioning and parking, so those barely narrow the list; they come last.
+- Like the other filters it searches the stays already loaded; "Show more shortlets" searches further.
+- Cards moved up by a filter could stay invisible, because the scroll fade used remembered positions. It now watches what is on screen.
+
 ## Limits
 
 - No change to pricing, fees, payment, booking rules or the database.

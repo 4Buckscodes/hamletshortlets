@@ -98,7 +98,12 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
 
       const headerPill = page.getByRole('button', { name: /Ask Horatio — HAMLET assistant/i }).first();
       if (await headerPill.isVisible()) {
-        await headerPill.click();
+        // A tap made before the page's scripts are ready is lost, so tap until the panel opens.
+        const question = page.getByLabel('Ask Horatio a question');
+        await expect(async () => {
+          if (!(await question.isVisible())) await headerPill.click({ timeout: 1_000 });
+          await expect(question).toBeVisible({ timeout: 1_500 });
+        }).toPass({ timeout: 12_000 });
       } else {
         await page.getByRole('button', { name: /Open navigation menu/i }).click();
         await page
@@ -430,10 +435,12 @@ test.describe('HAMLET interface repairs', () => {
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto('/partners/apply');
-      await expect(page.getByRole('button', { name: /Open navigation menu/i })).toBeVisible();
-      const menu = await page.getByRole('button', { name: /Open navigation menu/i }).boundingBox();
-      expect(menu, `menu button at ${width}px`).not.toBeNull();
-      expect(menu!.x + menu!.width).toBeLessThanOrEqual(width);
+      // The loading header is replaced by the page's own while it streams in, so measure again if caught between the two.
+      await expect(async () => {
+        const menu = await page.getByRole('button', { name: /Open navigation menu/i }).boundingBox();
+        expect(menu, `menu button at ${width}px`).not.toBeNull();
+        expect(menu!.x + menu!.width).toBeLessThanOrEqual(width);
+      }).toPass({ timeout: 5000 });
     }
   });
 
