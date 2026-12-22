@@ -360,6 +360,8 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
     // attempting an auth redirect. With a configured backend, unauthenticated
     // visitors are redirected to sign-in.
     const unavailableNotice = page.getByRole('alert').filter({ hasText: /not connected to the database/i });
+    // Wait for one of the two outcomes first: neither is on screen until the client page has loaded.
+    await expect(unavailableNotice.or(page.getByRole('heading', { name: /Welcome to HAMLET/i }))).toBeVisible();
     if (await unavailableNotice.isVisible().catch(() => false)) {
       await expect(unavailableNotice).toBeVisible();
     } else {
@@ -421,4 +423,94 @@ test('completes the destination, date and guest search journey on mobile and des
     expect(url.searchParams.get('guests')).toBe('3');
     await context.close();
   }
+});
+
+test.describe('HAMLET interface repairs', () => {
+  test('the partner header keeps its menu button on screen on phones', async ({ page }) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/partners/apply');
+      await expect(page.getByRole('button', { name: /Open navigation menu/i })).toBeVisible();
+      const menu = await page.getByRole('button', { name: /Open navigation menu/i }).boundingBox();
+      expect(menu, `menu button at ${width}px`).not.toBeNull();
+      expect(menu!.x + menu!.width).toBeLessThanOrEqual(width);
+    }
+  });
+
+  test('the phone search sheet opens with dates, guests and the search button uncovered', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.locator('.hp-pill-open').click();
+    const sheet = page.getByRole('dialog', { name: 'Find a shortlet' });
+    await expect(sheet.getByRole('button', { name: /Find my shortlet/i })).toBeVisible();
+    await expect(sheet.locator('.psearch__panel')).toHaveCount(0);
+    await sheet.getByPlaceholder('Search Lagos areas').click();
+    await expect(sheet.locator('.psearch__panel')).toBeVisible();
+  });
+
+  test('voice search sits inside the search on every screen', async ({ page }) => {
+    for (const [width, bar] of [[1440, '.hp-search-form-inline'], [390, '.hp-pill']] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const route of ['/', '/stays']) {
+        await page.goto(route);
+        const search = page.locator(bar);
+        await expect(search).toBeVisible();
+        const box = (await search.boundingBox())!;
+        const mic = (await search.getByRole('button', { name: 'Search by voice' }).boundingBox())!;
+        expect(mic.height, `${route} ${width}`).toBeGreaterThanOrEqual(44);
+        expect(mic.x, `${route} ${width}`).toBeGreaterThan(box.x);
+        expect(mic.x + mic.width, `${route} ${width}`).toBeLessThanOrEqual(box.x + box.width);
+        expect(Math.abs(mic.y + mic.height / 2 - (box.y + box.height / 2)), `${route} ${width}`).toBeLessThan(4);
+      }
+    }
+  });
+
+  test('voice search covers the whole screen and changes the results on the stays page', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/stays');
+    await page.getByRole('button', { name: 'Search by voice' }).click();
+    const layer = (await page.locator('.vs-backdrop').boundingBox())!;
+    expect(layer).toMatchObject({ x: 0, y: 0, width: 1440, height: 900 });
+    await page.getByLabel(/type (it|what you need)/i).fill('shortlet in Ikoyi');
+    await page.getByRole('button', { name: 'Search stays' }).click();
+    await expect(page).toHaveURL(/area=Ikoyi/);
+    await expect(page.locator('.hp-search-form-inline').getByLabel('Enter a Lagos area')).toHaveValue('Ikoyi');
+    await expect(page.getByRole('heading', { name: /stays? in Ikoyi/ })).toBeVisible();
+  });
+
+  test('the stays page reaches its results on the first screen, and the phone filters use the main date picker', async ({ page }) => {
+    for (const [width, height, limit] of [[390, 844, 0.42], [1440, 900, 0.46]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/stays');
+      await expect(page.locator('#discovery-results-heading')).toBeVisible();
+      const results = (await page.locator('#discovery-results-heading').boundingBox())!;
+      expect(results.y + results.height, `results heading at ${width}px`).toBeLessThan(height * limit);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/stays');
+    await page.getByRole('button', { name: /^Filters/ }).click();
+    const drawer = page.getByRole('dialog', { name: 'Filter Lagos shortlets' });
+    await expect(drawer.locator('.hamlet-date-range__trigger')).toBeVisible();
+    await expect(drawer.locator('input[type="date"]')).toHaveCount(0);
+    await drawer.getByRole('button', { name: /^Show (\d+ )?stays?$/ }).click();
+    await expect(drawer).toBeHidden();
+  });
+
+  test('Horatio keeps keyboard focus inside and gives it back on close', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/faqs');
+    const opener = page.getByRole('main').getByRole('button', { name: 'Ask Horatio' });
+    await opener.click();
+    const panel = page.getByRole('dialog', { name: /Horatio/ });
+    expect(await panel.evaluate(node => node.contains(document.activeElement))).toBe(true);
+    for (let i = 0; i < 12; i += 1) {
+      await page.keyboard.press('Tab');
+      expect(await panel.evaluate(node => node.contains(document.activeElement))).toBe(true);
+    }
+    await panel.getByRole('button', { name: 'When do I pay for a booking?' }).click();
+    await expect(panel.getByText(/you have 2 hours to pay/)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
 });

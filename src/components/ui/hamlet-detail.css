@@ -5,12 +5,12 @@
 .hm-detail-title { max-width: 980px; font-size: clamp(36px, 4.6vw, 64px); line-height: 0.98; overflow-wrap: anywhere; }
 .hm-detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; align-items: start; gap: 48px; }
 @media (max-width: 1023px) { .hm-detail-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
-.hm-detail-main { padding-bottom: 96px; }
-@media (min-width: 1024px) { .hm-detail-main { padding-bottom: 0; } }
+/* The fixed booking bar needs its room at the very end of the page, or it covers the last lines of the footer. */
+@media (max-width: 1023px) { .hm-detail-main ~ footer { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); } }
 .hm-detail-content { display: flex; min-width: 0; flex-direction: column; gap: 22px; }
-.hm-detail-specs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.hm-detail-specs li { display: inline-flex; min-height: 38px; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid var(--hm-line); border-radius: 999px; background: var(--hm-surface); font-size: 14px; font-weight: 650; }
-.hm-detail-specs svg { color: var(--hm-label); }
+.hm-detail-specs { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 0; padding: 0; list-style: none; }
+.hm-detail-specs li { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.hm-detail-specs svg { flex: none; color: var(--hm-label); }
 .hm-detail-tags, .hm-detail-amenities, .hm-detail-rules { margin: 0; padding: 0; list-style: none; }
 .hm-detail-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .hm-detail-tags li { padding: 6px 12px; border-radius: 999px; background: var(--hm-sand); font-size: 13px; font-weight: 600; }
@@ -111,3 +111,47 @@
 .hm-booking-form textarea.hm-input{min-height:104px;padding:13px 14px;line-height:1.5}
 .hm-booking-form .hm-booking-breakdown{gap:12px;padding:17px;border:1px solid var(--hm-line-soft);border-radius:14px}
 .hm-booking-form>.hm-btn{min-height:54px;border-radius:13px;font-size:15px;font-weight:700}
+/* Back link on the left, the partner's share button on the right. */
+.hm-detail-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* ---------- Trust and request ---------- */
+/* Phones: the title sits at the left edge, and photos are swiped (the strip below also picks one). */
+@media (max-width: 1023px) { .hm-detail-band .hm-band-row { align-items: flex-start; } }
+@media (max-width: 900px) { .hm-gallery-nav { display: none; } .hm-gallery-main { touch-action: pan-y pinch-zoom; } }
+/* The four checks as a plain list: name on the left, its state on the right. */
+.hm-detail-content .hm-trust-checks { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.hm-detail-content .hm-trust-checks li { padding: 11px 0; border-top: 1px solid var(--hm-line-soft); font-size: 15px; }
+.hm-detail-content .hm-trust-checks li > span { display: flex; flex: 1; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.hm-detail-content .hm-trust-checks li svg { margin-top: 2px; }
+@media (min-width: 640px) { .hm-detail-content .hm-trust-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; } }
+.hm-detail-content .hm-trust-link { display: inline-block; padding-block: 4px; }
+/* One booking form per screen size: the card here, or the bottom bar with its sheet. */
+@media (max-width: 1023px) { .hm-booking-card { display: none; } }
+.hm-booking-date-open { display: flex; align-items: center; gap: 6px; color: var(--hm-ok); font-weight: 600; }
+.hm-booking-form .hm-input { font-size: 16px; }
+.hm-booking-note-open { display: inline-flex; min-height: 44px; align-items: center; justify-self: start; align-self: flex-start; gap: 8px; margin-block: -8px; padding: 0; border: 0; background: none; color: var(--hm-text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.hm-booking-note-open:hover { text-decoration: underline; text-underline-offset: 3px; }
+.hm-booking-foot { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--hm-line-soft); }
+.hm-booking-foot-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.hm-booking-foot-row .hm-btn { min-height: 52px; flex: none; font-size: 15px; font-weight: 700; }
+.hm-booking-foot-total { display: grid; min-width: 0; gap: 1px; margin: 0; }
+.hm-booking-foot-total b { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.hm-booking-foot-total small { color: var(--hm-muted); font-size: 13px; line-height: 1.35; }
+.hm-booking-foot .hm-field-hint { margin: 0; }
+/* In the sheet the total and button stay in reach however long the form grows. */
+[role="dialog"] .hm-booking-foot { position: sticky; bottom: -20px; z-index: 1; margin: 0 -20px -20px; padding: 14px 20px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--hm-surface); }
+@media (max-width: 380px) { .hm-booking-foot-row .hm-btn { padding-inline: 14px; } .hm-booking-foot-row .hm-btn svg { display: none; } .hm-booking-foot-total b { font-size: 18px; } }
+/* After sending: where the request is now and what follows. */
+.hm-booking-success { gap: 20px; padding: 0; background: none; }
+.hm-request-trip { margin: 0; font-size: 15px; font-weight: 600; }
+.hm-request-steps { display: grid; margin: 0; padding: 0; list-style: none; }
+.hm-request-steps li { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; padding-bottom: 18px; }
+.hm-request-steps li:last-child { padding-bottom: 0; }
+.hm-request-steps li:not(:last-child)::before { position: absolute; top: 24px; bottom: 0; left: 11px; width: 2px; background: var(--hm-line); content: ""; }
+.hm-request-steps li[data-state="done"]::before { background: var(--hm-ok); }
+.hm-request-dot { display: grid; width: 24px; height: 24px; place-items: center; border: 2px solid var(--hm-line); border-radius: 50%; background: var(--hm-surface); color: #fff; }
+.hm-request-steps [data-state="done"] .hm-request-dot { border-color: var(--hm-ok); background: var(--hm-ok); color: var(--hm-surface); }
+.hm-request-steps [data-state="now"] .hm-request-dot { border-color: var(--hm-gold, #c5922e); box-shadow: inset 0 0 0 4px var(--hm-surface); background: var(--hm-gold, #c5922e); }
+.hm-request-steps b { display: block; font-size: 15px; font-weight: 650; line-height: 24px; }
+.hm-request-steps small { display: block; color: var(--hm-muted); font-size: 13px; line-height: 1.45; }
+.hm-request-steps [data-state="later"] b { color: var(--hm-muted); }

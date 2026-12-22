@@ -15,9 +15,13 @@ describe('mobile-first editorial Lagos hospitality redesign', () => {
 
   it('keeps the homepage search, area shortcuts and Find a shortlet entry points working', () => {
     const homeSource = readRepoFile('app/v0-home-experience.tsx');
-    expect(homeSource).toContain('Anywhere in Lagos');
-    expect(homeSource).toContain('aria-label="Search Lagos shortlets: choose area, dates and guests"');
-    expect(homeSource).toContain('title="Find a shortlet"');
+    // The homepage and the stays page share one search.
+    const searchSource = readRepoFile('src/components/site/StaySearch.tsx');
+    expect(homeSource).toContain('<StaySearch');
+    expect(readRepoFile('src/components/site/DiscoveryMarketplace.tsx')).toContain('<StaySearch');
+    expect(searchSource).toContain('Anywhere in Lagos');
+    expect(searchSource).toContain('aria-label={`Search Lagos shortlets: ${areaText}, ${tripText}`}');
+    expect(searchSource).toContain('title="Find a shortlet"');
     expect(homeSource).toContain('<Button href="/stays">Find a shortlet</Button>');
     // The area shortcuts are photo tiles under the search, one per Lagos area, plus an All Lagos tile.
     const railSource = readRepoFile('src/components/site/HomeAreaRail.tsx');
@@ -55,14 +59,13 @@ describe('mobile-first editorial Lagos hospitality redesign', () => {
     expect(kitCss).toContain('min-height: 100dvh');
     expect(siteShell).toContain('M4 8h16M4 16h16');
     expect(siteShell).toContain('Ask Horatio');
-    expect(siteShell).toContain('For guests');
+    expect(siteShell).toContain("{ href: '/blog', label: 'Blog' }");
     expect(siteShell).toContain("{ href: '/stays', label: 'Explore shortlets' }");
     expect(siteShell).toContain("{ href: '/lagos', label: 'Lagos guide' }");
     expect(siteShell).toContain("{ href: '/how-it-works', label: 'How it works' }");
     expect(siteShell).toContain("{ href: '/safety', label: 'Safety' }");
     expect(siteShell).toContain("{ href: '/faqs', label: 'FAQs' }");
-    expect(siteShell).toContain('For hosts &amp; about');
-    expect(siteShell).toContain("{ href: '/partners/apply', label: 'Partner with us' }");
+    expect(siteShell).toContain("<b>Partner with us</b>");
     expect(siteShell).toContain("{ href: '/about', label: 'About HAMLET' }");
     expect(siteShell).toContain('Create guest account');
 

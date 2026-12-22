@@ -1,24 +1,24 @@
 /* Admin overview in the Partner Desk style (palette via --pd-* variables). */
-.hm-admin-desk .ad-head em { color: var(--pd-gold); font-style: italic; font-weight: 450; }
+.hm-admin-desk .ad-head em { color: inherit; font-style: normal; font-weight: inherit; }
 .hm-admin-desk .ad-h { margin: 0 0 12px; font-size: 22px; font-weight: 500; }
-.hm-admin-desk .ad-attn { padding: 22px; border: 1px solid var(--pd-line); border-radius: 16px; background: var(--pd-band); }
+.hm-admin-desk .ad-attn { padding: 22px; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); background: var(--pd-band); }
 .hm-admin-desk .ad-attn h2 { margin: 0 0 12px; font-size: 22px; font-weight: 500; }
 .hm-admin-desk .ad-attn ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.hm-admin-desk .ad-attn a { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--pd-line); border-radius: 12px; background: var(--pd-panel); color: var(--pd-cream); text-decoration: none; }
+.hm-admin-desk .ad-attn a { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); background: var(--pd-panel); color: var(--pd-cream); text-decoration: none; }
 .hm-admin-desk .ad-attn a:hover { border-color: var(--pd-gold); }
 .hm-admin-desk .ad-attn b { min-width: 38px; color: var(--pd-gold); font-family: var(--pd-serif); font-size: 26px; font-weight: 500; text-align: center; }
 .hm-admin-desk .ad-attn span { flex: 1; font-size: 14px; }
 .hm-admin-desk .ad-attn small { display: block; margin-top: 2px; color: var(--pd-muted); font-size: 12px; }
 .hm-admin-desk .ad-attn i { color: var(--pd-muted); font-style: normal; font-size: 20px; }
 .hm-admin-desk .ad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-.hm-admin-desk .ad-tile { display: block; padding: 20px; border: 1px solid var(--pd-line); border-radius: 14px; background: var(--pd-sheen), var(--pd-panel); color: var(--pd-cream); text-decoration: none; }
+.hm-admin-desk .ad-tile { display: block; padding: 20px; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); background: var(--pd-sheen), var(--pd-panel); color: var(--pd-cream); text-decoration: none; }
 .hm-admin-desk .ad-tile:hover { border-color: var(--pd-gold); }
 .hm-admin-desk .ad-tile.is-attn { border-color: var(--pd-gold); }
 .hm-admin-desk .ad-tile-label { color: var(--pd-muted); font-size: 12.5px; }
 .hm-admin-desk .ad-tile-num { margin: 6px 0 0; color: var(--pd-cream); font-family: var(--pd-serif); font-size: 38px; font-weight: 500; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .hm-admin-desk .ad-tile-text { margin: 8px 0 0; color: var(--pd-cream); font-family: var(--pd-serif); font-size: 22px; }
 .hm-admin-desk .ad-tile-hint { margin: 6px 0 0; color: var(--pd-muted); font-size: 12.5px; }
-.hm-admin-desk .ad-paper { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 22px; border-radius: 16px; background: var(--pd-cream); color: var(--pd-bg); }
+.hm-admin-desk .ad-paper { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 22px; border-radius: var(--hm-r-card); background: var(--pd-cream); color: var(--pd-bg); }
 .hm-admin-desk .ad-paper h2 { margin: 0; font-size: 20px; font-weight: 500; color: var(--pd-bg); }
 .hm-admin-desk .ad-paper p { max-width: 60ch; margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--pd-bg); opacity: .8; }
 .hm-admin-desk .ad-paper button { min-height: 44px; padding: 0 18px; border: 1px solid var(--pd-bg); border-radius: 999px; background: transparent; color: var(--pd-bg); font: inherit; font-size: 13.5px; font-weight: 650; cursor: pointer; }
@@ -26,32 +26,32 @@
 .hm-admin-desk .ad-paper button:disabled { opacity: .6; cursor: default; }
 
 /* Shared admin list primitives (rows, tabs, notes, empty state). */
-.hm-admin-desk .ad-note { margin: 18px 0 0; padding: 12px 16px; border: 1px solid var(--pd-line); border-radius: 12px; font-size: 13px; font-weight: 600; }
-.hm-admin-desk .ad-note-bad { border-color: #c0614f; color: var(--pd-cream); background: var(--pd-panel); }
+.hm-admin-desk .ad-note { margin: 18px 0 0; padding: 12px 16px; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); font-size: 13px; font-weight: 600; }
+.hm-admin-desk .ad-note-bad { border-color: var(--hm-bad); color: var(--pd-cream); background: var(--pd-panel); }
 .hm-admin-desk .ad-note-ok { border-color: var(--pd-gold); color: var(--pd-cream); background: var(--pd-panel); }
 .hm-admin-desk .ad-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
-.hm-admin-desk .ad-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 15px; border: 1px solid var(--pd-line); border-radius: 999px; background: transparent; color: var(--pd-muted); font: inherit; font-size: 13px; cursor: pointer; }
+.hm-admin-desk .ad-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 15px; border: 1px solid var(--pd-line); border-radius: 999px; background: transparent; color: var(--pd-muted); font: inherit; font-size: 13px; cursor: pointer; }
 .hm-admin-desk .ad-tab span { padding: 1px 7px; border-radius: 999px; background: var(--pd-chip); font-size: 11px; }
 .hm-admin-desk .ad-tab.is-active { background: var(--pd-cream); border-color: var(--pd-cream); color: var(--pd-bg); font-weight: 680; }
 .hm-admin-desk .ad-tab.is-active span { background: rgba(0, 0, 0, .14); }
-.hm-admin-desk .ad-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 20px; border: 1px solid var(--pd-line); border-radius: 14px; background: var(--pd-sheen), var(--pd-panel); color: var(--pd-cream); }
+.hm-admin-desk .ad-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 20px; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); background: var(--pd-sheen), var(--pd-panel); color: var(--pd-cream); }
 .hm-admin-desk .ad-row strong { color: var(--pd-cream); }
 .hm-admin-desk .ad-row p { color: var(--pd-muted); }
 .hm-admin-desk .ad-row p.font-semibold { color: var(--pd-gold); }
-.hm-admin-desk .ad-ref { color: var(--pd-gold); font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 12.5px; font-weight: 800; }
-.hm-admin-desk .ad-btn { min-height: 40px; padding: 0 16px; border: 1px solid var(--pd-line); border-radius: 999px; background: transparent; color: var(--pd-cream); font: inherit; font-size: 13px; cursor: pointer; }
+.hm-admin-desk .ad-ref { color: var(--pd-gold); font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 12.5px; font-weight: 650; }
+.hm-admin-desk .ad-btn { min-height: 44px; padding: 0 16px; border: 1px solid var(--pd-line); border-radius: 999px; background: transparent; color: var(--pd-cream); font: inherit; font-size: 13px; cursor: pointer; }
 .hm-admin-desk .ad-btn:hover { border-color: var(--pd-gold); color: var(--pd-gold); }
-.hm-admin-desk .ad-empty { margin-top: 24px; padding: 40px 24px; border: 1px dashed var(--pd-line); border-radius: 16px; color: var(--pd-muted); font-size: 14px; text-align: center; }
+.hm-admin-desk .ad-empty { margin-top: 24px; padding: 40px 24px; border: 1px dashed var(--pd-line); border-radius: var(--hm-r-card); color: var(--pd-muted); font-size: 14px; text-align: center; }
 
 /* Remap the older light-theme utility classes used inside admin pages to the desk palette. */
-.hm-admin-desk .ad-head em { color: var(--pd-gold); font-style: italic; font-weight: 450; }
+.hm-admin-desk .ad-head em { color: inherit; font-style: normal; font-weight: inherit; }
 .hm-admin-desk .bg-white, .hm-admin-desk .bg-paper { background: var(--pd-panel) !important; color: var(--pd-cream); }
 .hm-admin-desk .bg-ink-50, .hm-admin-desk .bg-ink-50\/50 { background: var(--pd-raised) !important; }
 .hm-admin-desk .border-ink-100, .hm-admin-desk .border-ink-200, .hm-admin-desk .border-ink-300 { border-color: var(--pd-line) !important; }
 .hm-admin-desk .bg-red-50, .hm-admin-desk .bg-emerald-50, .hm-admin-desk .bg-amber-50 { background: var(--pd-panel) !important; color: var(--pd-cream) !important; border-color: var(--pd-line) !important; }
-.hm-admin-desk .bg-red-50 { border-left: 3px solid #c0614f !important; }
-.hm-admin-desk .bg-emerald-50 { border-left: 3px solid var(--pd-gold) !important; }
-.hm-admin-desk .bg-amber-50 { border-left: 3px solid var(--pd-gold) !important; }
+.hm-admin-desk .bg-red-50 { border-color: var(--hm-bad) !important; }
+.hm-admin-desk .bg-emerald-50 { border-color: var(--pd-gold) !important; }
+.hm-admin-desk .bg-amber-50 { border-color: var(--pd-gold) !important; }
 .hm-admin-desk .text-red-800, .hm-admin-desk .text-red-900, .hm-admin-desk .text-red-700, .hm-admin-desk .text-emerald-800, .hm-admin-desk .text-amber-950 { color: var(--pd-cream) !important; }
 .hm-admin-desk .text-ink-900, .hm-admin-desk .text-ink-800 { color: var(--pd-cream) !important; }
 .hm-admin-desk .text-ink-700 { color: var(--pd-soft) !important; }

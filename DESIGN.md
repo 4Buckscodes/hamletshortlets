@@ -113,5 +113,27 @@ Motion library handles hover and press on buttons, links, chips and photos (200 
 
 - Do keep one accent, hairlines and plain sentence-case labels.
 - Do show verification and "nothing to pay until accepted" where a guest hesitates.
-- Don't add gradients, shadows, nested cards, pulsing dots or looping motion.
+- Don't add gradients, nested cards, pulsing dots or looping motion. A gradient is allowed only as the dark field behind text on a photo.
+- Don't add shadows except the two shared ones: `--hm-shadow-photo` on photos, and `--hm-shadow-float` on things that float above the page (search bar, sheets, menus, the booking card). Buttons, fields, chips, notices, tables and text cards are flat with hairlines.
+- Don't give the partner desk or admin console their own colours. Their `--pd-*` values point at the site tokens: navy acts (gold in dark mode), gold only marks.
+- Don't put text on stay card photos. There is one stay card (`StayCardView`): a photo and three one-row lines (name; area with bed and guest icons; nightly price, or the stay total once dates are chosen). Anything more belongs on the stay page. Its only label is "Verified by HAMLET".
+- Don't build a second stay search. The homepage and the stays page share `StaySearch`, with voice inside the field and the same date picker everywhere.
+- Don't make pickers or menus see-through. Only the header and the search bar use glass.
+- Don't style Horatio per page. The guide panel, listing helper and voice search share one mark (`HoratioMark`) and one stylesheet (`src/components/site/horatio.css`).
 - Don't number sections unless the content is a sequence.
+
+## Navigation and support
+
+- **Header:** four links, "Partner with us" as plain text, Horatio, and one filled button. A gold line marks the current page. Safety and the blog live in the phone menu and the footer.
+- **Phone menu:** two levels. Three main links in the serif, everything else smaller in two columns. Help and account actions sit at the bottom, near the thumb.
+- **Partner and admin side menus:** every item has an icon. A count appears only when something is waiting.
+- **Support band** (`SupportBand`): always navy, above the footer. The Lagos skyline lights its windows at night in Lagos, and the clock shows the real time there. Never add invented activity, reply times or online status.
+- **Stays page controls on phones:** search, then one row with Filters and areas. Sort sits beside the results count.
+
+## Stay page and booking request
+
+- One booking form per screen size: the card from 1024px, the bottom bar and its sheet below that. Never both.
+- The total sits beside the button that sends the request, and stays in view in the sheet. Do not repeat it in the price lines above.
+- Optional fields open on request. Errors about dates sit under the dates.
+- Key facts are plain icon-and-text items, not pills. Pills are for things that can be tapped.
+- `RequestTimeline` is the only "what happens next" list after a request. Steps state real rules only.

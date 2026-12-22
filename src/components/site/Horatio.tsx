@@ -1,0 +1,151 @@
+'use client';
+
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { ArrowRight, SendHorizontal, X } from 'lucide-react';
+import { greetingForHour } from '@/lib/lagosClock';
+import { useModalFocus } from './use-modal-focus';
+import './horatio.css';
+
+export interface HoratioMessage {
+  id: string;
+  role: 'user' | 'horatio';
+  text: string;
+  links?: Array<{ label: string; href: string }>;
+}
+
+/** Horatio's mark: a speech bubble carrying his initial. Used wherever Horatio speaks or can be called. */
+export function HoratioMark({ size = 40 }: { size?: number }) {
+  return (
+    <span className="ho-mark" style={{ width: size, height: size, fontSize: Math.round(size * 0.52) }} aria-hidden="true">
+      H
+    </span>
+  );
+}
+
+export function HoratioPanel({
+  messages,
+  suggestions,
+  onAsk,
+  onClose,
+}: {
+  messages: HoratioMessage[];
+  suggestions: readonly string[];
+  onAsk: (question: string) => void;
+  onClose: () => void;
+}) {
+  const [input, setInput] = useState('');
+  const panel = useRef<HTMLDivElement | null>(null);
+  const field = useRef<HTMLInputElement | null>(null);
+  const latest = useRef<HTMLDivElement | null>(null);
+  useModalFocus(panel, true, onClose, field);
+
+  const started = messages.length > 0;
+  const lastQuestion = messages.map(m => m.role).lastIndexOf('user');
+  const asked = new Set(messages.filter(m => m.role === 'user').map(m => m.text));
+  const remaining = suggestions.filter(s => !asked.has(s));
+
+  // Bring the newest question to the top, so its answer is read from the start.
+  useEffect(() => {
+    if (started) latest.current?.scrollIntoView({ block: 'start' });
+  }, [messages.length, started]);
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!input.trim()) return;
+    onAsk(input);
+    setInput('');
+  }
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Horatio — HAMLET Lagos concierge" className="ho-layer">
+      <div className="ho-scrim" onClick={onClose} aria-hidden="true" />
+      <div ref={panel} tabIndex={-1} className="ho-panel" data-started={started || undefined}>
+        <header className="ho-head">
+          <HoratioMark />
+          <div className="ho-head-text">
+            <h2>Horatio</h2>
+            <p>Lagos areas, prices and booking</p>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close Horatio" className="ho-close">
+            <X size={20} aria-hidden="true" />
+          </button>
+        </header>
+
+        <div className="ho-body">
+          {!started && (
+            <div className="ho-welcome">
+              <p className="ho-welcome-title">{greetingForHour(new Date().getHours())} What would you like to know?</p>
+              <ul className="ho-starters">
+                {suggestions.map(prompt => (
+                  <li key={prompt}>
+                    <button type="button" onClick={() => onAsk(prompt)}>
+                      <span>{prompt}</span>
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div role="log" aria-live="polite" aria-label="Conversation with Horatio" className="ho-log">
+            {messages.map((msg, index) =>
+              msg.role === 'user' ? (
+                <div key={msg.id} ref={index === lastQuestion ? latest : undefined} className="ho-you">
+                  <p>{msg.text}</p>
+                </div>
+              ) : (
+                <div key={msg.id} className="ho-reply">
+                  <HoratioMark size={28} />
+                  <div>
+                    <p>{msg.text}</p>
+                    {msg.links && msg.links.length > 0 && (
+                      <ul className="ho-links">
+                        {msg.links.map(link => (
+                          <li key={link.href}>
+                            <Link href={link.href} onClick={onClose}>
+                              <span>{link.label}</span>
+                              <ArrowRight size={16} aria-hidden="true" />
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+              ),
+            )}
+          </div>
+        </div>
+
+        <div className="ho-foot">
+          {started && remaining.length > 0 && (
+            <div className="ho-more" role="group" aria-label="More questions">
+              {remaining.map(prompt => (
+                <button key={prompt} type="button" onClick={() => onAsk(prompt)}>{prompt}</button>
+              ))}
+            </div>
+          )}
+          <form onSubmit={onSubmit} className="ho-form">
+            <input
+              ref={field}
+              type="text"
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              placeholder="Ask about areas, prices or booking"
+              aria-label="Ask Horatio a question"
+              autoComplete="off"
+            />
+            <button type="submit" aria-label="Send question" disabled={!input.trim()}>
+              <SendHorizontal size={18} aria-hidden="true" />
+            </button>
+          </form>
+          <p className="ho-note">
+            General guidance. For a booking, <Link href="/contact" onClick={onClose}>contact the team</Link>.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

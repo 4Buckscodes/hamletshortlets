@@ -74,7 +74,7 @@ export default function SafetyPage() {
         </section>
 
         <div className="hm-shell hm-section-tight space-y-10">
-          <section data-hamlet-reveal>
+          <section id="checks" data-hamlet-reveal style={{ scrollMarginTop: 96 }}>
             <p className="hm-label">What we check</p>
             <h2 className="hm-h2" style={{ marginTop: 10 }}>
               Four checks for <em>HAMLET-onboarded listings.</em>

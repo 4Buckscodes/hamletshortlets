@@ -152,6 +152,19 @@ export function getStayTrustStatus(stay: Pick<PublicStayRecord, 'status' | 'veri
   };
 }
 
+const TRUST_CHECK_LABELS: Record<(typeof VERIFICATION_PILLARS)[number], string> = {
+  ownership: 'Ownership',
+  identity: 'Partner identity',
+  authority: 'Authority to list',
+  inspection: 'Physical inspection',
+};
+
+/** The four recorded checks, one by one, so a stay page can say exactly which are complete. */
+export function getStayTrustChecks(stay: Pick<PublicStayRecord, 'verification'>) {
+  const verification = stay.verification ?? {};
+  return VERIFICATION_PILLARS.map(id => ({ id, label: TRUST_CHECK_LABELS[id], done: verification[id] === 'verified' }));
+}
+
 /**
  * Computes the guest-facing domestic NGN nightly price from the owner's listed rate `B`,
  * returning `null` if the underlying listing has no valid positive nightly rate.
@@ -518,6 +531,13 @@ export interface ActiveFilterBadge {
   label: string;
 }
 
+/** Chosen dates the way guests read them, for example "10 Mar – 13 Mar". */
+export function formatTripDates(checkIn: string, checkOut: string): string {
+  const day = (iso: string) =>
+    new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  return `${day(checkIn)} – ${day(checkOut)}`;
+}
+
 export function getActiveFilterBadges(filters: DiscoveryFilterState): ActiveFilterBadge[] {
   const badges: ActiveFilterBadge[] = [];
   if (filters.state.trim()) badges.push({ key: 'state', label: filters.state.trim() });
@@ -568,7 +588,7 @@ export function getActiveFilterBadges(filters: DiscoveryFilterState): ActiveFilt
   if (filters.checkIn && filters.checkOut) {
     badges.push({
       key: 'dates',
-      label: `${filters.checkIn} → ${filters.checkOut}`,
+      label: formatTripDates(filters.checkIn, filters.checkOut),
     });
   }
 

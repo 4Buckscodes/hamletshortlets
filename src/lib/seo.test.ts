@@ -188,12 +188,15 @@ describe('SEO landing page intent and trust copy', () => {
   it('labels source and recorded verification status on direct listing-detail visits', () => {
     const stayPage = readFileSync(join(ROOT, 'app', 'stays', '[id]', 'page.tsx'), 'utf8');
 
-    expect(stayPage).toContain('Listing source: HAMLET-onboarded catalogue.');
-    expect(stayPage).toContain('Current status: <strong>{trust.badge}</strong>.');
-    expect(stayPage).toContain('Approval is not the same as the “Verified by HAMLET” badge.');
-    expect(stayPage).toContain('Availability and applicable terms must be confirmed through HAMLET before payment.');
+    const panel = readFileSync(join(ROOT, 'src', 'components', 'site', 'StayTrustPanel.tsx'), 'utf8');
+
+    // HAMLET's own listings show their recorded checks; other stays say plainly that they have none.
+    expect(stayPage).toContain('<StayTrustPanel stay={stay} />');
+    expect(stayPage).toContain('<UncheckedStayNote />');
+    expect(panel).toContain('It earns the “Verified by HAMLET” badge once all four checks are recorded.');
+    expect(panel).toContain('our four checks have not been completed for it');
+    expect(panel).toContain('HAMLET confirms availability, the final price and the terms with you before any payment.');
     expect(stayPage).not.toContain('Partner-supplied stay');
-    expect(stayPage).toContain('This listing is approved but does not have all four recorded checks complete.');
   });
 });
 
@@ -346,7 +349,9 @@ describe('HAMLET AEO guest answer pages', () => {
     expect(safety).not.toContain('Every stay here');
     expect(providerCard).not.toContain('RayProp partner');
     expect(providerCard).not.toContain('HAMLET stay</span>');
-    expect(providerDetail).toContain('Availability and applicable terms must be confirmed through HAMLET before payment.');
+    const trustPanel = readFileSync(join(ROOT, 'src', 'components', 'site', 'StayTrustPanel.tsx'), 'utf8');
+    expect(providerDetail).toContain('<UncheckedStayNote />');
+    expect(trustPanel).toContain('HAMLET confirms availability, the final price and the terms with you before any payment.');
     expect(providerDetail).not.toContain('Partner-supplied stay');
     expect(faq).toContain('not presented as having completed HAMLET’s four-pillar review');
   });

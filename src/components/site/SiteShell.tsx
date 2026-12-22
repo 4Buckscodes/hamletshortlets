@@ -1,6 +1,7 @@
 'use client';
 
 import { CookieSettingsButton } from '@/components/site/AnalyticsConsent';
+import { HoratioMark, HoratioPanel, type HoratioMessage } from '@/components/site/Horatio';
 import { HamletMark } from '@/components/Logo';
 import { HoverImage } from '@/components/ui/motion';
 import Link from 'next/link';
@@ -13,7 +14,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type FormEvent,
   type ReactNode,
 } from 'react';
 import {
@@ -26,9 +26,6 @@ import {
   BadgeCheck,
   CheckCircle2,
   Images,
-  Sparkles,
-  Send,
-  LayoutDashboard,
   Instagram,
 } from 'lucide-react';
 import {
@@ -49,26 +46,9 @@ import { loadBrowserSupabase, whenIdleUnlessSignedIn, whenVisitorActs } from '@/
 import type { ExchangeRateConfig } from '@/lib/types';
 import { formatCompactNaira, formatNaira } from '@/lib/pricing';
 import { stayPath } from '@/lib/stayRoutes';
-
-const HAMLET_WHATSAPP_NUMBER = '2348104363712';
-
-function WhatsAppIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 32 32"
-      fill="currentColor"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M16.02 2.67A13.27 13.27 0 0 0 4.63 22.76L2.8 29.33l6.73-1.76A13.27 13.27 0 1 0 16.02 2.67Zm0 24.1c-2.05 0-4.06-.55-5.82-1.6l-.42-.25-3.99 1.04 1.06-3.88-.27-.43a10.55 10.55 0 1 1 9.44 5.12Zm5.8-7.9c-.32-.16-1.88-.93-2.17-1.03-.29-.11-.5-.16-.71.16-.21.32-.82 1.03-1.01 1.24-.18.21-.37.24-.69.08-.32-.16-1.34-.49-2.55-1.56-.94-.83-1.57-1.86-1.75-2.18-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.55.16-.18.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.71-1.72-.98-2.36-.26-.62-.52-.54-.71-.55l-.61-.01c-.21 0-.56.08-.85.4-.29.32-1.11 1.08-1.11 2.63s1.14 3.05 1.3 3.26c.16.21 2.24 3.42 5.43 4.8.76.33 1.35.53 1.81.68.76.24 1.45.21 2 .13.61-.09 1.88-.77 2.14-1.51.26-.74.26-1.37.18-1.51-.08-.13-.29-.21-.61-.37Z" />
-    </svg>
-  );
-}
-const HAMLET_WHATSAPP_URL = (message: string) =>
-  `https://wa.me/${HAMLET_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-
+import { hamletWhatsAppUrl } from '@/lib/whatsapp';
+import { SupportBand } from '@/components/site/SupportBand';
+import { WhatsAppIcon } from '@/components/site/WhatsAppIcon';
 
 interface SessionSummary {
   userId: string;
@@ -91,13 +71,6 @@ const NextHoratioContext = createContext<NextHoratioContextValue>({
 
 export function useNextHoratio() {
   return useContext(NextHoratioContext);
-}
-
-interface HoratioMessage {
-  id: string;
-  role: 'user' | 'horatio';
-  text: string;
-  links?: Array<{ label: string; href: string }>;
 }
 
 const HORATIO_SUGGESTIONS = [
@@ -173,7 +146,6 @@ function NextHoratioDrawer({
   onClearInitialPrompt: () => void;
 }) {
   const { currency } = useCurrency();
-  const [input, setInput] = useState('');
   const [messages, setMessages] = useState<HoratioMessage[]>([]);
 
   const ask = useCallback(
@@ -199,123 +171,9 @@ function NextHoratioDrawer({
     return () => window.clearTimeout(timer);
   }, [open, initialPrompt, ask, onClearInitialPrompt]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-
   if (!open) return null;
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!input.trim()) return;
-    ask(input);
-    setInput('');
-  }
-
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Horatio — HAMLET Lagos concierge"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink-950/60 backdrop-blur-xs sm:items-stretch sm:justify-end"
-    >
-      <div className="absolute inset-0" onClick={onClose} aria-hidden="true" />
-      <div className="relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-paper shadow-2xl sm:h-dvh sm:max-h-dvh sm:max-w-md sm:rounded-none">
-        <div className="flex items-center justify-between gap-3 border-b border-ink-800 bg-ink-950 px-5 py-4 text-paper">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brass-500/20 text-brass-300">
-              <Sparkles className="h-4 w-4 shrink-0" />
-            </span>
-            <div>
-              <h2 className="font-display text-lg font-bold text-white">Horatio</h2>
-              <p className="text-[11px] font-medium text-ink-300">
-                Shortlets, pricing &amp; booking guide
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close Horatio"
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20"
-          >
-            <X className="h-4 w-4 shrink-0" />
-          </button>
-        </div>
-
-        <div className="flex-1 space-y-4 overflow-y-auto overscroll-y-contain p-5">
-          <div className="rounded-2xl border border-ink-100 bg-white p-4 text-xs leading-relaxed text-ink-700 shadow-2xs">
-            <p className="font-bold text-ink-900">Quick questions</p>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {HORATIO_SUGGESTIONS.map(prompt => (
-                <button
-                  key={prompt}
-                  type="button"
-                  onClick={() => ask(prompt)}
-                  className="cursor-pointer rounded-full border border-ink-200 bg-paper px-3 py-1.5 text-left text-[11px] font-bold text-ink-800 transition hover:border-ink-900 hover:bg-ink-900 hover:text-white"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {messages.map(msg => (
-            <div
-              key={msg.id}
-              className={`rounded-2xl p-4 text-xs leading-relaxed ${
-                msg.role === 'user'
-                  ? 'ml-8 bg-ink-900 font-semibold text-white'
-                  : 'mr-4 border border-ink-100 bg-white text-ink-800 shadow-2xs'
-              }`}
-            >
-              <p className="m-0">{msg.text}</p>
-              {msg.links && msg.links.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {msg.links.map(link => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={onClose}
-                      className="inline-flex items-center gap-1 rounded-full border border-brass-400/60 bg-brass-200/30 px-3 py-1 text-[11px] font-extrabold text-ink-900 hover:bg-brass-300/50"
-                    >
-                      {link.label} <ArrowRight className="h-3 w-3 shrink-0" />
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        <form
-          onSubmit={onSubmit}
-          className="flex items-center gap-2 border-t border-ink-100 bg-white p-3.5"
-        >
-          <input
-            type="text"
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            placeholder="Ask Horatio about Lagos shortlets…"
-            aria-label="Ask Horatio a question"
-            className="min-h-[44px] flex-1 rounded-full border border-ink-200 bg-paper/60 px-4 text-xs font-semibold text-ink-900 placeholder-ink-400 focus:border-ink-900 focus:outline-none"
-          />
-          <button
-            type="submit"
-            aria-label="Send question"
-            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-ink-900 text-white transition hover:bg-ink-800"
-          >
-            <Send className="h-4 w-4 shrink-0" />
-          </button>
-        </form>
-      </div>
-    </div>
-  );
+  return <HoratioPanel messages={messages} suggestions={HORATIO_SUGGESTIONS} onAsk={ask} onClose={onClose} />;
 }
 
 export function SiteProviders({ children }: { children: ReactNode }) {
@@ -398,9 +256,7 @@ export function NextCurrencySwitcher(_props?: {
 const PRIMARY_NAV = [
   { href: '/stays', label: 'Explore shortlets' },
   { href: '/lagos', label: 'Lagos guide' },
-  { href: '/blog', label: 'Blog' },
   { href: '/how-it-works', label: 'How it works' },
-  { href: '/safety', label: 'Safety' },
   { href: '/faqs', label: 'FAQs' },
 ] as const;
 
@@ -548,20 +404,20 @@ export function SiteHeader() {
         ? 'Partner workspace'
         : 'My account';
 
-  const mobileGuestNav = [
+  // The menu has two levels: where most people are going, then everything else in smaller type.
+  const mobileMainNav = [
     { href: '/stays', label: 'Explore shortlets' },
     { href: '/lagos', label: 'Lagos guide' },
-    { href: '/blog', label: 'Blog' },
     { href: '/how-it-works', label: 'How it works' },
+  ] as const;
+  const mobileMoreNav = [
     { href: '/safety', label: 'Safety' },
     { href: '/faqs', label: 'FAQs' },
-  ] as const;
-
-  const mobileHostAndAboutNav = [
-    // Partners and admins already have a workspace; "Partner with us" is noise for them.
-    ...(session && session.role !== 'guest' ? [] : [{ href: '/partners/apply', label: 'Partner with us' }]),
+    { href: '/blog', label: 'Blog' },
     { href: '/about', label: 'About HAMLET' },
-  ];
+  ] as const;
+  // Partners and admins already have a workspace; "Partner with us" is noise for them.
+  const showPartnerLink = !session || session.role === 'guest';
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const WorkspaceIcon = session?.role === 'admin' ? ShieldCheck : session?.role === 'partner' ? Building2 : User;
@@ -573,7 +429,7 @@ export function SiteHeader() {
           <HamletMark size={38} />
             <span className="hm-wordmark-lockup">
               <span>HAMLET</span>
-              {pathname.startsWith('/partners') && <small>PARTNER DESK</small>}
+              {pathname.startsWith('/partners') && <small>Partner desk</small>}
             </span>
         </Link>
 
@@ -586,17 +442,11 @@ export function SiteHeader() {
         </nav>
 
         <div className="hm-header-actions">
+          {showPartnerLink && <Link href="/partners/apply" className="hm-header-text" aria-current={isActive('/partners/apply') ? 'page' : undefined}>Partner with us</Link>}
           <button type="button" onClick={() => openHoratio()} aria-label="Ask Horatio — HAMLET assistant" className="hm-header-pill">
-            <Sparkles size={14} aria-hidden="true" />
+            <HoratioMark size={24} />
             <span>Horatio</span>
           </button>
-
-          {(!session || session.role === 'guest') && (
-            <Link href="/partners/apply" className="hm-header-pill hm-header-pill-wide">
-              <LayoutDashboard size={14} aria-hidden="true" />
-              <span>Partner with us</span>
-            </Link>
-          )}
 
           {session ? (
             <>
@@ -642,7 +492,7 @@ export function SiteHeader() {
                 <HamletMark size={38} />
                 <span className="hm-wordmark-lockup">
                   <span>HAMLET</span>
-                  {pathname.startsWith('/partners') && <small>PARTNER DESK</small>}
+                  {pathname.startsWith('/partners') && <small>Partner desk</small>}
                 </span>
               </Link>
               <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close navigation menu" className="hm-header-icon">
@@ -650,49 +500,45 @@ export function SiteHeader() {
               </button>
             </div>
 
-
-            <p className="hm-label">For guests</p>
             <div className="hm-drawer-list">
-              {mobileGuestNav.map(item => (
+              {mobileMainNav.map(item => (
                 <Link key={item.href} href={item.href} onClick={() => setDrawerOpen(false)} aria-current={isActive(item.href) ? 'page' : undefined}>
                   {item.label}
-                  {isActive(item.href) ? <span className="hm-drawer-here">You&apos;re here</span> : <ArrowRight size={18} aria-hidden="true" />}
+                  {isActive(item.href) && <span className="hm-drawer-here">You&apos;re here</span>}
                 </Link>
               ))}
             </div>
 
-            <p className="hm-label">For hosts &amp; about</p>
-            <div className="hm-drawer-list">
-              {mobileHostAndAboutNav.map(item => (
+            <div className="hm-drawer-more">
+              {mobileMoreNav.map(item => (
                 <Link key={item.href} href={item.href} onClick={() => setDrawerOpen(false)} aria-current={isActive(item.href) ? 'page' : undefined}>
                   {item.label}
-                  {isActive(item.href) ? <span className="hm-drawer-here">You&apos;re here</span> : <ArrowRight size={18} aria-hidden="true" />}
                 </Link>
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setDrawerOpen(false);
-                openHoratio();
-              }}
-              className="hm-drawer-horatio"
-            >
-              <span>Ask Horatio — HAMLET assistant</span>
-              <ArrowRight size={18} aria-hidden="true" />
-            </button>
+            {showPartnerLink && (
+              <Link href="/partners/apply" onClick={() => setDrawerOpen(false)} className="hm-drawer-partner">
+                <Building2 size={22} strokeWidth={1.7} aria-hidden="true" />
+                <span><b>Partner with us</b><small>List or manage a shortlet</small></span>
+                <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            )}
 
-            <a
-              href={HAMLET_WHATSAPP_URL('Hello HAMLET, I need help.')}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setDrawerOpen(false)}
-              className="hm-drawer-horatio"
-            >
-              <span className="inline-flex items-center gap-2"><WhatsAppIcon size={17} /> WhatsApp the HAMLET team</span>
-              <ArrowRight size={18} aria-hidden="true" />
-            </a>
+            <div className="hm-drawer-help">
+              <button
+                type="button"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  openHoratio();
+                }}
+              >
+                <HoratioMark size={26} /> Ask Horatio
+              </button>
+              <a href={hamletWhatsAppUrl('Hello HAMLET, I need help.')} target="_blank" rel="noopener noreferrer" onClick={() => setDrawerOpen(false)}>
+                <WhatsAppIcon size={22} /> WhatsApp us<span className="hm-sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
 
             <div className="hm-drawer-actions">
               {session ? (
@@ -765,6 +611,9 @@ const FOOTER_LINK_GROUPS = [
 ] as const;
 
 export function SiteFooter() {
+  const { openHoratio } = useNextHoratio();
+  const pathname = usePathname() ?? '';
+  const isWorkspace = /^\/(account|admin|signin|auth)(\/|$)|^\/partners\/(?!apply)/.test(pathname);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
 
   function toggleSection(sectionId: string) {
@@ -772,6 +621,8 @@ export function SiteFooter() {
   }
 
   return (
+    <>
+    <SupportBand onAskHoratio={() => openHoratio()} quiet={isWorkspace} />
     <footer className="hm-footer">
       <div className="hm-shell">
         <div className="hm-footer-grid">
@@ -783,21 +634,6 @@ export function SiteFooter() {
             <p>
               Contact: <a href="mailto:hello@hamlet.rest">hello@hamlet.rest</a>
             </p>
-            <div className="hm-footer-help mt-5 rounded-2xl border border-ink-800 bg-ink-950 p-4 shadow-lg">
-              <p className="mb-1 text-sm font-bold text-white">How can HAMLET help?</p>
-              <p className="mb-3 text-xs leading-relaxed text-white/70">Talk to our team about a stay, your shortlet business or becoming a HAMLET partner.</p>
-              <div className="flex flex-col gap-2 text-sm font-semibold">
-                <a className="inline-flex items-center gap-2 text-white hover:text-brass-300" href={HAMLET_WHATSAPP_URL('Hello HAMLET, I need help finding a shortlet or with an existing booking.')} target="_blank" rel="noopener noreferrer">
-                  <WhatsAppIcon size={15} /> Guest &amp; booking support
-                </a>
-                <a className="inline-flex items-center gap-2 text-white hover:text-brass-300" href={HAMLET_WHATSAPP_URL('Hello HAMLET, I own or manage a shortlet and would like to list or manage it on HAMLET.')} target="_blank" rel="noopener noreferrer">
-                  <WhatsAppIcon size={15} /> Owners &amp; property managers
-                </a>
-                <a className="inline-flex items-center gap-2 text-white hover:text-brass-300" href={HAMLET_WHATSAPP_URL('Hello HAMLET, I am a real estate or shortlet agent interested in joining the HAMLET partner network.')} target="_blank" rel="noopener noreferrer">
-                  <WhatsAppIcon size={15} /> Agents &amp; partners
-                </a>
-              </div>
-            </div>
             <p><CookieSettingsButton className="hm-footer-cookie" /></p>
             <p className="hm-footer-social">
               <a href="https://www.instagram.com/hamletrest/" target="_blank" rel="me noopener noreferrer" aria-label="HAMLET on Instagram (opens in a new tab)">
@@ -844,6 +680,7 @@ export function SiteFooter() {
         </div>
       </div>
     </footer>
+    </>
   );
 }
 
@@ -891,7 +728,7 @@ export function StayNightlyPrice({
   return (
     <span className={className}>
       <strong className="hm-money text-lg font-extrabold text-ink-900">
-        {currency === 'NGN' ? formatCompactNaira(domesticNightly) : formatPrice(domesticNightly, { roundWhole: true })}
+        {currency === 'NGN' ? formatNaira(domesticNightly) : formatPrice(domesticNightly, { roundWhole: true })}
       </strong>{' '}
       <span className="text-xs font-medium text-ink-500">
         / night{withFeesNote ? ' · fees included' : ''}

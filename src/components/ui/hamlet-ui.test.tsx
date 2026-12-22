@@ -10,7 +10,6 @@ import {
   SearchBar,
   StatTile,
   StatusPill,
-  StayCard,
   TextInput,
   THEME_BOOT_SCRIPT,
   THEME_STORAGE_KEY,
@@ -134,18 +133,6 @@ describe('HAMLET UI kit — components', () => {
     expect(html).toContain('aria-labelledby="title"');
     expect(html).toContain('<a aria-current="page" href="/partners">Overview</a>');
     expect(html).toContain('<a href="/partners/bookings">Booking requests</a>');
-  });
-
-  it('StayCard is one link with alt text, all-in price and a staggered photo reveal', () => {
-    const html = renderToStaticMarkup(
-      <StayCard href="/stays/1" imageSrc="/a.jpg" imageAlt="Living room" tag="Verified · Ikate" title="Studio" meta="Studio · up to 2 guests" price="₦85,000" revealIndex={4} />,
-    );
-    expect(html.match(/<a /g)).toHaveLength(1);
-    expect(html).toContain('alt="Living room"');
-    expect(html).toContain('fees included');
-    expect(html).toContain('data-hamlet-reveal=""');
-    expect(html).toContain('--hm-reveal-delay:80ms');
-    expect(html).toContain('aria-hidden="true"');
   });
 
   it('Field links label, hint and error to the control', () => {

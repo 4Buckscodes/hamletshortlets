@@ -54,7 +54,7 @@
   .ss-hint { font-size: 12px; line-height: 1.45; }
   .ss-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .ss-options[aria-label="Flyer audience"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ss-option { padding: 10px; border-radius: 12px; }
+  .ss-option { padding: 10px; border-radius: var(--hm-r-card); }
   .ss-option b { font-size: 13px; line-height: 1.25; }
   .ss-option small { font-size: 11px; line-height: 1.35; }
   .ss-options[aria-label="Flyer shape"] .ss-option small { display: none; }
@@ -63,5 +63,5 @@
 }
 @media (max-width: 640px) {
   .ss-group .hm-chip-row { gap: 6px; }
-  .ss-group .hm-chip { min-height: 38px; padding: 0 14px; font-size: 13px; }
+  .ss-group .hm-chip { min-height: 44px; padding: 0 14px; font-size: 13px; }
 }

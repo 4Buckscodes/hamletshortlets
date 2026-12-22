@@ -1,15 +1,15 @@
 /* Owner-agent deals in the Partner Desk style (palette via --pd-* variables). */
 .hm-partner-desk-frame .dl-stats { display: flex; gap: 14px; margin: 18px 0 0; }
-.hm-partner-desk-frame .dl-stats div { min-width: 120px; padding: 12px 16px; border: 1px solid var(--pd-line); border-radius: 14px; background: var(--pd-panel); }
+.hm-partner-desk-frame .dl-stats div { min-width: 120px; padding: 12px 16px; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); background: var(--pd-panel); }
 .hm-partner-desk-frame .dl-stats dt { color: var(--pd-muted); font-size: 12px; }
 .hm-partner-desk-frame .dl-stats dd { margin: 2px 0 0; color: var(--pd-cream); font-family: var(--pd-serif); font-size: 28px; font-weight: 500; }
 .hm-partner-desk-frame .dl-right { display: grid; gap: 24px; align-content: start; }
-.hm-partner-desk-frame .dl-calc { padding: 22px; border-radius: 16px; background: var(--pd-cream); color: var(--pd-bg); }
+.hm-partner-desk-frame .dl-calc { padding: 22px; border-radius: var(--hm-r-card); background: var(--pd-cream); color: var(--pd-bg); }
 .hm-partner-desk-frame .dl-calc h2 { margin: 0; font-size: 22px; font-weight: 500; color: var(--pd-bg); }
 .hm-partner-desk-frame .dl-calc > p { margin: 6px 0 14px; font-size: 12.5px; line-height: 1.5; color: var(--pd-bg); opacity: .75; }
 .hm-partner-desk-frame .dl-calc-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .hm-partner-desk-frame .dl-calc label { display: grid; gap: 4px; font-size: 11.5px; color: var(--pd-bg); }
-.hm-partner-desk-frame .dl-calc input { min-height: 42px; padding: 0 10px; border: 1px solid var(--pd-bg); border-radius: 10px; background: transparent; color: var(--pd-bg); font: inherit; font-size: 15px; }
+.hm-partner-desk-frame .dl-calc input { min-height: 44px; padding: 0 10px; border: 1px solid var(--pd-bg); border-radius: var(--hm-r-card); background: transparent; color: var(--pd-bg); font: inherit; font-size: 15px; }
 .hm-partner-desk-frame .dl-calc-out { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--pd-bg); }
 .hm-partner-desk-frame .dl-calc-out span { display: block; font-size: 11.5px; color: var(--pd-bg); opacity: .7; }
 .hm-partner-desk-frame .dl-calc-out strong { display: block; margin-top: 2px; font-size: 17px; font-variant-numeric: tabular-nums; color: var(--pd-bg); }

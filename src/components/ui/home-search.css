@@ -1,13 +1,12 @@
 /* Modern homepage search: one floating glass pill. Same fields and behaviour, new look.
    Imported last; `body` prefix keeps it above the older rules whatever the chunk order. */
-body .hp-search { --hp-pill-shadow: 0 22px 50px -26px rgba(20,35,26,.45), 0 2px 6px -2px rgba(20,35,26,.12); }
 
 /* ---- Desktop and tablet bar (phones use the pill below) ---- */
 @media (min-width: 761px) {
-  body .hp-search-form-inline { position: relative; z-index: 30; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 0; padding: 8px; border: 1px solid var(--hm-glass-line, rgba(255,255,255,.6)); border-radius: 28px; background: var(--hm-glass-bg-strong, rgba(250,249,246,.9)); box-shadow: var(--hp-pill-shadow); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
+  body .hp-search-form-inline { position: relative; z-index: 30; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 0; padding: 8px; border: 1px solid var(--hm-glass-line, rgba(255,255,255,.6)); border-radius: 28px; background: var(--hm-glass-bg-strong, rgba(250,249,246,.9)); box-shadow: var(--hm-shadow-float); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
   body .hp-search-form-inline .hp-field-wide { grid-column: 1 / -1; padding: 8px 18px 12px; border: 0; border-radius: 20px; }
   body .hp-search-form-inline .hp-search-dates-guests { grid-column: 1; grid-template-columns: minmax(0,1.7fr) minmax(0,1fr); gap: 0; align-items: center; padding: 0; border-top: 1px solid var(--hm-line); }
-  body .hp-search-form-inline .hp-search-submit { grid-column: 2; margin: 8px 6px 0 14px; min-height: 56px; padding-inline: 30px; border-radius: 999px; font-size: 16px; font-weight: 650; box-shadow: 0 12px 24px -14px rgba(14,31,59,.7); }
+  body .hp-search-form-inline .hp-search-submit { grid-column: 2; margin: 8px 6px 0 14px; min-height: 56px; padding-inline: 30px; border-radius: 999px; font-size: 16px; font-weight: 650; box-shadow: none; }
   body .hp-search-form-inline .hp-field > span, body .hp-search-form-inline .hamlet-date-range__label, body .hp-search-form-inline .hp-search-dates-guests > .hp-field > span { margin: 0 0 4px; color: var(--hm-muted); font-size: 12px; font-weight: 650; letter-spacing: .02em; }
   body .hp-search-form-inline .hp-search-range .hamlet-date-range__label { margin-top: 7px; }
   /* inner controls lose their own boxes so the bar reads as one surface */
@@ -30,8 +29,8 @@ body .hp-search { --hp-pill-shadow: 0 22px 50px -26px rgba(20,35,26,.45), 0 2px 
 
 /* ---- Phone pill ---- */
 @media (max-width: 760px) {
-  body .hp-pill { min-height: 66px; padding: 8px 8px 8px 22px; border: 1px solid var(--hm-glass-line, rgba(255,255,255,.6)); border-radius: 999px; background: var(--hm-glass-bg-strong, rgba(250,249,246,.9)); box-shadow: var(--hp-pill-shadow); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
-  body .hp-pill-icon { width: 50px; height: 50px; border-radius: 50%; box-shadow: 0 10px 20px -12px rgba(14,31,59,.7); }
+  body .hp-pill { min-height: 66px; padding: 8px 8px 8px 22px; border: 1px solid var(--hm-glass-line, rgba(255,255,255,.6)); border-radius: 999px; background: var(--hm-glass-bg-strong, rgba(250,249,246,.9)); box-shadow: var(--hm-shadow-float); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
+
   body .hp-search-form-sheet .hp-search-submit { min-height: 54px; border-radius: 999px; font-weight: 650; }
   body .hp-search-form-sheet .hp-field { border-radius: 18px; }
 }
@@ -40,70 +39,33 @@ body .hp-search { --hp-pill-shadow: 0 22px 50px -26px rgba(20,35,26,.45), 0 2px 
 }
 
 /* ---- Stays page: same floating glass bar as the homepage ---- */
-@media (min-width: 761px) {
-  body .hm-search.hm-strip-search { position: relative; z-index: 30; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 0; padding: 8px; border: 1px solid var(--hm-glass-line, rgba(255,255,255,.6)); border-radius: 28px; background: var(--hm-glass-bg-strong, rgba(250,249,246,.9)); box-shadow: 0 22px 50px -26px rgba(20,35,26,.45), 0 2px 6px -2px rgba(20,35,26,.12); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); overflow: visible; }
-  body .hm-strip-search .hm-pin-search-field { grid-column: 1 / -1; padding: 8px 18px 12px; border: 0; border-radius: 20px; }
-  body .hm-strip-search .hm-search-dates-guests { grid-column: 1; grid-template-columns: minmax(0,1.7fr) minmax(0,1fr); gap: 0; align-items: center; padding: 0 10px; border-top: 1px solid var(--hm-line); }
-  body .hm-strip-search > .hm-btn { grid-column: 2; margin: 8px 6px 0 14px; min-height: 56px; padding-inline: 30px; border-radius: 999px; font-size: 16px; font-weight: 650; box-shadow: 0 12px 24px -14px rgba(14,31,59,.7); }
-  body .hm-strip-search .hm-search-field > span, body .hm-strip-search .hamlet-date-range__label, body .hm-strip-search .hm-field-label { margin: 0 0 4px; color: var(--hm-muted); font-size: 12px; font-weight: 650; letter-spacing: .02em; }
-  body .hm-strip-search .hm-search-range .hamlet-date-range__label { margin-top: 7px; }
-  body .hm-strip-search .psearch { --psearch-card: transparent; --psearch-card-ring: transparent; --psearch-card-shadow: none; }
-  body .hm-strip-search .psearch__bar { min-height: 44px; padding: 0 2px; }
-  body .hm-strip-search .psearch input:focus, body .hm-strip-search .psearch input:focus-visible { outline: 0; box-shadow: none; }
-  body .hm-strip-search .hamlet-date-range__trigger, body .hm-strip-search .cloth-select__trigger { min-height: 52px; border: 0; border-radius: 18px; background: transparent; }
-  body .hm-strip-search .hm-search-dates-guests > .hm-search-field { border: 0; border-left: 1px solid var(--hm-line); border-radius: 0; padding: 8px 12px; background: transparent; }
-  body .hm-strip-search .hm-pin-search-field:hover, body .hm-strip-search .hm-pin-search-field:focus-within, body .hm-strip-search .hamlet-date-range__trigger:hover, body .hm-strip-search .cloth-select__trigger:hover { background: color-mix(in srgb, var(--hm-text) 5%, transparent); }
-}
-@media (min-width: 1025px) {
-  body .hm-search.hm-strip-search { grid-template-columns: minmax(0,1.25fr) minmax(0,1.75fr) auto; border-radius: 999px; padding: 8px 8px 8px 10px; }
-  body .hm-strip-search .hm-pin-search-field { grid-column: 1; padding: 6px 20px; border-radius: 999px; }
-  body .hm-strip-search .hm-search-dates-guests { grid-column: 2; border-top: 0; border-left: 1px solid var(--hm-line); padding-left: 6px; }
-  body .hm-strip-search > .hm-btn { grid-column: 3; margin: 0 0 0 10px; }
-  body .hm-strip-search .hm-search-dates-guests > .hm-search-field { border-radius: 0 999px 999px 0; }
-}
 /* Phone summary pill, same glass as the homepage pill */
-@media (max-width: 760px) {
-  body .hm-stays-strip:not([data-open="true"]) .hm-strip-summary { min-height: 66px; padding: 8px 8px 8px 22px; border: 1px solid var(--hm-glass-line, rgba(255,255,255,.6)); background: var(--hm-glass-bg-strong, rgba(250,249,246,.9)); box-shadow: 0 22px 50px -26px rgba(20,35,26,.45), 0 2px 6px -2px rgba(20,35,26,.12); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
-  body .hm-strip-summary-icon { width: 50px; height: 50px; box-shadow: 0 10px 20px -12px rgba(14,31,59,.7); }
-}
-@media (prefers-reduced-transparency: reduce) { body .hm-search.hm-strip-search, body .hm-strip-summary { background: var(--hm-surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 /* ---- Slimmer search bar, same on the homepage and the stays page ----
    No small titles above the fields (the placeholder and the Check-in / Check-out words already say it),
    one control height across all three segments, less padding. Phones keep their own pill and sheet. */
 @media (min-width: 761px) {
   body .hp-search-form-inline .hp-field > span:not(.psearch__bar),
-  body .hp-search-form-inline .hamlet-date-range__label,
-  body .hm-strip-search .hm-search-field > span:not(.psearch__bar),
-  body .hm-strip-search .hamlet-date-range__label,
-  body .hm-strip-search .hm-field-label {
+  body .hp-search-form-inline .hamlet-date-range__label{
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
-  body .hp-search-form-inline, body .hm-search.hm-strip-search { padding: 6px; }
-  body .hp-search-form-inline .hp-field-wide, body .hm-strip-search .hm-pin-search-field { display: flex; align-items: center; min-height: 52px; padding: 0 18px; }
-  body .hp-search-form-inline .hp-field-wide > *:not(input), body .hm-strip-search .hm-pin-search-field > *:not(input) { flex: 1 1 auto; min-width: 0; }
-  body .hp-search-form-inline .hp-search-dates-guests, body .hm-strip-search .hm-search-dates-guests { padding-block: 0; align-items: stretch; }
-  body .hp-search-form-inline .hp-search-dates-guests > .hp-field, body .hm-strip-search .hm-search-dates-guests > .hm-search-field { display: flex; align-items: center; min-height: 52px; padding: 0 12px; }
-  body .hp-search-form-inline .hp-search-range, body .hm-strip-search .hm-search-range { display: flex; align-items: center; min-height: 52px; }
-  body .hp-search-form-inline .hamlet-date-range, body .hm-strip-search .hamlet-date-range, body .hp-search-form-inline .cloth-select, body .hm-strip-search .cloth-select { width: 100%; }
-  body .hp-search-form-inline .psearch__bar, body .hm-strip-search .psearch__bar { min-height: 48px; }
-  body .hp-search-form-inline .hamlet-date-range__trigger, body .hm-strip-search .hamlet-date-range__trigger,
-  body .hp-search-form-inline .cloth-select__trigger, body .hm-strip-search .cloth-select__trigger { min-height: 48px; padding-block: 0; }
-  body .hp-search-form-inline .hp-search-submit, body .hm-strip-search > .hm-btn { min-height: 48px; margin: 0 2px 0 10px; padding-inline: 24px; gap: 8px; font-size: 15px; }
+  body .hp-search-form-inline{ padding: 6px; }
+  body .hp-search-form-inline .hp-field-wide{ display: flex; align-items: center; min-height: 52px; padding: 0 18px; }
+  body .hp-search-form-inline .hp-field-wide > *:not(input){ flex: 1 1 auto; min-width: 0; }
+  body .hp-search-form-inline .hp-search-dates-guests{ padding-block: 0; align-items: stretch; }
+  body .hp-search-form-inline .hp-search-dates-guests > .hp-field{ display: flex; align-items: center; min-height: 52px; padding: 0 12px; }
+  body .hp-search-form-inline .hp-search-range{ display: flex; align-items: center; min-height: 52px; }
+  body .hp-search-form-inline .hamlet-date-range, body .hp-search-form-inline .cloth-select{ width: 100%; }
+  body .hp-search-form-inline .psearch__bar{ min-height: 48px; }
+  body .hp-search-form-inline .hamlet-date-range__trigger,
+  body .hp-search-form-inline .cloth-select__trigger{ min-height: 48px; padding-block: 0; }
+  body .hp-search-form-inline .hp-search-submit{ min-height: 48px; margin: 0 2px 0 10px; padding-inline: 24px; gap: 8px; font-size: 15px; }
 }
 @media (min-width: 761px) and (max-width: 1024px) {
-  body .hp-search-form-inline .hp-search-submit, body .hm-strip-search > .hm-btn { margin: 6px 2px 0 10px; }
+  body .hp-search-form-inline .hp-search-submit{ margin: 6px 2px 0 10px; }
 }
 
 /* ---- Stays page search on phones (opened from the summary pill): one column, nothing squashed ---- */
-@media (max-width: 760px) {
-  body .hm-search.hm-strip-search { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; overflow: visible; border-radius: 22px; }
-  body .hm-strip-search > * { grid-column: 1; min-width: 0; }
-  body .hm-strip-search .hm-pin-search-field { padding: 0; border: 0; border-radius: 0; background: transparent; }
-  body .hm-strip-search .hm-search-dates-guests { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 0; border: 0; }
-  body .hm-strip-search .hm-search-dates-guests > .hm-search-field, body .hm-strip-search .hm-search-range { padding: 0; border: 0; border-radius: 0; background: transparent; }
-  body .hm-strip-search > .hm-btn { width: 100%; min-height: 52px; margin: 0; border-radius: 999px; font-size: 16px; font-weight: 650; }
-}
 
 /* "Where to?" on the left, a small "List your shortlet" link on the far right, at every screen size. */
 body .hp-search .hp-search-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
@@ -113,3 +75,15 @@ body .hp-list-link:hover, body .hp-list-link:focus-visible { text-decoration-thi
 body .hp-list-link:hover svg { transform: translateX(2px); }
 body .hp-list-link svg { transition: transform .2s; }
 @media (max-width: 480px) { body .hp-list-link { font-size: 13px; } }
+
+/* Voice sits inside the search: at the end of the destination field, and at the end of the phone pill. */
+@media (min-width: 761px) {
+  body .hp-search-form-inline .hp-field-wide > .vs-icon:not(input) { flex: 0 0 auto; margin-right: -8px; }
+  body .hp-search-form-inline .hp-field-wide { flex-direction: row; gap: 4px; }
+}
+@media (max-width: 760px) {
+  body .hp-pill { min-height: 64px; gap: 0; padding: 0 10px 0 0; cursor: default; }
+  .hp-pill-open { display: flex; flex: 1 1 auto; min-width: 0; min-height: 62px; align-items: center; gap: 14px; padding: 8px 8px 8px 20px; border: 0; border-radius: 999px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .hp-pill-open > svg { flex: none; }
+  .hp-pill-open .hp-pill-text { flex: 1 1 auto; }
+}

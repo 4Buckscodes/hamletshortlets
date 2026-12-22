@@ -14,25 +14,18 @@ export default function StaysLoading() {
       <SiteHeader />
 
       <main className="hm-main" aria-busy="true" aria-label="Loading Lagos shortlets" style={{ flex: 1 }}>
-        <section className="hm-band">
-          <div className="hm-shell hm-band-inner" style={{ paddingBottom: 48 }}>
-            <div className="animate-pulse" style={block('220px', 12, { background: 'var(--hm-band-raised)' })} />
-            <div className="animate-pulse" style={block('min(560px, 100%)', 64, { background: 'var(--hm-band-raised)' })} />
-            <div className="animate-pulse" style={block('min(420px, 90%)', 48, { background: 'var(--hm-band-raised)' })} />
+        <section className="hm-stays-head">
+          <div className="hm-shell">
+            <div className="animate-pulse" style={block('min(520px, 100%)', 40, { background: 'var(--hm-line)' })} />
           </div>
         </section>
 
-        <div className="hm-shell hm-section-tight" style={{ display: 'grid', gap: 32 }}>
-          <div style={{ display: 'flex', gap: 12, overflow: 'hidden' }}>
-            {Array.from({ length: 5 }).map((_, idx) => (
-              <div key={idx} className="hm-card animate-pulse" style={{ width: 236, height: 84, flex: 'none' }} />
-            ))}
-          </div>
-          <div className="hm-card animate-pulse" style={{ height: 120 }} />
+        <div className="hm-shell hm-section-tight" style={{ display: 'grid', gap: 24 }}>
+          <div className="animate-pulse" style={block('100%', 64, { borderRadius: 999 })} />
           <div className="hm-stay-grid">
-            {Array.from({ length: 6 }).map((_, idx) => (
+            {Array.from({ length: 8 }).map((_, idx) => (
               <div key={idx} style={{ display: 'grid', gap: 12 }}>
-                <div className="animate-pulse" style={block('100%', 0, { aspectRatio: '4 / 3', height: 'auto' })} />
+                <div className="animate-pulse" style={block('100%', 0, { aspectRatio: '5 / 4', height: 'auto' })} />
                 <div className="animate-pulse" style={block('70%', 20)} />
                 <div className="animate-pulse" style={block('45%', 14)} />
               </div>

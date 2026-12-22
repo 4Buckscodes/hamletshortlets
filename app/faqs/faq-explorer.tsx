@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { HoratioMark } from '@/components/site/Horatio';
 import { useNextHoratio } from '@/components/site/SiteShell';
 
 export type FaqCategory = 'all' | 'trust' | 'pricing' | 'stay';
@@ -51,7 +52,6 @@ export function FaqExplorer({ items }: { items: readonly FaqEntry[] }) {
           const isOpen = openQuestion === item.q;
           const panelId = `faq-answer-${itemIndex}`;
           const numMatch = item.q.match(/^(\d+)\.\s*(.*)$/);
-          const numLabel = numMatch ? numMatch[1]!.padStart(2, '0') : '';
           const cleanTitle = numMatch ? numMatch[2]! : item.q;
 
           return (
@@ -69,11 +69,6 @@ export function FaqExplorer({ items }: { items: readonly FaqEntry[] }) {
                 className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-paper/50"
               >
                 <div className="flex items-baseline gap-3">
-                  {numLabel && (
-                    <span className="font-mono text-xs font-extrabold text-brass-600">
-                      {numLabel}
-                    </span>
-                  )}
                   <span className="font-display text-base font-bold text-ink-900 sm:text-[17px]">
                     {cleanTitle}
                   </span>
@@ -102,9 +97,9 @@ export function FaqExplorer({ items }: { items: readonly FaqEntry[] }) {
           <button
             type="button"
             onClick={() => openHoratio()}
-            className="btn-outline min-h-11 !rounded-full"
+            className="hm-btn hm-btn-ghost"
           >
-            <Sparkles className="h-4 w-4 shrink-0 text-brass-600" /> Ask Horatio
+            <HoratioMark size={24} /> Ask Horatio
           </button>
           <Link href="/stays" className="hm-btn hm-btn-primary">
             Explore shortlets <ArrowRight className="h-4 w-4 shrink-0" />

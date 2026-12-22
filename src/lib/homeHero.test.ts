@@ -21,6 +21,14 @@ describe('homepage top: search first, stays straight after', () => {
     expect(top).not.toContain('hp-actions');
   });
 
+  it('follows the stays with the three promises, then the areas', () => {
+    const staysAt = home.indexOf('className="hp-section hp-listings"');
+    const promisesAt = home.indexOf('className="hp-section hp-belief"');
+    const areasAt = home.indexOf('aria-label="Lagos neighbourhoods"');
+    expect(promisesAt).toBeGreaterThan(staysAt);
+    expect(areasAt).toBeGreaterThan(promisesAt);
+  });
+
   it('puts no extra title between the search and the stays', () => {
     const between = home.slice(home.indexOf('className="hp-search"'), home.indexOf('className="hp-section hp-listings"'));
     expect(between).not.toContain('live-title');

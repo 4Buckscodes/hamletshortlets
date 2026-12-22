@@ -1,203 +1,61 @@
-/* HAMLET single-image property card — consistent on homepage and stay discovery. */
-.pin-property-card {
-  min-width: 0;
-  height: 100%;
-}
-.pin-property-card-link {
-  display: block;
-  height: 100%;
-  color: inherit;
-  text-decoration: none;
-}
-.pin-property-media {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  min-height: 0;
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: 18px;
-  background: #e9e6df;
-  color: #fff;
-}
-.pin-property-cover {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-  /* A touch more colour and punch so listing photos look rich rather than flat. */
-  filter: saturate(1.1) contrast(1.04);
-  transition: transform .55s cubic-bezier(.2,.72,.25,1);
-}
-.pin-property-card-link:hover .pin-property-cover { transform: scale(1.025); }
-.pin-property-empty {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: center;
-  color: #687080;
-  background: #e9e6df;
-}
-.pin-property-status {
-  position: absolute;
-  z-index: 2;
-  top: 16px;
-  left: 16px;
-  padding: 7px 11px;
-  border: 1px solid rgba(255,255,255,.18);
-  border-radius: 999px;
-  background: rgba(24,36,36,.62);
-  color: #fff;
-  font-size: 11px;
-  line-height: 1;
-  font-weight: 600;
-  backdrop-filter: blur(9px);
-}
-.pin-property-overlay {
-  position: absolute;
-  z-index: 1;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  padding: 24px 18px 16px;
-  /* The dark field stays as strong as before, but it is shorter, so more of the photo shows clean. */
-  background: linear-gradient(180deg, transparent 0%, rgba(8,19,13,.5) 45%, rgba(8,19,13,.88) 100%);
-}
-.pin-property-title-price {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-}
-.pin-property-heading { flex: 1 1 auto; min-width: 0; }
-.pin-property-title-price h3 {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  color: #fff;
-  font-family: inherit;
-  font-size: clamp(17px,1.45vw,21px);
-  font-weight: 650;
-  line-height: 1.2;
-  /* Show up to two lines of the title instead of cutting it at a few letters. */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.pin-property-price {
-  flex: 0 0 auto;
-  color: #fff;
-  font-size: 18px;
-  font-weight: 750;
-  line-height: 1.2;
-  text-align: right;
-}
-/* Price on its own line, then one short note line each ("/ night · fees included", naira), right-aligned. */
-.pin-property-price > span { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-.pin-property-price > span > span { white-space: nowrap; }
-.pin-property-price .hm-money { color: #fff !important; font-size: inherit !important; }
-.pin-property-price > span > span,
-.pin-property-price .hm-naira-ref { color: rgba(255,255,255,.78) !important; font-size: 12px !important; font-weight: 500; }
-.pin-property-address {
-  margin: 7px 0 0;
-  overflow: hidden;
-  color: rgba(255,255,255,.78);
-  font-size: 13px;
-  line-height: 1.35;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.pin-property-divider {
-  height: 1px;
-  margin: 16px 0 13px;
-  background: rgba(255,255,255,.3);
-}
-.pin-property-facts {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  align-items: center;
-  gap: 8px;
-  color: rgba(255,255,255,.82);
-  font-size: 12px;
-  line-height: 1.25;
-}
-.pin-property-facts span {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.pin-property-facts span+span { border-left: 1px solid rgba(255,255,255,.28); }
-.pin-property-facts svg { flex: 0 0 auto; }
-.pin-property-card-link:focus-visible {
-  outline: 3px solid #b99a59;
-  outline-offset: 4px;
-  border-radius: 18px;
-}
-body .hp-stays {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  align-items: stretch;
-  gap: 28px 22px;
-}
-body .hm-stay-grid {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 30px 22px;
-}
-/* `body` raises specificity so these win whatever order the CSS files load in. Four columns on wide screens. Declared after the base rules so it wins, before the tablet and phone rules. */
-@media(min-width:1440px) {
-  body .hp-stays, body .hm-stay-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 30px 24px; }
-}
-/* Tablets: three smaller cards across. Phones: two across. Compact cards keep the title, price and area readable and leave the photo to do the talking. */
-@media(max-width:1024px) {
-  body .hp-stays, body .hm-stay-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 28px 14px; }
-}
-@media(max-width:1024px) {
-  .pin-property-media { border-radius: 14px; aspect-ratio: 4 / 5; }
-  .pin-property-status { top: 9px; left: 9px; padding: 5px 8px; font-size: 9.5px; letter-spacing: .01em; }
-  .pin-property-overlay { padding: 18px 10px 9px; background: linear-gradient(180deg, transparent 0%, rgba(8,19,13,.5) 45%, rgba(8,19,13,.86) 100%); }
-  .pin-property-title-price { flex-direction: row; align-items: flex-start; gap: 8px; }
-  .pin-property-title-price h3 { font-size: 14px; line-height: 1.22; font-weight: 650; -webkit-line-clamp: 2; line-clamp: 2; }
-  .pin-property-address { margin-top: 3px; font-size: 11.5px; line-height: 1.3; }
-  .pin-property-price { margin-top: 0; font-size: 14px; text-align: right; }
-  .pin-property-price > span { align-items: flex-end; gap: 1px; }
-  .pin-property-price .hm-money { white-space: nowrap; }
-  .pin-property-price .hm-money::after { content: '/ night'; display: block; font-size: 10.5px; font-weight: 500; line-height: 1.3; opacity: .8; }
-  .pin-property-price .hm-naira-ref { display: none; }
-  .pin-property-divider, .pin-property-facts { display: none; }
-}
-@media(max-width:640px) {
-  body .hp-stays, body .hm-stay-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 26px 12px; }
-  .pin-property-media { border-radius: 12px; }
-  .pin-property-title-price h3 { font-size: 13px; }
-  .pin-property-overlay { padding: 48px 9px 10px; }
-  .pin-property-price { font-size: 13px; }
-  .pin-property-price .hm-money::after { font-size: 10px; }
-  .pin-property-address { font-size: 11px; }
-}
-@media(prefers-reduced-motion:reduce) { .pin-property-cover { transition: none; } }
+/* HAMLET stay card: one clean photo with the details below it. Same card on the homepage, the stays page and area pages. */
+.pin-property-card { display: flex; min-width: 0; height: 100%; flex-direction: column; gap: 10px; }
+.pin-property-card-link { display: block; flex: 1 1 auto; border-radius: 18px; color: inherit; text-decoration: none; }
+.pin-property-card-link:focus-visible { outline: 3px solid var(--hm-accent); outline-offset: 4px; }
+.pin-property-media { position: relative; aspect-ratio: 5 / 4; overflow: hidden; isolation: isolate; border-radius: 18px; background: var(--hm-sand); box-shadow: var(--hm-shadow-photo); }
+.pin-property-cover { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .55s cubic-bezier(.2,.72,.25,1); }
+.pin-property-empty { display: grid; width: 100%; height: 100%; padding: 12px; place-items: center; color: var(--hm-muted); font-size: 14px; text-align: center; }
+.pin-property-status { position: absolute; z-index: 1; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px 6px 8px; border-radius: 999px; background: rgba(24,36,36,.82); color: #fff; font-size: 12px; font-weight: 600; line-height: 1; }
 
-/* Gentle depth: cards rest on a soft shadow and lift a few pixels on hover. */
-body .pin-property-media { box-shadow: 0 1px 2px rgba(20,35,26,.10), 0 16px 30px -18px rgba(20,35,26,.5); transition: transform .35s cubic-bezier(.2,.72,.25,1), box-shadow .35s cubic-bezier(.2,.72,.25,1); will-change: transform; }
-@media (hover: hover) {
-  body .pin-property-card-link:hover .pin-property-media, body .pin-property-card-link:focus-visible .pin-property-media { transform: translateY(-6px); box-shadow: 0 2px 4px rgba(20,35,26,.10), 0 28px 44px -20px rgba(20,35,26,.55); }
-}
-@media (prefers-reduced-motion: reduce) { body .pin-property-media { transition: none; } body .pin-property-card-link:hover .pin-property-media { transform: none; } }
+.pin-property-body { padding: 11px 2px 0; }
+/* Three short lines, one row each: name; area with beds and guests; price. */
+.pin-property-body h3 { margin: 0; overflow: hidden; color: var(--hm-text); font-family: inherit; font-size: 16px; font-weight: 650; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.pin-property-line { display: flex; align-items: center; gap: 12px; margin-top: 2px; color: var(--hm-muted); font-size: 14px; line-height: 1.4; }
+.pin-property-address { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pin-property-fact { display: inline-flex; flex: none; align-items: center; gap: 4px; color: var(--hm-text); font-variant-numeric: tabular-nums; }
+.pin-property-address + .pin-property-fact { margin-left: auto; }
+.pin-property-fact svg { color: var(--hm-muted); }
+.pin-property-price { margin: 4px 0 0; overflow: hidden; color: var(--hm-text); font-size: 16px; font-weight: 700; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.pin-property-price > span { display: inline-flex; align-items: baseline; gap: 8px; }
+.pin-property-price .hm-money { font-size: inherit; }
+.pin-property-price .hm-money::after { content: ' / night'; color: var(--hm-muted); font-size: 13px; font-weight: 500; }
+.pin-property-price .hm-naira-ref { color: var(--hm-muted); font-size: 12px; font-weight: 500; }
+.pin-property-total b { font-weight: 700; }
+.pin-property-total > span { color: var(--hm-muted); font-size: 13px; font-weight: 500; }
 
-/* Partner-only action sits below the image so it never nests inside the property link. */
-.pin-property-share { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid #d9d5ca; border-radius: 999px; background: #fff; color: #18352a; font-size: 12px; font-weight: 750; text-decoration: none; transition: background .18s ease, border-color .18s ease; }
-.pin-property-share:hover { border-color: #18352a; background: #f4f5ef; }
-.pin-property-share:focus-visible { outline: 3px solid #b99a59; outline-offset: 3px; }
-.pin-property-card { display: flex; flex-direction: column; gap: 10px; }
+/* `body` raises specificity so these win whatever order the CSS files load in. */
+body .hp-stays, body .hm-stay-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; gap: 26px 22px; }
+@media (min-width: 1440px) { body .hp-stays, body .hm-stay-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 26px 24px; } }
+@media (max-width: 1024px) {
+  body .hp-stays, body .hm-stay-grid { gap: 22px 16px; }
+  .pin-property-media { border-radius: 14px; }
+}
+@media (max-width: 640px) {
+  body .hp-stays, body .hm-stay-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px 12px; }
+  .pin-property-media { aspect-ratio: 1; }
+  .pin-property-status { top: 10px; left: 8px; padding: 5px 9px 5px 6px; }
+  /* Short on small photos, so it never crowds the share button. Screen readers still hear the full label. */
+  .pin-property-status-by { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pin-property-body { padding: 8px 0 0; }
+  .pin-property-body h3 { font-size: 14px; }
+  .pin-property-line { gap: 9px; margin-top: 1px; font-size: 13px; }
+  .pin-property-fact { gap: 3px; }
+  .pin-property-fact svg { width: 14px; height: 14px; }
+  .pin-property-price { margin-top: 2px; font-size: 14px; }
+  .pin-property-price .hm-money::after, .pin-property-total > span { font-size: 12px; }
+}
+@media (hover: hover) { .pin-property-card-link:hover .pin-property-cover { transform: scale(1.025); } }
+@media (prefers-reduced-motion: reduce) { .pin-property-cover { transition: none; transform: none !important; } }
+
+/* Partner-only: a small round button on the photo's corner, beside the card link and never inside it.
+   The circle is 36px; the tap area around it is 44px. */
+.pin-property-card { position: relative; }
+.pin-share { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border-radius: 50%; color: var(--hm-text); }
+.pin-property-card > .pin-share { position: absolute; z-index: 2; top: 4px; right: 4px; }
+.pin-share > span { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--hm-line); border-radius: 50%; background: var(--hm-surface); transition: border-color .18s ease; }
+.pin-share:hover > span { border-color: var(--hm-text); }
+.pin-share:focus-visible { outline: 3px solid var(--hm-accent); outline-offset: -1px; }
+.hm-detail-top .pin-share { margin-right: -4px; }
+.pin-share-message:empty { display: none; }
+/* The smallest phones: a long total takes a second line rather than being cut. */
+@media (max-width: 360px) { .pin-property-price { white-space: normal; } }

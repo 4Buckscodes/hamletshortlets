@@ -11,7 +11,7 @@ export { Reveal, revealProps, REVEAL_STAGGER_MS } from './Reveal';
 export { PageBand, type PageBandProps, type PageBandMedia } from './PageBand';
 export { AreaTicker } from './AreaTicker';
 export { SectionHeader } from './SectionHeader';
-export { StayCard, StayGrid, type StayCardProps } from './StayCard';
+export { StayGrid } from './StayGrid';
 export { StatTile, StatGrid, type StatTileProps } from './StatTile';
 export { Field, TextInput, SelectInput, TextArea } from './Field';
 export { SearchBar, type SearchBarValues } from './SearchBar';

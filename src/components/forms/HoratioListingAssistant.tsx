@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertTriangle, ArrowRight, Check, ListChecks, Sparkles } from 'lucide-react';
+import { AlertTriangle, Check, ListChecks } from 'lucide-react';
+import { HoratioMark } from '@/components/site/Horatio';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { formatNaira } from '@/lib/pricing';
 import type { PropertyWizardValues } from './PropertyListingWizard';
@@ -88,34 +89,29 @@ export function HoratioListingAssistant({
     ? slugFull
     : (slugFull[60] === '-' ? slugFull.slice(0, 60) : slugFull.slice(0, 60).replace(/-[^-]*$/, '')).replace(/-+$/g, '');
 
-  return (
-    <section
-      aria-labelledby="horatio-heading"
-      className="relative mb-6 overflow-hidden rounded-3xl bg-ink-950 p-5 text-white shadow-lg sm:p-6"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brass-400/20 blur-3xl"
-      />
-      <div className="relative">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-brass-400/60 bg-white/5 font-display text-xl font-semibold text-brass-400">
-            H
-          </div>
-          <div className="min-w-0">
-            <h3 id="horatio-heading" className="m-0 flex flex-wrap items-center gap-2 text-base font-extrabold">
-              Horatio
-              <span className="inline-flex items-center gap-1 rounded-full bg-brass-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brass-400">
-                <Sparkles size={11} aria-hidden="true" /> AI assistant
-              </span>
-            </h3>
-            <p className="m-0 text-xs text-white/65">Describe it once. Review the draft. Done in a minute.</p>
-          </div>
-        </div>
+  const facts = draft
+    ? ([
+        ['Area', draft.area],
+        ['Bedrooms', draft.bedrooms],
+        ['Bathrooms', draft.bathrooms],
+        ['Sleeps', draft.capacity],
+        ['Owner rate', draft.nightlyRate ? `${formatNaira(draft.nightlyRate)} / night` : null],
+        ['Amenities', draft.amenities?.length],
+      ] as const).filter(([, value]) => Boolean(value))
+    : [];
 
-        <label htmlFor="horatio-description" className="mt-5 block text-sm font-semibold text-white">
-          Tell Horatio about your property
-        </label>
+  return (
+    <section aria-labelledby="horatio-heading" className="ho-draft">
+      <div className="ho-draft-head">
+        <HoratioMark />
+        <div>
+          <h3 id="horatio-heading">Draft it with Horatio</h3>
+          <p className="ho-draft-sub">Our AI assistant fills in the form from your description. You check every field.</p>
+        </div>
+      </div>
+
+      <div className="ho-draft-field">
+        <label htmlFor="horatio-description">Describe your property</label>
         <textarea
           id="horatio-description"
           value={description}
@@ -125,135 +121,131 @@ export function HoratioListingAssistant({
           }}
           maxLength={12000}
           rows={5}
-          placeholder="Area, bedrooms and bathrooms, how many it sleeps, what's included (power, Wi-Fi, parking…) and your nightly rate."
-          className="mt-2 w-full resize-y rounded-2xl border border-white/15 bg-white/10 p-3.5 text-sm leading-relaxed text-white outline-none placeholder:text-white/45 focus:border-brass-400 focus:bg-white/15"
+          aria-describedby="horatio-hint"
+          placeholder="Area, bedrooms and bathrooms, how many it sleeps, what’s included (power, Wi-Fi, parking) and your nightly rate."
         />
+      </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Example descriptions">
-          <span className="text-xs text-white/55">Try an example:</span>
-          {EXAMPLES.map(example => (
+      <div className="ho-draft-examples" role="group" aria-label="Example descriptions">
+        <span className="ho-draft-sub">Try an example</span>
+        {EXAMPLES.map(example => (
+          <button
+            key={example.label}
+            type="button"
+            onClick={() => {
+              setDescription(example.text);
+              setDraft(null);
+              setApplied(false);
+            }}
+            className="hm-chip"
+          >
+            {example.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="ho-draft-go">
+        <p id="horatio-hint" className="ho-draft-sub">
+          {ready
+            ? 'Horatio only uses what you write.'
+            : `Add ${Math.max(0, 30 - description.trim().length)} more characters.`}{' '}
+          Never include passwords or payment details.
+        </p>
+        <button
+          type="button"
+          disabled={busy || !ready}
+          onClick={() => void generateDraft()}
+          className="hm-btn hm-btn-primary"
+        >
+          {busy ? 'Writing your draft…' : draft ? 'Draft again' : 'Draft my listing'}
+        </button>
+      </div>
+
+      {busy && (
+        <p role="status" className="ho-draft-sub">
+          Reading your description and preparing an editable draft…
+        </p>
+      )}
+
+      {error && (
+        <p role="alert" className="ho-draft-error">
+          {error}
+        </p>
+      )}
+
+      {draft && (
+        <div className="ho-result">
+          <div>
+            <p className="ho-draft-sub">Your draft</p>
+            <h4>{draft.title || 'Untitled listing'}</h4>
+          </div>
+
+          {facts.length > 0 && (
+            <dl className="ho-facts">
+              {facts.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          {draft.missingInformation.length > 0 && (
+            <div>
+              <h5>
+                <ListChecks size={18} aria-hidden="true" /> Still needed from you
+              </h5>
+              <ul>
+                {draft.missingInformation.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {draft.unsupportedClaims.length > 0 && (
+            <div className="ho-check">
+              <h5>
+                <AlertTriangle size={18} aria-hidden="true" /> Claims to double-check
+              </h5>
+              <ul>
+                {draft.unsupportedClaims.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {slugPreview && (
+            <div>
+              <p className="ho-draft-sub">Web address preview</p>
+              <p className="ho-address">hamlet.rest/stays/{slugPreview}-[unique-id]</p>
+              <p className="ho-draft-sub">The final address, with a short unique code, is created when you save the property.</p>
+            </div>
+          )}
+
+          <p className="ho-draft-sub">Horatio has not verified any of this. You can edit every field after applying.</p>
+          <div className="ho-apply">
             <button
-              key={example.label}
               type="button"
               onClick={() => {
-                setDescription(example.text);
-                setDraft(null);
-                setApplied(false);
+                onApply(draft);
+                setApplied(true);
               }}
-              className="rounded-full border border-white/20 px-3 py-1 text-xs font-semibold text-white/85 transition hover:border-brass-400 hover:text-brass-400"
+              className="hm-btn hm-btn-primary"
             >
-              {example.label}
+              {applied && <Check size={16} aria-hidden="true" />}
+              {applied ? 'Applied to the form' : 'Apply to my listing'}
             </button>
-          ))}
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="m-0 text-xs text-white/55">
-            {ready
-              ? 'Looks good. Horatio only uses what you write.'
-              : `Add ${Math.max(0, 30 - description.trim().length)} more characters`}
-            {' · '}Never include passwords or payment details.
-          </p>
-          <button
-            type="button"
-            disabled={busy || !ready}
-            onClick={() => void generateDraft()}
-            className="btn-brass !py-2.5 text-[13px] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {busy ? 'Horatio is writing…' : 'Draft my listing'}
-            {!busy && <ArrowRight size={15} aria-hidden="true" />}
-          </button>
-        </div>
-
-        {busy && (
-          <div role="status" className="mt-4 flex items-center gap-2 text-xs text-white/70">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-brass-400" aria-hidden="true" />
-            Reading your description and preparing an editable draft…
+            {applied && (
+              <span role="status" className="ho-done">
+                Scroll down to review and continue.
+              </span>
+            )}
           </div>
-        )}
-
-        {error && (
-          <p role="alert" className="mt-4 rounded-xl border border-red-300/40 bg-red-500/15 p-3 text-sm text-red-100">
-            {error}
-          </p>
-        )}
-
-        {draft && (
-          <div className="mt-5 rounded-2xl bg-white p-4 text-ink-900 sm:p-5">
-            <p className="m-0 text-[11px] font-bold uppercase tracking-wider text-ink-500">Draft ready</p>
-            <p className="mb-0 mt-1 text-base font-extrabold text-ink-950">
-              {draft.title || 'Untitled listing'}
-            </p>
-            {slugPreview && (
-              <div className="mt-3 rounded-xl border border-ink-100 bg-paper p-3">
-                <p className="m-0 text-xs font-semibold text-ink-500">Address preview</p>
-                <p className="m-0 mt-1 break-all text-xs font-semibold text-ink-800">hamlet.rest/stays/{slugPreview}-[unique-id]</p>
-                <p className="m-0 mt-1 text-xs text-ink-500">The final address, with a short unique code, is created when you save the property.</p>
-              </div>
-            )}
-            <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-ink-800">
-              {draft.area && <span className="rounded-full bg-paper px-3 py-1">{draft.area}</span>}
-              {draft.bedrooms ? <span className="rounded-full bg-paper px-3 py-1">{draft.bedrooms} bed</span> : null}
-              {draft.bathrooms ? <span className="rounded-full bg-paper px-3 py-1">{draft.bathrooms} bath</span> : null}
-              {draft.capacity ? <span className="rounded-full bg-paper px-3 py-1">Sleeps {draft.capacity}</span> : null}
-              {draft.nightlyRate ? (
-                <span className="rounded-full bg-paper px-3 py-1">{formatNaira(draft.nightlyRate)} / night</span>
-              ) : null}
-              {draft.amenities && draft.amenities.length > 0 ? (
-                <span className="rounded-full bg-paper px-3 py-1">{draft.amenities.length} amenities</span>
-              ) : null}
-            </div>
-
-            {draft.missingInformation.length > 0 && (
-              <div className="mt-4">
-                <p className="m-0 flex items-center gap-1.5 text-xs font-bold text-ink-900">
-                  <ListChecks size={14} aria-hidden="true" /> Still needed from you
-                </p>
-                <ul className="mb-0 mt-1.5 list-disc pl-5 text-xs leading-relaxed text-ink-700">
-                  {draft.missingInformation.map((item, index) => (
-                    <li key={index}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {draft.unsupportedClaims.length > 0 && (
-              <div className="mt-4 rounded-xl bg-amber-50 p-3">
-                <p className="m-0 flex items-center gap-1.5 text-xs font-bold text-amber-900">
-                  <AlertTriangle size={14} aria-hidden="true" /> Claims to double-check
-                </p>
-                <ul className="mb-0 mt-1.5 list-disc pl-5 text-xs leading-relaxed text-amber-950">
-                  {draft.unsupportedClaims.map((item, index) => (
-                    <li key={index}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <p className="mb-0 mt-4 text-xs text-ink-600">
-              Horatio has not verified any of this. You can edit every field after applying.
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  onApply(draft);
-                  setApplied(true);
-                }}
-                className="btn-dark !py-2.5 text-[13px]"
-              >
-                {applied ? 'Applied to the form' : 'Apply to my listing'}
-                {applied ? <Check size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
-              </button>
-              {applied && (
-                <span role="status" className="text-xs font-semibold text-emerald-700">
-                  Scroll down to review and continue.
-                </span>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }

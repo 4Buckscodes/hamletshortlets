@@ -1,0 +1,102 @@
+/* Horatio, in every place he appears: the guide panel, the listing helper and voice search.
+   Same tokens as the rest of the site, one mark, one voice. He speaks on the page itself; only your words get a bubble. */
+.ho-mark { display: inline-grid; flex: none; place-items: center; border-radius: 50% 50% 50% 14%; background: var(--hm-accent); color: var(--hm-on-accent); font-family: var(--hm-serif); font-weight: 500; line-height: 1; letter-spacing: 0; padding-bottom: 0.06em; }
+
+.ho-layer { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.ho-scrim { position: absolute; inset: 0; background: rgba(9, 21, 40, 0.5); }
+.ho-panel { position: relative; display: flex; width: 100%; height: min(680px, 90dvh); flex-direction: column; overflow: hidden; border-radius: 20px 20px 0 0; background: var(--hm-surface); color: var(--hm-text); box-shadow: var(--hm-shadow-float); font-family: var(--hm-sans); outline: none; }
+.ho-panel *, .ho-draft * { box-sizing: border-box; }
+.ho-panel p, .ho-panel h2, .ho-panel ul { margin: 0; padding: 0; }
+.ho-panel ul { list-style: none; }
+
+.ho-head { display: flex; align-items: center; gap: 12px; padding: 16px 12px 16px 20px; border-bottom: 1px solid var(--hm-line); }
+.ho-head-text { min-width: 0; flex: 1; }
+.ho-head h2 { color: var(--hm-text); font-family: var(--hm-serif); font-size: 24px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+.ho-head-text p { margin-top: 2px; color: var(--hm-muted); font-size: 14px; line-height: 1.35; }
+.ho-close { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--hm-text); cursor: pointer; }
+.ho-close:hover { background: var(--hm-sand); }
+
+.ho-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 24px 20px; }
+.ho-welcome-title { color: var(--hm-text); font-family: var(--hm-serif); font-size: 28px; font-weight: 450; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
+.ho-panel .ho-starters { margin-top: 16px; }
+.ho-starters li + li, .ho-links li + li { border-top: 1px solid var(--hm-line); }
+.ho-starters button, .ho-links a { display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border: 0; background: none; color: var(--hm-text); cursor: pointer; font: inherit; font-size: 16px; font-weight: 500; line-height: 1.35; text-align: left; text-decoration: none; }
+.ho-starters svg, .ho-links svg { flex: none; color: var(--hm-muted); transition: transform var(--hm-t-micro) var(--hm-ease), color var(--hm-t-micro); }
+:is(.ho-starters button, .ho-links a):hover svg { color: var(--hm-text); transform: translateX(3px); }
+
+.ho-log { display: grid; gap: 20px; }
+.ho-you { display: flex; justify-content: flex-end; scroll-margin-top: 8px; }
+.ho-you p { max-width: 84%; padding: 10px 16px; border-radius: 18px 18px 4px 18px; background: var(--hm-sand); font-size: 15px; font-weight: 550; line-height: 1.45; overflow-wrap: anywhere; }
+.ho-reply { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; }
+.ho-reply p { padding-top: 3px; font-size: 15px; line-height: 1.6; }
+.ho-panel .ho-links { margin-top: 12px; border-block: 1px solid var(--hm-line); }
+.ho-links a { min-height: 46px; font-size: 15px; font-weight: 600; }
+
+.ho-foot { padding: 12px 20px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--hm-line); }
+.ho-more { display: flex; gap: 8px; margin: 0 -20px 12px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; }
+.ho-more::-webkit-scrollbar { display: none; }
+.ho-more button { min-height: 44px; flex: none; padding: 0 14px; border: 1px solid var(--hm-line); border-radius: 999px; background: transparent; color: var(--hm-text); cursor: pointer; font: inherit; font-size: 14px; white-space: nowrap; }
+.ho-more button:hover { border-color: var(--hm-text); }
+.ho-form { display: flex; align-items: center; gap: 6px; padding: 4px; border: 1px solid var(--hm-field-line); border-radius: 999px; background: var(--hm-surface); }
+.ho-form:focus-within { border-color: var(--hm-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hm-accent) 25%, transparent); }
+.ho-form input { min-width: 0; min-height: 44px; flex: 1; padding: 0 8px 0 16px; border: 0 !important; background: transparent !important; color: var(--hm-text); font: inherit; font-size: 16px; outline: none !important; box-shadow: none !important; }
+.ho-form input::placeholder { color: var(--hm-muted); opacity: 1; }
+.ho-form button { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border: 0; border-radius: 50%; background: var(--hm-accent); color: var(--hm-on-accent); cursor: pointer; }
+.ho-form button:disabled { background: var(--hm-sand); color: var(--hm-muted); cursor: default; }
+.ho-panel .ho-note { margin-top: 10px; color: var(--hm-muted); font-size: 13px; line-height: 1.4; text-align: center; }
+.ho-note a { color: var(--hm-text); text-decoration: underline; text-underline-offset: 3px; }
+:is(.ho-close, .ho-starters button, .ho-links a, .ho-more button, .ho-form button, .ho-note a):focus-visible { outline: 2px solid var(--hm-text); outline-offset: 2px; }
+
+/* Before the first question the panel is only as tall as its content. It opens to full height once there is a conversation. */
+.ho-panel:not([data-started]) { height: auto; max-height: 90dvh; }
+@media (min-width: 640px) {
+  .ho-layer { justify-content: flex-end; padding: 20px; }
+  .ho-panel { width: min(420px, 100%); height: min(720px, 100%); border-radius: 20px; }
+  .ho-panel:not([data-started]) { max-height: 100%; }
+  .ho-head { padding: 20px 16px 20px 24px; }
+  .ho-body { padding: 32px 24px; }
+  .ho-foot { padding-inline: 24px; }
+  .ho-more { margin-inline: -24px; padding-inline: 24px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ho-scrim { animation: ho-fade 200ms ease both; }
+  .ho-panel { animation: ho-up 320ms var(--hm-ease) both; }
+  .ho-reply { animation: ho-fade 260ms ease both; }
+  @media (min-width: 640px) { .ho-panel { animation-name: ho-in; } }
+}
+@keyframes ho-fade { from { opacity: 0; } }
+@keyframes ho-up { from { transform: translateY(32px); opacity: 0; } }
+@keyframes ho-in { from { transform: translateX(32px); opacity: 0; } }
+
+/* ---------- Listing helper: Horatio drafts a property from a description ---------- */
+.ho-draft { display: grid; gap: 18px; margin-bottom: 28px; padding: 20px; border: 1px solid var(--hm-line); border-radius: var(--hm-r-card); background: var(--hm-sand); color: var(--hm-text); font-family: var(--hm-sans); }
+.ho-draft :is(p, h3, h4, ul, dl, dd) { margin: 0; }
+.ho-draft-head { display: flex; align-items: center; gap: 12px; }
+.ho-draft h3 { color: var(--hm-text); font-family: var(--hm-serif); font-size: 23px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+.ho-draft-head p { margin-top: 2px; }
+.ho-draft-sub { color: var(--hm-muted); font-size: 14px; line-height: 1.45; }
+.ho-draft-field { display: grid; gap: 8px; }
+.ho-draft-field label { font-size: 15px; font-weight: 600; }
+.ho-draft-field textarea { width: 100%; min-height: 136px; padding: 12px 14px; border: 1px solid var(--hm-field-line); border-radius: var(--hm-r-field); background: var(--hm-surface); color: var(--hm-text); font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
+.ho-draft-field textarea::placeholder { color: var(--hm-muted); opacity: 1; }
+.ho-draft-examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ho-draft-examples .hm-chip { min-height: 44px; }
+.ho-draft-go { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.ho-draft-go p { flex: 1 1 220px; }
+.ho-draft-error { padding: 12px 14px; border-radius: var(--hm-r-field); background: var(--hm-bad-soft); color: var(--hm-bad); font-size: 15px; }
+.ho-result { display: grid; gap: 18px; padding: 20px; border: 1px solid var(--hm-line); border-radius: var(--hm-r-card); background: var(--hm-surface); }
+.ho-result h4 { font-family: var(--hm-serif); font-size: 22px; font-weight: 500; letter-spacing: -0.015em; line-height: 1.2; }
+.ho-result h5 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-family: var(--hm-sans); font-size: 15px; font-weight: 600; }
+.ho-result ul { padding-left: 20px; font-size: 15px; line-height: 1.55; list-style: disc; }
+.ho-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px 18px; padding-block: 14px; border-block: 1px solid var(--hm-line); }
+.ho-facts dt { color: var(--hm-muted); font-size: 13px; }
+.ho-facts dd { font-size: 15px; font-weight: 600; }
+.ho-check { padding: 14px 16px; border-radius: var(--hm-r-field); background: var(--hm-warn-soft); }
+.ho-check h5 { color: var(--hm-warn); }
+.ho-address { overflow-wrap: anywhere; font-size: 14px; font-weight: 600; }
+.ho-apply { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.ho-done { color: var(--hm-ok); font-size: 14px; font-weight: 600; }
+@media (min-width: 640px) { .ho-draft { padding: 26px; } }
+
+/* ---------- Header and menu entry points ---------- */
+.hm-header-pill .ho-mark { margin-left: -6px; }

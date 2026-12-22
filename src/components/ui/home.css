@@ -59,7 +59,7 @@
   .hp-pill-text { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
   .hp-pill-text b { overflow: hidden; font-size: 16px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
   .hp-pill-text span { overflow: hidden; color: var(--hm-muted); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
-  .hp-pill-icon { display: grid; width: 48px; height: 48px; flex: none; place-items: center; border-radius: var(--hm-r-field); background: var(--hm-accent); color: var(--hm-on-accent); }
+
 }
 
 /* Sections */
@@ -145,13 +145,10 @@
 .hm-area-facts dd { margin: 0; max-width: 62ch; line-height: 1.6; }
 @media (max-width: 640px) { .hm-area-facts dl > div { grid-template-columns: 1fr; gap: 4px; } }
 
-
 /* Partner acquisition CTA: clearly visible on phones without competing with guest actions. */
-
 
 /* Compact three-control date/guest row shared by the homepage inline search and mobile sheet. */
 .hp-search-form-sheet .hp-field-wide{position:relative;z-index:15}
-
 
 /* Shared date range and guest controls in homepage search. */
 .hp-search-dates-guests{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(110px,1fr);gap:10px;align-items:end;min-width:0}
@@ -164,7 +161,6 @@
 .hp-search-form-inline .hp-search-dates-guests{grid-column:2 / 5}
 .hp-search-form-sheet .hp-search-dates-guests{margin-top:0}
 @media(max-width:420px){.hp-search-dates-guests{grid-template-columns:minmax(0,1.55fr) minmax(100px,1fr);gap:7px}.hp-search-range .hamlet-date-range__values{gap:5px}.hp-search-range .hamlet-date-range__values b{font-size:11px}.hp-search-range .hamlet-date-range__trigger{padding-inline:8px}}
-
 
 /* Search first: a short heading and the search bar sit at the top, and the stays follow straight away. */
 .hp-hero-compact { border-bottom: 0; }
@@ -200,38 +196,17 @@
 }
 
 /* Frosted-glass area tiles: soft colour behind, translucent blurred tiles on top. */
-.hp-rail-wrap { position: relative; margin-block: 22px 30px; isolation: isolate; }
-.hp-rail-wrap::before, .hp-rail-wrap::after { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; pointer-events: none; }
-.hp-rail-wrap::before { left: 0; width: 55%; background: radial-gradient(closest-side at 40% 50%, rgba(185, 154, 89, 0.5), transparent); }
-.hp-rail-wrap::after { right: 0; width: 55%; background: radial-gradient(closest-side at 60% 50%, rgba(110, 150, 190, 0.45), transparent); }
+.hp-rail-wrap { position: relative; margin-block: 22px 8px; isolation: isolate; }
 .hp-rail-wrap .hp-rail { margin: 0 0 -12px; padding: 10px 4px 30px; }
-.hp-rail .hm-rail-item {
-  min-height: 74px;
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.46);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
-  box-shadow: 0 6px 16px rgba(20, 30, 50, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-}
-.hp-rail .hm-rail-item:hover { border-color: rgba(255, 255, 255, 0.95); background: rgba(255, 255, 255, 0.64); box-shadow: 0 8px 20px rgba(20, 30, 50, 0.15), inset 0 1px 0 #fff; }
+.hp-rail .hm-rail-item { min-height: 74px; border: 1px solid var(--hm-line); border-radius: 18px; background: var(--hm-surface); transition: border-color var(--hm-t-micro); }
+.hp-rail .hm-rail-item:hover { border-color: var(--hm-text); }
 .hp-rail .hm-rail-item img { border-radius: 12px; }
-.hp-rail .hm-rail-item-all {
-  border-color: rgba(255, 255, 255, 0.28);
-  background: rgba(18, 31, 60, 0.78);
-  color: #fff;
-  box-shadow: 0 8px 20px rgba(18, 31, 60, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-.hp-rail .hm-rail-item-all:hover { background: rgba(18, 31, 60, 0.88); border-color: rgba(255, 255, 255, 0.4); }
-.hp-rail .hm-rail-item-all small, .hp-rail .hm-rail-item-all .hm-rail-item-text span { color: rgba(255, 255, 255, 0.78); }
-html[data-theme="dark"] .hp-rail .hm-rail-item:not(.hm-rail-item-all) { border-color: rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.08); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.hp-rail .hm-rail-item-all { border-color: var(--hm-accent); background: var(--hm-accent); color: var(--hm-on-accent); }
+.hp-rail .hm-rail-item-all small, .hp-rail .hm-rail-item-all .hm-rail-item-text span { color: inherit; opacity: 0.8; }
 @media (max-width: 760px) {
-  .hp-rail-wrap { margin-block: 16px 22px; }
+  .hp-rail-wrap { margin-block: 16px 0; }
   .hp-rail-wrap .hp-rail { margin: 0 -18px -10px; padding: 8px 18px 26px; scroll-padding-inline: 18px; }
   .hp-rail .hm-rail-item { min-height: 62px; border-radius: 16px; }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .hp-rail .hm-rail-item:not(.hm-rail-item-all) { background: rgba(255, 255, 255, 0.92); }
 }
 
 /* Slimmer tiles: less padding and smaller text, and "All Lagos" the same height as the rest. */
@@ -249,17 +224,11 @@ html[data-theme="dark"] .hp-rail .hm-rail-item:not(.hm-rail-item-all) { border-c
   .hp-rail .hm-rail-item { width: 172px; min-height: 0; gap: 8px; padding: 6px 10px 6px 6px; border-radius: 14px; }
   .hp-rail .hm-rail-item img { width: 36px; height: 36px; border-radius: 9px; }
   .hp-rail .hm-rail-item-text b { font-size: 14px; }
-  .hp-rail .hm-rail-item-text span { font-size: 10.5px; }
+  .hp-rail .hm-rail-item-text span { font-size: 11px; }
   .hp-rail .hm-rail-item-all { width: 118px; flex-direction: row; align-items: center; padding: 6px 12px; }
   .hp-rail .hm-rail-item-all small { display: none; }
   .hp-rail-wrap .hp-rail { padding-block: 6px 20px; margin-bottom: -8px; }
 }
-
-/* On the stays page the tiles are filter buttons: only the chosen tile is dark. */
-.hp-rail .hm-rail-item-all[aria-pressed="false"] { border-color: rgba(255, 255, 255, 0.75); background: rgba(255, 255, 255, 0.46); color: var(--hm-text); box-shadow: 0 6px 16px rgba(20, 30, 50, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8); }
-.hp-rail .hm-rail-item-all[aria-pressed="false"] .hm-rail-item-text span { color: var(--hm-muted); }
-.hp-rail .hm-rail-item:not(.hm-rail-item-all)[aria-pressed="true"] { border-color: rgba(255, 255, 255, 0.28); background: rgba(18, 31, 60, 0.78); color: #fff; box-shadow: 0 8px 20px rgba(18, 31, 60, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
-.hp-rail .hm-rail-item:not(.hm-rail-item-all)[aria-pressed="true"] small, .hp-rail .hm-rail-item:not(.hm-rail-item-all)[aria-pressed="true"] .hm-rail-item-text span { color: rgba(255, 255, 255, 0.78); }
 
 
 /* Quick searches between the stays: plain text links, one full-width line, no button box. */
@@ -269,8 +238,8 @@ html[data-theme="dark"] .hp-rail .hm-rail-item:not(.hm-rail-item-all) { border-c
 .hp-link-e3, .hp-link-e4 { display: none; }
 @media (min-width: 641px) { .hp-link-e2 { display: none; } .hp-link-e3 { display: block; } }
 @media (min-width: 1440px) { .hp-link-e3 { display: none; } .hp-link-e4 { display: block; } }
-.hp-stays-link span { display: inline-block; transition: transform var(--hm-t-micro, 0.2s); }
-.hp-stays-link a:hover span { transform: translateX(4px); }
+.hp-stays-link svg { display: inline-block; margin-left: 8px; vertical-align: -1px; transition: transform var(--hm-t-micro, 0.2s); }
+.hp-stays-link a:hover svg { transform: translateX(4px); }
 
 /* Fanned "see more" hand that fills the empty slots at the end of the stays grid. The old
    240px clipping window held 270x360px portrait cards, so most of every photo was hidden.
@@ -292,11 +261,13 @@ body .hp-fan { position: relative; display: flex; flex-direction: column; min-he
 /* Hero depth: soft layered shapes that sit behind the headline and drift a little with the pointer. */
 .hp-hero-compact { position: relative; overflow: hidden; }
 .hp-hero-compact > .hp-shell { position: relative; z-index: 1; }
-.hp-depth { --px: 0; --py: 0; position: absolute; inset: 0; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 96%); mask-image: linear-gradient(to bottom, #000 35%, transparent 96%); }
-.hp-depth-orb { position: absolute; border-radius: 50%; transition: translate .9s cubic-bezier(.2,.8,.2,1); will-change: translate; }
-.hp-depth-gold { top: -30%; right: 4%; width: clamp(220px, 34vw, 460px); aspect-ratio: 1; background: radial-gradient(closest-side, color-mix(in srgb, var(--hm-gold, #c9a24a) 26%, transparent), transparent); translate: calc(var(--px) * -14px) calc(var(--py) * -10px); }
-.hp-depth-navy { bottom: -55%; right: -6%; width: clamp(280px, 44vw, 600px); aspect-ratio: 1; background: radial-gradient(closest-side, color-mix(in srgb, var(--hm-text, #0e1f3b) 16%, transparent), transparent); translate: calc(var(--px) * 26px) calc(var(--py) * 18px); }
-.hp-depth-light { top: -20%; left: 38%; width: clamp(160px, 22vw, 300px); aspect-ratio: 1; background: radial-gradient(closest-side, rgba(255,255,255,.75), transparent); translate: calc(var(--px) * 40px) calc(var(--py) * 24px); }
-.hp-depth-ring { position: absolute; top: 12%; right: 12%; width: clamp(90px, 14vw, 190px); aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--hm-gold, #c9a24a) 55%, transparent); border-radius: 50%; box-shadow: inset 0 0 24px rgba(255,255,255,.35); translate: calc(var(--px) * 32px) calc(var(--py) * 22px); transition: translate .9s cubic-bezier(.2,.8,.2,1); }
-@media (max-width: 760px) { .hp-depth-gold { right: -12%; top: -45%; } .hp-depth-navy { opacity: .6; } .hp-depth-ring { right: 6%; top: 8%; } }
-@media (prefers-reduced-motion: reduce) { .hp-depth-orb, .hp-depth-ring { transition: none; } }
+
+/* Phone search sheet: one column, one label style, one field height. Two squeezed columns cut "2 guests" to "2…". */
+body .hp-search-form-sheet { gap: 18px; }
+body .hp-search-form-sheet .hp-search-dates-guests { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+body .hp-search-form-sheet .hp-field { padding: 0; border: 0; border-radius: 0; background: transparent; }
+body .hp-search-form-sheet :is(.hp-field > span:first-child, .hamlet-date-range__label) { display: block; margin: 0 0 6px; color: var(--hm-text); font-size: 14px; font-weight: 600; letter-spacing: 0; }
+body .hp-search-form-sheet :is(.psearch__card, .hamlet-date-range__trigger, .cloth-select__trigger) { min-height: 56px; border: 1px solid var(--hm-field-line); border-radius: var(--hm-r-field); background: var(--hm-surface); box-shadow: none; }
+body .hp-search-form-sheet .psearch__input { border: 0; box-shadow: none; }
+body .hp-search-form-sheet .psearch__card:focus-within { border-color: var(--hm-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hm-accent) 25%, transparent); }
+body .hp-search-form-sheet .hamlet-date-range__values b { font-size: 14px; }

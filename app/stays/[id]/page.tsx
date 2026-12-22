@@ -7,7 +7,6 @@ import { getPublicSupabase } from '@/lib/supabase-public';
 import {
   formatAccommodationLabel,
   formatBedroomCountLabel,
-  getStayTrustStatus,
   getValidPublicGuestNightlyNgn,
 } from '@/lib/discovery';
 import { guestFacingNightlyNgn, formatNaira } from '@/lib/pricing';
@@ -25,7 +24,9 @@ import {
   HAMLET_CANONICAL_ORIGIN,
 } from '@/lib/structured-data';
 import { SiteHeader, SiteFooter, StayNightlyPrice } from '@/components/site/SiteShell';
+import { UncheckedStayNote, StayTrustPanel } from '@/components/site/StayTrustPanel';
 import { StayGallery } from './stay-gallery';
+import { PartnerSharePropertyButton } from '@/components/pinui/PartnerSharePropertyButton';
 import BookingRequestForm from './booking-request-form';
 import { StayVideo } from '@/components/site/StayVideo';
 import { toTourVideo } from '@/lib/tourVideo';
@@ -93,9 +94,17 @@ async function getRayPropStayDetail(listingId: string): Promise<RayPropStayDetai
   }
 }
 
+/** "Ikoyi, Lagos", never "Ikoyi, Lagos, Lagos" when the city and state share a name. */
+function listingPlace(listing: RayPropStayDetail) {
+  return [...new Set([listing.neighborhood, listing.city, listing.state].filter(Boolean))].join(', ');
+}
+
+const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
+
 function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDetail; listingId: string }) {
   const title = listing.title || 'Shortlet stay';
-  const place = [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ') || 'Nigeria';
+  const place = listingPlace(listing) || 'Nigeria';
   const images = (listing.listing_images ?? [])
     .filter(item => typeof item.image_url === 'string' && item.image_url.trim())
     .sort((a, b) => Number(Boolean(b.is_primary)) - Number(Boolean(a.is_primary)))
@@ -114,9 +123,12 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
       <main className="hm-main hm-detail-main" style={{ flex: 1 }}>
         <section className="hm-band hm-band-arrive" aria-labelledby="stay-title">
           <div className="hm-shell hm-band-inner hm-detail-band">
-            <Link href="/stays" className="hm-detail-back">
-              <ArrowLeft size={16} aria-hidden="true" /> All shortlets
-            </Link>
+            <div className="hm-detail-top">
+              <Link href="/stays" className="hm-detail-back">
+                <ArrowLeft size={16} aria-hidden="true" /> All shortlets
+              </Link>
+              <PartnerSharePropertyButton propertyId={`rayprop:${listingId}`} title={title} />
+            </div>
             <div className="hm-band-row">
               <div className="hm-band-copy">
                 <p className="hm-label"><MapPin size={14} aria-hidden="true" /> {place}</p>
@@ -136,34 +148,33 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
         </section>
 
         <div className="hm-shell hm-section-tight">
-          <p className="hm-notice" aria-label="Listing source and verification">
-            Availability and applicable terms must be confirmed through HAMLET before payment.
-          </p>
           <div className="hm-detail-layout">
             <div className="hm-detail-content">
               <ul className="hm-detail-specs" aria-label="Key facts">
-                {typeof listing.bedrooms === 'number' ? <li><BedDouble size={16} aria-hidden="true" /> {listing.bedrooms} bedrooms</li> : null}
-                {typeof listing.bathrooms === 'number' ? <li><Bath size={16} aria-hidden="true" /> {listing.bathrooms} bathrooms</li> : null}
-                {typeof listing.max_guests === 'number' ? <li><Users size={16} aria-hidden="true" /> Up to {listing.max_guests} guests</li> : null}
-                {listing.property_category ? <li>{formatAccommodationLabel(listing.property_category, listing.bedrooms)}</li> : null}
-                {typeof listing.minimum_stay === 'number' ? <li>Minimum stay: {listing.minimum_stay} nights</li> : null}
+                {typeof listing.bedrooms === 'number' ? <li><BedDouble size={16} aria-hidden="true" /> {plural(listing.bedrooms, 'bedroom')}</li> : null}
+                {typeof listing.bathrooms === 'number' ? <li><Bath size={16} aria-hidden="true" /> {plural(listing.bathrooms, 'bathroom')}</li> : null}
+                {typeof listing.max_guests === 'number' ? <li><Users size={16} aria-hidden="true" /> Up to {plural(listing.max_guests, 'guest')}</li> : null}
+                {listing.property_category ? <li>{capitalise(formatAccommodationLabel(listing.property_category, listing.bedrooms))}</li> : null}
+                {typeof listing.minimum_stay === 'number' ? <li>Minimum stay {plural(listing.minimum_stay, 'night')}</li> : null}
               </ul>
+
+              <UncheckedStayNote />
+
+              {listing.amenities?.length ? (
+                <>
+                  <section className="hm-detail-block">
+                    <p className="hm-label">Amenities</p>
+                    <ul className="hm-detail-amenities">{listing.amenities.map(item => <li key={item}><Check size={16} aria-hidden="true" /> {item}</li>)}</ul>
+                  </section>
+                  <hr className="hm-rule" />
+                </>
+              ) : null}
 
               <section className="hm-detail-block" aria-labelledby="stay-location">
                 <p className="hm-label">Location</p>
                 <h2 id="stay-location" className="hm-h3">{place}</h2>
                 <p className="hm-body">The exact address and arrival details are shared once your booking is confirmed.</p>
               </section>
-
-              {listing.amenities?.length ? (
-                <>
-                  <hr className="hm-rule" />
-                  <section className="hm-detail-block">
-                    <p className="hm-label">Amenities</p>
-                    <ul className="hm-detail-amenities">{listing.amenities.map(item => <li key={item}><Check size={16} aria-hidden="true" /> {item}</li>)}</ul>
-                  </section>
-                </>
-              ) : null}
 
               {listing.house_rules?.length ? (
                 <>
@@ -219,7 +230,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!db) {
     const listing = await getRayPropStayDetail(id);
     if (!listing) return { title: 'Stay unavailable', robots: { index: false, follow: false } };
-    const place = [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ');
+    const place = listingPlace(listing);
     return {
       title: searchTitle(`${listing.title || 'Shortlet stay'} in ${place || 'Nigeria'}`),
       description: `${listing.title || 'This shortlet stay'} in ${place || 'Nigeria'} is available through HAMLET. Check the listing details and confirm availability and terms before requesting.`,
@@ -236,7 +247,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) {
     const listing = await getRayPropStayDetail(id);
     if (!listing) return { title: 'Stay unavailable', robots: { index: false, follow: false } };
-    const place = [listing.neighborhood, listing.city, listing.state].filter(Boolean).join(', ');
+    const place = listingPlace(listing);
     return {
       title: `${listing.title || 'Shortlet stay'} in ${place || 'Nigeria'} | HAMLET`,
       description: `${listing.title || 'This shortlet stay'} in ${place || 'Nigeria'} is available through HAMLET. Check the listing details and confirm availability and terms before requesting.`,
@@ -347,10 +358,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
   });
 
   const place = stay.area || wayfinderMeta.city || 'Lagos';
-  const trust = getStayTrustStatus(stay);
   const hasAmenities = Boolean(stay.amenities && stay.amenities.length > 0);
-  let section = 0;
-  const label = (text: string) => `${String(++section).padStart(2, '0')} / ${text}`;
 
   return (
     <div className="hm-page" style={{ display: 'flex', flexDirection: 'column' }}>
@@ -360,9 +368,12 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
       <main className="hm-main hm-detail-main" style={{ flex: 1 }}>
         <section className="hm-band hm-band-arrive" aria-labelledby="stay-title">
           <div className="hm-shell hm-band-inner hm-detail-band">
-            <Link href="/stays" className="hm-detail-back">
-              <ArrowLeft size={16} aria-hidden="true" /> All Lagos shortlets · {place}
-            </Link>
+            <div className="hm-detail-top">
+              <Link href="/stays" className="hm-detail-back">
+                <ArrowLeft size={16} aria-hidden="true" /> All Lagos shortlets · {place}
+              </Link>
+              <PartnerSharePropertyButton propertyId={stay.id} title={stay.title} />
+            </div>
             <div className="hm-band-row">
               <div className="hm-band-copy">
                 <p className="hm-label">
@@ -397,17 +408,6 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
             }}
           />
 
-          <aside className="hm-notice" aria-label="Listing source and verification status">
-            <p className="hm-body">
-              <strong>Listing source: HAMLET-onboarded catalogue.</strong> Current status: <strong>{trust.badge}</strong>.
-            </p>
-            <p className="hm-meta">
-              {trust.verified
-                ? 'All four recorded checks — ownership, identity, authority to list, and physical inspection — are complete.'
-                : 'This listing is approved but does not have all four recorded checks complete. Approval is not the same as the “Verified by HAMLET” badge.'}
-            </p>
-          </aside>
-
           <div className="hm-detail-layout">
             <div className="hm-detail-content">
               <ul className="hm-detail-specs" aria-label="Key facts">
@@ -424,16 +424,18 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
                 {stay.capacity != null && (
                   <li>
                     <Users size={16} aria-hidden="true" />
-                    Up to {stay.capacity} guests
+                    Up to {plural(stay.capacity, 'guest')}
                   </li>
                 )}
-                <li>{accommodationLabel}</li>
+                <li>{capitalise(accommodationLabel)}</li>
                 {stay.bed_setup && <li>{stay.bed_setup}</li>}
               </ul>
 
+              <StayTrustPanel stay={stay} />
+
               {tourVideo && (
                 <section className="hm-detail-block" aria-labelledby="stay-video">
-                  <p className="hm-label">{label('Video tour')}</p>
+                  <p className="hm-label">Video tour</p>
                   <h2 id="stay-video" className="hm-h3">
                     Take a look around
                   </h2>
@@ -441,8 +443,25 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
                 </section>
               )}
 
+              {hasAmenities && (
+                <>
+                  <section className="hm-detail-block" aria-labelledby="stay-amenities">
+                    <p className="hm-label" id="stay-amenities">Amenities</p>
+                    <ul className="hm-detail-amenities">
+                      {stay.amenities!.map(amenity => (
+                        <li key={amenity}>
+                          <Check size={16} aria-hidden="true" />
+                          {amenity}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                  <hr className="hm-rule" />
+                </>
+              )}
+
               <section className="hm-detail-block" aria-labelledby="stay-location">
-                <p className="hm-label">{label('Location')}</p>
+                <p className="hm-label">Location</p>
                 <h2 id="stay-location" className="hm-h3">
                   {place}
                 </h2>
@@ -461,27 +480,10 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
                 <p className="hm-meta">The exact address and arrival guidance are shared once your booking is confirmed and paid.</p>
               </section>
 
-              {hasAmenities && (
-                <>
-                  <hr className="hm-rule" />
-                  <section className="hm-detail-block" aria-labelledby="stay-amenities">
-                    <p className="hm-label" id="stay-amenities">{label('Amenities')}</p>
-                    <ul className="hm-detail-amenities">
-                      {stay.amenities!.map(amenity => (
-                        <li key={amenity}>
-                          <Check size={16} aria-hidden="true" />
-                          {amenity}
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                </>
-              )}
-
               <hr className="hm-rule" />
               <div className="hm-detail-pair">
                 <section className="hm-card hm-detail-mini" aria-labelledby="stay-rules">
-                  <p className="hm-label" id="stay-rules">{label('House rules')}</p>
+                  <p className="hm-label" id="stay-rules">House rules</p>
                   {stay.house_rules && stay.house_rules.length > 0 ? (
                     <ul className="hm-detail-rules">
                       {stay.house_rules.map(rule => (
@@ -493,7 +495,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
                   )}
                 </section>
                 <section className="hm-card hm-detail-mini" aria-labelledby="stay-caution">
-                  <p className="hm-label" id="stay-caution">{label('Caution terms')}</p>
+                  <p className="hm-label" id="stay-caution">Caution terms</p>
                   <p className="hm-meta">
                     {Number(stay.refundable_deposit || 0) > 0
                       ? 'A refundable caution deposit is held for this stay and returned after check-out inspection, under the partner’s caution terms.'

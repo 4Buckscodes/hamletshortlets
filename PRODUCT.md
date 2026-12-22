@@ -9,7 +9,7 @@ web
 ## Users
 
 - **Primary: guests booking a stay in Lagos.** Three groups, all confirmed: Nigerians abroad and international visitors booking from outside Nigeria (pricing in USD/GBP, trust matters most); Nigerians travelling to or within Lagos, often for work; and Lagos residents taking short getaways. The default situation is a phone on variable mobile data with little patience: they want to see a real place, check dates and price, and send a request in a few taps.
-- **Secondary: partners.** Property owners, closing agents and property managers who list verified supply, accept or decline requests, manage availability and see earnings, in the partner workspace. Partners join the network instantly and their workspace opens straight away; HAMLET verifies their identity before payouts and verifies every listing before it goes live.
+- **Secondary: partners.** Property owners, closing agents and property managers who list verified supply, accept or decline requests, manage availability and see earnings, in the partner workspace. Partners join the network instantly and their workspace opens straight away; HAMLET verifies their identity before payouts and reviews every partner listing before it goes live.
 - **Internal: HAMLET operations.** Admins who verify listings, approve partners and reconcile bookings and settlements in the admin console.
 
 When guest and partner needs conflict, guests booking come first; partner and admin screens stay clear and efficient.
@@ -20,7 +20,7 @@ HAMLET (HAMLET.REST, an Abundance Abodes product) is a trusted shortlet marketpl
 
 ## Positioning
 
-Every listing is verified before it goes live (ownership/title evidence, partner identity, authority to list, physical inspection), and the guest pays nothing until the partner accepts the request. The exact address and arrival guide (Wayfinder) unlock only after a confirmed, paid booking.
+Listings that partners submit to HAMLET are reviewed before they go live. HAMLET records four checks for each (ownership, partner identity, authority to list, physical inspection), the stay page shows which are complete, and “Verified by HAMLET” appears only when all four are. Listings from outside feeds such as RayProp have no HAMLET check records and are never presented as verified. In every case the guest pays nothing until the partner accepts the request. The exact address and arrival guide (Wayfinder) unlock only after a confirmed, paid booking.
 
 ## Operating Context
 

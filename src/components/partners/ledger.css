@@ -13,7 +13,7 @@
 .pl-verify-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; }
 .pl-referral { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .pl-kicker { margin: 0; color: var(--hm-gold-ink); font-size: 12px; font-weight: 700; letter-spacing: 0.02em; }
-.pl-code { margin: 4px 0 0; color: var(--hm-text); font-family: var(--hm-mono, ui-monospace, monospace); font-size: 26px; font-weight: 800; }
+.pl-code { margin: 4px 0 0; color: var(--hm-text); font-family: var(--hm-mono, ui-monospace, monospace); font-size: 26px; font-weight: 650; }
 .pl-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .pl-offer-amount { margin: 0; color: var(--hm-text); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pl-offer { margin-bottom: 12px; }

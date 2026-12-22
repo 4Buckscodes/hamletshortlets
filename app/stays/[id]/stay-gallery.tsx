@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type KeyboardEvent } from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const VISIBLE_THUMBS = 4;
@@ -14,6 +14,7 @@ export function StayGallery({ title, images }: { title: string; images: string[]
   const cleanImages = useMemo(() => (images ?? []).map(url => url.trim()).filter(Boolean), [images]);
   const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
   const [active, setActive] = useState(0);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const usableImages = useMemo(() => cleanImages.filter(url => !failedUrls[url]), [cleanImages, failedUrls]);
 
   if (!usableImages.length) {
@@ -48,7 +49,22 @@ export function StayGallery({ title, images }: { title: string; images: string[]
       aria-label={`${title} photo gallery`}
       className={count > 1 ? 'hm-gallery' : 'hm-gallery hm-gallery-single'}
     >
-      <div className="hm-media hm-gallery-main">
+      <div
+        className="hm-media hm-gallery-main"
+        onTouchStart={event => {
+          const touch = event.touches[0];
+          touchStart.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+        }}
+        onTouchEnd={event => {
+          const from = touchStart.current;
+          touchStart.current = null;
+          if (!from || count <= 1) return;
+          const dx = event.changedTouches[0].clientX - from.x;
+          const dy = event.changedTouches[0].clientY - from.y;
+          // A clear sideways swipe only, so scrolling the page never changes the photo.
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+        }}
+      >
         <img src={activeUrl} alt={`${title} — photo ${safeIdx + 1} of ${count}`} decoding="async" fetchPriority="high" onError={() => markFailed(activeUrl)} />
         {count > 1 && (
           <>

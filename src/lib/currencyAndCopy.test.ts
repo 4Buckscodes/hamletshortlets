@@ -140,9 +140,10 @@ describe('Automatic guest currency detection & conversion (NGN ₦ / USD $ / GBP
       const content = readFileSync(join(ROOT, rel), 'utf8');
       expect(content, `${rel} should format prices via useCurrency`).toContain('useCurrency');
     }
-    // Stay results format prices through the shared StayNightlyPrice (SiteShell), which uses useCurrency.
-    const discoverySrc = readFileSync(join(ROOT, 'src/components/site/DiscoveryMarketplace.tsx'), 'utf8');
-    expect(discoverySrc).toContain('StayNightlyPrice');
+    // Every stay card formats prices through the shared StayNightlyPrice (SiteShell), which uses useCurrency.
+    const stayCardSrc = readFileSync(join(ROOT, 'src/components/pinui/StayCardView.tsx'), 'utf8');
+    expect(stayCardSrc).toContain('StayNightlyPrice');
+    expect(stayCardSrc).toContain('useCurrency');
   });
 });
 
