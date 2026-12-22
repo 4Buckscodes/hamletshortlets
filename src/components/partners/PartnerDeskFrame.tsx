@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { CalendarDays, ChartNoAxesColumn, Handshake, House, Inbox, Share2, UserRound, Wallet } from 'lucide-react';
 import { HamletMark } from '@/components/Logo';
 import { getBrowserSupabase } from '@/lib/next-supabase';
+import { BOOKINGS_CHANGED } from './useBookingReplies';
 
 const items = [
   { href: '/partners', label: 'Overview', group: 'Day to day', icon: House, match: (p: string) => p === '/partners' },
@@ -38,7 +39,7 @@ function usePartnerIdentity(enabled: boolean): Identity {
     const db = getBrowserSupabase();
     if (!db) return;
     let cancelled = false;
-    (async () => {
+    const load = async () => {
       try {
         const { data: session } = await db.auth.getSession();
         const user = session.session?.user;
@@ -46,7 +47,11 @@ function usePartnerIdentity(enabled: boolean): Identity {
         const [profile, props, pending] = await Promise.all([
           db.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
           db.from('properties').select('id', { count: 'exact', head: true }),
-          db.from('bookings').select('id', { count: 'exact', head: true }).in('status', ['requested', 'checking']),
+          db
+            .from('bookings')
+            .select('id', { count: 'exact', head: true })
+            // New requests, and guests asking for more time while their hold is still running.
+            .or(`status.in.(requested,checking),and(status.eq.awaiting_payment,payment_extension_status.eq.requested,payment_deadline.gt.${new Date().toISOString()})`),
         ]);
         if (cancelled) return;
         setIdentity({
@@ -57,9 +62,13 @@ function usePartnerIdentity(enabled: boolean): Identity {
       } catch {
         /* keep defaults */
       }
-    })();
+    };
+    void load();
+    const onChange = () => void load();
+    window.addEventListener(BOOKINGS_CHANGED, onChange);
     return () => {
       cancelled = true;
+      window.removeEventListener(BOOKINGS_CHANGED, onChange);
     };
   }, [enabled]);
   return identity;

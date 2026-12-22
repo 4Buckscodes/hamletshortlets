@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './performance-charts.css';
 
 export interface DayPoint {
@@ -9,8 +9,6 @@ export interface DayPoint {
   visits: number;
 }
 
-const W = 720;
-const H = 240;
 const PAD = { top: 16, right: 26, bottom: 28, left: 34 };
 
 function niceMax(value: number): number {
@@ -27,6 +25,17 @@ function shortDay(day: string): string {
 /** Visits and shares per day. Zero days stay on the axis so quiet stretches are visible. */
 export function ActivityChart({ points }: { points: DayPoint[] }) {
   const [hover, setHover] = useState<number | null>(null);
+  // Drawn at its real width, so the labels stay 11px on a phone instead of shrinking with the picture.
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(720);
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => setW(Math.max(220, Math.round(entry.contentRect.width))));
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+  const H = W < 560 ? 180 : 240;
   const max = niceMax(Math.max(1, ...points.map(p => Math.max(p.visits, p.shares))));
   const innerW = W - PAD.left - PAD.right;
   const innerH = H - PAD.top - PAD.bottom;
@@ -35,11 +44,11 @@ export function ActivityChart({ points }: { points: DayPoint[] }) {
   const line = (pick: (p: DayPoint) => number) => points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)} ${y(pick(p)).toFixed(1)}`).join(' ');
   const area = `${line(p => p.visits)} L${x(points.length - 1).toFixed(1)} ${y(0)} L${x(0).toFixed(1)} ${y(0)} Z`;
   const ticks = [0, max / 2, max];
-  const labelEvery = Math.max(1, Math.ceil(points.length / 6));
+  const labelEvery = Math.max(1, Math.ceil(points.length / Math.min(7, Math.max(2, Math.floor(innerW / 64)))));
   const active = hover !== null ? points[hover] : null;
 
   return (
-    <div className="pc-chart">
+    <div className="pc-chart" ref={boxRef}>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
@@ -59,7 +68,7 @@ export function ActivityChart({ points }: { points: DayPoint[] }) {
           </g>
         ))}
         {points.map((p, i) =>
-          i % labelEvery === 0 || i === points.length - 1 ? (
+          (points.length - 1 - i) % labelEvery === 0 ? (
             <text key={p.day} x={x(i)} y={H - 8} className="pc-axis" textAnchor="middle">{shortDay(p.day)}</text>
           ) : null,
         )}
@@ -84,7 +93,7 @@ export function ActivityChart({ points }: { points: DayPoint[] }) {
       <ul className="pc-legend">
         <li><i className="pc-key-visits" /> Link visits</li>
         <li><i className="pc-key-shares" /> Shares and copies</li>
-        <li className="pc-legend-hint">Hover or tap the chart to inspect a day</li>
+        <li className="pc-legend-hint">Touch a day for its numbers</li>
       </ul>
     </div>
   );

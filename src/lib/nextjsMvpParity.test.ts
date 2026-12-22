@@ -270,16 +270,17 @@ describe('Next.js App Router MVP — Redirect Safety, Live Schema Safety & Progr
     const firstNewListingIndex = partnerOverview.indexOf('href="/partners/properties/new"');
     const firstAddListingLabelIndex = partnerOverview.indexOf('Add a listing');
     const navIndex = partnerOverview.indexOf('<PartnerNav');
-    const metricsIndex = partnerOverview.indexOf('label="Live on marketplace"');
-    const shareBannerIndex = partnerOverview.indexOf('pd-paper');
+    const requestsIndex = partnerOverview.indexOf('<PartnerRequestCard');
+    const listingsIndex = partnerOverview.indexOf('<PartnerListingRow');
 
     expect(nameIndex).toBeGreaterThan(-1);
     expect(firstNewListingIndex).toBeGreaterThan(nameIndex);
     expect(firstAddListingLabelIndex).toBeGreaterThan(nameIndex);
     expect(firstNewListingIndex).toBeLessThan(navIndex);
     expect(firstAddListingLabelIndex).toBeLessThan(navIndex);
-    expect(firstNewListingIndex).toBeLessThan(metricsIndex);
-    expect(firstNewListingIndex).toBeLessThan(shareBannerIndex);
+    expect(firstNewListingIndex).toBeLessThan(requestsIndex);
+    // Guests waiting for a reply come before the listings.
+    expect(requestsIndex).toBeLessThan(listingsIndex);
 
     expect(partnerNav).toContain('href="/partners/properties/new"');
     expect(partnerNav).toContain('Add a new listing');

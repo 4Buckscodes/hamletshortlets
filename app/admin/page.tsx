@@ -2,25 +2,33 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Banknote, CalendarCheck, ChevronRight, ClipboardCheck, LifeBuoy, Scale, Undo2, UserPlus, type LucideIcon } from 'lucide-react';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import '@/components/admin/admin-desk.css';
+
+const NO_COUNTS = {
+  pendingProperties: 0,
+  approvedProperties: 0,
+  pendingPartners: 0,
+  activeBookings: 0,
+  openIssues: 0,
+  pendingLedger: 0,
+  flaggedLedger: 0,
+  cautionReviews: 0,
+  refundsPending: 0,
+};
+type CountKey = keyof typeof NO_COUNTS;
+
+/** A number, or null when the check failed: a failed check must never read as an empty queue. */
+type Count = number | null;
+type Queue = { label: string; count: Count; hint: string; href: string; icon: LucideIcon };
 
 export default function AdminOverviewPage() {
   const db = useMemo(() => getBrowserSupabase(), []);
   const [allowed, setAllowed] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [counts, setCounts] = useState({
-    pendingProperties: 0,
-    approvedProperties: 0,
-    pendingPartners: 0,
-    activeBookings: 0,
-    openIssues: 0,
-    pendingLedger: 0,
-    flaggedLedger: 0,
-    cautionReviews: 0,
-    refundsPending: 0,
-  });
+  const [counts, setCounts] = useState<Record<CountKey, Count>>(NO_COUNTS);
   const [sweeping, setSweeping] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
@@ -90,16 +98,17 @@ export default function AdminOverviewPage() {
           .or('refund_status.eq.pending_review,status.eq.no_show'),
       ]);
 
+    const read = (result: { count: number | null; error: unknown }): Count => (result.error ? null : result.count ?? 0);
     setCounts({
-      pendingProperties: propPending.count || 0,
-      approvedProperties: propLive.count || 0,
-      pendingPartners: partnerPending.count || 0,
-      activeBookings: bookingsActive.count || 0,
-      openIssues: issuesOpen.count || 0,
-      pendingLedger: ledgerPending.count || 0,
-      flaggedLedger: ledgerFlagged.count || 0,
-      cautionReviews: cautionReviews.count || 0,
-      refundsPending: refundsPending.count || 0,
+      pendingProperties: read(propPending),
+      approvedProperties: read(propLive),
+      pendingPartners: read(partnerPending),
+      activeBookings: read(bookingsActive),
+      openIssues: read(issuesOpen),
+      pendingLedger: read(ledgerPending),
+      flaggedLedger: read(ledgerFlagged),
+      cautionReviews: read(cautionReviews),
+      refundsPending: read(refundsPending),
     });
     setLoading(false);
   }, [db]);
@@ -112,16 +121,19 @@ export default function AdminOverviewPage() {
   }, [load]);
 
   const today = new Date().toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'long' });
-  const queues = [
-    { label: 'Listings to review', count: counts.pendingProperties, hint: `${counts.approvedProperties} live`, href: '/admin/properties', alert: true },
-    { label: 'Partner applications', count: counts.pendingPartners, hint: 'Pending review', href: '/admin/partners', alert: true },
-    { label: 'Active bookings & holds', count: counts.activeBookings, hint: 'Active requests & stays', href: '/admin/bookings', alert: false },
-    { label: 'Open support issues', count: counts.openIssues, hint: 'Open reports', href: '/admin/issues', alert: true },
-    { label: 'Ledger & deposits', count: counts.pendingLedger, hint: 'Pending reconciliation', href: '/admin/settlements', alert: true },
-    { label: 'Payment exceptions & caution reviews', count: counts.flaggedLedger + counts.cautionReviews, hint: `${counts.flaggedLedger} flagged payments · ${counts.cautionReviews} deposits to review`, href: '/admin/settlements', alert: true },
-    { label: 'Refund / no-show reviews', count: counts.refundsPending, hint: 'Cancellations, disputes and no-shows', href: '/admin/bookings', alert: true },
+  const sum = (a: Count, b: Count): Count => (a === null || b === null ? null : a + b);
+  // In order of who is waiting: guests with a problem, money, then listings and partners.
+  const queues: Queue[] = [
+    { label: 'Support issues', count: counts.openIssues, hint: 'Guests or partners with a problem', href: '/admin/issues', icon: LifeBuoy },
+    { label: 'Refunds and no-shows', count: counts.refundsPending, hint: 'Cancellations, disputes and no-shows', href: '/admin/bookings', icon: Undo2 },
+    { label: 'Payments and deposits', count: sum(counts.flaggedLedger, counts.cautionReviews), hint: `${counts.flaggedLedger ?? '–'} flagged ${counts.flaggedLedger === 1 ? 'payment' : 'payments'} · ${counts.cautionReviews ?? '–'} ${counts.cautionReviews === 1 ? 'deposit' : 'deposits'} to review`, href: '/admin/settlements', icon: Scale },
+    { label: 'Listings to review', count: counts.pendingProperties, hint: `${counts.approvedProperties ?? '–'} live now`, href: '/admin/properties', icon: ClipboardCheck },
+    { label: 'Partner applications', count: counts.pendingPartners, hint: 'People waiting to join', href: '/admin/partners', icon: UserPlus },
+    { label: 'Payouts to record', count: counts.pendingLedger, hint: 'Pending in the ledger', href: '/admin/settlements', icon: Banknote },
   ];
-  const attention = queues.filter(q => q.alert && q.count > 0).map(q => ({ ...q }));
+  const waiting = queues.filter(q => q.count === null || q.count > 0);
+  const clear = queues.filter(q => q.count === 0);
+  const total = waiting.reduce((n, q) => n + (q.count ?? 0), 0);
 
   async function sweepOverdueHolds() {
     if (!db) return;
@@ -132,7 +144,7 @@ export default function AdminOverviewPage() {
     try {
       const { data, error: rpcError } = await db.rpc('expire_overdue_bookings');
       if (rpcError) throw new Error(rpcError.message);
-      setNotice(`Swept overdue payment holds (${Number(data || 0)} expired).`);
+      setNotice(`Overdue payment holds released: ${Number(data || 0)}.`);
       await load();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not run expiry sweep.');
@@ -147,17 +159,11 @@ export default function AdminOverviewPage() {
 
       <main className="hm-main hm-workspace">
         <header className="ad-head">
-          <p className="eyebrow">{today}</p>
+          {/* Dated once loaded: the page is built ahead, on another day. */}
+          <p className="eyebrow">{loading ? 'Operations' : today}</p>
           <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
-            {allowed && attention.length === 0 ? <>Everything is <em>in order.</em></> : <>Marketplace operations, <em>at a glance.</em></>}
+            {!allowed ? 'Admin' : waiting.length === 0 ? 'Everything is in order.' : total > 0 ? `${total} ${total === 1 ? 'thing needs' : 'things need'} you.` : 'Some checks did not load.'}
           </h1>
-          {allowed && (
-            <p className="mt-2 max-w-2xl text-sm text-ink-600">
-              {attention.length === 0
-                ? 'Nothing is waiting on you right now. Queues below stay live.'
-                : `${attention.reduce((n, a) => n + a.count, 0)} items across ${attention.length} ${attention.length === 1 ? 'queue need' : 'queues need'} you.`}
-            </p>
-          )}
         </header>
 
         {loading ? (
@@ -170,7 +176,7 @@ export default function AdminOverviewPage() {
             Administrator permissions are required to access HAMLET operations queues.
           </div>
         ) : (
-          <div className="mt-8 space-y-6">
+          <div className="ad-overview">
             {error && (
               <p className="rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-800">
                 {error}
@@ -182,48 +188,35 @@ export default function AdminOverviewPage() {
               </p>
             )}
 
-            {attention.length > 0 && (
-              <section className="ad-attn" aria-label="Needs your attention">
-                <h2>Needs your attention</h2>
-                <ul>
-                  {attention.map(item => (
-                    <li key={item.label}>
-                      <Link href={item.href}>
-                        <b>{item.count}</b>
-                        <span>{item.label}<small>{item.hint}</small></span>
-                        <i aria-hidden="true">›</i>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+            {waiting.length > 0 && <QueueList label="Waiting for you" queues={waiting} />}
 
-            <section aria-label="All queues">
-              <h2 className="ad-h">All queues</h2>
-              <div className="ad-grid">
-                {queues.map(q => (
-                  <Link key={q.label} href={q.href} className={`ad-tile${q.count > 0 && q.alert ? ' is-attn' : ''}`}>
-                    <span className="ad-tile-label">{q.label}</span>
-                    <p className="ad-tile-num">{q.count}</p>
-                    <p className="ad-tile-hint">{q.hint}</p>
+            <section aria-label="In progress">
+              <ul className="ad-queues">
+                <li>
+                  <Link href="/admin/bookings">
+                    <CalendarCheck size={20} aria-hidden="true" />
+                    <span>Bookings in progress<small>Requests, payment holds and confirmed stays</small></span>
+                    <b>{counts.activeBookings ?? '–'}</b>
+                    <ChevronRight size={18} aria-hidden="true" />
                   </Link>
-                ))}
-                <Link href="/admin/audit" className="ad-tile">
-                  <span className="ad-tile-label">Accounts &amp; audit</span>
-                  <p className="ad-tile-text">Directory and audit log</p>
-                  <p className="ad-tile-hint">Who did what, and when</p>
-                </Link>
-              </div>
+                </li>
+              </ul>
             </section>
 
-            <aside className="ad-paper">
+            {clear.length > 0 && (
+              <details className="ad-clear">
+                <summary>{clear.length === 1 ? '1 queue is clear' : `${clear.length} queues are clear`}</summary>
+                <QueueList label="Clear queues" queues={clear} />
+              </details>
+            )}
+
+            <aside className="ad-sweep">
               <div>
-                <h2>Unpaid 2-hour booking holds</h2>
-                <p>These expire automatically every 5 minutes after the deadline and a 15-minute grace. Run the sweep now if needed.</p>
+                <h2>Unpaid holds</h2>
+                <p>Released automatically every 5 minutes, 15 minutes after the payment deadline.</p>
               </div>
-              <button type="button" disabled={sweeping} onClick={() => void sweepOverdueHolds()}>
-                {sweeping ? 'Sweeping…' : 'Sweep overdue holds'}
+              <button type="button" className="ad-btn" disabled={sweeping} onClick={() => void sweepOverdueHolds()}>
+                {sweeping ? 'Releasing…' : 'Release overdue holds now'}
               </button>
             </aside>
           </div>
@@ -232,5 +225,22 @@ export default function AdminOverviewPage() {
 
       <SiteFooter />
     </div>
+  );
+}
+
+function QueueList({ label, queues }: { label: string; queues: Queue[] }) {
+  return (
+    <ul className="ad-queues" aria-label={label}>
+      {queues.map(q => (
+        <li key={q.label}>
+          <Link href={q.href}>
+            <q.icon size={20} aria-hidden="true" />
+            <span>{q.label}<small>{q.count === null ? 'Could not load this count. Open it to check.' : q.hint}</small></span>
+            <b>{q.count ?? '–'}</b>
+            <ChevronRight size={18} aria-hidden="true" />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

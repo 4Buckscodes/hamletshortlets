@@ -79,6 +79,9 @@ export function RayPropBookingQueue() {
 
   const pending = requests.filter(request => request.availability_status === 'needs_confirmation');
 
+  // Only the assigned partner contact ever has these; everyone else skips the section.
+  if (!error && !notice && requests.length === 0) return null;
+
   return (
     <section className="mt-10 space-y-4" aria-labelledby="rayprop-queue-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -98,14 +101,7 @@ export function RayPropBookingQueue() {
       {notice && <p role="status" className="hm-notice hm-notice-ok">{notice}</p>}
       {!loading && <p className="text-xs text-ink-600">{pending.length} awaiting your availability response · {requests.length} total assigned requests</p>}
 
-      {loading ? (
-        <p className="text-sm text-ink-600">Loading RayProp requests…</p>
-      ) : requests.length === 0 ? (
-        <Card className="bk-empty-card">
-          <h3>No RayProp requests assigned</h3>
-          <p>New RayProp booking requests will appear here when this account is assigned as HAMLET’s RayProp partner contact.</p>
-        </Card>
-      ) : (
+      {requests.length > 0 && (
         <div className="space-y-4">
           {requests.map(request => (
             <Card key={request.id} as="article" className="space-y-4">
