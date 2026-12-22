@@ -195,6 +195,16 @@ Keyboard and screen-reader checks, contrast in both themes, reduced motion, and 
 - **Measured with ten sample listings and three requests, phone 390px:** partner overview 8,888px to about 3,400px, and 106 controls to 38. Admin overview 2,802px to about 1,400px.
 - **Also fixed:** the overview dates were fixed when the site was built, so every later visit had to redraw the page. They now appear once the page has loaded.
 
+## Phase 7 as built
+
+- **Stay page weight:** 262 kB of JavaScript to 197 kB. The calendar keyboard support adds about 1 kB to the home and stays pages. The booking form, the enquiry card and the partner share bar now load the database client when it is needed (`loadBrowserSupabase`), not with the page.
+- **Dates by keyboard:** the calendar opened at the end of the page without taking focus, and in the phone booking sheet the Tab key could not reach it. It is now a dialog: arrows by day and week, Page Up and Page Down by month, Enter to pick, Escape to close only the calendar. A browser test covers it.
+- **Focus is never lost:** it moves to the confirmation after a request is sent, follows the "Ask question" form, and stays inside the partner and admin menus and search.
+- **Labels:** the calendar says the day, month and weekday. Names spoken to a screen reader start with the words on screen where possible.
+- **Contrast and size:** four faint texts darkened. Calendar and footer controls are 44px.
+- **Checked with axe:** 43 pages, phone and desktop, light and dark, plus the pop-ups. What remains is its strictest naming rule, on controls whose name already contains the visible name (stay cards, the search pill, Horatio).
+- **Not covered:** a person using a screen reader, text over photos, and real phones.
+
 ## Limits
 
 - No change to pricing, fees, payment, booking rules or the database.

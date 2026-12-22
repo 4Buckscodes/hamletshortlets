@@ -30,6 +30,13 @@ type Props = {
   onToggle: (night: string) => void;
 };
 
+/** "4 December, Friday": starts with the number shown, so saying or hearing it matches the screen. */
+function spokenDay(iso: string) {
+  const date = new Date(`${iso}T00:00:00Z`);
+  const part = (options: Intl.DateTimeFormatOptions) => date.toLocaleDateString('en-NG', { ...options, timeZone: 'UTC' });
+  return `${Number(iso.slice(8))} ${part({ month: 'long' })}, ${part({ weekday: 'long' })}`;
+}
+
 export function MonthCalendar({ month, today, blocked, booked, canPrev, canNext, disabled, onPrev, onNext, onToggle }: Props) {
   const first = Date.parse(`${month}T00:00:00Z`);
   const label = new Date(first).toLocaleDateString('en-NG', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -40,11 +47,11 @@ export function MonthCalendar({ month, today, blocked, booked, canPrev, canNext,
     <div className="mc">
       <div className="mc-head">
         <button type="button" onClick={onPrev} disabled={!canPrev} aria-label="Previous month">‹</button>
-        <h3>{label}</h3>
+        <h2>{label}</h2>
         <button type="button" onClick={onNext} disabled={!canNext} aria-label="Next month">›</button>
       </div>
-      <div className="mc-grid" role="grid" aria-label={label}>
-        {WEEKDAYS.map(w => <span key={w} className="mc-wd">{w}</span>)}
+      <div className="mc-grid" role="group" aria-label={label}>
+        {WEEKDAYS.map(w => <span key={w} className="mc-wd" aria-hidden="true">{w}</span>)}
         {cells.map((d, i) => {
           if (!d) return <span key={`x${i}`} />;
           const locked = d <= today;
@@ -58,7 +65,7 @@ export function MonthCalendar({ month, today, blocked, booked, canPrev, canNext,
               className={cls}
               disabled={locked || isBooked || disabled}
               aria-pressed={isBlocked}
-              aria-label={`${d}${isBooked ? ', booked' : isBlocked ? ', blocked' : ', open'}`}
+              aria-label={`${spokenDay(d)}${isBooked ? ', booked' : isBlocked ? ', blocked' : ', open'}`}
               onClick={() => onToggle(d)}
             >
               {Number(d.slice(8))}

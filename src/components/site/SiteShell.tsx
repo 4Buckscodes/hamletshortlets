@@ -425,11 +425,12 @@ export function SiteHeader() {
   return (
     <header className="hm-header">
       <div className="hm-shell hm-header-inner">
-        <Link href="/" aria-label="HAMLET.REST home" className="hm-wordmark">
+        <Link href="/" className="hm-wordmark">
           <HamletMark size={38} />
             <span className="hm-wordmark-lockup">
-              <span>HAMLET</span>
+              <span>HAMLET </span>
               {pathname.startsWith('/partners') && <small>Partner desk</small>}
+              <span className="hm-sr-only"> home</span>
             </span>
         </Link>
 
@@ -488,11 +489,12 @@ export function SiteHeader() {
         <div ref={drawerRef} className="hm-drawer" role="dialog" aria-modal="true" aria-label="Menu">
           <nav id="hamlet-mobile-drawer" aria-label="Mobile navigation" className="hm-drawer-inner">
             <div className="hm-drawer-top">
-              <Link href="/" onClick={() => setDrawerOpen(false)} aria-label="HAMLET.REST home" className="hm-wordmark">
+              <Link href="/" onClick={() => setDrawerOpen(false)} className="hm-wordmark">
                 <HamletMark size={38} />
                 <span className="hm-wordmark-lockup">
-                  <span>HAMLET</span>
+                  <span>HAMLET </span>
                   {pathname.startsWith('/partners') && <small>Partner desk</small>}
+                  <span className="hm-sr-only"> home</span>
                 </span>
               </Link>
               <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close navigation menu" className="hm-header-icon">
@@ -627,8 +629,8 @@ export function SiteFooter() {
       <div className="hm-shell">
         <div className="hm-footer-grid">
           <div className="hm-footer-brand">
-            <Link href="/" aria-label="HAMLET.REST home" className="hm-wordmark">
-              <HamletMark size={30} />HAMLET
+            <Link href="/" className="hm-wordmark">
+              <HamletMark size={30} />HAMLET<span className="hm-sr-only"> home</span>
             </Link>
             <p>Your stay, sorted. Shortlet listings across Lagos Mainland and Lagos Island. Check each listing’s source and verification status before you request.</p>
             <p>
@@ -639,8 +641,10 @@ export function SiteFooter() {
               <a href="https://www.instagram.com/hamletrest/" target="_blank" rel="me noopener noreferrer" aria-label="HAMLET on Instagram (opens in a new tab)">
                 <Instagram size={20} aria-hidden="true" />
               </a>
-              <a href="https://x.com/hamlet_rest" target="_blank" rel="me noopener noreferrer" aria-label="HAMLET on X (opens in a new tab)" className="hm-footer-x" style={{ fontSize: 19, fontWeight: 800, lineHeight: 1 }}>
-                𝕏
+              <a href="https://x.com/hamlet_rest" target="_blank" rel="me noopener noreferrer" aria-label="HAMLET on X (opens in a new tab)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                  <path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" />
+                </svg>
               </a>
               <a href="https://www.tiktok.com/@hamlet.rest" target="_blank" rel="me noopener noreferrer" aria-label="HAMLET on TikTok (opens in a new tab)">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
@@ -730,7 +734,7 @@ export function StayNightlyPrice({
       <strong className="hm-money text-lg font-extrabold text-ink-900">
         {currency === 'NGN' ? formatNaira(domesticNightly) : formatPrice(domesticNightly, { roundWhole: true })}
       </strong>{' '}
-      <span className="text-xs font-medium text-ink-500">
+      <span className="text-xs font-medium text-ink-600">
         / night{withFeesNote ? ' · fees included' : ''}
       </span>
       {currency !== 'NGN' && activeRateIsAvailable ? (

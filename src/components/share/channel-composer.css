@@ -35,7 +35,7 @@
 .cc-wa-bubble { max-width: 100%; padding: 10px 12px 6px; border-radius: var(--hm-r-card) 10px 10px 2px; background: #d9fdd3; color: #111b21; }
 .cc-wa-body { margin: 0; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .cc-wa-media, .cc-x-media { height: 150px; margin-top: 8px; border-radius: 8px; background: #ccc center / cover no-repeat; }
-.cc-wa-bubble small { display: block; margin-top: 4px; color: #667781; font-size: 12px; text-align: right; }
+.cc-wa-bubble small { display: block; margin-top: 4px; color: #54656f; font-size: 12px; text-align: right; }
 .cc-story { display: flex; align-items: flex-end; width: min(100%, 300px); aspect-ratio: 9 / 16; margin: 0 auto; overflow: hidden; border-radius: 20px; background: var(--pd-raised) center / cover no-repeat; }
 .cc-story-text { width: 100%; padding: 60px 16px 18px; background: linear-gradient(180deg, transparent, rgba(8, 19, 13, .55) 45%, rgba(8, 19, 13, .88)); color: #fff; font-size: 13px; line-height: 1.45; }
 .cc-story-text p { margin: 0; }

@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CalendarDays, ChartNoAxesColumn, Handshake, House, Inbox, Share2, UserRound, Wallet } from 'lucide-react';
 import { HamletMark } from '@/components/Logo';
 import { getBrowserSupabase } from '@/lib/next-supabase';
+import { useModalFocus } from '@/components/site/use-modal-focus';
 import { BOOKINGS_CHANGED } from './useBookingReplies';
 
 const items = [
@@ -85,6 +86,9 @@ function PaletteBody({ onClose, items }: { onClose: () => void; items: PaletteIt
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
+  const panel = useRef<HTMLDivElement | null>(null);
+  const field = useRef<HTMLInputElement | null>(null);
+  useModalFocus(panel, true, onClose, field);
   const matches = items.filter(item => `${item.label} ${item.hint}`.toLowerCase().includes(query.trim().toLowerCase()));
 
   const run = (item: PaletteItem) => {
@@ -95,9 +99,10 @@ function PaletteBody({ onClose, items }: { onClose: () => void; items: PaletteIt
 
   return (
     <div className="pd-palette-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}>
-      <div className="pd-palette" role="dialog" aria-modal="true" aria-label="Search the desk">
+      <div ref={panel} tabIndex={-1} className="pd-palette" role="dialog" aria-modal="true" aria-label="Search pages">
         <input
-          autoFocus
+          ref={field}
+          aria-label="Search pages and stays"
           className="pd-palette-input"
           placeholder="Search the desk"
           value={query}
@@ -106,8 +111,7 @@ function PaletteBody({ onClose, items }: { onClose: () => void; items: PaletteIt
             setActive(0);
           }}
           onKeyDown={event => {
-            if (event.key === 'Escape') onClose();
-            else if (event.key === 'ArrowDown') {
+            if (event.key === 'ArrowDown') {
               event.preventDefault();
               setActive(value => Math.min(value + 1, Math.max(matches.length - 1, 0)));
             } else if (event.key === 'ArrowUp') {
@@ -141,6 +145,8 @@ export function PartnerDeskFrame({ children }: { children: React.ReactNode }) {
   const isWorkspace = pathname === '/partners' || workspacePrefixes.some(path => pathname.startsWith(path));
   const identity = usePartnerIdentity(isWorkspace);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const menuRef = useRef<HTMLElement | null>(null);
+  useModalFocus(menuRef, menuOpen, () => setMenuOpen(false));
   const current = items.find(item => item.match(pathname));
   const initials = initialsOf(identity.name);
 
@@ -162,40 +168,32 @@ export function PartnerDeskFrame({ children }: { children: React.ReactNode }) {
     { label: 'Open HAMLET marketplace', hint: 'Opens in a new tab', href: '/stays', external: true },
   ];
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false);
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [menuOpen]);
 
   if (!isWorkspace) return <div className="hm-partner-desk">{children}</div>;
 
   return (
     <div className="hm-partner-desk hm-partner-desk-frame">
-      <div className="pd-mobilebar">
-        <Link className="pd-brand" href="/partners" aria-label="HAMLET Partner Desk home">
+      <header className="pd-mobilebar">
+        <Link className="pd-brand" href="/partners">
           <HamletMark size={38} light />
-          <span className="pd-brand-wordmark">HAMLET<span className="pd-brand-sub">Partner desk</span></span>
+          <span className="pd-brand-wordmark">HAMLET <span className="pd-brand-sub">Partner desk<span className="hm-sr-only"> home</span></span></span>
         </Link>
         <button className="pd-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="pd-navigation" onClick={() => setMenuOpen(value => !value)}>
           <span className="pd-menu-icon" aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
           <span>{menuOpen ? 'Close' : 'Menu'}</span>
         </button>
-      </div>
+      </header>
       <button className={`pd-scrim${menuOpen ? ' is-open' : ''}`} type="button" aria-label="Close navigation menu" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)} />
-      <aside id="pd-navigation" className={`pd-sidebar${menuOpen ? ' is-open' : ''}`} aria-label="Partner Desk">
-        <Link className="pd-brand pd-desktop-brand" href="/partners" aria-label="HAMLET Partner Desk home">
+      <aside ref={menuRef} tabIndex={-1} id="pd-navigation" className={`pd-sidebar${menuOpen ? ' is-open' : ''}`} aria-label="Partner Desk">
+        <Link className="pd-brand pd-desktop-brand" href="/partners">
           <HamletMark size={38} light />
-          <span className="pd-brand-wordmark">HAMLET<span className="pd-brand-sub">Partner desk</span></span>
+          <span className="pd-brand-wordmark">HAMLET <span className="pd-brand-sub">Partner desk<span className="hm-sr-only"> home</span></span></span>
         </Link>
-        <Link className="pd-identity" href="/partners/profile" aria-label="Your profile and payout">
+        <Link className="pd-identity" href="/partners/profile">
           <span className="pd-avatar" aria-hidden="true">{initials}</span>
           <span className="pd-identity-text">
             <b>{identity.name || 'Your partner desk'}</b>
-            <small>Partner{identity.stays !== null ? ` · ${identity.stays} ${identity.stays === 1 ? 'stay' : 'stays'}` : ''}</small>
+            <small>Partner{identity.stays !== null ? ` · ${identity.stays} ${identity.stays === 1 ? 'stay' : 'stays'}` : ''}<span className="hm-sr-only">, your profile and payout</span></small>
           </span>
         </Link>
         <nav className="pd-nav" aria-label="Partner workspace">
@@ -226,16 +224,16 @@ export function PartnerDeskFrame({ children }: { children: React.ReactNode }) {
             {current && current.href === '/partners' && (<><span aria-hidden="true">/</span><b>Overview</b></>)}
           </nav>
           <div className="pd-topbar-actions">
-            <button type="button" className="pd-search" onClick={() => setPaletteOpen(true)} aria-label="Search the desk">
+            <button type="button" className="pd-search" onClick={() => setPaletteOpen(true)}>
               <span>Search the desk</span>
-              <kbd>Ctrl K</kbd>
+              <kbd aria-hidden="true">Ctrl K</kbd>
             </button>
             <a className="pd-topbar-link" href="/stays" target="_blank" rel="noopener noreferrer">Marketplace ↗</a>
             <Link className="pd-bell" href="/partners/bookings" aria-label={identity.pending > 0 ? `${identity.pending} booking ${identity.pending === 1 ? 'request needs' : 'requests need'} your reply` : 'Booking requests'}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
               {identity.pending > 0 && <i className="pd-bell-dot" aria-hidden="true" />}
             </Link>
-            <Link className="pd-avatar pd-avatar-top" href="/partners/profile" aria-label="Profile and payout">{initials}</Link>
+            <Link className="pd-avatar pd-avatar-top" href="/partners/profile" aria-label={`${initials}, profile and payout`}>{initials}</Link>
           </div>
         </header>
         {children}

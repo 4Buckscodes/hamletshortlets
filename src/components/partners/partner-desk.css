@@ -57,8 +57,8 @@
  .hm-partner-desk-frame .pd-menu-toggle{display:flex;align-items:center;gap:8px;min-height: 44px;padding:8px 12px;border:1px solid var(--pd-line);border-radius: var(--hm-r-card);background:var(--pd-chip);color:var(--pd-cream);font-size:13px;font-weight:700}
  .hm-partner-desk-frame .pd-menu-icon{font-size:18px;line-height:1;color:var(--pd-gold)}
  .hm-partner-desk-frame .pd-desktop-brand{display:none}
- .hm-partner-desk-frame .pd-sidebar{position:fixed;inset:0 auto 0 0;z-index:60;width:min(320px,86vw);padding:24px 18px 20px;transform:translateX(-105%);transition:transform .25s ease}
- .hm-partner-desk-frame .pd-sidebar.is-open{transform:translateX(0);box-shadow:var(--hm-shadow-float)}
+ .hm-partner-desk-frame .pd-sidebar{position:fixed;inset:0 auto 0 0;z-index:60;width:min(320px,86vw);padding:24px 18px 20px;transform:translateX(-105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+ .hm-partner-desk-frame .pd-sidebar.is-open{transform:translateX(0);visibility:visible;transition:transform .25s ease;box-shadow:var(--hm-shadow-float)}
  .hm-partner-desk-frame .pd-scrim{position:fixed;inset:0;z-index:55;display:block;width:100%;height:100%;padding:0;border:0;background:rgba(2,7,14,.68);opacity:0;pointer-events:none;transition:opacity .2s ease}
  .hm-partner-desk-frame .pd-scrim.is-open{opacity:1;pointer-events:auto}
  .hm-partner-desk-frame .pd-content{margin-left:0}
@@ -268,3 +268,4 @@ main.hm-workspace > .pd-hero.pd-hero { flex-direction: row; align-items: flex-en
   .pd-hero-actions { width: 100%; }
   .pd-hero-actions > .hm-btn { flex: 1 1 0; width: auto; padding-inline: 12px; white-space: nowrap; }
 }
+.hm-partner-desk-frame .pd-palette:focus,.hm-partner-desk-frame .pd-sidebar:focus{outline:none}

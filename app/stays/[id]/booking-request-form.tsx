@@ -6,7 +6,7 @@ import { ArrowRight, Check, Plus } from 'lucide-react';
 import { formatNaira, lagosIsoDateOffset, nightsBetween } from '@/lib/pricing';
 import { useCurrency } from '@/lib/currency';
 import { buildNextSignInPath } from '@/lib/authRedirect';
-import { getBrowserSupabase } from '@/lib/next-supabase';
+import { hasStoredSession, loadBrowserSupabase } from '@/lib/browser-supabase-lazy';
 import {
   extractShareTokenFromSearchParams,
   readPropertyShareTokenHint,
@@ -35,6 +35,21 @@ function formatDay(iso: string) {
     : date.toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 }
 
+/** Stays already taken for these dates, or null when the calendar could not be read. */
+async function readUnavailableIds(checkIn: string, checkOut: string): Promise<string[] | null> {
+  try {
+    const db = await loadBrowserSupabase();
+    if (!db) return null;
+    const { data, error } = await db.rpc('get_unavailable_property_ids', {
+      requested_check_in: checkIn,
+      requested_check_out: checkOut,
+    });
+    return error || !Array.isArray(data) ? null : (data as string[]);
+  } catch {
+    return null;
+  }
+}
+
 export default function BookingRequestForm({
   propertyId,
   propertyTitle,
@@ -46,7 +61,6 @@ export default function BookingRequestForm({
   priceNeedsConfirmation = false,
   locationLabel,
 }: Props) {
-  const db = useMemo(() => getBrowserSupabase(), []);
   const { currency, formatPrice, formatCautionDeposit } = useCurrency();
   const maxGuests = Math.max(1, Math.min(capacity || 10, 20));
   const minCheckIn = useMemo(() => {
@@ -72,15 +86,21 @@ export default function BookingRequestForm({
   const [resumed, setResumed] = useState(false);
 
   useEffect(() => {
-    if (!db) return;
     let active = true;
-    void db.auth.getSession().then(({ data }) => {
-      if (active) setSignedIn(Boolean(data.session));
-    });
+    void (async () => {
+      try {
+        // No saved sign-in on this device means signed out: nothing to load.
+        const db = hasStoredSession() ? await loadBrowserSupabase() : null;
+        const session = db ? (await db.auth.getSession()).data.session : null;
+        if (active) setSignedIn(Boolean(session));
+      } catch {
+        // Unknown: the note under the button stays general.
+      }
+    })();
     return () => {
       active = false;
     };
-  }, [db]);
+  }, []);
 
   // Hydrate booking intent from URL query params (?checkIn=...&checkOut=...&guests=...)
   useEffect(() => {
@@ -127,17 +147,17 @@ export default function BookingRequestForm({
     const timer = window.setTimeout(async () => {
       setCalendarConflict(null);
       setDatesOpen(false);
-      if (!db || priceNeedsConfirmation || !nights || nights < 1) return;
+      if (priceNeedsConfirmation || !nights || nights < 1) {
+        setCheckingCalendar(false);
+        return;
+      }
       setCheckingCalendar(true);
-      const { data, error: rpcErr } = await db.rpc('get_unavailable_property_ids', {
-        requested_check_in: checkIn,
-        requested_check_out: checkOut,
-      });
+      const unavailable = await readUnavailableIds(checkIn, checkOut);
       if (!active) return;
       setCheckingCalendar(false);
       // Say nothing either way when the calendar could not be read.
-      if (rpcErr || !Array.isArray(data)) return;
-      if ((data as string[]).includes(propertyId)) {
+      if (!unavailable) return;
+      if (unavailable.includes(propertyId)) {
         setCalendarConflict(
           'Those dates aren’t available for this stay. Please pick different dates.',
         );
@@ -149,7 +169,7 @@ export default function BookingRequestForm({
       active = false;
       window.clearTimeout(timer);
     };
-  }, [db, propertyId, priceNeedsConfirmation, checkIn, checkOut, nights]);
+  }, [propertyId, priceNeedsConfirmation, checkIn, checkOut, nights]);
 
   // This prop is already the guest-facing nightly price (markup included).
   // Do not feed it back through calculateGuestPricing or the markup would be applied twice.
@@ -161,6 +181,14 @@ export default function BookingRequestForm({
 
   const nightsLabel = `${nights} ${nights === 1 ? 'night' : 'nights'}`;
   const requestSent = Boolean(createdReference || message);
+
+  // The form is replaced by the confirmation, so focus moves there instead of being lost.
+  useEffect(() => {
+    if (!requestSent) return;
+    Array.from(document.querySelectorAll<HTMLElement>('.hm-booking-success'))
+      .find(node => node.offsetParent !== null)
+      ?.focus({ preventScroll: true });
+  }, [requestSent]);
 
   function buildIntentReturnUrl() {
     const qs = new URLSearchParams();
@@ -220,13 +248,15 @@ export default function BookingRequestForm({
       return;
     }
 
-    if (!db) {
-      setError('Booking requests are not configured on this deployment yet.');
-      return;
-    }
-
     setBusy(true);
     try {
+      const db = await loadBrowserSupabase().catch(() => {
+        throw new Error('We couldn’t send your request. Check your connection and try again; nothing has been charged.');
+      });
+      if (!db) {
+        setError('Booking requests are not configured on this deployment yet.');
+        return;
+      }
       const { data: sessionData } = await db.auth.getSession();
       const accessToken = sessionData.session?.access_token;
       if (!accessToken) {
@@ -307,6 +337,7 @@ export default function BookingRequestForm({
       return (
         <div
           role="status"
+          tabIndex={-1}
           className="hm-booking-success"
         >
           <div>

@@ -21,7 +21,7 @@ export function HomeFanMore({ photos }: { photos: string[] }) {
   const shown = photos.slice(0, 5);
   if (shown.length === 0) return null;
   return (
-    <Link ref={ref} href="/stays" className="hp-fan" data-hamlet-reveal="" data-open={open ? 'true' : 'false'} style={{ gridColumn: '1 / -1' }} aria-label="See more shortlets in Lagos">
+    <Link ref={ref} href="/stays" className="hp-fan" data-hamlet-reveal="" data-open={open ? 'true' : 'false'} style={{ gridColumn: '1 / -1' }}>
       <span className="hp-fan-stack" aria-hidden="true">
         {shown.map((src, i) => (
           <span key={`${src}-${i}`} className="hp-fan-card" style={{ '--i': i, '--n': shown.length } as CSSProperties}>
@@ -29,7 +29,7 @@ export function HomeFanMore({ photos }: { photos: string[] }) {
           </span>
         ))}
       </span>
-      <span className="hp-fan-label"><b>See more shortlets</b><span>Browse all of Lagos <span aria-hidden="true">→</span></span></span>
+      <span className="hp-fan-label"><b>See more shortlets</b> <span>Browse all of Lagos <span aria-hidden="true">→</span></span></span>
     </Link>
   );
 }
