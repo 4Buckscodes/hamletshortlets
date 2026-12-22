@@ -140,3 +140,9 @@ Motion library handles hover and press on buttons, links, chips and photos (200 
 - Optional fields open on request. Errors about dates sit under the dates.
 - Key facts are plain icon-and-text items, not pills. Pills are for things that can be tapped.
 - `RequestTimeline` is the only "what happens next" list after a request. Steps state real rules only.
+
+## My bookings
+
+- Each booking has at most one main button, chosen by `bookingNextStep`. Never add a second beside it; put it under More.
+- A deadline sits directly above the button it applies to.
+- When there is nothing to do, say so. Do not invent an action.

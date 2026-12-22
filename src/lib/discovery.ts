@@ -1,4 +1,5 @@
 import { hasReliableLocationData, isMainlandArea, matchesLagosAreaFilter } from './areas';
+import { amenityFilterLabel, hasEveryAmenity, parseAmenities, type AmenityId } from './amenities';
 import type { PublicStayRecord } from './next-supabase';
 import { guestFacingNightlyNgn, lagosIsoDateOffset } from './pricing';
 
@@ -321,6 +322,8 @@ export interface DiscoveryFilterState {
   guests: number;
   checkIn: string;
   checkOut: string;
+  /** The stay must list every one of these. */
+  amenities: AmenityId[];
   sort: DiscoverySortKey;
 }
 
@@ -335,6 +338,7 @@ export const DEFAULT_DISCOVERY_FILTERS: DiscoveryFilterState = {
   guests: 1,
   checkIn: '',
   checkOut: '',
+  amenities: [],
   sort: 'recommended',
 };
 
@@ -440,6 +444,8 @@ export function filterAndSortApprovedStays(
       if (cap < filters.guests) return false;
     }
 
+    if (!hasEveryAmenity(stay.amenities, filters.amenities)) return false;
+
     const nightlyNgn = getValidPublicGuestNightlyNgn(stay.guest_nightly_ngn);
     if (priceCheck.minPrice !== null) {
       if (nightlyNgn === null || nightlyNgn < priceCheck.minPrice) return false;
@@ -527,7 +533,8 @@ export interface ActiveFilterBadge {
     | 'minPrice'
     | 'maxPrice'
     | 'guests'
-    | 'dates';
+    | 'dates'
+    | `amenity:${AmenityId}`;
   label: string;
 }
 
@@ -592,6 +599,10 @@ export function getActiveFilterBadges(filters: DiscoveryFilterState): ActiveFilt
     });
   }
 
+  for (const id of filters.amenities) {
+    badges.push({ key: `amenity:${id}`, label: amenityFilterLabel(id) });
+  }
+
   return badges;
 }
 
@@ -635,6 +646,7 @@ export function parseDiscoverySearchParams(
     guests,
     checkIn,
     checkOut,
+    amenities: parseAmenities(params.amenities),
     sort,
   };
 }
@@ -654,6 +666,7 @@ export function buildDiscoverySearchParams(filters: DiscoveryFilterState): URLSe
   if (filters.guests > 1) params.set('guests', String(filters.guests));
   if (filters.checkIn) params.set('checkIn', filters.checkIn);
   if (filters.checkOut) params.set('checkOut', filters.checkOut);
+  if (filters.amenities.length > 0) params.set('amenities', filters.amenities.join(','));
   if (filters.sort !== 'recommended') params.set('sort', filters.sort);
   return params;
 }

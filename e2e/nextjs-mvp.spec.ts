@@ -435,10 +435,12 @@ test.describe('HAMLET interface repairs', () => {
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto('/partners/apply');
-      await expect(page.getByRole('button', { name: /Open navigation menu/i })).toBeVisible();
-      const menu = await page.getByRole('button', { name: /Open navigation menu/i }).boundingBox();
-      expect(menu, `menu button at ${width}px`).not.toBeNull();
-      expect(menu!.x + menu!.width).toBeLessThanOrEqual(width);
+      // The loading header is replaced by the page's own while it streams in, so measure again if caught between the two.
+      await expect(async () => {
+        const menu = await page.getByRole('button', { name: /Open navigation menu/i }).boundingBox();
+        expect(menu, `menu button at ${width}px`).not.toBeNull();
+        expect(menu!.x + menu!.width).toBeLessThanOrEqual(width);
+      }).toPass({ timeout: 5000 });
     }
   });
 

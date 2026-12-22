@@ -36,6 +36,7 @@ import {
   type DiscoveryFilterState,
   type DiscoverySortKey,
 } from '@/lib/discovery';
+import { AMENITY_FILTERS, type AmenityId } from '@/lib/amenities';
 import type { PublicStayRecord } from '@/lib/next-supabase';
 import { loadBrowserSupabase } from '@/lib/browser-supabase-lazy';
 import { HAMLET_DOMESTIC_MARKUP_RATE, lagosIsoDateOffset } from '@/lib/pricing';
@@ -121,7 +122,9 @@ export function DiscoveryMarketplace({
   // Busy while the filters changed and a fresh page is on its way, or while "load more" runs.
   const providerInventoryLoading = providerQueryKey !== activeProviderQueryKey || providerLoadingMore;
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [priceOpen, setPriceOpen] = useState(false);
+  const [openPanel, setOpenPanel] = useState<'price' | 'amenities' | null>(null);
+  const priceOpen = openPanel === 'price';
+  const amenitiesOpen = openPanel === 'amenities';
 
   const initialPairKey =
     initialFilters?.checkIn && initialFilters?.checkOut
@@ -195,10 +198,20 @@ export function DiscoveryMarketplace({
           case 'dates':
             return { ...prev, checkIn: '', checkOut: '' };
           default:
-            return prev;
+            return { ...prev, amenities: prev.amenities.filter(id => key !== `amenity:${id}`) };
         }
       });
     },
+    [updateFilters],
+  );
+
+  const toggleAmenity = useCallback(
+    (id: AmenityId) =>
+      updateFilters(prev => ({
+        ...prev,
+        // Kept in list order, so the same choice always makes the same link.
+        amenities: AMENITY_FILTERS.map(item => item.id).filter(item => (item === id) !== prev.amenities.includes(item)),
+      })),
     [updateFilters],
   );
 
@@ -531,15 +544,15 @@ export function DiscoveryMarketplace({
                 className="hm-price-pop hm-only-wide"
                 onKeyDown={event => {
                   if (event.key === 'Escape' && priceOpen) {
-                    setPriceOpen(false);
+                    setOpenPanel(null);
                     (event.currentTarget.querySelector('button') as HTMLButtonElement | null)?.focus();
                   }
                 }}
                 onBlur={event => {
-                  if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPriceOpen(false);
+                  if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpenPanel(open => (open === 'price' ? null : open));
                 }}
               >
-                <Chip pressed={priceOpen || Boolean(filters.minPriceInput || filters.maxPriceInput)} onClick={() => setPriceOpen(open => !open)} aria-expanded={priceOpen}>
+                <Chip pressed={priceOpen || Boolean(filters.minPriceInput || filters.maxPriceInput)} onClick={() => setOpenPanel(priceOpen ? null : 'price')} aria-expanded={priceOpen}>
                   Price range
                 </Chip>
                 {priceOpen && (
@@ -553,6 +566,28 @@ export function DiscoveryMarketplace({
                       <span className="hm-field-label">Max ₦ / night</span>
                       <input type="text" inputMode="numeric" value={filters.maxPriceInput} onChange={e => updateFilters({ maxPriceInput: sanitisePrice(e.target.value) })} placeholder="No max" className="hm-input" aria-invalid={!priceValidation.valid || undefined} />
                     </label>
+                  </span>
+                )}
+              </span>
+              <span
+                className="hm-price-pop hm-only-wide"
+                onKeyDown={event => {
+                  if (event.key === 'Escape' && amenitiesOpen) {
+                    setOpenPanel(null);
+                    (event.currentTarget.querySelector('button') as HTMLButtonElement | null)?.focus();
+                  }
+                }}
+                onBlur={event => {
+                  if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpenPanel(open => (open === 'amenities' ? null : open));
+                }}
+              >
+                <Chip pressed={amenitiesOpen || filters.amenities.length > 0} onClick={() => setOpenPanel(amenitiesOpen ? null : 'amenities')} aria-expanded={amenitiesOpen}>
+                  Amenities{filters.amenities.length > 0 ? ` (${filters.amenities.length})` : ''}
+                </Chip>
+                {amenitiesOpen && (
+                  // Focusable, so a click between two choices does not close the panel.
+                  <span className="hm-price-panel hm-amenity-panel" tabIndex={-1}>
+                    <AmenityChips chosen={filters.amenities} onToggle={toggleAmenity} />
                   </span>
                 )}
               </span>
@@ -678,10 +713,10 @@ export function DiscoveryMarketplace({
         ) : filteredApproved.length === 0 && filteredRayPropStays.length === 0 ? (
           <Card style={{ display: 'grid', justifyItems: 'center', gap: 12, padding: 'clamp(24px, 5vw, 48px)', textAlign: 'center' }}>
             <h3 className="hm-h3" style={{ fontSize: 26 }}>
-              No shortlets match these filters.
+              {providerNextPage !== null ? 'No match in the stays loaded so far.' : 'No shortlets match these filters.'}
             </h3>
             <p className="hm-body" style={{ maxWidth: 520 }}>
-              {!priceValidation.valid && priceValidation.error ? priceValidation.error : 'Clear filters or broaden your search.'}
+              {!priceValidation.valid && priceValidation.error ? priceValidation.error : providerNextPage !== null ? 'Show more shortlets to keep looking, or remove a filter.' : 'Clear filters or broaden your search.'}
             </p>
             <div className="hm-chip-row" style={{ justifyContent: 'center' }}>
               <Button onClick={clearAllFilters}>
@@ -830,6 +865,11 @@ export function DiscoveryMarketplace({
             </p>
           )}
 
+          <div className="hm-field">
+            <span className="hm-field-label" aria-hidden="true">Amenities</span>
+            <AmenityChips chosen={filters.amenities} onToggle={toggleAmenity} />
+          </div>
+
           <DateRangeField start={filters.checkIn} end={filters.checkOut} minDate={todayIso} onChange={(checkIn, checkOut) => updateFilters({ checkIn, checkOut })} />
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, paddingTop: 8 }}>
@@ -880,6 +920,16 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
       sharePropertyId={listingId ? `rayprop:${listingId}` : undefined}
       priority={priority}
     />
+  );
+}
+
+function AmenityChips({ chosen, onToggle }: { chosen: readonly AmenityId[]; onToggle: (id: AmenityId) => void }) {
+  return (
+    <ChipRow label="Amenities">
+      {AMENITY_FILTERS.map(item => (
+        <Chip key={item.id} pressed={chosen.includes(item.id)} onClick={() => onToggle(item.id)}>{item.label}</Chip>
+      ))}
+    </ChipRow>
   );
 }
 

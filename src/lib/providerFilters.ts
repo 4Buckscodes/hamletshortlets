@@ -1,3 +1,4 @@
+import { hasEveryAmenity } from '@/lib/amenities';
 import { isMainlandArea, matchesLagosAreaFilter } from '@/lib/areas';
 import {
   getValidPublicGuestNightlyNgn,
@@ -82,6 +83,8 @@ export function filterAndSortProviderStays(
       const capacity = Math.max(0, Math.trunc(Number(stay.max_guests ?? 0)));
       if (capacity < filters.guests) return false;
     }
+
+    if (!hasEveryAmenity(stay.amenities, filters.amenities)) return false;
 
     const nightly = getValidPublicGuestNightlyNgn(providerGuestNightlyNgn(stay));
     if (priceCheck.minPrice !== null && (nightly === null || nightly < priceCheck.minPrice)) return false;
