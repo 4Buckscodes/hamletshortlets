@@ -1,0 +1,170 @@
+# HAMLET UI/UX upgrade plan
+
+Status: proposed, 22 December 2026. No interface code has changed yet.
+
+## The idea
+
+HAMLET already has a good identity: warm stone, navy, champagne gold, a calm serif. It does not need a new look. It needs the look applied once, everywhere, and the booking path made shorter and more trustworthy.
+
+**Goal:** a guest on a phone can see a real place, trust it, know the full price and send a request without having to work anything out.
+
+**Order of work:** fix what is broken, settle the system, then improve the guest path, then partner and admin.
+
+## How this was checked
+
+The production build was run locally with sample stays and bookings. Fifteen screens were captured at 390px and 1440px, plus the search sheet, the booking sheet and dark mode. Findings marked *code* come from reading source.
+
+Not checked: the live site and live data, real devices, screen readers, real guests, and load speed on a Nigerian mobile network.
+
+## What works and stays
+
+- Palette, type pairing, logo and dark mode.
+- The booking sheet's price breakdown, and "No charge until accepted" beside the booking button.
+- The sticky booking bar on phones.
+- Dates and notes surviving sign-in.
+- The "Next step" card in the guest account.
+
+## What is wrong
+
+### Broken now
+
+| # | Where | Problem |
+|---|---|---|
+| B1 | Stay page | The listing-status notice splits into two squeezed columns on phones. It sits above beds, baths and guests, and touches the facts and booking card on desktop. |
+| B2 | Partner sign-up, phone | The header reads "HAMLETPARTNER DESK" and pushes the menu button past the screen edge (ends at 392px on a 390px screen). |
+| B3 | Home and stays, desktop | The voice button floats alone above the search bar, leaving an empty band. |
+| B4 | Home search sheet, phone | Opening it immediately drops the area list over the dates, guests and search button. |
+| B5 | Partner overview, phone | White and gold text over a bright photo is hard to read. |
+
+### Trust and clarity
+
+| # | Where | Problem |
+|---|---|---|
+| T1 | Stay page | The first thing after the photos can be "does not have all four recorded checks complete". PRODUCT.md says every listing is verified before going live. Both cannot be the message. |
+| T2 | Stay cards | "Approved listing" appears on some cards with no explanation. Partner-feed stays carry no label at all. |
+| T3 | Stay page, desktop | The same price shows as ₦96K and ₦96,000. |
+| T4 | Stay cards, phone | Beds and guest capacity are hidden (*code*), so guests must open each stay to compare. |
+| T5 | Booking form | Unavailable dates are only reported after they are picked (*code*). |
+
+### Effort
+
+| # | Where | Problem |
+|---|---|---|
+| E1 | Stays, desktop | Headline, photo and area strip fill the first screen. No stay is visible at 1440x900. |
+| E2 | My bookings, phone | Up to four full-width buttons per booking. "Pay" competes with "Cancel" and "Report an issue". |
+| E3 | Stays filters | The phone drawer uses two plain date boxes instead of the main date picker, and "Show results" gives no count (*code*). |
+| E4 | Admin and account, phone | One statistic per row makes long pages of mostly zeros. |
+| E5 | Partner overview | 103 controls on desktop with ten listings, because every card repeats eight or more actions. The phone page is about 7,900px tall. |
+
+### Consistency
+
+- DESIGN.md says no shadows, gradients, numbered labels or button arrows. The site has all four; `glass.css` and `depth.css` add shadows to nearly everything.
+- Guest pages use navy buttons and upright headlines. Partner and admin use gold buttons, gold italics and small capitals. They look like two products.
+- The older styles were never removed. `globals.css` redefines the main colours three times, and `!important` appears on about 170 lines across the stylesheets.
+- Token names mislead: `--hm-lime`, `--hm-coral` and `--hm-blue` are all navy.
+- There are 35 font sizes and roughly 20 different screen-width breakpoints in the CSS.
+- Text goes down to 8px on partner and admin screens and 9.5px on phone stay cards. The project's own floor is 11px.
+- Many controls are 36 to 42px tall. The project's own target is 44px.
+
+## Design direction
+
+**One HAMLET, quiet by default.**
+
+1. **Depth has a meaning.** Only photo cards and floating layers (sheets, menus, booking card) get a shadow, from one shared value. Forms, notices, chips and tables are flat with hairlines.
+2. **Navy acts, gold marks.** Navy is the main button everywhere. Gold is for the logo, small highlights and the dark-mode accent.
+3. **One main action per card.** Everything else is a quiet link or sits under "More".
+4. **Facts before persuasion.** Photo, name, area, beds, guests, full price, trust status, action.
+5. **Fixed scales.** Eight text sizes from 12px up, three corner radii, four breakpoints, 44px controls.
+
+This partly reverses recent shadow and glass work, so it needs approval (decision 1).
+
+## The work
+
+Each phase is one or more small pull requests that can be released or reverted alone.
+
+### Phase 1: Repairs
+
+Fix B1 to B5 and T3. Raise the smallest text to 11px at least and phone controls to 44px.
+
+*Done when:* the five faults are gone at 360, 390, 768 and 1440px in light and dark, with a browser test for the header overflow and the search sheet.
+
+### Phase 2: One system
+
+- Give tokens honest names and one definition, with temporary aliases so nothing breaks.
+- Remove dead rules from `globals.css`, then fold `glass.css` and `depth.css` into the kit.
+- Move `primary-button` and `secondary-button` uses to the shared `Button`.
+- Bring partner and admin onto the same tokens.
+- Update DESIGN.md and its outdated sidecar, `.impeccable/design.json`, to match.
+
+*Done when:* before-and-after screenshots of all fifteen screens show only intended changes, and total CSS is smaller.
+
+### Phase 3: Find a stay
+
+- **Cards:** beds and guests visible on phones, one clear trust label, and the stay total once dates are chosen.
+- **Stays page:** compact header, so search, filters and the first row of stays show on a laptop's first screen.
+- **Search:** one shared component for home and stays; voice becomes a small button inside the field.
+- **Filters:** the same date picker everywhere, and "Show 12 stays" on the button.
+- **Home:** search and real stays first, then the three promises, then areas.
+
+*Done when:* stays are visible on the first screen at 390x844 and 1440x900, and search takes no more taps than today.
+
+### Phase 4: Trust and request
+
+- **Stay page order:** photos, name and area, key facts, trust panel, amenities, location, rules, deposit. Remove the "01 /" labels.
+- **Trust panel:** the four checks as a plain list, each done or not yet done, with a link to what it means.
+- **Booking form:** dates and guests first; the note field opens on request. Total always beside the button.
+- **After sending:** a short timeline of request sent, partner replies, 2 hours to pay, confirmed.
+- **Optional:** blocked days shown in the calendar. This needs a new read-only database function and separate approval.
+
+*Done when:* a guest arriving with dates can send a request from the phone sheet without scrolling, and existing booking, pricing and sign-in tests pass unchanged.
+
+### Phase 5: After booking
+
+- One main action per booking, chosen by its status. Cancel and report move under "More".
+- The payment countdown sits directly above "Pay".
+- Repeated money lines collapse when the quote is already in naira.
+- The same timeline as Phase 4 shows where each booking stands.
+
+*Done when:* every booking status has one obvious next step or clearly says "nothing to do".
+
+### Phase 6: Partner and admin
+
+- Partner overview opens with what needs a reply, then listings as compact rows with one action and a menu.
+- Accept and decline stay visible with guest, dates and the partner's earnings.
+- Admin queues become a list with waiting items first and empty queues collapsed.
+
+*Done when:* a partner can answer a request from the phone overview in two taps, and no text is below 11px.
+
+### Phase 7: Final pass
+
+Keyboard and screen-reader checks, contrast in both themes, reduced motion, and page weight. The stay page loads 259 kB of JavaScript against 205 kB for the stays list, so the booking form is the first place to look.
+
+*Done when:* there are no serious automated accessibility faults, the booking path works by keyboard alone, and no guest page loads more JavaScript than today.
+
+## Limits
+
+- No change to pricing, fees, payment, booking rules or the database.
+- No invented reviews, ratings, counts or urgency.
+- Lint, unit tests, build and browser tests pass before each release.
+- Phases 4 and 5 touch the booking and payment screens, so they release separately, never beside payment changes.
+
+## Decisions needed
+
+| # | Question | Recommendation |
+|---|---|---|
+| 1 | Keep the soft shadows and glass everywhere, or limit them to photos and floating layers? | Limit them. Needed before Phase 2. |
+| 2 | Should partner and admin match the guest site (navy buttons, no gold italics)? | Yes. Needed before Phase 2. |
+| 3 | Can a listing be live without all four checks? If so, what do guests see? | Show each check plainly and correct the "every listing is verified" wording. Needed before Phase 4. |
+
+Phase 1 depends on none of these.
+
+## How to tell it worked
+
+Compare before and after, using consented analytics where it is switched on:
+
+- stay page views that lead to a request
+- requests started and abandoned at sign-in
+- accepted requests paid within 2 hours
+- partner time to first reply
+
+No baseline exists in the repository. Record one before Phase 3 ships.
