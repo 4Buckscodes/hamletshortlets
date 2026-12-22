@@ -15,9 +15,13 @@ describe('mobile-first editorial Lagos hospitality redesign', () => {
 
   it('keeps the homepage search, area shortcuts and Find a shortlet entry points working', () => {
     const homeSource = readRepoFile('app/v0-home-experience.tsx');
-    expect(homeSource).toContain('Anywhere in Lagos');
-    expect(homeSource).toContain('aria-label="Search Lagos shortlets: choose area, dates and guests"');
-    expect(homeSource).toContain('title="Find a shortlet"');
+    // The homepage and the stays page share one search.
+    const searchSource = readRepoFile('src/components/site/StaySearch.tsx');
+    expect(homeSource).toContain('<StaySearch');
+    expect(readRepoFile('src/components/site/DiscoveryMarketplace.tsx')).toContain('<StaySearch');
+    expect(searchSource).toContain('Anywhere in Lagos');
+    expect(searchSource).toContain('aria-label={`Search Lagos shortlets: ${areaText}, ${tripText}`}');
+    expect(searchSource).toContain('title="Find a shortlet"');
     expect(homeSource).toContain('<Button href="/stays">Find a shortlet</Button>');
     // The area shortcuts are photo tiles under the search, one per Lagos area, plus an All Lagos tile.
     const railSource = readRepoFile('src/components/site/HomeAreaRail.tsx');

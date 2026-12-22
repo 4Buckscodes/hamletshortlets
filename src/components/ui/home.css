@@ -59,7 +59,7 @@
   .hp-pill-text { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
   .hp-pill-text b { overflow: hidden; font-size: 16px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
   .hp-pill-text span { overflow: hidden; color: var(--hm-muted); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
-  .hp-pill-icon { display: grid; width: 48px; height: 48px; flex: none; place-items: center; border-radius: var(--hm-r-field); background: var(--hm-accent); color: var(--hm-on-accent); }
+
 }
 
 /* Sections */
@@ -145,13 +145,10 @@
 .hm-area-facts dd { margin: 0; max-width: 62ch; line-height: 1.6; }
 @media (max-width: 640px) { .hm-area-facts dl > div { grid-template-columns: 1fr; gap: 4px; } }
 
-
 /* Partner acquisition CTA: clearly visible on phones without competing with guest actions. */
-
 
 /* Compact three-control date/guest row shared by the homepage inline search and mobile sheet. */
 .hp-search-form-sheet .hp-field-wide{position:relative;z-index:15}
-
 
 /* Shared date range and guest controls in homepage search. */
 .hp-search-dates-guests{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(110px,1fr);gap:10px;align-items:end;min-width:0}
@@ -164,7 +161,6 @@
 .hp-search-form-inline .hp-search-dates-guests{grid-column:2 / 5}
 .hp-search-form-sheet .hp-search-dates-guests{margin-top:0}
 @media(max-width:420px){.hp-search-dates-guests{grid-template-columns:minmax(0,1.55fr) minmax(100px,1fr);gap:7px}.hp-search-range .hamlet-date-range__values{gap:5px}.hp-search-range .hamlet-date-range__values b{font-size:11px}.hp-search-range .hamlet-date-range__trigger{padding-inline:8px}}
-
 
 /* Search first: a short heading and the search bar sit at the top, and the stays follow straight away. */
 .hp-hero-compact { border-bottom: 0; }
@@ -239,7 +235,6 @@
 .hp-rail .hm-rail-item-all[aria-pressed="false"] .hm-rail-item-text span { color: var(--hm-muted); opacity: 1; }
 .hp-rail .hm-rail-item:not(.hm-rail-item-all)[aria-pressed="true"] { border-color: var(--hm-accent); background: var(--hm-accent); color: var(--hm-on-accent); }
 .hp-rail .hm-rail-item:not(.hm-rail-item-all)[aria-pressed="true"] :is(small, .hm-rail-item-text span) { color: inherit; opacity: 0.8; }
-
 
 /* Quick searches between the stays: plain text links, one full-width line, no button box. */
 .hp-stays-link { grid-column: 1 / -1; margin: 2px 0; font-family: var(--hm-serif); font-size: clamp(19px, 2vw, 24px); line-height: 1.2; }

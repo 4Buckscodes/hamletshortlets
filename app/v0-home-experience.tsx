@@ -1,18 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, Search } from 'lucide-react';
-import { FocusedDrawer } from '@/components/forms/ProgressiveFormPrimitives';
+import { ArrowRight } from 'lucide-react';
 import type { PublicStayRecord } from '@/lib/next-supabase';
 // StayListingCard remains available for legacy routes; the homepage now uses the Pin UI-inspired card.
 import { PinPropertyCard } from '@/components/pinui/PinPropertyCard';
 import { RayPropStayCard, type RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
-import { LAGOS_AREAS } from '@/lib/areas';
-import SearchCard from '@/components/pinui/SearchCard';
-import { VoiceSearch } from '@/components/site/VoiceSearch';
-import DateRangeField from '@/components/pinui/DateRangeField';
-import ClothSelect from '@/components/pinui/ClothSelect';
-import { lagosIsoDateOffset } from '@/lib/pricing';
+import { StaySearch, type StaySearchValue } from '@/components/site/StaySearch';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { m } from '@/components/ui/motion';
@@ -51,12 +45,7 @@ const HOME_PINNED_CARDS = 4;
 const GRID_COLUMN_COUNTS = [2, 3, 4] as const;
 
 export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { featuredStays: { stay: PublicStayRecord }[]; rayPropStays?: RayPropListingSummary[] }) {
-  const today = lagosIsoDateOffset(0);
-  const [checkIn, setCheckIn] = useState('');
-  const [checkOut, setCheckOut] = useState('');
-  const [area, setArea] = useState('');
-  const [guests, setGuests] = useState('2');
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [search, setSearch] = useState<StaySearchValue>({ area: '', checkIn: '', checkOut: '', guests: 2 });
   // Partner stays come in a bigger pool. Each visitor sees a different eight, so the same ones are not always first.
   const [featured, setFeatured] = useState(() => featuredStays.slice(0, HOME_CARDS));
   const [rayPicks, setRayPicks] = useState(() => rayPropStays.slice(0, HOME_PARTNER_CARDS));
@@ -69,18 +58,6 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
   useEffect(() => { if (!window.matchMedia(PHONE_MAX_WIDTH_QUERY).matches) setShowAllCards(true); }, []);
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setFeatured(shufflePinningFirst(featuredStays, Math.random, HOME_PINNED_CARDS).slice(0, HOME_CARDS)); }, [featuredStays]);
-  const shortDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const pillDates = checkIn && checkOut ? `${shortDate(checkIn)} – ${shortDate(checkOut)}` : 'Add dates';
-  const searchForm = (variant: 'inline' | 'sheet') => (
-    <form action="/stays" method="get" className={`hp-search-form hp-search-form-${variant}`} role="search" aria-label="Search Lagos shortlets">
-      <div className="hp-field hp-field-wide"><span>Destination</span><SearchCard theme="light" corner={18} rows={4} value={area} onChange={setArea} suggestions={LAGOS_AREAS} placeholder="Search Lagos areas" /><input type="hidden" name="area" value={area} /></div>
-      <div className="hp-search-dates-guests">
-        <div className="hp-search-range"><DateRangeField start={checkIn} end={checkOut} minDate={today} onChange={(start,end) => { setCheckIn(start); setCheckOut(end); }} /><input type="hidden" name="checkIn" value={checkIn} /><input type="hidden" name="checkOut" value={checkOut} /></div>
-        <div className="hp-field"><span>Guests</span><ClothSelect name="guests" value={guests} onChange={setGuests} options={[1,2,3,4,5,6,7,8,9,10]} /></div>
-      </div>
-      <Button type="submit" className="hp-search-submit">Find my shortlet<ArrowRight size={16} aria-hidden="true" /></Button>
-    </form>
-  );
   // A plain text link to a ready-made search sits between the stays, after every row (two cards on phones, three on
   // tablets and laptops, four on wide screens). The server cannot know the screen width, so every variant is rendered
   // and CSS shows the one that fits: the first paint then already matches the final layout and nothing jumps on load.
@@ -134,21 +111,9 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
             <h2 className="hp-h2">Where to?</h2>
             <Link href="/partners/apply" className="hp-list-link">List your shortlet<ArrowRight size={14} aria-hidden="true" /></Link>
           </div>
-          <div className="vs-bar">
-          <div className="vs-row">
-          <button type="button" className="hp-pill" onClick={() => setSearchOpen(true)} aria-haspopup="dialog" aria-label="Search Lagos shortlets: choose area, dates and guests">
-            <span className="hp-pill-text"><b>{area.trim() || 'Anywhere in Lagos'}</b><span>{pillDates} · {guests} {guests === '1' ? 'guest' : 'guests'}</span></span>
-            <span className="hp-pill-icon" aria-hidden="true"><Search size={18} /></span>
-          </button>
-          <VoiceSearch variant="icon" className="vs-beside" />
-          </div>
-          {searchForm('inline')}
-          </div>
+          <StaySearch value={search} onChange={next => setSearch(current => ({ ...current, ...next }))} />
           <HomeAreaRail />
         </div>
-        <FocusedDrawer open={searchOpen} onClose={() => setSearchOpen(false)} title="Find a shortlet" subtitle="Where, when and how many">
-          {searchForm('sheet')}
-        </FocusedDrawer>
       </section>
 
       <section className="hp-section hp-listings" aria-label="Available shortlets">
@@ -160,6 +125,19 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
           ) : (
             <div className="hp-empty" data-hamlet-reveal><p className="hp-empty-title">New shortlets are on their way.</p><p className="hm-body">Pick an area above to see what is currently available.</p><Button href="/stays">Browse all shortlets</Button></div>
           )}
+        </div>
+      </section>
+
+      <section className="hp-section hp-belief" aria-labelledby="belief-title">
+        <div className="hp-shell hp-belief-grid">
+          <div>
+            <h2 className="hp-h2" id="belief-title">Good stays. Zero guesswork.</h2>
+            <p className="hm-body">We put the real details up front, so you can spend less time second-guessing and more time getting excited about the trip.</p>
+            <div className="hp-actions"><Button href="/stays">Find a shortlet</Button><Link href="/how-it-works" className="hm-link">Here&apos;s how we make it easier</Link></div>
+          </div>
+          <dl className="hp-promises">
+            {promises.map(item => <div key={item.title} data-hamlet-reveal><dt>{item.title}</dt><dd>{item.body}</dd></div>)}
+          </dl>
         </div>
       </section>
 
@@ -182,19 +160,6 @@ export function V0HomeExperience({ featuredStays, rayPropStays = [] }: { feature
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      <section className="hp-section hp-belief" aria-labelledby="belief-title">
-        <div className="hp-shell hp-belief-grid">
-          <div>
-            <h2 className="hp-h2" id="belief-title">Good stays. Zero guesswork.</h2>
-            <p className="hm-body">We put the real details up front, so you can spend less time second-guessing and more time getting excited about the trip.</p>
-            <div className="hp-actions"><Button href="/stays">Find a shortlet</Button><Link href="/how-it-works" className="hm-link">Here&apos;s how we make it easier</Link></div>
-          </div>
-          <dl className="hp-promises">
-            {promises.map(item => <div key={item.title} data-hamlet-reveal><dt>{item.title}</dt><dd>{item.body}</dd></div>)}
-          </dl>
         </div>
       </section>
     </div>

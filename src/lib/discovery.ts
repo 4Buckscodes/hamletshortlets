@@ -531,6 +531,13 @@ export interface ActiveFilterBadge {
   label: string;
 }
 
+/** Chosen dates the way guests read them, for example "10 Mar – 13 Mar". */
+export function formatTripDates(checkIn: string, checkOut: string): string {
+  const day = (iso: string) =>
+    new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  return `${day(checkIn)} – ${day(checkOut)}`;
+}
+
 export function getActiveFilterBadges(filters: DiscoveryFilterState): ActiveFilterBadge[] {
   const badges: ActiveFilterBadge[] = [];
   if (filters.state.trim()) badges.push({ key: 'state', label: filters.state.trim() });
@@ -581,7 +588,7 @@ export function getActiveFilterBadges(filters: DiscoveryFilterState): ActiveFilt
   if (filters.checkIn && filters.checkOut) {
     badges.push({
       key: 'dates',
-      label: `${filters.checkIn} → ${filters.checkOut}`,
+      label: formatTripDates(filters.checkIn, filters.checkOut),
     });
   }
 

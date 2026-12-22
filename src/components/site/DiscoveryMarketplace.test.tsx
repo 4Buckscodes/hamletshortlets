@@ -27,4 +27,15 @@ describe('HAMLET public stay card branding', () => {
     expect(html).not.toContain('HAMLET stay');
     expect(html).not.toContain('Verified by HAMLET');
   });
+
+  it('calls the stay total approximate, because HAMLET confirms the final price after the request', () => {
+    const html = render(<RayPropStayCard stay={rayPropStay} trip={{ checkIn: '2027-03-10', checkOut: '2027-03-12' }} />);
+    // ₦100,000 supplied + 20% = ₦120,000 a night.
+    expect(html).toContain('<b>About ₦240,000</b> for 2 nights');
+  });
+
+  it('carries the chosen dates to the stay page', () => {
+    const html = render(<RayPropStayCard stay={rayPropStay} tripParams="?checkIn=2027-03-10&checkOut=2027-03-12" />);
+    expect(html).toContain('checkIn=2027-03-10&amp;checkOut=2027-03-12');
+  });
 });

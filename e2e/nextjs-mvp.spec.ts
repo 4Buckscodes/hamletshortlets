@@ -437,7 +437,7 @@ test.describe('HAMLET interface repairs', () => {
   test('the phone search sheet opens with dates, guests and the search button uncovered', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    await page.locator('.hp-pill').click();
+    await page.locator('.hp-pill-open').click();
     const sheet = page.getByRole('dialog', { name: 'Find a shortlet' });
     await expect(sheet.getByRole('button', { name: /Find my shortlet/i })).toBeVisible();
     await expect(sheet.locator('.psearch__panel')).toHaveCount(0);
@@ -445,19 +445,51 @@ test.describe('HAMLET interface repairs', () => {
     await expect(sheet.locator('.psearch__panel')).toBeVisible();
   });
 
-  test('voice search sits in line with the search bar on desktop', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    for (const [route, bar] of [['/', '.hp-search-form-inline'], ['/stays', '.hm-strip-search']] as const) {
-      await page.goto(route);
-      const searchBar = page.locator(bar).first();
-      const voice = page.getByRole('button', { name: 'Search by voice' }).first();
-      await expect(searchBar).toBeVisible();
-      await expect(voice).toBeVisible();
-      const form = (await searchBar.boundingBox())!;
-      const mic = (await voice.boundingBox())!;
-      expect(mic.x, route).toBeGreaterThanOrEqual(form.x + form.width);
-      expect(Math.abs(mic.y + mic.height / 2 - (form.y + form.height / 2)), route).toBeLessThan(4);
+  test('voice search sits inside the search on every screen', async ({ page }) => {
+    for (const [width, bar] of [[1440, '.hp-search-form-inline'], [390, '.hp-pill']] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const route of ['/', '/stays']) {
+        await page.goto(route);
+        const search = page.locator(bar);
+        await expect(search).toBeVisible();
+        const box = (await search.boundingBox())!;
+        const mic = (await search.getByRole('button', { name: 'Search by voice' }).boundingBox())!;
+        expect(mic.height, `${route} ${width}`).toBeGreaterThanOrEqual(44);
+        expect(mic.x, `${route} ${width}`).toBeGreaterThan(box.x);
+        expect(mic.x + mic.width, `${route} ${width}`).toBeLessThanOrEqual(box.x + box.width);
+        expect(Math.abs(mic.y + mic.height / 2 - (box.y + box.height / 2)), `${route} ${width}`).toBeLessThan(4);
+      }
     }
+  });
+
+  test('voice search covers the whole screen and changes the results on the stays page', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/stays');
+    await page.getByRole('button', { name: 'Search by voice' }).click();
+    const layer = (await page.locator('.vs-backdrop').boundingBox())!;
+    expect(layer).toMatchObject({ x: 0, y: 0, width: 1440, height: 900 });
+    await page.getByLabel(/type (it|what you need)/i).fill('shortlet in Ikoyi');
+    await page.getByRole('button', { name: 'Search stays' }).click();
+    await expect(page).toHaveURL(/area=Ikoyi/);
+    await expect(page.locator('.hp-search-form-inline').getByLabel('Enter a Lagos area')).toHaveValue('Ikoyi');
+    await expect(page.getByRole('heading', { name: /stays? in Ikoyi/ })).toBeVisible();
+  });
+
+  test('the stays page reaches its results on the first screen, and the phone filters use the main date picker', async ({ page }) => {
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/stays');
+      const results = (await page.locator('#discovery-results-heading').boundingBox())!;
+      expect(results.y + results.height, `results heading at ${width}px`).toBeLessThan(height * 0.62);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/stays');
+    await page.getByRole('button', { name: /^Filters/ }).click();
+    const drawer = page.getByRole('dialog', { name: 'Filter Lagos shortlets' });
+    await expect(drawer.locator('.hamlet-date-range__trigger')).toBeVisible();
+    await expect(drawer.locator('input[type="date"]')).toHaveCount(0);
+    await drawer.getByRole('button', { name: /^Show (\d+ )?stays?$/ }).click();
+    await expect(drawer).toBeHidden();
   });
 
   test('Horatio keeps keyboard focus inside and gives it back on close', async ({ page }) => {

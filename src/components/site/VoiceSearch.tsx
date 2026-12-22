@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { parseVoiceQuery, voiceChips, voiceSearchHref } from '@/lib/voice-search';
 import { Mic, Square, X } from 'lucide-react';
@@ -12,7 +13,7 @@ type Phase = 'idle' | 'listening' | 'working';
 const MAX_SECONDS = 15;
 
 /** Speak or type a request; check what was understood; then search. */
-export function VoiceSearch({ className = '', variant = 'pill' }: { className?: string; variant?: 'pill' | 'icon' }) {
+export function VoiceSearch() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('idle');
@@ -93,11 +94,11 @@ export function VoiceSearch({ className = '', variant = 'pill' }: { className?: 
 
   return (
     <>
-      <button type="button" className={`${variant === 'icon' ? 'vs-icon' : 'vs-trigger'} ${className}`} onClick={openSheet} aria-label="Search by voice" title="Search by voice">
-        <Mic size={variant === 'icon' ? 22 : 18} strokeWidth={1.8} aria-hidden="true" />
-        {variant === 'pill' && <span>Search by voice</span>}
+      <button type="button" className="vs-icon" onClick={openSheet} aria-label="Search by voice" title="Search by voice">
+        <Mic size={20} strokeWidth={1.8} aria-hidden="true" />
       </button>
-      {open && (
+      {/* On the page body: inside the search bar its blurred background would trap the full-screen layer. */}
+      {open && createPortal(
         <div className="vs-backdrop" onMouseDown={e => e.target === e.currentTarget && close()}>
           <div ref={sheet} tabIndex={-1} className="vs-sheet" role="dialog" aria-modal="true" aria-label="Search by voice">
             <div className="vs-head">
@@ -154,7 +155,8 @@ export function VoiceSearch({ className = '', variant = 'pill' }: { className?: 
               <p className="vs-privacy">Your voice is sent to be turned into text and is not stored.</p>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

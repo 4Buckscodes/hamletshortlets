@@ -1,6 +1,6 @@
 # HAMLET UI/UX upgrade plan
 
-Status, 22 December 2026: Phase 1 is done. Phase 2 is done except for renaming old colour tokens, merging duplicate button styles in `globals.css`, and refreshing `.impeccable/design.json`. Phases 3 to 7 have not started.
+Status, 22 December 2026: Phase 1 is done. Phase 2 is done except for renaming old colour tokens, merging duplicate button styles in `globals.css`, and refreshing `.impeccable/design.json`. Phase 3 is done. Phases 4 to 7 have not started.
 
 Added on request: a redesign of Horatio (guide panel, listing helper, voice search).
 
@@ -111,6 +111,13 @@ Fix B1 to B5 and T3. Raise the smallest text to 11px at least and phone controls
 - **Home:** search and real stays first, then the three promises, then areas.
 
 *Done when:* stays are visible on the first screen at 390x844 and 1440x900, and search takes no more taps than today.
+
+*Built, with these choices:*
+
+- Card details sit below the photo instead of on it. With beds, guests and a total added, text would have covered 69 to 85% of a phone photo.
+- The only card label is "Verified by HAMLET", for listings with all four checks recorded. "Approved listing" is gone from cards because it explained nothing.
+- The stay total matches the booking form. Listings whose final price HAMLET confirms after the request say "About".
+- Voice search on the stays page used to change the address but not the results. It now changes both.
 
 ### Phase 4: Trust and request
 

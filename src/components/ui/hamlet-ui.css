@@ -349,7 +349,6 @@ textarea.hm-input { min-height: 110px; padding: 12px 14px; resize: vertical; }
 @media (prefers-reduced-motion: no-preference) {
   .hm-scroll-cue-ring { animation: hm-nudge 2.2s ease-in-out infinite; }
 
-
 }
 /* Area strip: a slow auto-scroll that pauses on hover, focus or with the pause button. No scrollbar.
    With reduced motion it stops and the row is swiped or scrolled by hand, still without a scrollbar. */
@@ -401,7 +400,8 @@ textarea.hm-input { min-height: 110px; padding: 12px 14px; resize: vertical; }
 .hm-notice-warn { border-color: transparent; background: var(--hm-warn-soft); color: var(--hm-warn); }
 
 /* ---------- Filter panel ---------- */
-.hm-filter-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.hm-filter-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.hm-filter-toolbar > .hm-filter-actions { margin-left: auto; }
 .hm-filter-toolbar .hm-sort { display: inline-flex; align-items: center; gap: 10px; color: var(--hm-muted); font-size: 13px; font-weight: 700; }
 .hm-filter-toolbar .hm-sort .hm-input { width: auto; min-height: 40px; border-radius: 999px; font-weight: 700; }
 .hm-only-compact { display: none; }
@@ -601,19 +601,16 @@ html[data-hm-dark="on"][data-theme="dark"] :is(.secondary-button, .btn-outline) 
 
 /* Dark: selected rail tile reads lime on forest text, empty-state link stays readable. */
 html[data-hm-dark="on"][data-theme="dark"] .hm-rail-item[aria-pressed="true"] { border-color: var(--hm-lime); background: var(--hm-lime); color: var(--hm-on-accent); }
-html[data-hm-dark="on"][data-theme="dark"] .hm-rail-item[aria-pressed="true"] :is(small, .hm-rail-item-text span) { color: rgba(23, 33, 25, 0.78); }
+html[data-hm-dark="on"][data-theme="dark"] .hm-rail-item[aria-pressed="true"] :is(small, .hm-rail-item-text span) { color: rgba(23, 33, 25, 0.78); opacity: 1; }
 html[data-hm-dark="on"][data-theme="dark"] :is(.bg-ink-100, .bg-ink-50) { background-color: var(--hm-sand); }
 @media (max-width: 760px) {
   /* Stays: results first, the neighbourhood rail after them; skip decorative band media. */
   .hm-main .hm-band-media { display: none; }
-  .hm-discovery { gap: 32px !important; }
   .hm-footer a { min-height: 44px; display: inline-flex; align-items: center; }
 }
 .hm-media picture { display: contents; }
 @media (max-width: 760px) {
-  /* Stays band on phones: title + live count + one cue; the rest is below the results. */
-  .hm-band-compact .hm-band-aside > p, .hm-band-compact .hm-band-actions { display: none; }
-  .hm-band-compact .hm-band-copy { gap: 14px; }
+
   .hm-chip-row-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 2px 4px; scroll-snap-type: x proximity; }
   .hm-chip-row-scroll::-webkit-scrollbar { display: none; }
   .hm-chip-row-scroll .hm-chip { flex: none; scroll-snap-align: start; }
@@ -628,14 +625,33 @@ html[data-hm-dark="on"][data-theme="dark"] :is(.bg-ink-100, .bg-ink-50) { backgr
 .hm-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hm-only-wide { display: inline-flex; }
 @media (max-width: 1023px) { .hm-only-wide { display: none !important; } }
-.hm-stays-strip { position: relative; z-index: 2; display: grid; gap: 16px; margin-top: -48px; padding-block: 28px 24px; background: var(--hm-sand); color: var(--hm-text); }
+.hm-stays-strip { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: -48px; padding-block: 0 18px; background: var(--hm-sand); color: var(--hm-text); }
 .hm-stays-strip::before { content: ""; position: absolute; inset: 0 -100vmax; z-index: -1; border-bottom: 1px solid var(--hm-line); background: var(--hm-sand); }
 .hm-main:has(.hm-stays-strip) { overflow-x: clip; }
-.hm-strip-search .hm-search-field select { appearance: none; cursor: pointer; }
-.hm-strip-search .hm-search-field:nth-child(4) select { appearance: auto; }
-.hm-strip-search .hm-btn { border-radius: 0; }
-/* Empty date fields read "Add date" like the design instead of the browser's mm/dd/yyyy. */
-.hm-strip-search .hm-search-field > .hm-date-wrap { position: relative; display: block !important; color: var(--hm-text) !important; font-size: 15px !important; font-weight: 650; letter-spacing: normal !important; text-transform: none !important; }
+/* Stays page: one line of heading, then search, filters and the first row of stays on the first screen. */
+.hm-stays-head { background: var(--hm-sand); color: var(--hm-text); }
+.hm-stays-head .hm-shell { padding-block: 26px 16px; }
+.hm-stays-head h1 { margin: 0; font-family: var(--hm-serif); font-size: clamp(30px, 3vw, 40px); font-weight: 400; letter-spacing: -0.02em; line-height: 1.08; text-wrap: balance; }
+.hm-stays-head p { margin: 6px 0 0; color: var(--hm-muted); font-size: 15px; line-height: 1.5; }
+.hm-discovery { display: grid; gap: 22px; }
+.hm-discovery-rail { margin-top: 34px; }
+.hm-results-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.hm-results-head h2 { margin: 0; font-family: var(--hm-sans); font-size: 18px; font-weight: 650; letter-spacing: -0.005em; }
+.hm-results-notes { display: grid; gap: 12px; }
+.hm-results-notes:empty { display: none; }
+@media (max-width: 760px) {
+  .hm-stays-strip { margin-top: -32px; padding-block: 0 14px; }
+  .hm-stays-head .hm-shell { padding-block: 18px 12px; }
+  .hm-stays-head h1 { font-size: 28px; }
+  .hm-stays-head p { font-size: 14px; }
+  .hm-discovery { gap: 16px; }
+  /* Chosen filters stay on one swipeable row, so they never push the stays off the screen. */
+  .hm-results-notes .hm-chip-row { flex-wrap: nowrap; margin-inline: -18px; padding-inline: 18px; overflow-x: auto; scrollbar-width: none; }
+  .hm-results-notes .hm-chip-row > * { flex: none; }
+  .hm-results-notes .hm-chip-row > .hm-field-label { display: none; }
+}
+@media (max-width: 1023px) { .hm-filter-toolbar > .hm-filter-actions { width: 100%; justify-content: space-between; } .hm-filter-actions .hm-chip { flex: none; white-space: nowrap; } .hm-filter-actions .hm-sort, .hm-filter-actions .hm-sort .hm-input { min-width: 0; } }
+
 .hm-date-wrap input { width: 100%; }
 .hm-date-wrap[data-empty="true"] input:not(:focus) { color: transparent; }
 .hm-date-wrap[data-empty="true"] input:not(:focus)::-webkit-datetime-edit { color: transparent; }
@@ -647,16 +663,10 @@ html[data-hm-dark="on"][data-theme="dark"] :is(.bg-ink-100, .bg-ink-50) { backgr
 html[data-hm-dark="on"][data-theme="dark"] .hm-stays-strip .hm-chip[aria-pressed="true"] { border-color: var(--hm-lime); background: var(--hm-lime); color: var(--hm-on-accent); }
 .hm-price-pop { position: relative; }
 .hm-price-panel { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 320px; padding: 14px; border: 1px solid var(--hm-line); border-radius: 16px; background: var(--hm-surface); color: var(--hm-text); box-shadow: 0 18px 40px -12px rgba(23, 33, 25, 0.3); }
-.hm-strip-summary { display: none; }
+
 @media (max-width: 760px) {
   .hm-stays-strip { margin-top: -32px; padding-block: 16px 18px; gap: 12px; }
-  .hm-stays-strip:not([data-open="true"]) .hm-strip-search { display: none; }
-  .hm-stays-strip:not([data-open="true"]) .hm-strip-summary { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 6px 6px 18px; border: 1px solid var(--hm-field-line, var(--hm-line)); border-radius: 999px; background: var(--hm-surface); color: var(--hm-text); text-align: left; font: inherit; cursor: pointer; }
-  .hm-strip-summary-text { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; }
-  .hm-strip-summary-text b, .hm-strip-summary-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .hm-strip-summary-text b { font-size: 15px; }
-  .hm-strip-summary-text span { color: var(--hm-muted); font-size: 13px; }
-  .hm-strip-summary-icon { display: grid; width: 48px; height: 48px; flex: none; place-items: center; border-radius: 50%; background: var(--hm-blue); color: var(--hm-on-accent); }
+
 }
 /* Stay detail: the design's tighter band and a photo mosaic sized to the screen. */
 
@@ -669,9 +679,6 @@ html[data-hm-dark="on"][data-theme="dark"] .hm-stays-strip .hm-chip[aria-pressed
 
 /* ---------- Sign in (design: SignIn) ---------- */
 .hm-auth-heading .hm-h2 { font-size: clamp(28px, 3vw, 38px); }
-@media (max-width: 760px) {
-  /* Phones: title strip only, so the form and its Sign in button are on the first screen. */
-}
 
 /* ---------- Browser surfaces: placeholders, selection, caret, focus (craft floor) ---------- */
 ::placeholder { color: var(--hm-muted); opacity: 1; }
@@ -693,7 +700,6 @@ input, textarea { caret-color: var(--hm-blue); }
 @media (max-width: 760px) {
   .hm-rail-controls { display: none; }
   .hm-stays-strip .hm-sort .hm-input { font-weight: 600; }
-  .hm-discovery-results { gap: 16px !important; }
 }
 
 /* Content pages: comfortable reading measure and the display floor on phones. */
@@ -759,19 +765,12 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
 /* ---------- Stays (critique fixes) ---------- */
 @media (max-width: 760px) {
   .hm-section-head .hm-rail-controls { display: none !important; }
-  .hm-band-compact .hm-scroll-cue { display: none; }
-  .hm-band-compact .hm-band-inner { padding-block: 22px 14px; gap: 14px; }
+
 }
 
 /* ---------- Final detector fixes: Stays first screen, tap targets, sign-in panel ---------- */
 .hm-scroll-cue, .hm-detail-back { min-height: 44px; }
 .hm-arrow { width: 44px; height: 44px; }
-@media (max-width: 760px) {
-  /* The phone Stays design has no area ticker; dropping it brings the first listing onto the first screen. */
-  .hm-band-compact .hm-ticker { display: none; }
-  .hm-discovery-results .hm-section-head { margin-bottom: 10px; }
-  .hm-discovery-results .hm-h2 { font-size: 28px; }
-}
 
 /* ---------- Mobile search (adapt): date fields that fit their cells, rows that breathe ---------- */
 .hm-date-wrap { position: relative; display: block; min-width: 0; color: var(--hm-muted); }
@@ -781,16 +780,10 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
 .hm-date-wrap::after { content: ""; position: absolute; top: 50%; right: 2px; width: 18px; height: 18px; transform: translateY(-50%); pointer-events: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat; }
 .hm-search-field { min-width: 0; }
 .hm-search-field input, .hm-search-field select { min-width: 0; max-width: 100%; }
-@media (max-width: 760px) {
-  /* Stays strip when opened: roomy, one idea per row. */
-  .hm-strip-search .hm-search-field { min-height: 80px; }
-  .hm-strip-search .hm-search-field select, .hm-strip-search .hm-search-field input { min-height: 30px; }
-}
 .hm-field .hm-date-wrap .hm-date-ph { left: 15px; }
 .hm-field .hm-date-wrap input[type="date"] { padding-right: 38px; }
 .hm-field .hm-date-wrap::after { right: 14px; }
 .hm-field-label { white-space: nowrap; }
-
 
 /* ---------- Ink panels: the few dark blocks left on content and workspace pages ---------- */
 .hm-content .rounded-3xl.bg-ink-950, .hm-workspace :where(.bg-ink-950, .bg-ink-900).rounded-3xl, main.shell .bg-ink-950 { border-radius: var(--hm-r-card); background: var(--hm-ink-panel) !important; color: #f4f3ef; }
@@ -837,14 +830,6 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
 .hm-footer-social a:hover { background: var(--hm-neutral-soft); }
 .hm-footer-social a:focus-visible { outline: 2px solid var(--hm-text); outline-offset: 2px; }
 
-
-/* Compact stay search: date and guest controls share one row; destination suggestions float above it. */
-.hm-strip-search{position:relative;align-items:stretch}
-.hm-strip-search .hm-pin-search-field{position:relative;z-index:18}
-.hm-strip-search .hm-search-field .psearch__body{z-index:90}
-@media(max-width:760px){.hm-strip-search{gap:9px}}
-
-
 /* HAMLET single-field date range picker and refined booking form. */
 .hamlet-date-range{position:relative;width:100%;min-width:0;z-index:8}
 .hamlet-date-range__label{display:block;margin:0 0 8px;color:var(--hm-text);font-size:14px;font-weight:650}
@@ -876,7 +861,6 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
 .hm-booking-form .hm-field-label{margin-bottom:7px;font-size:13px;font-weight:650}
 @media(max-width:480px){.hamlet-date-range__trigger{min-height:64px;padding:10px}.hamlet-date-range__values{gap:7px}.hamlet-date-range__values b{font-size:12px}.hamlet-date-range__popover{left:50%;transform:translateX(-50%);width:min(370px,calc(100vw - 28px));padding:13px}.hamlet-date-range__grid>span,.hamlet-date-range__grid>button{height:38px}}
 
-
 /* Shared date-range selector in discovery, partner and legacy search forms. */
 .hm-search-dates-guests{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(110px,1fr);gap:9px;align-items:end;min-width:0}
 .hm-search-range{min-width:0}
@@ -900,17 +884,12 @@ html[data-hm-dark="on"][data-theme="dark"] { --hm-blue-deep: #2440d0; }
 .hm-strip-area-rail .hp-rail-wrap { margin-block: 0; }
 .hm-strip-area-rail .hp-rail-wrap .hp-rail { margin-bottom: -16px; padding-block: 4px 24px; }
 @media (max-width: 760px) {
-  .hm-stays-strip { gap: 6px; }
+  .hm-stays-strip { gap: 8px; }
   .hm-strip-area-rail .hp-rail-wrap .hp-rail { margin-bottom: -16px; padding-block: 2px 22px; }
 }
 .hm-strip-area-rail .hp-rail-wrap::before, .hm-strip-area-rail .hp-rail-wrap::after { display: none; }
 
 /* Stays-page search bar (desktop): three parts (destination, dates+guests, button) fill the whole row. */
-@media (min-width: 1025px) {
-  body .hm-search.hm-strip-search { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr) auto; }
-  body .hm-strip-search .hm-search-dates-guests { padding: 0 14px; align-items: center; }
-  body .hm-strip-search .hm-search-dates-guests .hm-search-field { border-right: 0; padding: 0; }
-}
 
 .hm-stat-hint { margin: 6px 0 0; color: var(--hm-muted); font-size: 13px; line-height: 1.45; }
 .hm-card-band .hm-stat-hint { color: var(--hm-on-band-muted, inherit); opacity: 0.85; }
