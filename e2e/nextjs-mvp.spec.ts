@@ -480,7 +480,7 @@ test.describe('HAMLET interface repairs', () => {
       await page.setViewportSize({ width, height });
       await page.goto('/stays');
       const results = (await page.locator('#discovery-results-heading').boundingBox())!;
-      expect(results.y + results.height, `results heading at ${width}px`).toBeLessThan(height * 0.62);
+      expect(results.y + results.height, `results heading at ${width}px`).toBeLessThan(height * 0.42);
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/stays');

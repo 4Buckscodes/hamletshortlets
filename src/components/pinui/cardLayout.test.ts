@@ -21,8 +21,12 @@ describe('property card layout specification', () => {
 
   it('shows two cards per row on phones, with beds and guests still visible', () => {
     expect(phone).toMatch(/body \.hp-stays, body \.hm-stay-grid \{[^}]*repeat\(2,minmax\(0,1fr\)\)/);
-    expect(cardCss).not.toMatch(/\.pin-property-facts\s*\{[^}]*display:\s*none/);
-    expect(phone).toContain('.pin-property-fact-bath { display: none; }');
+    expect(cardCss).not.toMatch(/\.pin-property-fact\s*\{[^}]*display:\s*none/);
+  });
+
+  it('keeps the partner share button a small circle with a full-size tap area', () => {
+    expect(cardCss).toMatch(/\.pin-share-button \{[^}]*width: 44px; height: 44px/);
+    expect(cardCss).toMatch(/\.pin-share-button > span \{[^}]*width: 36px; height: 36px[^}]*border-radius: 50%/);
   });
 
   it('uses three columns on desktop and four on wide screens, for the homepage and the results grid', () => {

@@ -5,50 +5,59 @@
 .pin-property-media { position: relative; aspect-ratio: 5 / 4; overflow: hidden; isolation: isolate; border-radius: 18px; background: var(--hm-sand); box-shadow: var(--hm-shadow-photo); }
 .pin-property-cover { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .55s cubic-bezier(.2,.72,.25,1); }
 .pin-property-empty { display: grid; width: 100%; height: 100%; padding: 12px; place-items: center; color: var(--hm-muted); font-size: 14px; text-align: center; }
-.pin-property-status { position: absolute; z-index: 1; top: 12px; left: 12px; padding: 7px 11px; border-radius: 999px; background: rgba(24,36,36,.82); color: #fff; font-size: 12px; font-weight: 600; line-height: 1; }
+.pin-property-status { position: absolute; z-index: 1; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px 6px 8px; border-radius: 999px; background: rgba(24,36,36,.82); color: #fff; font-size: 12px; font-weight: 600; line-height: 1; }
 
-.pin-property-body { padding: 14px 2px 0; }
-.pin-property-body h3 { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; color: var(--hm-text); font-family: inherit; font-size: 17px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
-.pin-property-address { margin: 3px 0 0; overflow: hidden; color: var(--hm-muted); font-size: 14px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
-/* What guests compare on: size first, then the nightly price, then the total once dates are chosen. */
-.pin-property-facts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 8px; color: var(--hm-text); font-size: 13px; line-height: 1.4; }
-.pin-property-facts span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.pin-property-facts svg { flex: none; color: var(--hm-muted); }
-.pin-property-price { margin-top: 8px; color: var(--hm-text); font-size: 17px; font-weight: 700; line-height: 1.25; }
-.pin-property-price > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-.pin-property-price .hm-money { font-size: inherit; white-space: nowrap; }
+.pin-property-body { padding: 11px 2px 0; }
+/* Three short lines, one row each: name; area with beds and guests; price. */
+.pin-property-body h3 { margin: 0; overflow: hidden; color: var(--hm-text); font-family: inherit; font-size: 16px; font-weight: 650; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.pin-property-line { display: flex; align-items: center; gap: 12px; margin-top: 2px; color: var(--hm-muted); font-size: 14px; line-height: 1.4; }
+.pin-property-address { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pin-property-fact { display: inline-flex; flex: none; align-items: center; gap: 4px; color: var(--hm-text); font-variant-numeric: tabular-nums; }
+.pin-property-address + .pin-property-fact { margin-left: auto; }
+.pin-property-fact svg { color: var(--hm-muted); }
+.pin-property-price { margin: 4px 0 0; overflow: hidden; color: var(--hm-text); font-size: 16px; font-weight: 700; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.pin-property-price > span { display: inline-flex; align-items: baseline; gap: 8px; }
+.pin-property-price .hm-money { font-size: inherit; }
 .pin-property-price .hm-money::after { content: ' / night'; color: var(--hm-muted); font-size: 13px; font-weight: 500; }
 .pin-property-price .hm-naira-ref { color: var(--hm-muted); font-size: 12px; font-weight: 500; }
-.pin-property-total { margin: 2px 0 0; color: var(--hm-muted); font-size: 13px; line-height: 1.4; }
-.pin-property-total b { color: var(--hm-text); font-weight: 650; }
+.pin-property-total b { font-weight: 700; }
+.pin-property-total > span { color: var(--hm-muted); font-size: 13px; font-weight: 500; }
 
 /* `body` raises specificity so these win whatever order the CSS files load in. */
-body .hp-stays, body .hm-stay-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; gap: 32px 22px; }
-@media (min-width: 1440px) { body .hp-stays, body .hm-stay-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 32px 24px; } }
+body .hp-stays, body .hm-stay-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; gap: 26px 22px; }
+@media (min-width: 1440px) { body .hp-stays, body .hm-stay-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 26px 24px; } }
 @media (max-width: 1024px) {
-  body .hp-stays, body .hm-stay-grid { gap: 28px 16px; }
+  body .hp-stays, body .hm-stay-grid { gap: 22px 16px; }
   .pin-property-media { border-radius: 14px; }
-  .pin-property-body { padding-top: 11px; }
-  .pin-property-body h3 { font-size: 16px; }
 }
 @media (max-width: 640px) {
-  body .hp-stays, body .hm-stay-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 26px 12px; }
+  body .hp-stays, body .hm-stay-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px 12px; }
   .pin-property-media { aspect-ratio: 1; }
-  .pin-property-status { top: 8px; left: 8px; padding: 6px 9px; font-size: 11px; }
-  .pin-property-body { padding: 9px 0 0; }
+  .pin-property-status { top: 10px; left: 8px; padding: 5px 9px 5px 6px; }
+  /* Short on small photos, so it never crowds the share button. Screen readers still hear the full label. */
+  .pin-property-status-by { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pin-property-body { padding: 8px 0 0; }
   .pin-property-body h3 { font-size: 14px; }
-  .pin-property-address { margin-top: 2px; font-size: 13px; }
-  .pin-property-facts { gap: 0 10px; margin-top: 5px; font-size: 12px; }
-  .pin-property-facts svg { width: 13px; height: 13px; }
-  /* Two cards across: beds and guests are what people choose by; baths are on the stay page. */
-  .pin-property-facts .pin-property-fact-bath { display: none; }
-  .pin-property-price { margin-top: 5px; font-size: 15px; }
-  .pin-property-price .hm-money::after, .pin-property-total { font-size: 12px; }
+  .pin-property-line { gap: 9px; margin-top: 1px; font-size: 13px; }
+  .pin-property-fact { gap: 3px; }
+  .pin-property-fact svg { width: 14px; height: 14px; }
+  .pin-property-price { margin-top: 2px; font-size: 14px; }
+  .pin-property-price .hm-money::after, .pin-property-total > span { font-size: 12px; }
 }
 @media (hover: hover) { .pin-property-card-link:hover .pin-property-cover { transform: scale(1.025); } }
 @media (prefers-reduced-motion: reduce) { .pin-property-cover { transition: none; transform: none !important; } }
 
-/* Partner-only action sits below the card link so it never nests inside it. */
-.pin-property-share { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid var(--hm-line); border-radius: 999px; background: var(--hm-surface); color: var(--hm-text); font-size: 13px; font-weight: 650; text-decoration: none; transition: border-color .18s ease; }
-.pin-property-share:hover { border-color: var(--hm-text); }
-.pin-property-share:focus-visible { outline: 3px solid var(--hm-accent); outline-offset: 3px; }
+/* Partner-only share: a small round button on the photo's corner, beside the card link and never inside it.
+   The circle is 36px; the tap area around it is 44px. */
+.pin-property-card { position: relative; }
+.pin-share { position: relative; display: inline-flex; flex: none; }
+.pin-property-card > .pin-share { position: absolute; z-index: 2; top: 4px; right: 4px; }
+.pin-share-button { display: grid; width: 44px; height: 44px; padding: 0; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--hm-text); cursor: pointer; }
+.pin-share-button > span { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--hm-line); border-radius: 50%; background: var(--hm-surface); transition: border-color .18s ease; }
+.pin-share-button:hover > span { border-color: var(--hm-text); }
+.pin-share-button:focus-visible { outline: 3px solid var(--hm-accent); outline-offset: -1px; }
+.pin-share-message { position: absolute; z-index: 3; top: 100%; right: 4px; padding: 7px 11px; border-radius: 10px; background: var(--hm-text); color: var(--hm-page); font-size: 12px; font-weight: 600; line-height: 1.3; width: max-content; max-width: 136px; text-align: center; }
+.hm-detail-top .pin-share { margin-right: -4px; }
+.pin-share-message:empty { display: none; }
+/* The smallest phones: a long total takes a second line rather than being cut. */
+@media (max-width: 360px) { .pin-property-price { white-space: normal; } }

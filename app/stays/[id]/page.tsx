@@ -26,6 +26,7 @@ import {
 import { SiteHeader, SiteFooter, StayNightlyPrice } from '@/components/site/SiteShell';
 import { UncheckedStayNote, StayTrustPanel } from '@/components/site/StayTrustPanel';
 import { StayGallery } from './stay-gallery';
+import { PartnerSharePropertyButton } from '@/components/pinui/PartnerSharePropertyButton';
 import BookingRequestForm from './booking-request-form';
 import { StayVideo } from '@/components/site/StayVideo';
 import { toTourVideo } from '@/lib/tourVideo';
@@ -114,9 +115,12 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
       <main className="hm-main hm-detail-main" style={{ flex: 1 }}>
         <section className="hm-band hm-band-arrive" aria-labelledby="stay-title">
           <div className="hm-shell hm-band-inner hm-detail-band">
-            <Link href="/stays" className="hm-detail-back">
-              <ArrowLeft size={16} aria-hidden="true" /> All shortlets
-            </Link>
+            <div className="hm-detail-top">
+              <Link href="/stays" className="hm-detail-back">
+                <ArrowLeft size={16} aria-hidden="true" /> All shortlets
+              </Link>
+              <PartnerSharePropertyButton propertyId={`rayprop:${listingId}`} title={title} location={place} />
+            </div>
             <div className="hm-band-row">
               <div className="hm-band-copy">
                 <p className="hm-label"><MapPin size={14} aria-hidden="true" /> {place}</p>
@@ -356,9 +360,12 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
       <main className="hm-main hm-detail-main" style={{ flex: 1 }}>
         <section className="hm-band hm-band-arrive" aria-labelledby="stay-title">
           <div className="hm-shell hm-band-inner hm-detail-band">
-            <Link href="/stays" className="hm-detail-back">
-              <ArrowLeft size={16} aria-hidden="true" /> All Lagos shortlets · {place}
-            </Link>
+            <div className="hm-detail-top">
+              <Link href="/stays" className="hm-detail-back">
+                <ArrowLeft size={16} aria-hidden="true" /> All Lagos shortlets · {place}
+              </Link>
+              <PartnerSharePropertyButton propertyId={stay.id} title={stay.title} location={place} />
+            </div>
             <div className="hm-band-row">
               <div className="hm-band-copy">
                 <p className="hm-label">

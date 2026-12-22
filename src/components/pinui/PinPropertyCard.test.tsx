@@ -30,9 +30,9 @@ describe('PinPropertyCard', () => {
     const html = render(<PinPropertyCard stay={stay} />);
     expect(html).toContain('Ocean-view 2-bed apartment');
     expect(html).toContain('Lekki Phase 1');
-    expect(html).toContain('2 bed<');
-    expect(html).toContain('2 bath<');
-    expect(html).toContain('4 guests<');
+    // Beds and guests are icons with a number; screen readers still hear the words.
+    expect(html).toContain('2<span class="hm-sr-only"> bedrooms</span>');
+    expect(html).toContain('4<span class="hm-sr-only"> guests</span>');
     expect(html).not.toContain('fees included');
     expect(html).toContain('href="/stays/ocean-view-apartment"');
   });
@@ -59,7 +59,7 @@ describe('PinPropertyCard', () => {
         }}
       />,
     );
-    expect(html).toContain('Verified by HAMLET');
+    expect(html).toContain('Verified<span class="pin-property-status-by"> by HAMLET</span>');
   });
 
   it('does not render photo navigation controls in the preview card', () => {
@@ -75,13 +75,13 @@ describe('PinPropertyCard', () => {
         stay={{ ...stay, bedrooms: null, bathrooms: null, capacity: null, image_urls: [] }}
       />,
     );
-    expect(html).not.toContain('pin-property-facts');
+    expect(html).not.toContain('pin-property-fact');
     expect(html).toContain('Property photo coming soon');
   });
 
   it('never claims more verification than the listing has', () => {
     const partial = render(<PinPropertyCard stay={stay} />);
-    expect(partial).not.toContain('Verified by HAMLET');
+    expect(partial).not.toContain('Verified');
     // No vague second label: a card either has the full badge or none.
     expect(partial).not.toContain('Approved listing');
     expect(partial).not.toContain('pin-property-status');
@@ -105,11 +105,11 @@ describe('PinPropertyCard', () => {
   it('shows the stay total only once dates are chosen, adding cleaning once', () => {
     expect(render(<PinPropertyCard stay={stay} />)).not.toContain('pin-property-total');
     const trip = { checkIn: '2027-03-10', checkOut: '2027-03-13' };
-    expect(render(<PinPropertyCard stay={stay} trip={trip} />)).toContain('<b>₦300,000</b> for 3 nights</p>');
+    expect(render(<PinPropertyCard stay={stay} trip={trip} />)).toContain('<b>₦300,000</b> <span>/ 3 nights</span>');
     const withCleaning = render(<PinPropertyCard stay={{ ...stay, cleaning_fee: 15000 }} trip={trip} />);
-    expect(withCleaning).toContain('<b>₦315,000</b> for 3 nights, with cleaning');
+    expect(withCleaning).toContain('<b>₦315,000</b> <span>/ 3 nights</span>');
     expect(withCleaning).not.toContain('About');
-    expect(render(<PinPropertyCard stay={stay} trip={{ ...trip, checkOut: '2027-03-11' }} />)).toContain('for 1 night</p>');
+    expect(render(<PinPropertyCard stay={stay} trip={{ ...trip, checkOut: '2027-03-11' }} />)).toContain('<span>/ 1 night</span>');
   });
 
   it('shows no total when the nightly price is unknown', () => {

@@ -2,7 +2,7 @@
 
 import { useId } from 'react';
 import Link from 'next/link';
-import { Bath, BedDouble, Users } from 'lucide-react';
+import { BadgeCheck, BedDouble, Users } from 'lucide-react';
 import { StayNightlyPrice } from '@/components/site/SiteShell';
 import { useCurrency } from '@/lib/currency';
 import { optimizedImageProps } from '@/lib/optimizedImage';
@@ -18,14 +18,13 @@ export type StayCardViewProps = {
   location: string;
   image: string;
   bedrooms?: number | null;
-  bathrooms?: number | null;
   guests?: number | null;
   /** Guest-facing nightly price in naira, fees included. */
   guestNightlyNgn: number | null;
   cleaningFeeNgn?: number;
   /** True when HAMLET confirms the final price after the request, so the stay total can only be approximate. */
   totalIsEstimate?: boolean;
-  /** Valid chosen dates. With them the card also shows the total for the stay. */
+  /** Valid chosen dates. With them the card shows the total for the stay instead of the nightly price. */
   trip?: StayTrip;
   /** Only for listings with all four checks recorded. Other cards carry no label rather than a vague one. */
   verified?: boolean;
@@ -35,9 +34,9 @@ export type StayCardViewProps = {
 
 const known = (value: number | null | undefined): value is number => typeof value === 'number' && value > 0;
 
-/** The one stay card, whatever the listing's source. */
+/** The one stay card, whatever the listing's source: a photo and three short lines. Everything else is on the stay page. */
 export function StayCardView({
-  href, title, location, image, bedrooms, bathrooms, guests, guestNightlyNgn, cleaningFeeNgn = 0,
+  href, title, location, image, bedrooms, guests, guestNightlyNgn, cleaningFeeNgn = 0,
   totalIsEstimate = false, trip, verified = false, sharePropertyId, priority = false,
 }: StayCardViewProps) {
   const { broken, photoRef, onPhotoError } = useHideBrokenPhoto();
@@ -61,31 +60,27 @@ export function StayCardView({
           ) : (
             <span className="pin-property-empty">Property photo coming soon</span>
           )}
-          {verified && <span className="pin-property-status">Verified by HAMLET</span>}
+          {verified && <span className="pin-property-status"><BadgeCheck size={14} strokeWidth={2} aria-hidden="true" /><span>Verified<span className="pin-property-status-by"> by HAMLET</span></span></span>}
         </div>
         <div className="pin-property-body">
           <h3>{title}</h3>
-          <p className="pin-property-address">{location}</p>
-          <div className="pin-property-details" id={detailsId}>
-            {(known(bedrooms) || known(bathrooms) || known(guests)) && (
-              <div className="pin-property-facts">
-                {known(bedrooms) && <span><BedDouble size={15} strokeWidth={1.7} aria-hidden="true" />{bedrooms} bed</span>}
-                {known(bathrooms) && <span className="pin-property-fact-bath"><Bath size={15} strokeWidth={1.7} aria-hidden="true" />{bathrooms} bath</span>}
-                {known(guests) && <span><Users size={15} strokeWidth={1.7} aria-hidden="true" />{guests} {guests === 1 ? 'guest' : 'guests'}</span>}
-              </div>
-            )}
+          <div className="pin-property-line" id={detailsId}>
+            <span className="pin-property-address">{location}</span>
+            {known(bedrooms) && <span className="pin-property-fact"><BedDouble size={16} strokeWidth={1.7} aria-hidden="true" />{bedrooms}<span className="hm-sr-only"> {bedrooms === 1 ? 'bedroom' : 'bedrooms'}</span></span>}
+            {known(guests) && <span className="pin-property-fact"><Users size={15} strokeWidth={1.7} aria-hidden="true" />{guests}<span className="hm-sr-only"> {guests === 1 ? 'guest' : 'guests'}</span></span>}
+          </div>
+          {total !== null ? (
+            <p className="pin-property-price pin-property-total">
+              <b>{totalIsEstimate ? 'About ' : ''}{formatPrice(total)}</b> <span>/ {nights} {nights === 1 ? 'night' : 'nights'}</span>
+            </p>
+          ) : (
             <div className="pin-property-price">
               {known(guestNightlyNgn) ? <StayNightlyPrice guestNightlyNgn={guestNightlyNgn} compact /> : 'Price on request'}
             </div>
-            {total !== null && (
-              <p className="pin-property-total">
-                <b>{totalIsEstimate ? 'About ' : ''}{formatPrice(total)}</b> for {nights} {nights === 1 ? 'night' : 'nights'}{cleaning > 0 ? ', with cleaning' : ''}
-              </p>
-            )}
-          </div>
+          )}
         </div>
       </Link>
-      {sharePropertyId ? <PartnerSharePropertyButton propertyId={sharePropertyId} /> : null}
+      {sharePropertyId ? <PartnerSharePropertyButton propertyId={sharePropertyId} title={title} location={location} /> : null}
     </article>
   );
 }

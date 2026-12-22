@@ -30,7 +30,6 @@ export function PinPropertyCard({
       location={location}
       image={image}
       bedrooms={stay.bedrooms}
-      bathrooms={stay.bathrooms}
       guests={stay.capacity}
       guestNightlyNgn={Number(stay.guest_nightly_ngn ?? 0)}
       cleaningFeeNgn={Number(stay.cleaning_fee ?? 0)}

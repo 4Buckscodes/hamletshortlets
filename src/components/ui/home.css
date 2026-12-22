@@ -231,10 +231,6 @@
 }
 
 /* On the stays page the tiles are filter buttons: only the chosen tile is dark. */
-.hp-rail .hm-rail-item-all[aria-pressed="false"] { border-color: var(--hm-line); background: var(--hm-surface); color: var(--hm-text); }
-.hp-rail .hm-rail-item-all[aria-pressed="false"] .hm-rail-item-text span { color: var(--hm-muted); opacity: 1; }
-.hp-rail .hm-rail-item:not(.hm-rail-item-all)[aria-pressed="true"] { border-color: var(--hm-accent); background: var(--hm-accent); color: var(--hm-on-accent); }
-.hp-rail .hm-rail-item:not(.hm-rail-item-all)[aria-pressed="true"] :is(small, .hm-rail-item-text span) { color: inherit; opacity: 0.8; }
 
 /* Quick searches between the stays: plain text links, one full-width line, no button box. */
 .hp-stays-link { grid-column: 1 / -1; margin: 2px 0; font-family: var(--hm-serif); font-size: clamp(19px, 2vw, 24px); line-height: 1.2; }

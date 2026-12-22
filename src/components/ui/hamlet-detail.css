@@ -111,3 +111,5 @@
 .hm-booking-form textarea.hm-input{min-height:104px;padding:13px 14px;line-height:1.5}
 .hm-booking-form .hm-booking-breakdown{gap:12px;padding:17px;border:1px solid var(--hm-line-soft);border-radius:14px}
 .hm-booking-form>.hm-btn{min-height:54px;border-radius:13px;font-size:15px;font-weight:700}
+/* Back link on the left, the partner's share button on the right. */
+.hm-detail-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

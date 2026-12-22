@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  ArrowDownUp,
   ChevronLeft,
   ChevronRight,
   Loader2,
@@ -44,7 +45,6 @@ import {
   StepperCounter,
 } from '@/components/forms/ProgressiveFormPrimitives';
 import { Button, Card, Chip, ChipRow, SectionHeader, StayGrid } from '@/components/ui';
-import { HomeAreaRail } from '@/components/site/HomeAreaRail';
 import { hasOwnStayPhoto, hasProviderStayPhoto } from '@/lib/stayPhotos';
 import DateRangeField from '@/components/pinui/DateRangeField';
 import { GuestInterestPanel } from './GuestInterestPanel';
@@ -95,6 +95,7 @@ export function DiscoveryMarketplace({
 }: DiscoveryMarketplaceProps) {
   const router = useRouter();
   const railRef = useRef<HTMLDivElement | null>(null);
+  const areaRowRef = useRef<HTMLDivElement | null>(null);
   const todayIso = useMemo(() => lagosIsoDateOffset(0), []);
 
   const [filters, setFilters] = useState<DiscoveryFilterState>(() => ({
@@ -440,6 +441,20 @@ export function DiscoveryMarketplace({
     node.scrollBy({ left: direction * 280, behavior: 'smooth' });
   }
 
+  const isArea = (name: string) => filters.area.trim().toLowerCase() === name.toLowerCase();
+  // On phones the search bar already shows the dates and guests, and the area row the chosen area.
+  const isShownAbove = (badge: ActiveFilterBadge) =>
+    badge.key === 'dates' || badge.key === 'guests' || (badge.key === 'area' && DISCOVERY_NEIGHBOURHOODS.some(hood => isArea(hood.name)));
+
+  // Arriving with an area chosen: slide the row so its chip is in view.
+  useEffect(() => {
+    const row = areaRowRef.current;
+    const chosen = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!row || !chosen) return;
+    const left = chosen.offsetLeft - row.offsetLeft;
+    if (left < row.scrollLeft || left + chosen.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = left - 24;
+  }, [filters.area]);
+
   function showResults() {
     document.getElementById('places-worth-staying-in')?.scrollIntoView({ block: 'start' });
   }
@@ -456,12 +471,21 @@ export function DiscoveryMarketplace({
             onSubmit={showResults}
           />
 
-          {/* Phones and tablets: Lagos area tiles replace the corridor buttons. */}
-          <div className="hm-only-compact hm-strip-area-rail">
-            <HomeAreaRail selected={filters.area} onSelect={area => updateFilters({ area, side: 'all' })} />
+          {/* Phones and tablets: one row holds the filters button and the areas. */}
+          <div className="hm-area-row hm-only-compact">
+            <Chip onClick={() => setDrawerOpen(true)} aria-haspopup="dialog">
+              <SlidersHorizontal size={16} aria-hidden="true" />
+              Filters{activeBadges.length > 0 ? ` (${activeBadges.length})` : ''}
+            </Chip>
+            <div ref={areaRowRef} role="group" aria-label="Browse shortlets by Lagos area" className="hm-area-chips">
+              <Chip pressed={!filters.area && filters.side === 'all'} onClick={() => updateFilters({ area: '', side: 'all' })}>All Lagos</Chip>
+              {DISCOVERY_NEIGHBOURHOODS.map(hood => (
+                <Chip key={hood.name} pressed={isArea(hood.name)} onClick={() => updateFilters({ area: isArea(hood.name) ? '' : hood.name, side: 'all' })}>{hood.name}</Chip>
+              ))}
+            </div>
           </div>
 
-          <div className="hm-filter-toolbar hm-strip-filters">
+          <div className="hm-filter-toolbar hm-strip-filters hm-only-wide">
             {mode === 'stays' && rayPropStates.length > 0 && (
               <label className="hm-chip hm-chip-select hm-only-wide" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                 <span className="hm-sr-only">Filter by state</span>
@@ -533,23 +557,6 @@ export function DiscoveryMarketplace({
                 )}
               </span>
             </ChipRow>
-
-            <div className="hm-filter-actions" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <Chip className="hm-only-compact" onClick={() => setDrawerOpen(true)}>
-                <SlidersHorizontal size={14} aria-hidden="true" />
-                Filters{activeBadges.length > 0 ? ` (${activeBadges.length})` : ''}
-              </Chip>
-              <label className="hm-sort">
-                Sort
-                <select aria-label="Sort properties" value={filters.sort} onChange={e => updateFilters({ sort: e.target.value as DiscoverySortKey })} className="hm-input">
-                  {DISCOVERY_SORT_OPTIONS.map(opt => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
           </div>
         </section>
       )}
@@ -560,6 +567,19 @@ export function DiscoveryMarketplace({
           <h2 id="discovery-results-heading">
             {queryError ? 'Lagos stays' : `${resultCount} ${resultWord} in ${filters.area || filters.state || 'Lagos'}`}
           </h2>
+          {mode === 'stays' && (
+            <label className="hm-results-sort">
+              <ArrowDownUp size={15} aria-hidden="true" />
+              <span className="hm-sr-only">Sort stays</span>
+              <select value={filters.sort} onChange={e => updateFilters({ sort: e.target.value as DiscoverySortKey })}>
+                {DISCOVERY_SORT_OPTIONS.map(opt => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {mode === 'homepage' && (
             <Button href={fullCatalogueHref} variant="ghost" size="sm">
               View all stays
@@ -604,10 +624,10 @@ export function DiscoveryMarketplace({
 
           {activeBadges.length > 0 && (
             <>
-              <div className="hm-chip-row">
+              <div className="hm-chip-row" data-repeats={activeBadges.every(isShownAbove) || undefined}>
                 <span className="hm-field-label">Active filters</span>
                 {activeBadges.map(badge => (
-                  <Chip key={badge.key} onClick={() => removeBadge(badge.key)} aria-label={`Remove filter ${badge.label}`}>
+                  <Chip key={badge.key} className={isShownAbove(badge) ? 'hm-badge-repeats' : undefined} onClick={() => removeBadge(badge.key)} aria-label={`Remove filter ${badge.label}`}>
                     {badge.label}
                     <X size={14} aria-hidden="true" />
                   </Chip>
@@ -853,7 +873,6 @@ export function RayPropStayCard({ stay, areaFilter = '', bedroomFilter = 0, trip
       location={location || 'Lagos'}
       image={image}
       bedrooms={stay.bedrooms}
-      bathrooms={stay.bathrooms}
       guests={stay.max_guests}
       guestNightlyNgn={guestNightlyNgn}
       totalIsEstimate

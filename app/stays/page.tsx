@@ -177,7 +177,7 @@ export default async function StaysCataloguePage({
       <main className="hm-main" style={{ flex: 1 }}>
         <section className="hm-stays-head" aria-labelledby="stays-title">
           <div className="hm-shell">
-            <h1 id="stays-title">Find a shortlet that feels like yours.</h1>
+            <h1 id="stays-title">Find a shortlet in Lagos</h1>
             <p>Availability and price confirmed before you pay.</p>
           </div>
         </section>
