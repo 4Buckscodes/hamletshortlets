@@ -173,6 +173,9 @@ export interface StepDefinition {
   description?: string;
 }
 
+/** Short labels are written "2. Details"; the number already sits in the circle beside it. */
+const stepName = (step: StepDefinition) => (step.shortLabel || step.title).replace(/^\d+\.\s*/, '');
+
 export function StepProgressHeader({
   steps,
   currentStep,
@@ -233,7 +236,7 @@ export function StepProgressHeader({
                 disabled={!canClick}
                 onClick={() => canClick && onSelectStep?.(idx)}
                 aria-current={isCurrent ? 'step' : undefined}
-                aria-label={`Step ${idx + 1}: ${step.title}${idx < currentStep ? ' (done)' : ''}`}
+                aria-label={`${idx + 1} ${stepName(step)}, step ${idx + 1} of ${steps.length}${idx < currentStep ? ' (done)' : ''}`}
                 className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition ${
                   isCurrent
                     ? 'border-ink-900 bg-ink-900 text-white'
@@ -253,7 +256,7 @@ export function StepProgressHeader({
                 >
                   {idx < currentStep ? <Check className="h-2.5 w-2.5 shrink-0" /> : idx + 1}
                 </span>
-                <span>{step.shortLabel || step.title}</span>
+                <span>{stepName(step)}</span>
               </button>
             );
           })}

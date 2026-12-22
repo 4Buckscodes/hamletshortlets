@@ -1,8 +1,8 @@
 'use client';
 
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, MessageSquare } from 'lucide-react';
-import { getBrowserSupabase } from '@/lib/next-supabase';
+import { hasStoredSession, loadBrowserSupabase } from '@/lib/browser-supabase-lazy';
 import {
   extractShareTokenFromSearchParams,
   readPropertyShareTokenHint,
@@ -17,7 +17,6 @@ export function PropertyEnquiryCard({
   propertyId: string;
   propertyTitle: string;
 }) {
-  const db = useMemo(() => getBrowserSupabase(), []);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -25,11 +24,26 @@ export function PropertyEnquiryCard({
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+  const card = useRef<HTMLDivElement>(null);
+  const started = useRef(false);
+
+  // Each step replaces the one before it, so focus follows: into the form, to the confirmation, back to the button.
+  useEffect(() => {
+    if (started.current) card.current?.querySelector<HTMLElement>(sent ? '[role="status"]' : open ? 'input' : 'button')?.focus();
+  }, [open, sent]);
+
+  function show(next: boolean) {
+    started.current = true;
+    setSent(false);
+    setOpen(next);
+  }
 
   useEffect(() => {
-    if (!db) return;
+    if (!hasStoredSession()) return;
     let active = true;
     void (async () => {
+      const db = await loadBrowserSupabase().catch(() => null);
+      if (!db) return;
       const { data: sess } = await db.auth.getSession();
       const user = sess.session?.user;
       if (!user || !active) return;
@@ -46,7 +60,7 @@ export function PropertyEnquiryCard({
     return () => {
       active = false;
     };
-  }, [db]);
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,6 +68,7 @@ export function PropertyEnquiryCard({
     setBusy(true);
     try {
       let accessToken: string | undefined;
+      const db = hasStoredSession() ? await loadBrowserSupabase().catch(() => null) : null;
       if (db) {
         const { data: sess } = await db.auth.getSession();
         accessToken = sess.session?.access_token;
@@ -97,7 +112,7 @@ export function PropertyEnquiryCard({
   }
 
   return (
-    <div className="mt-4 rounded-3xl border border-ink-200 bg-white p-5">
+    <div ref={card} className="mt-4 rounded-3xl border border-ink-200 bg-white p-5">
       {!open ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0 flex-1 basis-52">
@@ -110,7 +125,7 @@ export function PropertyEnquiryCard({
           </div>
           <button
             type="button"
-            onClick={() => setOpen(true)}
+            onClick={() => show(true)}
             className="hm-btn hm-btn-ghost hm-btn-sm shrink-0"
             style={{ minHeight: 44 }}
           >
@@ -119,7 +134,7 @@ export function PropertyEnquiryCard({
           </button>
         </div>
       ) : sent ? (
-        <div role="status" className="space-y-3">
+        <div role="status" tabIndex={-1} className="space-y-3 outline-none">
           <div className="flex items-start gap-2.5">
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
             <div>
@@ -131,11 +146,8 @@ export function PropertyEnquiryCard({
           </div>
           <button
             type="button"
-            onClick={() => {
-              setSent(false);
-              setOpen(false);
-            }}
-            className="secondary-button min-h-[40px] text-xs"
+            onClick={() => show(false)}
+            className="secondary-button min-h-[44px] text-xs"
           >
             Done
           </button>
@@ -148,7 +160,7 @@ export function PropertyEnquiryCard({
             </h3>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => show(false)}
               className="cursor-pointer text-xs font-bold text-ink-500 hover:text-ink-900"
             >
               Close

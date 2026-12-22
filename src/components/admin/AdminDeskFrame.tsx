@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CalendarCheck, ClipboardCheck, House, IdCard, Layers, LifeBuoy, Mail, MapPin, Network, Scale, ScrollText, UserPlus, Users, type LucideIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useModalFocus } from '@/components/site/use-modal-focus';
 import { HamletMark } from '@/components/Logo';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { DeskPalette, initialsOf, type PaletteItem } from '@/components/partners/PartnerDeskFrame';
@@ -59,6 +60,8 @@ export function AdminDeskFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || '/admin';
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const menuRef = useRef<HTMLElement | null>(null);
+  useModalFocus(menuRef, menuOpen, () => setMenuOpen(false));
   const { name, admin } = useAdminIdentity();
   const current = items.find(item => item.match(pathname));
   const initials = initialsOf(name);
@@ -68,7 +71,7 @@ export function AdminDeskFrame({ children }: { children: React.ReactNode }) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setPaletteOpen(value => !value);
-      } else if (event.key === 'Escape') setMenuOpen(false);
+      }
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
@@ -81,21 +84,21 @@ export function AdminDeskFrame({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="hm-partner-desk hm-partner-desk-frame hm-admin-desk">
-      <div className="pd-mobilebar">
-        <Link className="pd-brand" href="/admin" aria-label="HAMLET Admin home">
+      <header className="pd-mobilebar">
+        <Link className="pd-brand" href="/admin">
           <HamletMark size={38} light />
-          <span className="pd-brand-wordmark">HAMLET<span className="pd-brand-sub">Admin</span></span>
+          <span className="pd-brand-wordmark">HAMLET <span className="pd-brand-sub">Admin<span className="hm-sr-only"> home</span></span></span>
         </Link>
         <button className="pd-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="pd-navigation" onClick={() => setMenuOpen(value => !value)}>
           <span className="pd-menu-icon" aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
           <span>{menuOpen ? 'Close' : 'Menu'}</span>
         </button>
-      </div>
+      </header>
       <button className={`pd-scrim${menuOpen ? ' is-open' : ''}`} type="button" aria-label="Close navigation menu" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)} />
-      <aside id="pd-navigation" className={`pd-sidebar${menuOpen ? ' is-open' : ''}`} aria-label="Administrator navigation">
-        <Link className="pd-brand pd-desktop-brand" href="/admin" aria-label="HAMLET Admin home">
+      <aside ref={menuRef} tabIndex={-1} id="pd-navigation" className={`pd-sidebar${menuOpen ? ' is-open' : ''}`} aria-label="Administrator navigation">
+        <Link className="pd-brand pd-desktop-brand" href="/admin">
           <HamletMark size={38} light />
-          <span className="pd-brand-wordmark">HAMLET<span className="pd-brand-sub">Admin</span></span>
+          <span className="pd-brand-wordmark">HAMLET <span className="pd-brand-sub">Admin<span className="hm-sr-only"> home</span></span></span>
         </Link>
         <div className="pd-identity">
           <span className="pd-avatar" aria-hidden="true">{initials}</span>
@@ -130,9 +133,9 @@ export function AdminDeskFrame({ children }: { children: React.ReactNode }) {
             {current && <><span aria-hidden="true">/</span><b>{current.label}</b></>}
           </nav>
           <div className="pd-topbar-actions">
-            <button type="button" className="pd-search" onClick={() => setPaletteOpen(true)} aria-label="Search the console">
+            <button type="button" className="pd-search" onClick={() => setPaletteOpen(true)}>
               <span>Search the console</span>
-              <kbd>Ctrl K</kbd>
+              <kbd aria-hidden="true">Ctrl K</kbd>
             </button>
             <a className="pd-topbar-link" href="/stays" target="_blank" rel="noopener noreferrer">Marketplace ↗</a>
             <span className="pd-avatar pd-avatar-top" aria-hidden="true">{initials}</span>

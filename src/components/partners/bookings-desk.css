@@ -17,7 +17,7 @@
 .hm-partner-desk-frame .bk-flow li strong { display: block; color: var(--pd-cream); font-size: 13.5px; font-weight: 630; }
 .hm-partner-desk-frame .bk-flow li span:not(.bk-flow-num) { display: block; margin-top: 3px; color: var(--pd-muted); font-size: 12.5px; line-height: 1.5; }
 .hm-partner-desk-frame .bk-flow-foot { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--pd-line); color: var(--pd-muted); font-size: 12.5px; line-height: 1.5; }
-.hm-partner-desk-frame .bk-flow-foot a { color: var(--pd-gold); }
+.hm-partner-desk-frame .bk-flow-foot a { color: var(--pd-gold); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 960px) { .hm-partner-desk-frame .bk-grid { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
   .hm-partner-desk-frame .bk-tabs { flex-wrap: nowrap; margin-inline: -18px; padding-inline: 18px; overflow-x: auto; scrollbar-width: none; }

@@ -13,7 +13,7 @@
 .hm-partner-desk-frame .cal-note h2 { margin: 0 0 6px; font-size: 20px; font-weight: 500; color: var(--pd-bg); }
 .hm-partner-desk-frame .cal-note p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--pd-bg); opacity: .8; }
 .hm-partner-desk-frame .mc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.hm-partner-desk-frame .mc-head h3 { margin: 0; font-family: var(--pd-serif); font-size: 24px; font-weight: 500; }
+.hm-partner-desk-frame .mc-head h2 { margin: 0; font-family: var(--pd-serif); font-size: 24px; font-weight: 500; }
 .hm-partner-desk-frame .mc-head button { width: 38px; height: 38px; border: 1px solid var(--pd-line); border-radius: 50%; background: transparent; color: var(--pd-cream); font-size: 18px; cursor: pointer; }
 .hm-partner-desk-frame .mc-head button:disabled { opacity: .35; cursor: default; }
 .hm-partner-desk-frame .mc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }

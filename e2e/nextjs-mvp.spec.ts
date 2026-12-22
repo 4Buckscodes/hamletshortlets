@@ -408,9 +408,9 @@ test('completes the destination, date and guest search journey on mobile and des
     await expect(calendar.getByText('Choose your check-in date')).toBeVisible();
     // After the 20th the 20th is in the past, so use next month (check-in and check-out stay in it).
     if (todayDay >= checkInDay) await calendar.getByRole('button', { name: 'Next month' }).click();
-    await calendar.getByRole('button', { name: String(checkInDay), exact: true }).click();
+    await calendar.getByRole('button', { name: new RegExp(`^${checkInDay} `) }).click();
     await expect(calendar.getByText('Now choose your check-out date')).toBeVisible();
-    await calendar.getByRole('button', { name: '22', exact: true }).click();
+    await calendar.getByRole('button', { name: /^22 / }).click();
     // Choosing the check-out date closes the calendar and shows both dates on the control.
     await expect(calendar).toBeHidden();
     await expect(form.locator('.hamlet-date-range__trigger')).toContainText(/20 .* 2026|20 .* 2027/);
@@ -428,6 +428,53 @@ test('completes the destination, date and guest search journey on mobile and des
     expect(url.searchParams.get('guests')).toBe('3');
     await context.close();
   }
+});
+
+test('stay dates can be picked with the keyboard alone, and Escape closes only the calendar', async ({ page }) => {
+  await page.goto('/');
+  const phone = (page.viewportSize()?.width ?? 1440) < 761;
+  if (phone) {
+    const sheet = page.getByRole('dialog', { name: 'Find a shortlet' });
+    await expect(async () => {
+      if (!(await sheet.isVisible())) await page.getByRole('region', { name: 'Search for a shortlet' }).getByRole('button', { name: /Search Lagos shortlets/i }).click({ timeout: 1_000 });
+      await expect(sheet).toBeVisible({ timeout: 1_500 });
+    }).toPass({ timeout: 12_000 });
+  }
+  const form = page.getByRole('search', { name: /Search Lagos shortlets/i });
+  const trigger = form.locator('.hamlet-date-range__trigger');
+  const calendar = page.getByRole('dialog', { name: 'Choose check-in and check-out dates' });
+  const focusedDay = calendar.locator('[data-day]:focus');
+  await expect(async () => {
+    if (!(await calendar.isVisible())) await trigger.press('Enter', { timeout: 1_000 });
+    await expect(calendar).toBeVisible({ timeout: 1_500 });
+  }).toPass({ timeout: 12_000 });
+
+  // Focus starts on the first open day, arrows move it, and Tab stays inside.
+  const first = await focusedDay.getAttribute('data-day');
+  await page.keyboard.press('ArrowDown');
+  const week = await focusedDay.getAttribute('data-day');
+  expect((Date.parse(week!) - Date.parse(first!)) / 86_400_000).toBe(7);
+  for (let i = 0; i < 6; i += 1) {
+    await page.keyboard.press('Tab');
+    await expect(calendar.locator(':focus')).toHaveCount(1);
+  }
+
+  await page.keyboard.press('Escape');
+  await expect(calendar).toBeHidden();
+  await expect(trigger).toBeFocused();
+  if (phone) await expect(page.getByRole('dialog', { name: 'Find a shortlet' })).toBeVisible();
+
+  // Check-in, then check-out three nights later, then focus is back on the control.
+  await page.keyboard.press('Enter');
+  await expect(focusedDay).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await expect(calendar.getByText('Now choose your check-out date')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(calendar).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).not.toContainText('Add date');
 });
 
 test.describe('HAMLET interface repairs', () => {

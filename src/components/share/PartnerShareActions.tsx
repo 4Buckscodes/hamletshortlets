@@ -2,9 +2,9 @@
 
 import './partner-share-actions.css';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Copy, Image as ImageIcon, MessageCircle, QrCode, Share2 } from 'lucide-react';
-import { getBrowserSupabase } from '@/lib/next-supabase';
+import { hasStoredSession, loadBrowserSupabase } from '@/lib/browser-supabase-lazy';
 import {
   buildPartnerPropertyTrackingUrl,
   buildWhatsAppClickToChatUrl,
@@ -29,7 +29,6 @@ export function PartnerShareActions({
   stay: ShareableStaySummary;
   compact?: boolean;
 }) {
-  const db = useMemo(() => getBrowserSupabase(), []);
   const [shareToken, setShareToken] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<'whatsapp' | 'copy' | null>(null);
   const [copied, setCopied] = useState(false);
@@ -52,6 +51,9 @@ export function PartnerShareActions({
   async function ensureTokenAndRecord(
     primaryAction: 'whatsapp_handoff' | 'link_copied',
   ): Promise<string> {
+    const db = await loadBrowserSupabase().catch(() => {
+      throw new Error('Could not connect. Check your connection and try again.');
+    });
     if (!db) {
       throw new Error('Partner sharing is not configured on this deployment.');
     }
@@ -175,6 +177,7 @@ export function PartnerShareActions({
           <>
             <Link
               href={`/partners/marketing?property=${encodeURIComponent(stay.id)}#studio`}
+              aria-label="Marketing card"
               className="psa-sec secondary-button min-h-[42px] text-xs"
             >
               <ImageIcon className="h-3.5 w-3.5 shrink-0" />
@@ -219,14 +222,15 @@ export function PartnerPropertyDetailBar({
 }: {
   stay: ShareableStaySummary;
 }) {
-  const db = useMemo(() => getBrowserSupabase(), []);
   const [authorised, setAuthorised] = useState(false);
 
   useEffect(() => {
-    if (!db) return;
+    if (!hasStoredSession()) return;
     let active = true;
     void (async () => {
       try {
+        const db = await loadBrowserSupabase();
+        if (!db) return;
         const { data: sess } = await db.auth.getSession();
         const user = sess.session?.user;
         if (!user || !active) return;
@@ -245,7 +249,7 @@ export function PartnerPropertyDetailBar({
     return () => {
       active = false;
     };
-  }, [db, stay.id]);
+  }, [stay.id]);
 
   if (!authorised) return null;
 
