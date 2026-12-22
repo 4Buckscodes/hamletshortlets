@@ -26,17 +26,21 @@ export function GlobalMotion() {
     // Visitors who ask for reduced motion (many phones do by default, or when saving battery) still get a soft fade, with no movement.
     const build = (rise: number) => () => {
       const seen = new WeakSet<Element>();
+      // Watches what is really on screen. Remembered scroll positions go stale when a filter or sort
+      // moves a card up without scrolling, which left that card invisible.
+      const entering = new IntersectionObserver(entries => {
+        const batch = entries.filter(entry => entry.isIntersecting).map(entry => entry.target);
+        if (!batch.length) return;
+        batch.forEach(node => entering.unobserve(node));
+        gsap.to(batch, { opacity: 1, y: 0, duration: rise ? 0.4 : 0.5, ease: 'power2.out', stagger: 0.07, overwrite: true, clearProps: 'transform,opacity' });
+      }, { rootMargin: '0px 0px -8% 0px' });
       const arm = (scope: ParentNode) => {
         const fresh = Array.from(scope.querySelectorAll<HTMLElement>(REVEAL_SELECTOR)).filter(node => !seen.has(node));
         const below = fresh.filter(node => node.getBoundingClientRect().top > window.innerHeight * 0.92);
         fresh.forEach(node => seen.add(node));
         if (!below.length) return;
         gsap.set(below, rise ? { opacity: 0, y: rise } : { opacity: 0 });
-        ScrollTrigger.batch(below, {
-          start: 'top 92%',
-          once: true,
-          onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, duration: rise ? 0.4 : 0.5, ease: 'power2.out', stagger: 0.07, overwrite: true, clearProps: "transform,opacity" }),
-        });
+        below.forEach(node => entering.observe(node));
       };
 
       arm(document);
@@ -61,6 +65,7 @@ export function GlobalMotion() {
 
       return () => {
         mutations.disconnect();
+        entering.disconnect();
         document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach(node => gsap.set(node, { clearProps: 'all' }));
       };
     };

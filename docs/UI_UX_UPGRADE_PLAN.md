@@ -175,6 +175,14 @@ Keyboard and screen-reader checks, contrast in both themes, reduced motion, and 
 - **Account overview:** three figures share one row on phones, and the payment count leaves out bookings whose time has run out.
 - Payment, cancellation and extension calls are unchanged.
 
+## Amenity filter
+
+- `/stays` can be narrowed by swimming pool, 24/7 power, backup power, gym, gated security, security cameras, games, Wi-Fi, air conditioning and parking. A stay must list every one chosen. The choice is kept in the link (`?amenities=pool,gym`).
+- `src/lib/amenities.ts` matches both partners' own words and the codes used by outside listings. "Up to 24 hours power" does not count as 24/7 power, and a generator that only pumps water does not count as backup power.
+- On 22 December 2026 all 910 outside stays listed Wi-Fi, air conditioning and parking, so those barely narrow the list; they come last.
+- Like the other filters it searches the stays already loaded; "Show more shortlets" searches further.
+- Cards moved up by a filter could stay invisible, because the scroll fade used remembered positions. It now watches what is on screen.
+
 ## Limits
 
 - No change to pricing, fees, payment, booking rules or the database.

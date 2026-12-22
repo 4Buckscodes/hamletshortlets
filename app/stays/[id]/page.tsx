@@ -1,3 +1,4 @@
+import { amenityLabel } from '@/lib/amenities';
 import '@/components/ui/hamlet-detail.css';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -164,7 +165,7 @@ function RayPropStayDetailPage({ listing, listingId }: { listing: RayPropStayDet
                 <>
                   <section className="hm-detail-block">
                     <p className="hm-label">Amenities</p>
-                    <ul className="hm-detail-amenities">{listing.amenities.map(item => <li key={item}><Check size={16} aria-hidden="true" /> {item}</li>)}</ul>
+                    <ul className="hm-detail-amenities">{listing.amenities.map(item => <li key={item}><Check size={16} aria-hidden="true" /> {amenityLabel(item)}</li>)}</ul>
                   </section>
                   <hr className="hm-rule" />
                 </>
