@@ -183,6 +183,18 @@ Keyboard and screen-reader checks, contrast in both themes, reduced motion, and 
 - Like the other filters it searches the stays already loaded; "Show more shortlets" searches further.
 - Cards moved up by a filter could stay invisible, because the scroll fade used remembered positions. It now watches what is on screen.
 
+## Phase 6 as built
+
+- **Partner overview:** guests waiting for a reply come first, with name, dates, nights, guests and the partner's rate. A guest asking for more time to pay comes before new requests, with the minutes left. Then unfinished business, one line each.
+- **Two taps to accept:** Accept, then one confirm panel. Declining takes one more tap, to choose a reason, because it cannot be undone.
+- **Shared code:** the overview and the booking requests page use the same card and the same replies (`PartnerRequestCard`, `useBookingReplies`), so they cannot drift apart.
+- **Listings:** compact rows with one action that fits the status (Share, Resume, Finish or Edit) and a menu for the rest. Six show at first, with filters.
+- **Coming up:** the next three stays, from real bookings. It replaces the large photo (problem B5), the four statistics and the month calendar.
+- **Admin overview:** one list in order of who is waiting. Empty queues fold into one line. A count that fails to load says so instead of reading as zero.
+- **Charts:** drawn at their real width, so labels stay 11px on phones.
+- **Measured with ten sample listings and three requests, phone 390px:** partner overview 8,888px to about 3,400px, and 106 controls to 38. Admin overview 2,802px to about 1,400px.
+- **Also fixed:** the overview dates were fixed when the site was built, so every later visit had to redraw the page. They now appear once the page has loaded.
+
 ## Limits
 
 - No change to pricing, fees, payment, booking rules or the database.

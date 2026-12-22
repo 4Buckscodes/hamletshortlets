@@ -1,60 +1,16 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { statusEntry } from '@/lib/statusLabels';
-import { StatusPill } from '@/components/ui/StatusPill';
-import {
-  getBrowserSupabase,
-  triggerBookingNotificationDispatchBestEffort,
-} from '@/lib/next-supabase';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { getBrowserSupabase } from '@/lib/next-supabase';
+import { lagosDate, PARTNER_BOOKING_SELECT, partnerBookingGroup, sortNeedsReply, type PartnerBooking } from '@/lib/partnerRequests';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
-import {
-  FocusedDrawer,
-  FormField,
-  FIELD_INPUT_CLASS,
-} from '@/components/forms/ProgressiveFormPrimitives';
 import { Button, Card } from '@/components/ui';
 import '@/components/partners/bookings.css';
 import '@/components/partners/bookings-desk.css';
+import { BookingReplyDrawer } from '@/components/partners/BookingReplyDrawer';
+import { PartnerRequestCard } from '@/components/partners/PartnerRequestCard';
+import { useBookingReplies } from '@/components/partners/useBookingReplies';
 import { RayPropBookingQueue } from '@/components/partners/RayPropBookingQueue';
-
-type Booking = {
-  id: string;
-  reference: string;
-  property_id: string;
-  check_in: string;
-  check_out: string;
-  guest_count: number;
-  accommodation_subtotal: number;
-  guest_total: number;
-  refundable_deposit: number;
-  special_requests: string | null;
-  status: string;
-  payment_deadline: string | null;
-  payment_extension_status?: 'requested' | 'approved' | 'declined' | null;
-  properties?: { title?: string; area?: string } | null;
-  profiles?: { full_name?: string; phone?: string } | null;
-};
-
-function formatStayDates(checkIn: string, checkOut: string) {
-  const fmt = (iso: string) => {
-    const date = new Date(`${iso}T00:00:00Z`);
-    return Number.isNaN(date.getTime()) ? iso : date.toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-  };
-  return `${fmt(checkIn)} – ${fmt(checkOut)}`;
-}
-
-const naira = (n: number | string | null | undefined) => `₦${Number(n || 0).toLocaleString('en-NG')}`;
-
-function nightsBetween(checkIn: string, checkOut: string) {
-  const a = Date.parse(`${checkIn}T00:00:00Z`);
-  const b = Date.parse(`${checkOut}T00:00:00Z`);
-  return Number.isNaN(a) || Number.isNaN(b) ? 0 : Math.max(0, Math.round((b - a) / 86_400_000));
-}
-
-function lagosTime(iso: string) {
-  return new Date(iso).toLocaleString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' });
-}
 
 const TAB_LABEL = { all: 'All', needs: 'Needs reply', upcoming: 'Upcoming', past: 'Archived' } as const;
 
@@ -68,39 +24,18 @@ const EMPTY_COPY: Record<string, { title: string; text: string }> = {
 export default function PartnerBookingsPage() {
   const db = useMemo(() => getBrowserSupabase(), []);
   const [role, setRole] = useState('');
-  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [bookings, setBookings] = useState<PartnerBooking[]>([]);
   const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-
-  // Focused response drawer
-  const [decisionTarget, setDecisionTarget] = useState<{
-    booking: Booking;
-    nextStatus: string;
-    label: string;
-  } | null>(null);
-  const [decisionNote, setDecisionNote] = useState('');
   const [filter, setFilter] = useState<'needs' | 'upcoming' | 'past' | 'all' | null>(null);
-  const today = new Date().toISOString().slice(0, 10);
   // Ticks every 30 seconds so a request stops showing once its deadline passes.
   const [nowMs, setNowMs] = useState(() => Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNowMs(Date.now()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
-  // A guest waiting on a decision about more time to pay needs the partner too.
-  const hasPendingExtension = (b: Booking) =>
-    b.status === 'awaiting_payment' &&
-    b.payment_extension_status === 'requested' &&
-    Boolean(b.payment_deadline) &&
-    new Date(b.payment_deadline as string).getTime() > nowMs;
-  const groupOf = (b: Booking) =>
-    ['requested', 'checking'].includes(b.status) || hasPendingExtension(b)
-      ? 'needs'
-      : ['awaiting_payment', 'confirmed'].includes(b.status) && b.check_out >= today
-        ? 'upcoming'
-        : 'past';
+  const today = lagosDate(nowMs);
+  const groupOf = (b: PartnerBooking) => partnerBookingGroup(b, nowMs, today);
   const needsCount = bookings.filter(b => groupOf(b) === 'needs').length;
   const counts = {
     all: bookings.length,
@@ -120,7 +55,7 @@ export default function PartnerBookingsPage() {
   }, [focusedBooking?.id, activeFilter]); // eslint-disable-line react-hooks/exhaustive-deps
   const visibleBookings = useMemo(() => {
     const list = activeFilter === 'all' ? bookings : bookings.filter(b => groupOf(b) === activeFilter);
-    return activeFilter === 'needs' ? [...list].reverse() : list;
+    return activeFilter === 'needs' ? sortNeedsReply(list, nowMs) : list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookings, activeFilter, nowMs]);
 
@@ -151,15 +86,13 @@ export default function PartnerBookingsPage() {
 
     const { data, error: queryError } = await db
       .from('bookings')
-      .select(
-        'id,reference,property_id,check_in,check_out,guest_count,accommodation_subtotal,guest_total,refundable_deposit,special_requests,status,payment_deadline,payment_extension_status,properties(title,area),profiles!bookings_guest_id_fkey(full_name,phone)',
-      )
+      .select(PARTNER_BOOKING_SELECT)
       .order('created_at', { ascending: false });
 
     if (queryError) {
       setError('We could not load booking requests. Refresh and try again.');
     } else {
-      setBookings((data || []) as unknown as Booking[]);
+      setBookings((data || []) as unknown as PartnerBooking[]);
       setError('');
     }
     setLoading(false);
@@ -172,101 +105,7 @@ export default function PartnerBookingsPage() {
     return () => window.clearTimeout(timer);
   }, [load]);
 
-  async function executeTransition(
-    booking: Booking,
-    nextStatus: string,
-    noteText: string,
-  ) {
-    if (!db) return;
-    setError('');
-    setNotice('');
-    setBusyId(booking.id);
-
-    try {
-      // Pre-check active holds/confirmed stays or calendar blocks before opening a 2-hour payment hold
-      if (nextStatus === 'awaiting_payment') {
-        const { data: unavailable } = await db.rpc('get_unavailable_property_ids', {
-          requested_check_in: booking.check_in,
-          requested_check_out: booking.check_out,
-        });
-        if (Array.isArray(unavailable) && unavailable.includes(booking.property_id)) {
-          throw new Error(
-            'Those dates now conflict with an active calendar block, payment hold, or confirmed stay on this property.',
-          );
-        }
-      }
-
-      const { error: rpcError } = await db.rpc('transition_booking', {
-        target_booking_id: booking.id,
-        next_status: nextStatus,
-        transition_note: noteText.trim() || `Updated to ${nextStatus} by property partner.`,
-      });
-      if (rpcError) throw new Error(rpcError.message);
-
-      void triggerBookingNotificationDispatchBestEffort(db, booking.id);
-      setNotice(`Booking ${booking.reference} updated to ${nextStatus.replace(/_/g, ' ')}.`);
-      setDecisionTarget(null);
-      setDecisionNote('');
-      await load();
-    } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : 'Could not update booking status.',
-      );
-    } finally {
-      setBusyId('');
-    }
-  }
-
-  async function decideExtension(booking: Booking, approve: boolean) {
-    if (!db) return;
-    if (
-      !window.confirm(
-        approve
-          ? `Give the guest on ${booking.reference} 30 more minutes to pay? The dates stay held until the new deadline.`
-          : `Decline more time on ${booking.reference}? The current payment deadline stays.`,
-      )
-    )
-      return;
-    setError('');
-    setNotice('');
-    setBusyId(booking.id);
-    try {
-      const { error: rpcError } = await db.rpc('decide_payment_extension', {
-        target_booking_id: booking.id,
-        approve,
-        decision_note: null,
-      });
-      if (rpcError) throw new Error(rpcError.message);
-      void triggerBookingNotificationDispatchBestEffort(db, booking.id);
-      setNotice(
-        approve
-          ? `${booking.reference}: the guest now has 30 more minutes to pay.`
-          : `${booking.reference}: request for more time declined. The current deadline stays.`,
-      );
-      await load();
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not record your decision.');
-    } finally {
-      setBusyId('');
-    }
-  }
-
-  function handleDecisionSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!decisionTarget) return;
-    if (
-      decisionTarget.nextStatus === 'declined' &&
-      decisionNote.trim().length < 4
-    ) {
-      setError('Provide a short reason so the guest understands why dates were declined.');
-      return;
-    }
-    void executeTransition(
-      decisionTarget.booking,
-      decisionTarget.nextStatus,
-      decisionNote,
-    );
-  }
+  const replies = useBookingReplies(db, load);
 
   return (
     <div className="hm-page" style={{ display: 'flex', flexDirection: 'column' }}>
@@ -275,13 +114,10 @@ export default function PartnerBookingsPage() {
       <main className="hm-main hm-workspace">
         <header className="bk-head">
           <div>
-            <p className="eyebrow">Booking requests</p>
+            <p className="eyebrow">{needsCount > 0 ? `${needsCount} waiting for your reply` : 'Booking requests'}</p>
             <h1 className="serif mt-2 text-3xl font-medium text-ink-900 sm:text-5xl">
-              Every enquiry, <em>in one place.</em>
+              Every request, in one place.
             </h1>
-            <p className="mt-2 max-w-2xl text-sm text-ink-600">
-              When a guest asks about your stay, it lands here with their dates, guest count and everything you need to reply well. A fast yes is more likely to turn into a paid stay.
-            </p>
           </div>
           <div className="bk-head-actions">
             <Button variant="ghost" href="/partners/availability">Open calendar</Button>
@@ -289,14 +125,14 @@ export default function PartnerBookingsPage() {
           </div>
         </header>
 
-        {error && (
+        {(error || (replies.error && !replies.target)) && (
           <p role="alert" className="hm-notice hm-notice-bad mt-5">
-            {error}
+            {error || replies.error}
           </p>
         )}
-        {notice && (
+        {replies.notice && (
           <p role="status" className="hm-notice hm-notice-ok mt-5">
-            {notice}
+            {replies.notice}
           </p>
         )}
 
@@ -329,136 +165,27 @@ export default function PartnerBookingsPage() {
                 <Button href="/partners/marketing">Open Share &amp; Studio</Button>
               </Card>
             )}
-            {visibleBookings.map(b => {
-              const nights = nightsBetween(b.check_in, b.check_out);
-              const group = groupOf(b);
-              return (
-                <Card as="article" key={b.id} id={`booking-${b.id}`} className={`bk-card bk-${group}${focusedBooking?.id === b.id ? ' bk-focus' : ''}`}>
-                  <div className="bk-top">
-                    <div>
-                      <span className="bk-ref">{b.reference}</span>
-                      <h2 className="bk-title">{b.properties?.title || 'Assigned property'}</h2>
-                      <p className="bk-meta">
-                        {formatStayDates(b.check_in, b.check_out)}
-                        {nights > 0 && <> · {nights} {nights === 1 ? 'night' : 'nights'}</>} · {b.guest_count}{' '}
-                        {b.guest_count === 1 ? 'guest' : 'guests'} · <strong>{b.profiles?.full_name || 'Verified guest'}</strong>
-                      </p>
-                    </div>
-                    <StatusPill tone={statusEntry(b.status).tone}>{statusEntry(b.status).label}</StatusPill>
-                  </div>
-
-                  <dl className="bk-money">
-                    <div>
-                      <dt>Your rate for this stay</dt>
-                      <dd className="hm-money">{naira(b.accommodation_subtotal)}</dd>
-                    </div>
-                    <div>
-                      <dt>Guest pays (fees included)</dt>
-                      <dd className="hm-money">{naira(b.guest_total)}</dd>
-                    </div>
-                    {Number(b.refundable_deposit) > 0 && (
-                      <div>
-                        <dt>Caution deposit</dt>
-                        <dd className="hm-money">{naira(b.refundable_deposit)}</dd>
-                      </div>
-                    )}
-                  </dl>
-
-                  {b.status === 'awaiting_payment' && b.payment_deadline && !hasPendingExtension(b) && (
-                    <p className="bk-callout">
-                      Dates are held for the guest until <strong>{lagosTime(b.payment_deadline)}</strong> Lagos time. They are released automatically if payment is not made.
-                    </p>
-                  )}
-
-                  {hasPendingExtension(b) && (
-                    <div className="bk-callout bk-callout-ask">
-                      <p>
-                        <strong>The guest is asking for 30 more minutes to pay.</strong> Current deadline:{' '}
-                        {lagosTime(b.payment_deadline as string)} Lagos time. If you don&apos;t respond, the booking expires then.
-                      </p>
-                      <div className="bk-actions">
-                        <Button size="sm" disabled={busyId === b.id} onClick={() => void decideExtension(b, true)}>
-                          Give 30 more minutes
-                        </Button>
-                        <Button size="sm" variant="ghost" disabled={busyId === b.id} onClick={() => void decideExtension(b, false)}>
-                          Decline
-                        </Button>
-                      </div>
+            <div className="rq-list">
+              {visibleBookings.map(b => (
+                <PartnerRequestCard key={b.id} booking={b} replies={replies} nowMs={nowMs} focused={focusedBooking?.id === b.id}>
+                  {b.status === 'confirmed' && b.check_in <= today && (
+                    <div className="rq-actions">
+                      <Button
+                        variant="ghost"
+                        onClick={() => replies.ask(b, 'completed')}
+                        disabled={replies.busyId === b.id || b.check_out > today}
+                        title={b.check_out > today ? 'Available after check-out' : undefined}
+                      >
+                        Mark stay completed
+                      </Button>
+                      <Button variant="ghost" disabled={replies.busyId === b.id} onClick={() => replies.ask(b, 'no_show')}>
+                        Record no-show
+                      </Button>
                     </div>
                   )}
-
-                  {b.special_requests && (
-                    <p className="bk-note">
-                      <strong>Guest note:</strong> {b.special_requests}
-                    </p>
-                  )}
-
-                  {(['requested', 'checking'].includes(b.status) || (b.status === 'confirmed' && b.check_in <= today)) && (
-                    <div className="bk-actions bk-actions-bar">
-                      {b.status === 'requested' && (
-                        <Button
-                          variant="ghost"
-                          disabled={busyId === b.id}
-                          onClick={() => void executeTransition(b, 'checking', 'Partner is checking calendar availability.')}
-                        >
-                          I&apos;m checking the dates
-                        </Button>
-                      )}
-
-                      {['requested', 'checking'].includes(b.status) && (
-                        <>
-                          <Button
-                            disabled={busyId === b.id}
-                            onClick={() => {
-                              setDecisionNote('');
-                              setDecisionTarget({ booking: b, nextStatus: 'awaiting_payment', label: 'Accept dates & open 2-hour payment hold' });
-                            }}
-                          >
-                            Accept & request payment
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            disabled={busyId === b.id}
-                            onClick={() => {
-                              setDecisionNote('');
-                              setDecisionTarget({ booking: b, nextStatus: 'declined', label: 'Decline booking request' });
-                            }}
-                          >
-                            Decline
-                          </Button>
-                        </>
-                      )}
-
-                      {b.status === 'confirmed' && b.check_in <= today && (
-                        <>
-                          <Button
-                            variant="ghost"
-                            onClick={() => {
-                              setDecisionNote('');
-                              setDecisionTarget({ booking: b, nextStatus: 'completed', label: 'Mark stay completed' });
-                            }}
-                            disabled={busyId === b.id || b.check_out > today}
-                            title={b.check_out > today ? 'Available after check-out' : undefined}
-                          >
-                            Mark stay completed
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            disabled={busyId === b.id}
-                            onClick={() => {
-                              setDecisionNote('');
-                              setDecisionTarget({ booking: b, nextStatus: 'no_show', label: 'Record guest no-show' });
-                            }}
-                          >
-                            Record no-show
-                          </Button>
-                        </>
-                      )}
-                    </div>
-                  )}
-                </Card>
-              );
-            })}
+                </PartnerRequestCard>
+              ))}
+            </div>
           </div>
         ) : (
           <Card className="bk-empty-card">
@@ -471,82 +198,16 @@ export default function PartnerBookingsPage() {
 
         <aside className="bk-flow" aria-label="What happens next">
           <h2>What happens next</h2>
-          <p className="bk-flow-sub">From first hello to confirmed stay.</p>
           <ol>
             <li><span className="bk-flow-num">1</span><div><strong>A guest sends a request</strong><span>You get an email the moment someone asks about one of your stays.</span></div></li>
             <li><span className="bk-flow-num">2</span><div><strong>You reply from the desk</strong><span>Accept to hold the dates for 2 hours, or decline with a short reason.</span></div></li>
             <li><span className="bk-flow-num">3</span><div><strong>HAMLET confirms the booking</strong><span>Guest payment is verified by HAMLET, and your payout is queued after check-in.</span></div></li>
           </ol>
-          <p className="bk-flow-foot">Requests waiting on you show as “Awaiting your reply” on your Overview, so nothing slips through. <a href="/partners/profile">Turn on alerts</a></p>
+          <p className="bk-flow-foot">Hear about new requests straight away. <a href="/partners/profile">Turn on alerts</a></p>
         </aside>
         </div>
 
-        <FocusedDrawer
-          error={error}
-          open={Boolean(decisionTarget)}
-          title={decisionTarget?.label || 'Respond to booking'}
-          subtitle={decisionTarget?.booking.reference}
-          onClose={() => setDecisionTarget(null)}
-        >
-          {decisionTarget && (
-            <form onSubmit={handleDecisionSubmit} className="space-y-4">
-              <div className="rounded-2xl bg-paper p-4 text-xs text-ink-700">
-                <p className="m-0 font-bold text-ink-900">
-                  {decisionTarget.booking.properties?.title || 'Stay'} ·{' '}
-                  {formatStayDates(decisionTarget.booking.check_in, decisionTarget.booking.check_out)}
-                </p>
-                {decisionTarget.nextStatus === 'awaiting_payment' && (
-                  <dl className="hm-accept-summary">
-                    <div><dt>Your rate for this stay</dt><dd className="hm-money">₦{Number(decisionTarget.booking.accommodation_subtotal || 0).toLocaleString('en-NG')}</dd></div>
-                    <div><dt>Guest pays (fees included)</dt><dd className="hm-money">₦{Number(decisionTarget.booking.guest_total || 0).toLocaleString('en-NG')}</dd></div>
-                    {Number(decisionTarget.booking.refundable_deposit) > 0 && (
-                      <div><dt>Refundable caution deposit</dt><dd className="hm-money">₦{Number(decisionTarget.booking.refundable_deposit).toLocaleString('en-NG')}</dd></div>
-                    )}
-                    <p>Accepting holds these dates. The guest then has 2 hours to pay inside HAMLET; the stay is confirmed once payment is verified. If they don't pay in time, the dates are released automatically. The guest can ask you once for 30 more minutes; you approve or decline it here.</p>
-                  </dl>
-                )}
-                <p className="m-0 mt-1">
-                  Guest: {decisionTarget.booking.profiles?.full_name || 'Verified guest'} (
-                  {decisionTarget.booking.guest_count} guests)
-                </p>
-              </div>
-
-              <FormField
-                label={
-                  decisionTarget.nextStatus === 'declined'
-                    ? 'Reason for declining'
-                    : 'Note for guest / audit log'
-                }
-                optional={decisionTarget.nextStatus !== 'declined'}
-              >
-                {fieldProps => (
-                  <textarea
-                    {...fieldProps}
-                    rows={3}
-                    maxLength={500}
-                    required={decisionTarget.nextStatus === 'declined'}
-                    value={decisionNote}
-                    onChange={e => setDecisionNote(e.target.value)}
-                    placeholder={
-                      decisionTarget.nextStatus === 'declined'
-                        ? 'e.g. Dates already booked on an external channel.'
-                        : 'Optional handover or welcome note…'
-                    }
-                    className={`${FIELD_INPUT_CLASS} resize-y`}
-                  />
-                )}
-              </FormField>
-
-              <button
-                type="submit"
-                disabled={Boolean(busyId)}
-                className={`${decisionTarget.nextStatus === 'declined' ? 'secondary-button' : 'primary-button'} min-h-[48px] w-full`}
-              >
-                {busyId ? 'Updating…' : decisionTarget.label}
-              </button>
-            </form>
-          )}
-        </FocusedDrawer>
+        <BookingReplyDrawer replies={replies} />
       </main>
 
       <SiteFooter />

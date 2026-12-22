@@ -2,24 +2,20 @@
 
 import Link from 'next/link';
 import { statusEntry } from '@/lib/statusLabels';
-import { StatusPill } from '@/components/ui/StatusPill';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  AlertTriangle,
-  BarChart3,
-  PauseCircle,
-  PlayCircle,
-  Plus,
-  Share2,
-} from 'lucide-react';
+import { BadgeCheck, ChevronRight, Inbox, PencilLine, Plus, Share2, type LucideIcon } from 'lucide-react';
 import {
   getBrowserSupabase,
   isMissingSchemaObjectError,
   PARTNER_PROPERTY_SELECT,
 } from '@/lib/next-supabase';
-import { PartnerShareActions } from '@/components/share/PartnerShareActions';
 import { guestFacingNightlyNgn } from '@/lib/pricing';
-import { Card, StatGrid, StatTile } from '@/components/ui';
+import { comingUp, formatStayDates, lagosDate, nightsBetween, PARTNER_BOOKING_SELECT, partnerBookingGroup, sortNeedsReply, type PartnerBooking } from '@/lib/partnerRequests';
+import { Card } from '@/components/ui';
+import { BookingReplyDrawer } from '@/components/partners/BookingReplyDrawer';
+import { PartnerListingRow } from '@/components/partners/PartnerListingRow';
+import { PartnerRequestCard } from '@/components/partners/PartnerRequestCard';
+import { useBookingReplies } from '@/components/partners/useBookingReplies';
 import { OverviewExtras } from '@/components/partners/OverviewExtras';
 import '@/components/partners/overview.css';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
@@ -45,12 +41,25 @@ const STATUS_BADGE: Record<string, string> = {
   draft: 'Draft',
   submitted: 'Submitted',
   pending_review: 'Under review',
-  needs_correction: 'Correction requested',
-  approved: 'Live on marketplace',
-  paused: 'Paused by partner',
-  suspended: 'Suspended by ops',
+  needs_correction: 'Needs a fix',
+  approved: 'Live',
+  paused: 'Paused',
+  suspended: 'Suspended by HAMLET',
   rejected: 'Not approved',
 };
+
+type ListingFilter = 'all' | 'live' | 'finish' | 'other';
+const FILTERS: Array<{ id: ListingFilter; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'live', label: 'Live' },
+  { id: 'finish', label: 'To finish' },
+  { id: 'other', label: 'Not showing' },
+];
+const listingGroup = (status: string): ListingFilter =>
+  status === 'approved' ? 'live' : ['needs_correction', 'draft'].includes(status) ? 'finish' : 'other';
+/** Enough rows to act on without a long scroll; the rest are one tap away. */
+const FIRST_LISTINGS = 6;
+const FIRST_REQUESTS = 3;
 
 export default function PartnerDashboardPage() {
   const db = useMemo(() => getBrowserSupabase(), []);
@@ -59,12 +68,23 @@ export default function PartnerDashboardPage() {
   const [partnerName, setPartnerName] = useState('');
   const [properties, setProperties] = useState<PartnerProperty[]>([]);
   const [shareFlagsDeployed, setShareFlagsDeployed] = useState(false);
-  const [pendingBookingCount, setPendingBookingCount] = useState(0);
+  const [bookings, setBookings] = useState<PartnerBooking[]>([]);
+  const [bookingsFailed, setBookingsFailed] = useState(false);
+  const [providerChecks, setProviderChecks] = useState(0);
+  const [filter, setFilter] = useState<ListingFilter>('all');
+  const [showAll, setShowAll] = useState(false);
+  // Ticks so a request for more time leaves the list once its deadline passes.
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
   // null until known (or when the check is not deployed): the prompt only shows on a definite "not yet".
   const [payoutVerified, setPayoutVerified] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
+  const [listingError, setListingError] = useState('');
   const [notice, setNotice] = useState('');
 
   const load = useCallback(async () => {
@@ -111,7 +131,7 @@ export default function PartnerDashboardPage() {
       return;
     }
 
-    const [propResult, shareFlagResult, bookingResult, verifiedResult] = await Promise.all([
+    const [propResult, shareFlagResult, bookingResult, verifiedResult, providerResult] = await Promise.all([
       db
         .from('properties')
         .select(PARTNER_PROPERTY_SELECT)
@@ -119,12 +139,21 @@ export default function PartnerDashboardPage() {
       db.from('properties').select('id,allow_partner_sharing'),
       db
         .from('bookings')
-        .select('id', { count: 'exact', head: true })
-        .in('status', ['requested', 'checking']),
+        .select(PARTNER_BOOKING_SELECT)
+        .in('status', ['requested', 'checking', 'awaiting_payment', 'confirmed'])
+        .order('created_at', { ascending: false }),
       userRole === 'partner'
         ? db.rpc('is_partner_payout_verified', { target_user_id: user.id })
         : Promise.resolve({ data: true, error: null }),
+      userRole === 'partner'
+        ? db.rpc('partner_list_rayprop_booking_requests')
+        : Promise.resolve({ data: [], error: null }),
     ]);
+    setProviderChecks(
+      Array.isArray(providerResult.data)
+        ? (providerResult.data as Array<{ availability_status?: string }>).filter(r => r.availability_status === 'needs_confirmation').length
+        : 0,
+    );
     setPayoutVerified(verifiedResult.error || typeof verifiedResult.data !== 'boolean' ? null : verifiedResult.data);
 
     const flagMap = new Map<string, boolean>();
@@ -154,7 +183,8 @@ export default function PartnerDashboardPage() {
       setProperties(merged);
       setError('');
     }
-    setPendingBookingCount(bookingResult.count || 0);
+    setBookingsFailed(Boolean(bookingResult.error));
+    if (!bookingResult.error) setBookings((bookingResult.data || []) as unknown as PartnerBooking[]);
     setLoading(false);
   }, [db]);
 
@@ -168,7 +198,7 @@ export default function PartnerDashboardPage() {
   async function togglePause(property: PartnerProperty) {
     if (!db) return;
     setBusyId(property.id);
-    setError('');
+    setListingError('');
     setNotice('');
     try {
       if (property.status === 'approved') {
@@ -190,7 +220,7 @@ export default function PartnerDashboardPage() {
       }
       await load();
     } catch (caught) {
-      setError(
+      setListingError(
         caught instanceof Error ? caught.message : 'Could not update listing status.',
       );
     } finally {
@@ -202,7 +232,7 @@ export default function PartnerDashboardPage() {
     if (!db) return;
     const nextValue = property.allow_partner_sharing === false;
     setBusyId(property.id);
-    setError('');
+    setListingError('');
     setNotice('');
     try {
       const { error: rpcError } = await db.rpc('set_property_sharing_permission', {
@@ -217,7 +247,7 @@ export default function PartnerDashboardPage() {
       );
       await load();
     } catch (caught) {
-      setError(
+      setListingError(
         caught instanceof Error
           ? caught.message
           : 'Could not update partner sharing permission.',
@@ -227,25 +257,30 @@ export default function PartnerDashboardPage() {
     }
   }
 
-  // What needs the partner today, most valuable first.
+  const replies = useBookingReplies(db, load);
+  const today = lagosDate(nowMs);
+  const waiting = sortNeedsReply(bookings.filter(b => partnerBookingGroup(b, nowMs, today) === 'needs'), nowMs);
+  const upcoming = comingUp(bookings, nowMs, today).slice(0, 3);
+
+  // After the guests waiting for a reply: everything else that needs the partner, most valuable first.
   const attention = useMemo(() => {
-    const items: Array<{ id: string; tone: 'warn' | 'bad' | 'info'; title: string; body: string; href: string; action: string }> = [];
-    if (pendingBookingCount > 0) {
+    const items: Array<{ id: string; icon: LucideIcon; title: string; body: string; href: string; action: string }> = [];
+    if (providerChecks > 0) {
       items.push({
-        id: 'bookings',
-        tone: 'warn',
-        title: `${pendingBookingCount} booking ${pendingBookingCount === 1 ? 'request is' : 'requests are'} waiting for you`,
-        body: 'Guests are waiting for dates to be confirmed. A quick answer keeps the booking.',
+        id: 'provider',
+        icon: Inbox,
+        title: `${providerChecks} availability ${providerChecks === 1 ? 'check' : 'checks'} to answer`,
+        body: 'Say whether the home is free for the dates asked.',
         href: '/partners/bookings',
-        action: 'Review requests',
+        action: 'Answer',
       });
     }
     for (const p of properties.filter(item => item.status === 'needs_correction')) {
       items.push({
         id: `fix-${p.id}`,
-        tone: 'bad',
-        title: `${p.title} needs a correction`,
-        body: p.review_note ? `Reviewer note: ${p.review_note}` : 'Open the listing to see what to change, then resubmit it.',
+        icon: PencilLine,
+        title: p.title,
+        body: p.review_note || 'Open the listing to see what to change.',
         href: `/partners/properties/${encodeURIComponent(p.id)}/edit`,
         action: 'Fix and resubmit',
       });
@@ -253,29 +288,29 @@ export default function PartnerDashboardPage() {
     if (role === 'partner' && payoutVerified === false) {
       items.push({
         id: 'verify',
-        tone: 'info',
-        title: 'Verify your identity to receive payouts',
-        body: 'You can keep sharing and earning. Payouts stay on hold until HAMLET has verified you, then they are released.',
+        icon: BadgeCheck,
+        title: 'Verify your identity to get paid',
+        body: 'You keep earning. Payouts are released once you are verified.',
         href: '/partners/apply',
         action: 'Start verification',
       });
     }
     return items;
-  }, [pendingBookingCount, properties, role, payoutVerified]);
+  }, [providerChecks, properties, role, payoutVerified]);
 
-  const liveCount = properties.filter(p => p.status === 'approved').length;
-  const correctionCount = properties.filter(p => ['needs_correction', 'draft'].includes(p.status)).length;
-  const spotlight = properties.find(p => p.status === 'approved') ?? properties[0] ?? null;
-  const spotlightPhoto = spotlight?.image_urls?.[0];
+  const counts = {
+    all: properties.length,
+    live: properties.filter(p => listingGroup(p.status) === 'live').length,
+    finish: properties.filter(p => listingGroup(p.status) === 'finish').length,
+    other: properties.filter(p => listingGroup(p.status) === 'other').length,
+  };
+  // Acting on a listing can empty the chosen group; fall back to every listing.
+  const activeFilter = counts[filter] > 0 ? filter : 'all';
+  const matching = activeFilter === 'all' ? properties : properties.filter(p => listingGroup(p.status) === activeFilter);
+  const shownListings = showAll ? matching : matching.slice(0, FIRST_LISTINGS);
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const heroDate = new Intl.DateTimeFormat('en-NG', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
-  const heroSummary =
-    properties.length === 0
-      ? 'Add your first listing to start sharing and earning. Here is how your desk is set up.'
-      : pendingBookingCount > 0
-        ? `${pendingBookingCount} booking ${pendingBookingCount === 1 ? 'request is' : 'requests are'} waiting for your reply. Here is what is moving across your desk today.`
-        : `${liveCount} of your ${properties.length} ${properties.length === 1 ? 'listing is' : 'listings are'} live. Nothing needs your reply right now.`;
 
   return (
     <div className="hm-page" style={{ display: 'flex', flexDirection: 'column' }}>
@@ -284,7 +319,7 @@ export default function PartnerDashboardPage() {
       <main className="hm-main hm-workspace hm-partner-workspace">
         <div className="pd-hero">
           <div className="pd-hero-copy">
-            <p className="eyebrow">{heroDate} · Partner Desk</p>
+            <p className="eyebrow">{/* Dated once loaded: the page is built ahead, on another day. */}{loading ? 'Partner Desk' : heroDate}</p>
             <h1 className="serif hm-partner-page-title">
               {partnerName ? (
                 <>
@@ -294,17 +329,16 @@ export default function PartnerDashboardPage() {
                 'Manage stays & bookings'
               )}
             </h1>
-            {!loading && ['partner', 'admin'].includes(role) && <p className="pd-hero-sub">{heroSummary}</p>}
           </div>
           {canUploadProperties && (
             <div className="pd-hero-actions">
-              {properties.some(p => p.status === 'approved') && role !== 'partner_applicant' && (
+              {properties.some(p => p.status === 'approved') && (
                 <Link href="/partners/marketing" className="hm-btn hm-btn-ghost">
                   <Share2 size={16} aria-hidden="true" />
-                  <span>Share stay</span>
+                  <span>Share a stay</span>
                 </Link>
               )}
-              <Link href="/partners/properties/new" className="hm-btn hm-btn-lime hm-partner-add">
+              <Link href="/partners/properties/new" className={`hm-btn ${waiting.length > 0 ? 'hm-btn-ghost' : 'hm-btn-lime'} hm-partner-add`}>
                 <Plus size={16} strokeWidth={2.75} aria-hidden="true" />
                 <span>Add a listing</span>
               </Link>
@@ -316,14 +350,14 @@ export default function PartnerDashboardPage() {
         </div>
 
 
-        {error && (
+        {(error || (replies.error && !replies.target)) && (
           <p role="alert" className="hm-notice hm-notice-bad mt-5">
-            {error}
+            {error || replies.error}
           </p>
         )}
-        {notice && (
+        {replies.notice && (
           <p role="status" className="hm-notice hm-notice-ok mt-5">
-            {notice}
+            {replies.notice}
           </p>
         )}
 
@@ -350,257 +384,175 @@ export default function PartnerDashboardPage() {
           </section>
         ) : (
           <>
-            {/* Summary Metrics */}
-            <StatGrid className="mt-6 sm:mt-7">
-              <StatTile label="Live on marketplace" value={liveCount} hint={properties.length > 0 ? `of ${properties.length} ${properties.length === 1 ? 'listing' : 'listings'}` : undefined} />
-              <StatTile
-                label="Awaiting your reply"
-                value={pendingBookingCount}
-                tone={pendingBookingCount > 0 ? 'attention' : 'default'}
-                href="/partners/bookings"
-                hint={pendingBookingCount === 0 ? 'Inbox zero' : 'Reply to keep guests booking'}
-              />
-              <StatTile label="Needs correction or draft" value={correctionCount} hint={correctionCount === 0 ? 'All clear' : 'Finish these to go live'} />
-              <StatTile label="Your listings" value={properties.length} hint="In every status" />
-            </StatGrid>
-
-            {spotlight && (
-              <section className="pd-spotlight-row" aria-label="Your stay">
-                <article className="pd-spotlight" style={spotlightPhoto ? { backgroundImage: `url("${spotlightPhoto}")` } : undefined}>
-                  <span className="pd-spotlight-chip">{STATUS_BADGE[spotlight.status] || statusEntry(spotlight.status).label}</span>
-                  <div className="pd-spotlight-body">
-                    <p className="pd-spotlight-kicker">{liveCount > 0 ? 'Your spotlight stay' : 'Your stay'}</p>
-                    <h2>{spotlight.title}</h2>
-                    <p className="pd-spotlight-facts">
-                      {[`${spotlight.area} · Lagos`, spotlight.bedrooms ? `${spotlight.bedrooms} ${spotlight.bedrooms === 1 ? 'bedroom' : 'bedrooms'}` : null, spotlight.capacity ? `Sleeps ${spotlight.capacity}` : null].filter(Boolean).join('  ·  ')}
-                    </p>
-                    <div className="pd-spotlight-foot">
-                      <p className="pd-spotlight-price">
-                        ₦{Number(spotlight.nightly_rate || 0).toLocaleString('en-NG')}
-                        <small> / night owner base rate</small>
-                      </p>
-                      <div className="pd-spotlight-actions">
-                        {spotlight.status === 'approved' && role !== 'partner_applicant' && (
-                          <Link href="/partners/marketing" className="hm-btn hm-btn-lime hm-btn-sm">
-                            <Share2 size={15} aria-hidden="true" /> Share stay
-                          </Link>
-                        )}
-                        <Link href={`/partners/properties/${encodeURIComponent(spotlight.id)}/edit`} className="hm-btn hm-btn-ghost hm-btn-sm">
-                          Edit
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-
-                {role !== 'partner_applicant' && (
-                  <aside className="pd-paper">
-                    <p className="pd-paper-kicker">Share &amp; Studio</p>
-                    <h2>
-                      Your stay, on <em>every status.</em>
-                    </h2>
-                    <p>One link, ready for WhatsApp, Instagram, X or a flyer by the door, with every visit tracked back to you.</p>
-                    <div className="pd-paper-actions">
-                      <Link href="/partners/marketing" className="pd-paper-primary">
-                        <Share2 size={15} aria-hidden="true" /> Open Studio
-                      </Link>
-                      <Link href="/partners/analytics" className="pd-paper-secondary">
-                        <BarChart3 size={15} aria-hidden="true" /> My performance
-                      </Link>
-                    </div>
-                  </aside>
-                )}
-              </section>
-            )}
-
-            {spotlight && role === 'partner' && <OverviewExtras propertyId={spotlight.id} />}
-
-            {/* What needs the partner today, most valuable first */}
-            {attention.length > 0 && (
-              <section className="po-section" aria-labelledby="po-attention-title">
-                <h2 id="po-attention-title" className="po-h">Needs your attention</h2>
-                <ul className="po-attn-list">
+            {/* Who is waiting, then what is unfinished. */}
+            <section className="po-section" aria-labelledby="po-attention-title">
+              <div className="po-head-row">
+                <h2 id="po-attention-title" className="po-h">
+                  {waiting.length > 0
+                    ? `${waiting.length} ${waiting.length === 1 ? 'guest is' : 'guests are'} waiting for you`
+                    : attention.length > 0
+                      ? 'Needs your attention'
+                      : 'Nothing needs you right now'}
+                </h2>
+                {waiting.length > FIRST_REQUESTS && <Link href="/partners/bookings" className="hm-link">See all {waiting.length}</Link>}
+              </div>
+              {bookingsFailed && (
+                <p role="alert" className="po-sub">
+                  We could not load your requests. <Link href="/partners/bookings">Open booking requests</Link>
+                </p>
+              )}
+              {waiting.length > 0 && (
+                <div className="rq-list">
+                  {waiting.slice(0, FIRST_REQUESTS).map(b => (
+                    <PartnerRequestCard key={b.id} as="h3" booking={b} replies={replies} nowMs={nowMs} />
+                  ))}
+                </div>
+              )}
+              {attention.length > 0 && (
+                <ul className="po-todo">
                   {attention.map(item => (
-                    <li key={item.id} className={`po-attn po-attn-${item.tone}`}>
-                      <div>
-                        <b>{item.title}</b>
-                        <p>{item.body}</p>
-                      </div>
-                      <Link href={item.href} className="hm-btn hm-btn-dark hm-btn-sm">
-                        {item.action}
+                    <li key={item.id}>
+                      <Link href={item.href}>
+                        <item.icon size={20} aria-hidden="true" />
+                        <span><b>{item.title}</b><small>{item.body}</small></span>
+                        <i>{item.action}</i>
+                        <ChevronRight size={18} aria-hidden="true" />
                       </Link>
                     </li>
                   ))}
                 </ul>
-              </section>
-            )}
-
-            {/* Properties Section */}
-            <section className="po-section" aria-labelledby="po-listings-title">
-              <div className="po-head-row">
-                <h2 id="po-listings-title" className="po-h">Your properties ({properties.length})</h2>
-                <Link href="/partners/properties/new" className="hm-link">
-                  <Plus size={16} aria-hidden="true" />
-                  Add another listing
-                </Link>
-              </div>
-
-              {properties.length > 0 ? (
-                <div className="po-grid">
-                  {properties.map(p => {
-                    const photo = p.image_urls?.[0];
-                    const facts = [
-                      p.bedrooms ? `${p.bedrooms} ${p.bedrooms === 1 ? 'bedroom' : 'bedrooms'}` : null,
-                      p.capacity ? `up to ${p.capacity} guests` : null,
-                    ].filter(Boolean);
-                    return (
-                      <article key={p.id} className="po-card">
-                        {photo ? (
-                          <div className="po-card-media" role="img" aria-label={`${p.title} photo`} style={{ backgroundImage: `url("${photo}")` }} />
-                        ) : (
-                          <div className="po-card-media po-card-media-empty">No photo yet</div>
-                        )}
-                        <div className="po-card-body">
-                          <div className="po-card-top">
-                            <div>
-                              <p className="po-area">{p.area} · Lagos</p>
-                              <h3 className="po-title">{p.title}</h3>
-                            </div>
-                            <StatusPill tone={statusEntry(p.status).tone}>{STATUS_BADGE[p.status] || statusEntry(p.status).label}</StatusPill>
-                          </div>
-
-                          <p className="po-facts">
-                            {facts.length > 0 ? `${facts.join(' · ')} · ` : ''}
-                            Owner base rate:{' '}
-                            <strong>₦{Number(p.nightly_rate || 0).toLocaleString('en-NG')}/night</strong>
-                          </p>
-
-                          {p.review_note && (
-                            <p className="po-note">
-                              <AlertTriangle size={16} aria-hidden="true" />
-                              <span>
-                                <strong>Review note:</strong> {p.review_note}
-                              </span>
-                            </p>
-                          )}
-
-                          {p.status === 'approved' && (
-                            <div className="po-distribution">
-                              <div className="po-distribution-head">
-                                <span>Instant distribution</span>
-                                {shareFlagsDeployed && (
-                                  <button
-                                    type="button"
-                                    disabled={busyId === p.id}
-                                    onClick={() => void toggleNetworkSharing(p)}
-                                    className="po-linkbtn"
-                                  >
-                                    {p.allow_partner_sharing === false
-                                      ? 'Network sharing: Off (Enable)'
-                                      : 'Network sharing: Open'}
-                                  </button>
-                                )}
-                              </div>
-                              <PartnerShareActions
-                                stay={{
-                                  id: p.id,
-                                  title: p.title,
-                                  area: p.area,
-                                  propertyType: p.property_type,
-                                  bedrooms: p.bedrooms,
-                                  capacity: p.capacity,
-                                  guestNightlyNgn: guestFacingNightlyNgn(Number(p.nightly_rate)),
-                                }}
-                              />
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="po-card-actions">
-                          <Link
-                            href={`/partners/properties/${encodeURIComponent(p.id)}/edit`}
-                            className="hm-btn hm-btn-dark hm-btn-sm"
-                          >
-                            {['needs_correction', 'draft'].includes(p.status) ? 'Edit & resubmit' : 'Manage listing'}
-                          </Link>
-                          <Link
-                            href={`/partners/availability?property=${encodeURIComponent(p.id)}`}
-                            className="hm-btn hm-btn-ghost hm-btn-sm"
-                          >
-                            Calendar
-                          </Link>
-                          {(p.status === 'approved' || p.status === 'paused') && (
-                            <button
-                              type="button"
-                              disabled={busyId === p.id}
-                              onClick={() => void togglePause(p)}
-                              className="hm-btn hm-btn-ghost hm-btn-sm"
-                            >
-                              {p.status === 'approved' ? (
-                                <>
-                                  <PauseCircle size={16} aria-hidden="true" />
-                                  Pause
-                                </>
-                              ) : (
-                                <>
-                                  <PlayCircle size={16} aria-hidden="true" />
-                                  Resume
-                                </>
-                              )}
-                            </button>
-                          )}
-                          {p.status === 'approved' && (
-                            <Link
-                              href={`/stays/${encodeURIComponent(p.id)}`}
-                              className="hm-btn hm-btn-ghost hm-btn-sm"
-                            >
-                              Public page
-                            </Link>
-                          )}
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              ) : (
-                <Card as="section" className="hm-card-dashed">
-                  <h3 className="po-h" style={{ fontSize: 22 }}>Start here</h3>
-                  <p className="po-sub" style={{ marginBottom: 14 }}>
-                    Three steps to your first referral or booking.
-                  </p>
-                  <ol className="po-steps">
-                    <li className="po-step po-step-done">
-                      <span className="po-step-mark" aria-hidden="true">✓</span>
-                      <div>
-                        <b>You&apos;re in the partner network</b>
-                        <p>Your workspace is open and you can share approved stays today.</p>
-                      </div>
-                    </li>
-                    <li className="po-step">
-                      <span className="po-step-mark" aria-hidden="true">2</span>
-                      <div>
-                        <b>Share a stay</b>
-                        <p>Pick an approved stay, then send the flyer on WhatsApp. Visits and bookings are tracked to you.</p>
-                      </div>
-                      <Link href="/partners/marketing" className="hm-btn hm-btn-dark hm-btn-sm">
-                        Open Share &amp; Studio
-                      </Link>
-                    </li>
-                    <li className="po-step">
-                      <span className="po-step-mark" aria-hidden="true">3</span>
-                      <div>
-                        <b>Or add a property you own or manage</b>
-                        <p>Each listing is reviewed before it goes live.</p>
-                      </div>
-                      <Link href="/partners/properties/new" className="hm-btn hm-btn-ghost hm-btn-sm">
-                        <Plus size={16} aria-hidden="true" />
-                        Add a new listing
-                      </Link>
-                    </li>
-                  </ol>
-                </Card>
               )}
             </section>
+
+            <div className="po-columns">
+              <section className="po-section" aria-labelledby="po-listings-title">
+                <div className="po-head-row">
+                  <h2 id="po-listings-title" className="po-h">Your listings</h2>
+                </div>
+
+                {listingError && <p role="alert" className="hm-notice hm-notice-bad">{listingError}</p>}
+                {notice && <p role="status" className="hm-notice hm-notice-ok">{notice}</p>}
+
+                {properties.length > 0 ? (
+                  <>
+                    {counts.live < counts.all && (
+                      <div className="po-filters" role="group" aria-label="Show listings">
+                        {FILTERS.filter(f => counts[f.id] > 0).map(f => (
+                          <button key={f.id} type="button" aria-pressed={activeFilter === f.id} onClick={() => { setFilter(f.id); setShowAll(false); }}>
+                            {f.label} <span>{counts[f.id]}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <ul className="lr-list">
+                      {shownListings.map(p => (
+                        <PartnerListingRow
+                          key={p.id}
+                          listing={p}
+                          statusLabel={STATUS_BADGE[p.status] || statusEntry(p.status).label}
+                          busy={busyId === p.id}
+                          canSetSharing={shareFlagsDeployed}
+                          onTogglePause={() => void togglePause(p)}
+                          onToggleSharing={() => void toggleNetworkSharing(p)}
+                          share={{
+                            id: p.id,
+                            title: p.title,
+                            area: p.area,
+                            propertyType: p.property_type,
+                            bedrooms: p.bedrooms,
+                            capacity: p.capacity,
+                            guestNightlyNgn: guestFacingNightlyNgn(Number(p.nightly_rate)),
+                          }}
+                        />
+                      ))}
+                    </ul>
+                    {matching.length > FIRST_LISTINGS && (
+                      <button type="button" className="po-more" aria-expanded={showAll} onClick={() => setShowAll(value => !value)}>
+                        {showAll ? 'Show fewer' : `Show all ${matching.length}`}
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <Card as="section" className="hm-card-dashed">
+                    <h3 className="po-h" style={{ fontSize: 22 }}>Start here</h3>
+                    <p className="po-sub" style={{ marginBottom: 14 }}>
+                      Three steps to your first referral or booking.
+                    </p>
+                    <ol className="po-steps">
+                      <li className="po-step po-step-done">
+                        <span className="po-step-mark" aria-hidden="true">✓</span>
+                        <div>
+                          <b>You&apos;re in the partner network</b>
+                          <p>Your workspace is open and you can share approved stays today.</p>
+                        </div>
+                      </li>
+                      <li className="po-step">
+                        <span className="po-step-mark" aria-hidden="true">2</span>
+                        <div>
+                          <b>Share a stay</b>
+                          <p>Pick an approved stay, then send the flyer on WhatsApp. Visits and bookings are tracked to you.</p>
+                        </div>
+                        <Link href="/partners/marketing" className="hm-btn hm-btn-dark hm-btn-sm">
+                          Open Share &amp; Studio
+                        </Link>
+                      </li>
+                      <li className="po-step">
+                        <span className="po-step-mark" aria-hidden="true">3</span>
+                        <div>
+                          <b>Or add a property you own or manage</b>
+                          <p>Each listing is reviewed before it goes live.</p>
+                        </div>
+                        <Link href="/partners/properties/new" className="hm-btn hm-btn-ghost hm-btn-sm">
+                          <Plus size={16} aria-hidden="true" />
+                          Add a new listing
+                        </Link>
+                      </li>
+                    </ol>
+                  </Card>
+                )}
+              </section>
+
+              <aside className="po-rail">
+                {(upcoming.length > 0 || properties.length > 0) && (
+                  <section className="po-section" aria-labelledby="po-upcoming-title">
+                    <div className="po-head-row">
+                      <h2 id="po-upcoming-title" className="po-h">Coming up</h2>
+                      <Link href="/partners/availability" className="hm-link">Calendar</Link>
+                    </div>
+                    {upcoming.length > 0 ? (
+                      <ul className="po-upcoming">
+                        {upcoming.map(b => {
+                          const nights = nightsBetween(b.check_in, b.check_out);
+                          const start = new Date(`${b.check_in}T00:00:00Z`);
+                          return (
+                            <li key={b.id}>
+                              <Link href={`/partners/bookings?booking=${encodeURIComponent(b.reference)}`}>
+                                <time dateTime={b.check_in} aria-label={formatStayDates(b.check_in, b.check_out)}>
+                                  <b>{start.getUTCDate()}</b>
+                                  {start.toLocaleDateString('en-NG', { month: 'short', timeZone: 'UTC' })}
+                                </time>
+                                <span>
+                                  <b>{b.profiles?.full_name || 'Verified guest'}</b>
+                                  <small>{b.properties?.title || 'Your listing'}</small>
+                                  <small>
+                                    {nights} {nights === 1 ? 'night' : 'nights'} · {b.guest_count} {b.guest_count === 1 ? 'guest' : 'guests'}
+                                    {b.status === 'awaiting_payment' ? ' · waiting for payment' : b.check_in <= today ? ' · staying now' : ''}
+                                  </small>
+                                </span>
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : (
+                      <p className="po-sub">Confirmed stays appear here.</p>
+                    )}
+                  </section>
+                )}
+                {properties.length > 0 && role === 'partner' && <OverviewExtras />}
+              </aside>
+            </div>
+            <BookingReplyDrawer replies={replies} />
           </>
         )}
       </main>

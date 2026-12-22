@@ -1,0 +1,37 @@
+/* One booking request, on the overview and the booking requests page. Kit tokens only. */
+.rq-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+.rq-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid var(--hm-line); border-radius: var(--hm-r-card); background: var(--hm-surface); color: var(--hm-text); scroll-margin: 96px; }
+.rq-card.is-focused { border-color: var(--hm-text); }
+.rq-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px 12px; }
+.rq-top > div { min-width: 0; }
+.hm-partner-desk-frame .hm-workspace .rq-guest { margin: 0; color: var(--hm-text); font-family: var(--hm-serif); font-size: 22px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+.rq-stay { margin: 3px 0 0; color: var(--hm-muted); font-size: 14px; line-height: 1.35; }
+.rq-asked { flex: none; padding-top: 4px; color: var(--hm-muted); font-size: 13px; }
+.rq-asked.is-urgent { color: var(--hm-warn); font-weight: 700; }
+.rq-money small span { white-space: nowrap; }
+.rq-facts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: 14px; font-weight: 550; }
+.rq-facts li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.rq-facts svg { flex: none; color: var(--hm-gold-ink); }
+.rq-note { margin: 0; color: var(--hm-text); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.rq-money { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--hm-line-soft); }
+.rq-money p { margin: 0; color: var(--hm-muted); font-size: 14px; }
+.rq-money b { margin-right: 3px; color: var(--hm-text); font-size: 22px; }
+.rq-money small { display: block; margin-top: 2px; color: var(--hm-muted); font-size: 12.5px; line-height: 1.45; }
+.rq-line { margin: 0; color: var(--hm-text); font-size: 14px; line-height: 1.45; }
+.rq-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rq-actions > .hm-btn { flex: 1 1 0; min-height: 46px; padding-inline: 14px; }
+.rq-quiet { flex: 1 1 100%; min-height: 44px; margin-bottom: -10px; border: 0; background: none; color: var(--hm-text); cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--hm-line); text-underline-offset: 5px; }
+.rq-quiet:hover { text-decoration-color: currentColor; }
+.rq-quiet:disabled { opacity: 0.5; cursor: default; }
+
+.rq-form { display: grid; gap: 16px; }
+.rq-form-when { margin: 0; color: var(--hm-text); font-size: 15px; font-weight: 600; }
+.rq-form .hm-accept-summary { margin: 0; }
+.rq-form .hm-accept-summary > div { font-size: 14px; }
+.rq-form-help { margin: 0; color: var(--hm-muted); font-size: 14px; line-height: 1.5; }
+.rq-reasons { display: grid; gap: 8px; }
+.rq-reasons button { min-height: 46px; padding: 8px 14px; border: 1px solid var(--hm-line); border-radius: var(--hm-r-field); background: var(--hm-surface); color: var(--hm-text); cursor: pointer; font: inherit; font-size: 15px; text-align: left; }
+.rq-reasons button:hover { border-color: var(--hm-text); }
+.rq-reasons button[aria-pressed="true"] { border-color: var(--hm-text); box-shadow: inset 0 0 0 1px var(--hm-text); font-weight: 600; }
+.rq-add-note summary { display: inline-flex; min-height: 44px; align-items: center; color: var(--hm-text); cursor: pointer; font-size: 14px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--hm-line); text-underline-offset: 5px; }
+.rq-form textarea { font-size: 16px; }

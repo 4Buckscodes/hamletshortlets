@@ -1,29 +1,24 @@
 /* Admin overview in the Partner Desk style (palette via --pd-* variables). */
 .hm-admin-desk .ad-head em { color: inherit; font-style: normal; font-weight: inherit; }
-.hm-admin-desk .ad-h { margin: 0 0 12px; font-size: 22px; font-weight: 500; }
-.hm-admin-desk .ad-attn { padding: 22px; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); background: var(--pd-band); }
-.hm-admin-desk .ad-attn h2 { margin: 0 0 12px; font-size: 22px; font-weight: 500; }
-.hm-admin-desk .ad-attn ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.hm-admin-desk .ad-attn a { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); background: var(--pd-panel); color: var(--pd-cream); text-decoration: none; }
-.hm-admin-desk .ad-attn a:hover { border-color: var(--pd-gold); }
-.hm-admin-desk .ad-attn b { min-width: 38px; color: var(--pd-gold); font-family: var(--pd-serif); font-size: 26px; font-weight: 500; text-align: center; }
-.hm-admin-desk .ad-attn span { flex: 1; font-size: 14px; }
-.hm-admin-desk .ad-attn small { display: block; margin-top: 2px; color: var(--pd-muted); font-size: 12px; }
-.hm-admin-desk .ad-attn i { color: var(--pd-muted); font-style: normal; font-size: 20px; }
-.hm-admin-desk .ad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-.hm-admin-desk .ad-tile { display: block; padding: 20px; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); background: var(--pd-sheen), var(--pd-panel); color: var(--pd-cream); text-decoration: none; }
-.hm-admin-desk .ad-tile:hover { border-color: var(--pd-gold); }
-.hm-admin-desk .ad-tile.is-attn { border-color: var(--pd-gold); }
-.hm-admin-desk .ad-tile-label { color: var(--pd-muted); font-size: 12.5px; }
-.hm-admin-desk .ad-tile-num { margin: 6px 0 0; color: var(--pd-cream); font-family: var(--pd-serif); font-size: 38px; font-weight: 500; line-height: 1.05; font-variant-numeric: tabular-nums; }
-.hm-admin-desk .ad-tile-text { margin: 8px 0 0; color: var(--pd-cream); font-family: var(--pd-serif); font-size: 22px; }
-.hm-admin-desk .ad-tile-hint { margin: 6px 0 0; color: var(--pd-muted); font-size: 12.5px; }
-.hm-admin-desk .ad-paper { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 22px; border-radius: var(--hm-r-card); background: var(--pd-cream); color: var(--pd-bg); }
-.hm-admin-desk .ad-paper h2 { margin: 0; font-size: 20px; font-weight: 500; color: var(--pd-bg); }
-.hm-admin-desk .ad-paper p { max-width: 60ch; margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--pd-bg); opacity: .8; }
-.hm-admin-desk .ad-paper button { min-height: 44px; padding: 0 18px; border: 1px solid var(--pd-bg); border-radius: 999px; background: transparent; color: var(--pd-bg); font: inherit; font-size: 13.5px; font-weight: 650; cursor: pointer; }
-.hm-admin-desk .ad-paper button:hover:not(:disabled) { background: var(--pd-bg); color: var(--pd-cream); }
-.hm-admin-desk .ad-paper button:disabled { opacity: .6; cursor: default; }
+
+/* Queues: waiting first, each a single line; empty ones fold away. */
+
+.hm-admin-desk .ad-overview { display: grid; max-width: 860px; gap: 18px; margin-top: 28px; }
+.hm-admin-desk .ad-queues { margin: 0; padding: 0; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); background: var(--pd-panel); list-style: none; }
+.hm-admin-desk .ad-queues li + li { border-top: 1px solid var(--pd-line); }
+.hm-admin-desk .ad-queues a { display: flex; min-height: 64px; align-items: center; gap: 14px; padding: 10px 16px; color: var(--pd-cream); text-decoration: none; }
+.hm-admin-desk .ad-queues a:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.hm-admin-desk .ad-queues svg { flex: none; color: var(--pd-muted); }
+.hm-admin-desk .ad-queues svg:first-child { color: var(--pd-gold); }
+.hm-admin-desk .ad-queues span { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; line-height: 1.35; }
+.hm-admin-desk .ad-queues small { display: block; color: var(--pd-muted); font-size: 13px; font-weight: 450; }
+.hm-admin-desk .ad-queues b { font-family: var(--pd-serif); font-size: 26px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.hm-admin-desk .ad-clear summary { display: inline-flex; min-height: 44px; align-items: center; color: var(--pd-cream); cursor: pointer; font-size: 15px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--pd-line); text-underline-offset: 6px; }
+.hm-admin-desk .ad-clear[open] summary { margin-bottom: 8px; }
+.hm-admin-desk .ad-clear .ad-queues b { color: var(--pd-muted); }
+.hm-admin-desk .ad-sweep { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding-top: 18px; border-top: 1px solid var(--pd-line); }
+.hm-admin-desk .ad-sweep h2 { margin: 0; font-family: var(--pd-sans); font-size: 15px; font-weight: 650; }
+.hm-admin-desk .ad-sweep p { margin: 2px 0 0; color: var(--pd-muted); font-size: 13px; line-height: 1.5; }
 
 /* Shared admin list primitives (rows, tabs, notes, empty state). */
 .hm-admin-desk .ad-note { margin: 18px 0 0; padding: 12px 16px; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); font-size: 13px; font-weight: 600; }

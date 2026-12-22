@@ -1,15 +1,10 @@
-/* Overview extras: activity chart and availability cards (palette via --pd-* variables). */
-.hm-partner-desk-frame .ox-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; margin-top: 8px; }
-.hm-partner-desk-frame .ox-card { padding: 22px; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); background: var(--pd-panel); }
+/* Overview extras: share activity chart (palette via --pd-* variables). */
+.hm-partner-desk-frame .ox-card { margin-top: 28px; padding: 18px; border: 1px solid var(--pd-line); border-radius: var(--hm-r-card); background: var(--pd-panel); }
 .hm-partner-desk-frame .ox-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .hm-partner-desk-frame .ox-head h2 { margin: 0; font-size: 22px; font-weight: 500; }
 .hm-partner-desk-frame .ox-head p { margin: 4px 0 0; color: var(--pd-muted); font-size: 13px; }
 .hm-partner-desk-frame .ox-toggle { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--pd-line); border-radius: 999px; }
-.hm-partner-desk-frame .ox-toggle button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--pd-muted); font: inherit; font-size: 12.5px; cursor: pointer; }
+.hm-partner-desk-frame .ox-toggle button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--pd-muted); font: inherit; font-size: 12.5px; cursor: pointer; }
 .hm-partner-desk-frame .ox-toggle button.is-active { background: var(--pd-cream); color: var(--pd-bg); font-weight: 650; }
-.hm-partner-desk-frame .ox-link { color: var(--pd-gold); font-size: 13px; }
 .hm-partner-desk-frame .ox-empty { margin: 0; padding: 28px 0; color: var(--pd-muted); font-size: 14px; }
 .hm-partner-desk-frame .ox-empty a { color: var(--pd-gold); }
-.hm-partner-desk-frame .ox-card .mc-head { display: none; }
-.hm-partner-desk-frame .ox-card .mc-day { min-height: 32px; font-size: 12.5px; cursor: default; }
-@media (max-width: 960px) { .hm-partner-desk-frame .ox-row { grid-template-columns: 1fr; } }
