@@ -62,7 +62,7 @@ Not checked: the live site and live data, real devices, screen readers, real gue
 - Guest pages use navy buttons and upright headlines. Partner and admin use gold buttons, gold italics and small capitals. They look like two products.
 - The older styles were never removed. `globals.css` redefines the main colours three times, and `!important` appears on about 170 lines across the stylesheets.
 - Token names mislead: `--hm-lime`, `--hm-coral` and `--hm-blue` are all navy.
-- There are 35 font sizes and roughly 20 different screen-width breakpoints in the CSS.
+- There are 35 font sizes and 24 different screen-width breakpoints in the CSS.
 - Text goes down to 8px on partner and admin screens and 9.5px on phone stay cards. The project's own floor is 11px.
 - Many controls are 36 to 42px tall. The project's own target is 44px.
 
