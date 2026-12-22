@@ -27,7 +27,7 @@ export function StayTrustPanel({ stay }: { stay: Pick<PublicStayRecord, 'status'
         {trust.verified
           ? 'All four checks are complete for this listing.'
           : 'HAMLET approved this listing to appear here. It earns the “Verified by HAMLET” badge once all four checks are recorded.'}{' '}
-        <Link href="/safety" className="hm-trust-link">How our checks work</Link>
+        <Link href="/safety#checks" className="hm-trust-link">What each check means</Link>
       </p>
     </section>
   );
@@ -45,7 +45,7 @@ export function UncheckedStayNote() {
         HAMLET confirms availability, the final price and the terms with you before any payment.
       </p>
       <p className="hm-meta">
-        This stay does not carry the “Verified by HAMLET” badge: our four checks have not been completed for it. <Link href="/safety" className="hm-trust-link">How our checks work</Link>
+        This stay does not carry the “Verified by HAMLET” badge: our four checks have not been completed for it. <Link href="/safety#checks" className="hm-trust-link">What each check means</Link>
       </p>
     </section>
   );

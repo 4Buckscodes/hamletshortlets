@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, Check, Plus } from 'lucide-react';
 import { formatNaira, lagosIsoDateOffset, nightsBetween } from '@/lib/pricing';
 import { useCurrency } from '@/lib/currency';
 import { buildNextSignInPath } from '@/lib/authRedirect';
@@ -14,6 +14,7 @@ import {
 } from '@/lib/share-engine';
 import { FocusedDrawer, FormField } from '@/components/forms/ProgressiveFormPrimitives';
 import DateRangeField from '@/components/pinui/DateRangeField';
+import RequestTimeline from '@/components/booking/RequestTimeline';
 
 type Props = {
   propertyId: string;
@@ -57,7 +58,9 @@ export default function BookingRequestForm({
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState(1);
   const [requests, setRequests] = useState('');
+  const [noteOpen, setNoteOpen] = useState(false);
   const [calendarConflict, setCalendarConflict] = useState<string | null>(null);
+  const [datesOpen, setDatesOpen] = useState(false);
   const [checkingCalendar, setCheckingCalendar] = useState(false);
   const [busy, setBusy] = useState(false);
   const [createdReference, setCreatedReference] = useState<string | null>(null);
@@ -90,7 +93,10 @@ export default function BookingRequestForm({
       if (params.get('resume') === '1') {
         try {
           const note = window.sessionStorage.getItem(`hamlet:booking-note:${propertyId}`);
-          if (note) setRequests(note);
+          if (note) {
+            setRequests(note);
+            setNoteOpen(true);
+          }
         } catch {
           // ignore
         }
@@ -120,6 +126,7 @@ export default function BookingRequestForm({
     let active = true;
     const timer = window.setTimeout(async () => {
       setCalendarConflict(null);
+      setDatesOpen(false);
       if (!db || priceNeedsConfirmation || !nights || nights < 1) return;
       setCheckingCalendar(true);
       const { data, error: rpcErr } = await db.rpc('get_unavailable_property_ids', {
@@ -128,10 +135,14 @@ export default function BookingRequestForm({
       });
       if (!active) return;
       setCheckingCalendar(false);
-      if (!rpcErr && Array.isArray(data) && (data as string[]).includes(propertyId)) {
+      // Say nothing either way when the calendar could not be read.
+      if (rpcErr || !Array.isArray(data)) return;
+      if ((data as string[]).includes(propertyId)) {
         setCalendarConflict(
           'Those dates aren’t available for this stay. Please pick different dates.',
         );
+      } else {
+        setDatesOpen(true);
       }
     }, 0);
     return () => {
@@ -147,6 +158,9 @@ export default function BookingRequestForm({
     : null;
   const guestAccommodationTotal = domesticNightly === null ? 0 : domesticNightly * Math.max(1, nights);
   const guestStayTotal = guestAccommodationTotal + Math.max(0, Math.round(cleaningFee));
+
+  const nightsLabel = `${nights} ${nights === 1 ? 'night' : 'nights'}`;
+  const requestSent = Boolean(createdReference || message);
 
   function buildIntentReturnUrl() {
     const qs = new URLSearchParams();
@@ -176,6 +190,7 @@ export default function BookingRequestForm({
   async function handleStepSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
+    setDateError(false);
     setMessage('');
 
     if (!checkIn || !checkOut) {
@@ -288,32 +303,26 @@ export default function BookingRequestForm({
       );
     }
 
-    if (createdReference || message) {
+    if (requestSent) {
       return (
         <div
           role="status"
           className="hm-booking-success"
         >
-          <div className="flex items-start gap-3">
-            <CheckCircle2 size={20} aria-hidden="true" className="hm-booking-success-icon" />
-            <div>
-              <h3 className="hm-h3" style={{ fontSize: 20 }}>
-                Booking request sent
-              </h3>
-              {createdReference && (
-                <p className="hm-booking-ref">
-                  Reference: {createdReference}
-                </p>
-              )}
-              <p className="hm-meta" style={{ marginTop: 8 }}>
-                {message}
-              </p>
-            </div>
+          <div>
+            {variant === 'card' && <h3 className="hm-h3" style={{ marginBottom: 6 }}>Request sent</h3>}
+            <p className="hm-request-trip">
+              {nights > 0 ? `${formatDay(checkIn)} to ${formatDay(checkOut)} · ` : ''}
+              {guests} {guests === 1 ? 'guest' : 'guests'}
+            </p>
+            {createdReference && <p className="hm-booking-ref">Reference: {createdReference}</p>}
           </div>
+
+          <RequestTimeline priceNeedsConfirmation={priceNeedsConfirmation} />
 
           <div className="grid gap-2 pt-1">
             <Link href="/account/bookings" className="hm-btn hm-btn-primary hm-btn-block">
-              Track in My Bookings
+              Follow it in My bookings
             </Link>
             <button
               type="button"
@@ -323,7 +332,7 @@ export default function BookingRequestForm({
               }}
               className="hm-btn hm-btn-ghost hm-btn-block"
             >
-              Start another date check
+              Try other dates
             </button>
           </div>
         </div>
@@ -332,7 +341,7 @@ export default function BookingRequestForm({
 
     return (
       <form onSubmit={handleStepSubmit} className="hm-booking-form" noValidate>
-        <div className="hm-booking-date-range" aria-invalid={dateError || undefined}>
+        <div className="hm-booking-date-range" data-initial-focus aria-invalid={dateError || undefined}>
           <DateRangeField
             start={checkIn}
             end={checkOut}
@@ -346,8 +355,25 @@ export default function BookingRequestForm({
           />
           <input type="hidden" name="checkIn" value={checkIn} />
           <input type="hidden" name="checkOut" value={checkOut} />
-          {nights > 0 ? <p className="hm-booking-date-summary">{nights} {nights === 1 ? 'night' : 'nights'} selected</p> : <p className="hm-booking-date-summary">Choose check-in, then check-out</p>}
+          {checkingCalendar ? (
+            <p className="hm-booking-date-summary" role="status">Checking your dates…</p>
+          ) : datesOpen ? (
+            <p className="hm-booking-date-summary hm-booking-date-open" role="status">
+              <Check size={14} strokeWidth={2.5} aria-hidden="true" /> Open for your dates
+            </p>
+          ) : null}
         </div>
+
+        {error && dateError && (
+          <p role="alert" className="hm-notice hm-notice-bad">
+            {error}
+          </p>
+        )}
+        {calendarConflict && (
+          <p role="alert" className="hm-notice hm-notice-bad">
+            {calendarConflict}
+          </p>
+        )}
 
         <FormField label="Guests">
           {fieldProps => (
@@ -361,76 +387,48 @@ export default function BookingRequestForm({
           )}
         </FormField>
 
-        <FormField label="Arrival window or special requests" optional>
-          {fieldProps => (
-            <textarea
-              {...fieldProps}
-              rows={2}
-              maxLength={1000}
-              value={requests}
-              onChange={e => setRequests(e.target.value)}
-              placeholder="e.g. Arriving around 9pm from the airport"
-              className="hm-input"
-              style={{ resize: 'vertical' }}
-            />
-          )}
-        </FormField>
-
-        {checkingCalendar && <p className="hm-meta">Checking the dates…</p>}
-        {calendarConflict && (
-          <p role="alert" className="hm-notice hm-notice-bad">
-            {calendarConflict}
-          </p>
+        {noteOpen ? (
+          <FormField label="Arrival time or requests" optional>
+            {fieldProps => (
+              <textarea
+                {...fieldProps}
+                autoFocus={!resumed}
+                rows={2}
+                maxLength={1000}
+                value={requests}
+                onChange={e => setRequests(e.target.value)}
+                placeholder="e.g. Arriving around 9pm from the airport"
+                className="hm-input"
+                style={{ resize: 'vertical' }}
+              />
+            )}
+          </FormField>
+        ) : (
+          <button type="button" className="hm-booking-note-open" onClick={() => setNoteOpen(true)}>
+            <Plus size={16} aria-hidden="true" /> Add arrival time or a request
+          </button>
         )}
 
-        {/* Authoritative Price Breakdown (`src/lib/pricing.ts`) */}
-        {priceNeedsConfirmation ? (
-          <div className="hm-booking-breakdown" aria-live="polite">
-            <div className="hm-booking-line">
-              <span>Nightly rate</span>
-              <span className="hm-money">{domesticNightly !== null ? formatPrice(domesticNightly, { roundWhole: true }) : 'Price on request'}</span>
-            </div>
-            {nights > 0 ? (
-              <div className="hm-booking-total">
-                <span>Final stay total</span>
-                <span className="hm-money">Confirmed by HAMLET after your request</span>
-              </div>
-            ) : (
-              <div className="hm-booking-line"><span>Add dates to send a booking request</span></div>
-            )}
-            <p className="hm-meta" style={{ margin: 0 }}>The final quote may include applicable taxes, charges and HAMLET fees. Nothing is charged when you send this request.</p>
-          </div>
-        ) : domesticNightly !== null && (
-          <div className="hm-booking-breakdown" aria-live="polite">
-            {nights > 0 ? (
+        {/* What makes up the total beside the button (`src/lib/pricing.ts`); left out when there is nothing to add. */}
+        {!priceNeedsConfirmation && domesticNightly !== null && ((nights > 0 && (cleaningFee > 0 || currency !== 'NGN')) || deposit > 0) && (
+          <div className="hm-booking-breakdown">
+            {nights > 0 && cleaningFee > 0 && (
               <>
                 <div className="hm-booking-line">
-                  <span>
-                    {nights} {nights === 1 ? 'night' : 'nights'} · fees included
-                  </span>
+                  <span>{nightsLabel} · fees included</span>
                   <span className="hm-money">{formatPrice(guestAccommodationTotal)}</span>
                 </div>
-                {cleaningFee > 0 && (
-                  <div className="hm-booking-line">
-                    <span>Cleaning & turnover</span>
-                    <span className="hm-money">{formatPrice(cleaningFee)}</span>
-                  </div>
-                )}
-                <div className="hm-booking-total">
-                  <span>Total to pay once accepted</span>
-                  <span className="hm-money">{formatPrice(guestStayTotal)}</span>
+                <div className="hm-booking-line">
+                  <span>Cleaning</span>
+                  <span className="hm-money">{formatPrice(cleaningFee)}</span>
                 </div>
               </>
-            ) : (
-              <div className="hm-booking-line">
-                <span>Add dates to see your total</span>
-              </div>
             )}
             {deposit > 0 && (
               <div className="hm-booking-line hm-booking-line-muted">
                 <span>
                   Refundable caution deposit
-                  <small>Held separately and returned after check-out</small>
+                  <small>Separate from the total, returned after check-out</small>
                 </span>
                 <span className="hm-money">{formatCautionDeposit(deposit)}</span>
               </div>
@@ -447,33 +445,52 @@ export default function BookingRequestForm({
           </div>
         )}
 
-        {error && (
+        {error && !dateError && error !== calendarConflict && (
           <p id={`booking-error-${variant}`} role="alert" className="hm-notice hm-notice-bad">
             {error}
           </p>
         )}
 
-        <button type="submit" className="hm-btn hm-btn-primary hm-btn-block" disabled={busy}>
-          {busy ? 'Sending request…' : 'Request to book'}
-          {!busy && <ArrowRight size={16} aria-hidden="true" />}
-        </button>
-        <p className="hm-field-hint" style={{ margin: 0, textAlign: 'center' }}>
-          {priceNeedsConfirmation
-            ? 'You won’t be charged yet. HAMLET will confirm availability and the final price before payment.'
-            : resumed && signedIn
-              ? 'Signed in. Your dates are saved; tap Request to book to send it.'
-              : signedIn === false
-                ? 'You won’t be charged yet. Next, sign in or create a free account; your dates are kept and your request is ready to send.'
-                : 'You won’t be charged yet. The property partner reviews your request first.'}
-        </p>
+        <div className="hm-booking-foot">
+          <div className="hm-booking-foot-row">
+            <p className="hm-booking-foot-total" aria-live="polite">
+              {domesticNightly === null ? (
+                <><b>Price on request</b><small>Confirmed before you pay</small></>
+              ) : nights > 0 ? (
+                <>
+                  <b>{priceNeedsConfirmation ? 'About ' : ''}{formatPrice(guestStayTotal)}</b>
+                  <small>{priceNeedsConfirmation ? `${nightsLabel}, to be confirmed` : `Total for ${nightsLabel}`}</small>
+                </>
+              ) : variant === 'sheet' ? (
+                <><b>{formatPrice(domesticNightly, { roundWhole: true })}</b><small>per night, fees included</small></>
+              ) : (
+                <><b>Your total</b><small>Add dates to see it</small></>
+              )}
+            </p>
+            <button type="submit" className="hm-btn hm-btn-primary" disabled={busy}>
+              {busy ? 'Sending…' : 'Request to book'}
+              {!busy && <ArrowRight size={16} aria-hidden="true" />}
+            </button>
+          </div>
+          <p className="hm-field-hint">
+            {resumed && signedIn
+              ? 'You’re signed in and your dates are saved. Nothing is charged now.'
+              : priceNeedsConfirmation
+                ? 'Nothing is charged now. HAMLET confirms your dates and the final price first; taxes and charges may apply.'
+                : signedIn === false
+                  ? 'Nothing is charged now. Next you sign in or create a free account; your dates are kept.'
+                  : 'Nothing is charged now. You pay only if the partner accepts.'}
+          </p>
+        </div>
       </form>
     );
   };
 
   return (
     <>
-      <div className="hm-card hm-booking hm-booking-scope">
-        <div className="hm-booking-head">
+      {/* Laptops and up. Phones and tablets use the bottom bar and its sheet instead. */}
+      <div className="hm-card hm-booking hm-booking-scope hm-booking-card">
+        {!requestSent && <div className="hm-booking-head">
           <p className="hm-booking-rate">
             {domesticNightly !== null ? (
               <>
@@ -488,7 +505,7 @@ export default function BookingRequestForm({
               </span>
             )}
           </p>
-        </div>
+        </div>}
 
         {renderFormBody('card')}
       </div>
@@ -504,25 +521,17 @@ export default function BookingRequestForm({
                 </span>
               ) : (
                 <>
-                  {priceNeedsConfirmation
-                    ? domesticNightly !== null
-                      ? formatPrice(domesticNightly, { roundWhole: true })
-                      : 'Price on request'
-                    : nights > 0
-                      ? formatPrice(guestStayTotal)
-                      : formatPrice(domesticNightly as number, { roundWhole: true })}
+                  {nights > 0
+                    ? `${priceNeedsConfirmation ? 'About ' : ''}${formatPrice(guestStayTotal)}`
+                    : formatPrice(domesticNightly, { roundWhole: true })}
                   <span className="hm-meta" style={{ display: 'inline', marginLeft: 4 }}>
-                    {priceNeedsConfirmation
-                      ? '/ night · fees included'
-                      : nights > 0
-                        ? `total · ${nights} ${nights === 1 ? 'night' : 'nights'}`
-                        : '/ night · fees included'}
+                    {nights > 0 ? '' : '/ night'}
                   </span>
                 </>
               )}
             </p>
             <p className="hm-meta" style={{ fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              No charge until accepted
+              {requestSent ? 'Request sent' : nights > 0 ? `${nightsLabel}, no charge yet` : 'Fees included'}
             </p>
           </div>
           <button
@@ -531,14 +540,14 @@ export default function BookingRequestForm({
             onClick={() => setMobileSheetOpen(true)}
             className="hm-btn hm-btn-primary"
           >
-            {nights > 0 ? 'Request to book' : 'Check dates'}
+            {requestSent ? 'What’s next' : nights > 0 ? 'Request to book' : 'Check dates'}
           </button>
         </div>
       </div>
 
       <FocusedDrawer
         open={mobileSheetOpen}
-        title="Request to book"
+        title={requestSent ? 'Request sent' : 'Request to book'}
         subtitle={propertyTitle}
         onClose={() => setMobileSheetOpen(false)}
       >

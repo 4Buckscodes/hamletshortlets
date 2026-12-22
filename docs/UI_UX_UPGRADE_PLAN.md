@@ -154,6 +154,16 @@ Keyboard and screen-reader checks, contrast in both themes, reduced motion, and 
 
 *Done when:* there are no serious automated accessibility faults, the booking path works by keyboard alone, and no guest page loads more JavaScript than today.
 
+## Phase 4 as built
+
+- **Order:** photos, name and area, key facts, trust panel, video when there is one, amenities, location, rules and deposit. The same order serves both kinds of stay.
+- **Trust panel:** one row per check, name on the left and its state on the right, linking to `/safety#checks`.
+- **Booking form:** dates, guests, then "Add arrival time or a request" opens the note. The total sits beside the button and stays in view in the phone sheet. Phones and tablets have the sheet only; the second copy of the form at the end of the page is gone.
+- **Dates:** once the calendar has been read, the form says "Open for your dates" or that they are taken. It says nothing when the calendar could not be read.
+- **After sending:** request sent, partner replies, 2 hours to pay, stay confirmed. Where HAMLET confirms the price first there is no payment timer in the database, so that timeline does not mention one.
+- **Also fixed:** the booking bar covered the end of the footer; short names were pushed to the right on phones; "Lagos, Lagos"; "1 bedrooms"; opening the sheet did not move keyboard focus into it. Photos can be swiped.
+- **Not built:** blocked days inside the calendar, which needs a new database function and separate approval.
+
 ## Limits
 
 - No change to pricing, fees, payment, booking rules or the database.

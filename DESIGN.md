@@ -129,3 +129,11 @@ Motion library handles hover and press on buttons, links, chips and photos (200 
 - **Partner and admin side menus:** every item has an icon. A count appears only when something is waiting.
 - **Support band** (`SupportBand`): always navy, above the footer. The Lagos skyline lights its windows at night in Lagos, and the clock shows the real time there. Never add invented activity, reply times or online status.
 - **Stays page controls on phones:** search, then one row with Filters and areas. Sort sits beside the results count.
+
+## Stay page and booking request
+
+- One booking form per screen size: the card from 1024px, the bottom bar and its sheet below that. Never both.
+- The total sits beside the button that sends the request, and stays in view in the sheet. Do not repeat it in the price lines above.
+- Optional fields open on request. Errors about dates sit under the dates.
+- Key facts are plain icon-and-text items, not pills. Pills are for things that can be tapped.
+- `RequestTimeline` is the only "what happens next" list after a request. Steps state real rules only.

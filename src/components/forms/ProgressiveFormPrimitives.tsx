@@ -682,13 +682,14 @@ export function FocusedDrawer({
     const focusables = () =>
       panelRef.current
         ? (Array.from(
-            panelRef.current.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+            panelRef.current.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'),
           ) as HTMLElement[])
         : [];
     // Focus the first field (or the close button) once the panel has rendered.
     const raf = window.requestAnimationFrame(() => {
       const items = focusables();
-      (items.find(node => /^(INPUT|SELECT|TEXTAREA)$/.test(node.tagName)) ?? items[0])?.focus();
+      const marked = panelRef.current?.querySelector<HTMLElement>('[data-initial-focus] button');
+      (marked ?? items.find(node => /^(INPUT|SELECT|TEXTAREA)$/.test(node.tagName)) ?? items[0])?.focus();
     });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {

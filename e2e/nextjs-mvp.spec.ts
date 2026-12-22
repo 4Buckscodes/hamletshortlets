@@ -360,6 +360,8 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
     // attempting an auth redirect. With a configured backend, unauthenticated
     // visitors are redirected to sign-in.
     const unavailableNotice = page.getByRole('alert').filter({ hasText: /not connected to the database/i });
+    // Wait for one of the two outcomes first: neither is on screen until the client page has loaded.
+    await expect(unavailableNotice.or(page.getByRole('heading', { name: /Welcome to HAMLET/i }))).toBeVisible();
     if (await unavailableNotice.isVisible().catch(() => false)) {
       await expect(unavailableNotice).toBeVisible();
     } else {
@@ -428,6 +430,7 @@ test.describe('HAMLET interface repairs', () => {
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto('/partners/apply');
+      await expect(page.getByRole('button', { name: /Open navigation menu/i })).toBeVisible();
       const menu = await page.getByRole('button', { name: /Open navigation menu/i }).boundingBox();
       expect(menu, `menu button at ${width}px`).not.toBeNull();
       expect(menu!.x + menu!.width).toBeLessThanOrEqual(width);
@@ -479,6 +482,7 @@ test.describe('HAMLET interface repairs', () => {
     for (const [width, height, limit] of [[390, 844, 0.42], [1440, 900, 0.46]]) {
       await page.setViewportSize({ width, height });
       await page.goto('/stays');
+      await expect(page.locator('#discovery-results-heading')).toBeVisible();
       const results = (await page.locator('#discovery-results-heading').boundingBox())!;
       expect(results.y + results.height, `results heading at ${width}px`).toBeLessThan(height * limit);
     }
