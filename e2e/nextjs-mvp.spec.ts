@@ -98,7 +98,12 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
 
       const headerPill = page.getByRole('button', { name: /Ask Horatio — HAMLET assistant/i }).first();
       if (await headerPill.isVisible()) {
-        await headerPill.click();
+        // A tap made before the page's scripts are ready is lost, so tap until the panel opens.
+        const question = page.getByLabel('Ask Horatio a question');
+        await expect(async () => {
+          if (!(await question.isVisible())) await headerPill.click({ timeout: 1_000 });
+          await expect(question).toBeVisible({ timeout: 1_500 });
+        }).toPass({ timeout: 12_000 });
       } else {
         await page.getByRole('button', { name: /Open navigation menu/i }).click();
         await page
