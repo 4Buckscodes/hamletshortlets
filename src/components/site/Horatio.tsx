@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { ArrowRight, SendHorizontal, X } from 'lucide-react';
+import { ArrowRight, Mic, SendHorizontal, Trash2, X } from 'lucide-react';
 import { greetingForHour } from '@/lib/lagosClock';
+import { HoratioFace } from './HoratioFace';
 import { useModalFocus } from './use-modal-focus';
+import { canRecordVoice, useVoiceNote } from './use-voice-note';
 import './horatio.css';
 
 export interface HoratioMessage {
@@ -14,11 +16,11 @@ export interface HoratioMessage {
   links?: Array<{ label: string; href: string }>;
 }
 
-/** Horatio's mark: a speech bubble carrying his initial. Used wherever Horatio speaks or can be called. */
+/** Horatio himself, flat. Used wherever he speaks or can be called. Under 32px only his face is drawn. */
 export function HoratioMark({ size = 40 }: { size?: number }) {
   return (
-    <span className="ho-mark" style={{ width: size, height: size, fontSize: Math.round(size * 0.52) }} aria-hidden="true">
-      H
+    <span className="ho-mark" style={{ width: size, height: size }} aria-hidden="true">
+      <HoratioFace close={size < 32} />
     </span>
   );
 }
@@ -38,6 +40,8 @@ export function HoratioPanel({
   const panel = useRef<HTMLDivElement | null>(null);
   const field = useRef<HTMLInputElement | null>(null);
   const latest = useRef<HTMLDivElement | null>(null);
+  const [canRecord] = useState(canRecordVoice);
+  const voice = useVoiceNote(onAsk);
   useModalFocus(panel, true, onClose, field);
 
   const started = messages.length > 0;
@@ -57,12 +61,17 @@ export function HoratioPanel({
     setInput('');
   }
 
+  // One round button: it records while the field is empty, sends while recording, and sends once you type.
+  const listening = voice.phase === 'listening';
+  const working = voice.phase === 'working';
+  const speak = canRecord && !input.trim();
+
   return (
     <div role="dialog" aria-modal="true" aria-label="Horatio — HAMLET Lagos concierge" className="ho-layer">
       <div className="ho-scrim" onClick={onClose} aria-hidden="true" />
       <div ref={panel} tabIndex={-1} className="ho-panel" data-started={started || undefined}>
-        <header className="ho-head">
-          <HoratioMark />
+        <div className="ho-head">
+          <HoratioMark size={48} />
           <div className="ho-head-text">
             <h2>Horatio</h2>
             <p>Lagos areas, prices and booking</p>
@@ -70,7 +79,7 @@ export function HoratioPanel({
           <button type="button" onClick={onClose} aria-label="Close Horatio" className="ho-close">
             <X size={20} aria-hidden="true" />
           </button>
-        </header>
+        </div>
 
         <div className="ho-body">
           {!started && (
@@ -127,22 +136,53 @@ export function HoratioPanel({
               ))}
             </div>
           )}
-          <form onSubmit={onSubmit} className="ho-form">
+          {voice.error && <p className="ho-error" role="alert">{voice.error}</p>}
+          <form onSubmit={onSubmit} className="ho-form" data-voice={voice.phase === 'idle' ? undefined : voice.phase}>
+            {listening && (
+              <button type="button" className="ho-bin" onClick={voice.cancel} aria-label="Delete voice note">
+                <Trash2 size={18} aria-hidden="true" />
+              </button>
+            )}
+            <p className="ho-status" role="status">
+              {listening ? 'Listening…' : working ? 'Reading your voice note…' : ''}
+            </p>
+            {listening && <span className="ho-time" aria-hidden="true">0:{String(voice.seconds).padStart(2, '0')}</span>}
             <input
               ref={field}
+              hidden={voice.phase !== 'idle'}
               type="text"
               value={input}
               onChange={e => setInput(e.target.value)}
-              placeholder="Ask about areas, prices or booking"
+              placeholder={canRecord ? 'Type, or tap the mic' : 'Ask about areas, prices or booking'}
               aria-label="Ask Horatio a question"
               autoComplete="off"
             />
-            <button type="submit" aria-label="Send question" disabled={!input.trim()}>
-              <SendHorizontal size={18} aria-hidden="true" />
-            </button>
+            {speak ? (
+              <button
+                key="act"
+                type="button"
+                className="ho-act"
+                aria-label={listening ? 'Send voice note' : 'Record a voice note'}
+                aria-disabled={working || undefined}
+                onClick={() => {
+                  if (listening) voice.stop();
+                  else if (!working) void voice.start();
+                }}
+              >
+                {listening ? <SendHorizontal size={18} aria-hidden="true" /> : <Mic size={20} aria-hidden="true" />}
+              </button>
+            ) : (
+              <button key="act" type="submit" className="ho-act" aria-label="Send question" disabled={!input.trim()}>
+                <SendHorizontal size={18} aria-hidden="true" />
+              </button>
+            )}
           </form>
           <p className="ho-note">
-            General guidance. For a booking, <Link href="/contact" onClick={onClose}>contact the team</Link>.
+            {voice.phase === 'idle' ? (
+              <>General guidance. For a booking, <Link href="/contact" onClick={onClose}>contact the team</Link>.</>
+            ) : (
+              'Your voice is turned into text and is not stored.'
+            )}
           </p>
         </div>
       </div>

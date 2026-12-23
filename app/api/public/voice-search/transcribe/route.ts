@@ -22,7 +22,7 @@ const HINT = 'A Nigerian guest speaking Nigerian English, searching for a shortl
 
 export async function POST(request: Request) {
   const apiKey = process.env.GROQ_API_KEY?.trim();
-  if (!apiKey) return NextResponse.json({ error: 'Voice search is not available right now.' }, { status: 503 });
+  if (!apiKey) return NextResponse.json({ error: 'Voice is not available right now. Type it instead.' }, { status: 503 });
 
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
   if (limited(ip)) return NextResponse.json({ error: 'Too many voice searches. Try again in a few minutes, or type it instead.' }, { status: 429 });

@@ -17,7 +17,6 @@ html[data-theme="dark"] .sb { background: #101f3a; border-top: 1px solid rgba(24
 .sb-routes :is(a, button) > svg:last-child { flex: none; color: #c3cbd9; transition: transform .2s ease, color .2s ease; }
 .sb-routes :is(a, button):hover > svg:last-child { color: #e0c078; transform: translateX(4px); }
 .sb-routes :is(a, button):focus-visible { outline: 3px solid #e0c078; outline-offset: -3px; border-radius: 8px; }
-.sb .ho-mark { background: #e0c078; color: #0e1f3b; }
 
 .sb-skyline { display: block; width: 100%; height: auto; min-height: 104px; aspect-ratio: 1200 / 140; }
 .sb-tower { fill: #182d50; }

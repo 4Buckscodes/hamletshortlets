@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseVoiceQuery, voiceChips, voiceSearchHref } from './voice-search';
+import { parseVoiceQuery, voiceChips, voiceSearchHref, stayRequest } from './voice-search';
 
 describe('parseVoiceQuery', () => {
   it('reads a price ceiling in k', () => {
@@ -34,5 +34,23 @@ describe('parseVoiceQuery', () => {
     expect(parseVoiceQuery('under half a million').maxPrice).toBe(500_000);
     expect(parseVoiceQuery('under a million').maxPrice).toBe(1_000_000);
     expect(parseVoiceQuery('somewhere in Sangotedo for four people')).toMatchObject({ area: 'Ajah', guests: 4 });
+  });
+});
+
+describe('stayRequest', () => {
+  it('turns a request for a stay into a search', () => {
+    expect(stayRequest('two bedroom in Lekki under 200k')).toEqual({ summary: 'Lekki Phase 1, 2 bedrooms, under ₦200,000', href: '/stays?area=Lekki+Phase+1&bedrooms=2&maxPrice=200000' });
+    expect(stayRequest('I need a shortlet in Yaba')?.href).toBe('/stays?area=Yaba');
+  });
+  it('leaves questions to Horatio', () => {
+    for (const question of [
+      'Compare Lagos Mainland vs Island areas',
+      'How do stay prices and caution deposits work?',
+      'When do I pay for a booking?',
+      'How do I list or partner on HAMLET?',
+      'What currency are prices shown in?',
+      'Tell me about Yaba',
+      'Does the host reply within 2 hours?',
+    ]) expect(stayRequest(question), question).toBeNull();
   });
 });
