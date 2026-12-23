@@ -590,7 +590,7 @@ test.describe('HAMLET interface repairs', () => {
     let sent = 0;
     await page.route('**/api/public/voice-search/transcribe', route => {
       sent += 1;
-      return route.fulfill({ json: { text: 'Two bedroom in Lekki under 200k' } });
+      return route.fulfill({ json: { text: sent === 1 ? '.' : 'Two bedroom in Lekki under 200k' } });
     });
     await page.goto('/how-it-works');
     const float = page.locator('.ho-fab');
@@ -609,11 +609,17 @@ test.describe('HAMLET interface repairs', () => {
     await expect(panel.getByLabel('Ask Horatio a question')).toBeVisible();
     expect(sent).toBe(0);
 
+    // Noise comes back as a lone full stop: he says so, and asks nothing.
+    await panel.getByRole('button', { name: 'Record a voice note' }).click();
+    await panel.getByRole('button', { name: 'Send voice note' }).click();
+    await expect(panel.getByRole('alert')).toHaveText('We did not catch anything. Try again.');
+    await expect(panel.locator('.ho-you')).toHaveCount(0);
+
     await panel.getByRole('button', { name: 'Record a voice note' }).click();
     await panel.getByRole('button', { name: 'Send voice note' }).click();
     await expect(panel.getByText('Two bedroom in Lekki under 200k')).toBeVisible();
     await expect(panel.getByRole('link', { name: 'See matching stays' })).toHaveAttribute('href', '/stays?area=Lekki+Phase+1&bedrooms=2&maxPrice=200000');
-    expect(sent).toBe(1);
+    expect(sent).toBe(2);
 
     await page.keyboard.press('Escape');
     await expect(float).toBeFocused();
