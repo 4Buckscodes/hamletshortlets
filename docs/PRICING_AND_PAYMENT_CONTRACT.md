@@ -75,12 +75,20 @@ Implemented in `src/lib/pricing.test.ts`, `src/lib/consolidatedDomain.test.ts`, 
 - With referrer: allocations ₦20,000 / ₦5,000 / ₦10,000 / ₦5,000; without: ₦20,000 / ₦0 / ₦15,000 / ₦5,000.
 - Owner accommodation rates remain distinct from guest-facing totals; payment processing costs are not mixed into the 20% fee.
 - A USD/GBP/EUR quote equals the NGN total ÷ rate to the cent, and `settlement_total_ngn == guest_total` for every currency.
-- Paystack initialization charges exactly `guest_total` kobo for a foreign-currency booking.
-- The webhook expects exactly `guest_total`, flags a one-naira under-payment, and writes no currency line.
+- Paystack initialization charges exactly `(guest_total + refundable_deposit) × 100` kobo for a foreign-currency booking.
+- The webhook expects exactly `guest_total + refundable_deposit`, flags a one-naira under-payment, and writes no currency line.
 - Client-supplied legacy buffer values are discarded; the exchange-rate table has no buffer column; no database function reads a buffer.
 - Unpaid legacy bookings are rebased to the NGN amount; paid/confirmed/cancelled history is untouched.
 - A repository scan fails if the retired mechanism reappears in code, configuration, prompts or active documentation.
 - Browser return cannot confirm payment; webhook checks are idempotent; UI and server quote agree.
 
 ## 9. Launch gate
+**Release record, deposit at checkout: deployed 2026-12-23 with owner approval, not yet production-verified.**
+Website `14f3398`, `paystack-initialize` v28, `booking-notifications` v29, and the migration
+`20261223100000_deposit_collected_at_checkout.sql`. Production records that migration as version `20261223085408`,
+so `supabase db push` will list the file as pending: reconcile the history with owner approval instead of assuming it
+was not applied. The live function bodies were compared with the repository and match. To become production-verified it
+needs one real booking paid (stay + deposit), confirmed by the webhook, and refunded. To undo: run the matching file in
+`supabase/rollbacks/`, then restore the previous `paystack-initialize`, then the previous website.
+
 Commercial pricing sign-off is complete. Production readiness still requires verified provider secrets/webhook, deployed migrations/RPCs (including `20261219140000_retire_fx_buffer.sql`), real approved inventory, end-to-end payment tests, ledger reconciliation, legal disclosures, cancellation/refund policy and operational ownership. Confirm with Paystack in writing which currencies, payment channels and settlement behaviour the HAMLET merchant account supports before describing any foreign-card route to guests beyond the cautious wording in `app/foreign-card-payment/page.tsx`.
