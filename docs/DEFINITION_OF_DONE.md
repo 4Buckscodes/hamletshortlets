@@ -41,6 +41,6 @@ Anything not on the gates above. New features go to a post-launch list unless th
 - [ ] **Exact launch date:** confirm the hard date and what is tied to it.
 - [ ] **Leading indicators for repeat:** e.g. share of hosts with a second listing or calendar updates, guests who book a second time, referral-code uses.
 - [x] **RayProp live API:** connected; confirmed in production 23 Dec.
-- [ ] **RayProp payment:** whether partner stays stay request-only or become payable.
+- [x] **RayProp payment:** partner stays remain request-only for launch (owner decision, 23 Dec).
 - [ ] **Rollback owner:** who decides to pull the plug, and on what trigger (e.g. any unreconciled payment).
 - [ ] Update `docs/RELEASE_READINESS.md` to reflect this definition.

@@ -78,7 +78,7 @@ Structured submissions by owners/authorised partners; record submitter and autho
 Approval and verification are different. “Verified by HAMLET” appears only when all four checks are recorded: ownership, partner identity, authority to list and physical inspection.
 
 ### Partner-feed inventory (RayProp)
-Outside stays supplement HAMLET's own listings. The live connection supplies listings only. Stays are request-only: HAMLET confirms dates and final price after the request. They are never presented as verified by HAMLET, and do not count toward the inventory floor. If the feed fails, HAMLET's own listings must be unaffected.
+Outside stays supplement HAMLET's own listings. The live connection supplies listings only. **Owner decision, 23 December 2026: these stays remain request-only for launch.** HAMLET confirms dates and final price after the request. They are never presented as verified by HAMLET, and do not count toward the inventory floor. If the feed fails, HAMLET's own listings must be unaffected.
 
 ### Partner Network
 One registration/sign-in experience for owners, agents, property managers, operators, co-hosts and referral partners. Partners join instantly; HAMLET verifies their identity before payouts and reviews every listing before it goes live. Role-based access, explicit property assignment/revocation and access limited to authorised properties, permitted booking data and agreed commissions. Public registration never grants admin access. Partners can share stays with tracked links, QR codes and generated flyers.
@@ -93,7 +93,7 @@ Use server-verified, idempotent provider callbacks/webhooks. Ledger must record 
 Admin review of properties/partners/bookings/refunds/issues; evidence-based issue handling; audited status/permission/financial changes; server/database-enforced permissions; server-only provider secrets; data minimisation, retention and breach procedures; meaningful loading/error/pending states.
 
 ## 5. Explicitly deferred
-Instant booking and advanced calendar sync; public reviews; automated listing approval, document checking or fraud decisions by AI (drafting help and voice search are in scope); dynamic pricing and advanced analytics; broader cleaning/maintenance marketplace and loyalty; Abuja/Ibadan expansion; owner-agent deals until fee, custody and cancellation policy is approved (`docs/HYBRID_COMMERCIAL_MODEL.md`); payment for partner-feed stays; showing blocked days inside the guest calendar; provider-fee pass-through until policy and provider support are approved.
+Instant booking and advanced calendar sync; public reviews; automated listing approval, document checking or fraud decisions by AI (drafting help and voice search are in scope); dynamic pricing and advanced analytics; broader cleaning/maintenance marketplace and loyalty; Abuja/Ibadan expansion; owner-agent deals until fee, custody and cancellation policy is approved (`docs/HYBRID_COMMERCIAL_MODEL.md`); payment for partner-feed stays (needs RayProp's written booking and refund terms, an approved payment order and new development, see `docs/RAYPROP_LIVE_BOOKING_INTEGRATION_READINESS.md`); showing blocked days inside the guest calendar; provider-fee pass-through until policy and provider support are approved.
 
 ## 6. Central pricing rule
 Use one shared pricing authority for search, property, partner previews, booking, checkout, receipts, dashboards and server-side quotes. Inputs: discounted accommodation base (B), mandatory charges, deposit, attribution eligibility and quote currency/configuration. Outputs: 20% pool, each allocation, mandatory charges, deposit, display-currency equivalent and its expiry where relevant, guest total (NGN) and owner proceeds. Never duplicate formulas in UI or trust client-submitted totals. Store the rules version and auditable allocation data.
@@ -142,5 +142,4 @@ Do not present sample properties as real inventory, imply live availability or c
 3. Named owners for host onboarding, verification visits, support, daily payment reconciliation and the rollback call.
 4. Deposit refund deadline, and the rules for damage deductions.
 5. Who pays provider fees.
-6. RayProp stays: whether guests should be able to pay for them. The listings are already live; payment needs RayProp's written booking and refund terms, an approved order for charging the guest and paying RayProp, and new development (`docs/RAYPROP_LIVE_BOOKING_INTEGRATION_READINESS.md`).
-7. Owner-agent deals: approve the policy and release them, or hide the screen until then.
+6. Owner-agent deals: approve the policy and release them, or hide the screen until then.
