@@ -25,7 +25,7 @@ export function HomeFanMore({ photos }: { photos: string[] }) {
       <span className="hp-fan-stack" aria-hidden="true">
         {shown.map((src, i) => (
           <span key={`${src}-${i}`} className="hp-fan-card" style={{ '--i': i, '--n': shown.length } as CSSProperties}>
-            <img {...optimizedImageProps(src)} alt="" loading="lazy" decoding="async" fetchPriority="low" />
+            <img {...optimizedImageProps(src)} alt={`Shortlet apartment in Lagos, photo ${i + 1}`} loading="lazy" decoding="async" fetchPriority="low" />
           </span>
         ))}
       </span>
