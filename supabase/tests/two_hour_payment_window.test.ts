@@ -108,7 +108,7 @@ describe('Two-hour payment window', () => {
 
   const confirmPayment = (booking: { id: string; guest_total: number }, providerRef: string) =>
     asServiceRole(db, tx =>
-      tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', $2, $3, 0, 'NGN')`, [
+      tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', $2, $3::integer + (select refundable_deposit from public.bookings where id = $1), 0, 'NGN')`, [
         booking.id,
         providerRef,
         booking.guest_total,

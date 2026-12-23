@@ -25,6 +25,7 @@ import {
   priceStay,
   reconcilePaymentReserve,
   resolveCheckoutStayAmountNgn,
+  bookingAmountDueNgn,
   resolvePropertyMediaPolicy,
 } from './pricing';
 
@@ -519,5 +520,13 @@ describe('HAMLET hybrid commercial preview parity', () => {
       withoutDeposit.hamletAllocationBeforeActualProcessingNgn,
     );
     expect(withDeposit.ownerTotalProceedsNgn).toBe(withoutDeposit.ownerTotalProceedsNgn);
+  });
+});
+
+describe('bookingAmountDueNgn', () => {
+  it('adds the refundable deposit to the stay total once, and tolerates missing values', () => {
+    expect(bookingAmountDueNgn({ guest_total: 240_000, refundable_deposit: 100_000 })).toBe(340_000);
+    expect(bookingAmountDueNgn({ guest_total: '240000', refundable_deposit: null })).toBe(240_000);
+    expect(bookingAmountDueNgn({ guest_total: null })).toBe(0);
   });
 });

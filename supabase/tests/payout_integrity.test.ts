@@ -137,7 +137,7 @@ describe('Phase 3B payout and beneficiary integrity', () => {
     );
     await asServiceRole(db, tx =>
       tx.query(
-        `select public.confirm_booking_payment_webhook($1, 'Paystack', $2, $3, 0, 'NGN')`,
+        `select public.confirm_booking_payment_webhook($1, 'Paystack', $2, $3::integer + (select refundable_deposit from public.bookings where id = $1), 0, 'NGN')`,
         [b.id, `PSK_${b.reference}`, b.guest_total],
       ),
     );

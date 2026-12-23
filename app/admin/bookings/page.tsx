@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { bookingAmountDueNgn } from '@/lib/pricing';
 import { statusEntry } from '@/lib/statusLabels';
 import { StatusPill } from '@/components/ui/StatusPill';
 import {
@@ -331,7 +332,7 @@ export default function AdminBookingsPage() {
                   </span>{' '}
                   · <strong className="text-sm text-ink-900">{b.properties?.title || 'Stay'}</strong>
                   <p className="m-0 mt-1 text-xs text-ink-500">
-                    Guest: {b.profiles?.full_name || 'Guest'} · {b.check_in} → {b.check_out} · {b.booking_source === 'external' ? 'Guest price: quote pending' : `Stay total: ₦${Number(b.guest_total || 0).toLocaleString('en-NG')}`}
+                    Guest: {b.profiles?.full_name || 'Guest'} · {b.check_in} → {b.check_out} · {b.booking_source === 'external' ? 'Guest price: quote pending' : `Stay total: ₦${Number(b.guest_total || 0).toLocaleString('en-NG')}${Number(b.refundable_deposit) > 0 ? ` + ₦${Number(b.refundable_deposit).toLocaleString('en-NG')} deposit` : ''}`}
                   </p>
                   {b.booking_source === 'external' && <p className="m-0 mt-1 text-xs font-semibold text-brass-700">Internal source: RayProp API · Listing {b.provider_listing_id}</p>}
                   {b.booking_source === 'external' && (() => {
@@ -361,7 +362,7 @@ export default function AdminBookingsPage() {
                       // External requests must open on their persisted status. Defaulting every
                       // request to "checking" can accidentally submit a stale/invalid transition.
                       setNextStatus(b.booking_source === 'external' ? b.status : 'checking');
-                      setRefundAmount(Number(b.guest_total || 0));
+                      setRefundAmount(bookingAmountDueNgn(b));
                       setRefundRef('');
                       setNote('');
                     }}
@@ -451,6 +452,9 @@ export default function AdminBookingsPage() {
                 <>
                   <p className="m-0 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
                     <strong>Refund review:</strong> This booking is awaiting a refund decision. Process the external Paystack/bank transfer first; only then record its reference here. The database reverses eligible unpaid commissions.
+                    {Number(selected.refundable_deposit) > 0 && (
+                      <> The amount starts as the stay total plus the ₦{Number(selected.refundable_deposit).toLocaleString('en-NG')} caution deposit. Leave the deposit out if it is refunded under Caution deposits.</>
+                    )}
                   </p>
                   <FormField label="Refund amount (NGN)">
                     {fieldProps => (

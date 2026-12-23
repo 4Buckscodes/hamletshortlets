@@ -4,6 +4,20 @@ import type { RayPropListingSummary } from '@/components/site/DiscoveryMarketpla
 /** HAMLET area names that RayProp spells differently as a "city". */
 const RAYPROP_CITY_FOR_AREA: Record<string, string> = { 'Lekki Phase 1': 'Lekki' };
 
+/**
+ * Drops records that are not shaped like a listing. One bad record from the partner must neither
+ * break a page (and HAMLET's own stays with it) nor hide the good records around it.
+ */
+export function wellFormedProviderStays(rows: unknown[]): RayPropListingSummary[] {
+  const text = (value: unknown) => value === undefined || value === null || typeof value === 'string';
+  return rows.filter((row): row is RayPropListingSummary => {
+    if (!row || typeof row !== 'object') return false;
+    const stay = row as Record<string, unknown>;
+    return text(stay.title) && text(stay.state) && text(stay.city) && text(stay.neighborhood)
+      && Array.isArray(stay.listing_images) && stay.listing_images.every(image => image && typeof image === 'object' && text((image as { image_url?: unknown }).image_url));
+  });
+}
+
 /** Read-only RayProp catalogue. Partner inventory is never written into HAMLET property tables. */
 export async function getRayPropPublicListings(
   filters: { state?: string; city?: string; neighborhood?: string } = {},
@@ -37,7 +51,7 @@ export async function getRayPropPublicListings(
     // The catalogue query is already scoped to Lagos. RayProp may label the returned state
     // as "Lagos", "Lagos State", or "Lagos, Nigeria"; do not silently drop valid homepage
     // inventory because of a display-format difference. Exclude only explicit non-Lagos states.
-    const lagosOnly = (payload.data as RayPropListingSummary[]).filter(stay => {
+    const lagosOnly = wellFormedProviderStays(payload.data).filter(stay => {
       const state = (stay.state || '').trim().toLowerCase().replace(/,\s*nigeria$/, '').replace(/\s+state$/, '');
       return !state || state === 'lagos';
     });
@@ -65,7 +79,7 @@ async function postCatalogue(body: Record<string, unknown>): Promise<{ data: Ray
     if (!response.ok) return null;
     const payload = await response.json();
     if (!payload?.ok || !(payload?.environment === 'sandbox' || payload?.environment === 'live') || !Array.isArray(payload.data)) return null;
-    return { data: payload.data as RayPropListingSummary[], total: Number(payload.total_listings) || 0, hasMore: payload.has_more === true };
+    return { data: wellFormedProviderStays(payload.data), total: Number(payload.total_listings) || 0, hasMore: payload.has_more === true };
   } catch {
     return null;
   }

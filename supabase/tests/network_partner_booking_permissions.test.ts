@@ -139,7 +139,7 @@ describe('Network partner booking permissions', () => {
     const booking = await requestBooking(guestId, propertyId, 'HML-PERM-ADMIN', 14);
     await transition(ownerId, booking.id, 'awaiting_payment');
     await asServiceRole(db, tx =>
-      tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_PERM_1', $2, 0, 'NGN')`, [
+      tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_PERM_1', $2::integer + (select refundable_deposit from public.bookings where id = $1), 0, 'NGN')`, [
         booking.id,
         booking.guest_total,
       ]),
@@ -181,7 +181,7 @@ describe('Network partner booking permissions', () => {
     const booking = await requestBooking(guestId, propertyId, 'HML-PERM-ISSUE', 14);
     await transition(ownerId, booking.id, 'awaiting_payment');
     await asServiceRole(db, tx =>
-      tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_PERM_2', $2, 0, 'NGN')`, [
+      tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_PERM_2', $2::integer + (select refundable_deposit from public.bookings where id = $1), 0, 'NGN')`, [
         booking.id,
         booking.guest_total,
       ]),

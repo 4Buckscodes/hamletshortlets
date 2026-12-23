@@ -179,7 +179,7 @@ Guests should not treat informal messages, screenshots or off-platform transfers
 
 The booking flow and current public terms are the source of truth for the guest's payable amount, applicable charges, payment currency, payment instructions and cancellation conditions.
 
-Where a refundable caution deposit applies, it is shown separately from accommodation charges and is handled under the applicable inspection and refund terms. Guests should review the amount and conditions before proceeding.
+Where a refundable caution deposit applies, it is paid together with the booking, shown separately from accommodation charges and handled under the applicable inspection and refund terms. Guests should review the amount and conditions before proceeding.
 
 HAMLET provides property owners with access to listing, visibility, booking and property management services. Applicable service fees, verification charges, storage limits and optional paid services will be communicated transparently under HAMLET's current pricing and service policies.
 

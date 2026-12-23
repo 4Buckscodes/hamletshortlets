@@ -391,13 +391,16 @@ describe('Endpoint Bugfixes, Draft Lifecycle, Attribution Summary & FX Email Par
     expect(rendered.html).toContain('$265.00');
     expect(rendered.html).toContain('₦424,000');
     expect(rendered.html).toContain('₦80,000');
+    // Stay and deposit are one payment: the email states that amount.
+    expect(rendered.html).toContain('₦504,000');
+    expect(rendered.text).toContain('Amount due (stay and deposit): ₦504,000');
     expect(rendered.text).toContain('$265.00');
     expect(rendered.text).toContain('₦424,000');
 
     // Confirm payment via service_role webhook and verify Closing Agent attribution summary RPC!
     await asServiceRole(db, tx =>
       tx.query(
-        `select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_FX_TEST_001', 424000, 2000, 'NGN')`,
+        `select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_FX_TEST_001', 504000, 2000, 'NGN')`,
         [bookingId],
       ),
     );

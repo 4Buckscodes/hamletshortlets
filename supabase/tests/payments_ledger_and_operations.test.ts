@@ -327,7 +327,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         data: {
           status: 'success',
           reference: 'PSK_TX_20261023_001',
-          amount: 260_000 * 100, // kobo
+          amount: 340_000 * 100, // kobo: stay 260,000 + refundable deposit 80,000
           fees: 2_000 * 100, // ₦2,000 Paystack fee in kobo
           currency: 'NGN',
           metadata: {
@@ -380,7 +380,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
 
       const byType = new Map(ledgerRows.map(r => [r.record_type, r]));
       expect(ledgerRows).toHaveLength(9);
-      expect(byType.get('guest_charge')?.amount).toBe(260_000);
+      expect(byType.get('guest_charge')?.amount).toBe(340_000);
       expect(byType.get('guest_charge')?.status).toBe('reconciled');
       // Owner revenue is full 200,000 + 20,000 mandatory — 0% HAMLET owner fee!
       expect(byType.get('accommodation_revenue')?.amount).toBe(200_000);
@@ -421,7 +421,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         data: {
           status: 'success',
           reference: 'PSK_TX_UNDERPAID_01',
-          amount: 200_000 * 100, // 60,000 NGN short
+          amount: 280_000 * 100, // 60,000 NGN short
           currency: 'NGN',
           metadata: { booking_id: booking.id },
         },
@@ -490,7 +490,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         data: {
           status: 'success',
           reference: 'PSK_OPS_001',
-          amount: booking.guestTotal * 100,
+          amount: (booking.guestTotal + booking.deposit) * 100,
           currency: 'NGN',
           metadata: { booking_id: booking.id },
         },
@@ -614,7 +614,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         data: {
           status: 'success',
           reference: 'PSK_ISS_001',
-          amount: booking.guestTotal * 100,
+          amount: (booking.guestTotal + booking.deposit) * 100,
           currency: 'NGN',
           metadata: { booking_id: booking.id },
         },
@@ -855,7 +855,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         data: {
           status: 'success',
           reference: 'PSK_HYBRID_LEDGER_001',
-          amount: booking.guest_total * 100,
+          amount: (booking.guest_total + booking.refundable_deposit) * 100,
           fees: 2_000 * 100,
           currency: 'NGN',
           metadata: { booking_id: booking.id, booking_reference: booking.reference },
@@ -871,7 +871,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         [booking.id],
       );
       const byType = new Map(ledger.rows.map(row => [row.record_type, row]));
-      expect(byType.get('guest_charge')?.amount).toBe(260_000);
+      expect(byType.get('guest_charge')?.amount).toBe(340_000);
       expect(byType.get('accommodation_revenue')?.amount).toBe(140_000);
       expect(byType.get('mandatory_charges')?.amount).toBe(20_000);
       expect(byType.get('owner_agent_deal_commission')?.amount).toBe(60_000);
@@ -958,7 +958,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         data: {
           status: 'success',
           reference: 'PSK_REFERRAL_LEDGER_001',
-          amount: booking.guest_total * 100,
+          amount: (booking.guest_total + booking.refundable_deposit) * 100,
           fees: 2_000 * 100,
           currency: 'NGN',
           metadata: { booking_id: booking.id, booking_reference: booking.reference },
@@ -972,7 +972,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         [booking.id],
       );
       const beforeTypes = new Map(beforeCompletion.rows.map(row => [row.record_type, row]));
-      expect(beforeTypes.get('guest_charge')?.amount).toBe(260_000);
+      expect(beforeTypes.get('guest_charge')?.amount).toBe(340_000);
       expect(beforeTypes.get('accommodation_revenue')?.amount).toBe(200_000);
       expect(beforeTypes.get('mandatory_charges')?.amount).toBe(20_000);
       expect(beforeTypes.get('closing_agent_commission')?.amount).toBe(20_000);
@@ -1050,7 +1050,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
         data: {
           status: 'success',
           reference: 'PSK_CAUTION_EVIDENCE_001',
-          amount: booking.guestTotal * 100,
+          amount: (booking.guestTotal + booking.deposit) * 100,
           fees: 2_000 * 100,
           currency: 'NGN',
           metadata: { booking_id: booking.id, booking_reference: booking.reference },
@@ -1231,7 +1231,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
       data: {
         status: 'success',
         reference: 'PSK_LEDGER_RECON_001',
-        amount: booking.guestTotal * 100,
+        amount: (booking.guestTotal + booking.deposit) * 100,
         fees: 2_000 * 100,
         currency: 'NGN',
         metadata: { booking_id: booking.id, booking_reference: booking.reference },
@@ -1246,7 +1246,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
       [booking.id],
     );
     const guestCharge = rows[0];
-    expect(guestCharge.amount).toBe(booking.guestTotal);
+    expect(guestCharge.amount).toBe(booking.guestTotal + booking.deposit);
     expect(guestCharge.payout_status).toBe('not_applicable');
 
     await expect(
@@ -1277,7 +1277,7 @@ describe('HAMLET Release 1 — duplicates, verified payments/ledger, refunds, is
       [guestCharge.id],
     );
     expect(after.rows[0]).toEqual({
-      amount: booking.guestTotal,
+      amount: booking.guestTotal + booking.deposit,
       payout_status: 'not_applicable',
       status: 'reconciled',
       note: 'Matched Paystack settlement statement PSK-001',

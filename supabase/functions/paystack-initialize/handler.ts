@@ -10,7 +10,10 @@ export interface CheckoutBookingSnapshot {
   property_id: string;
   property_status: string;
   status: string;
+  /** Stay total in NGN, without the caution deposit. */
   guest_total: number;
+  /** Refundable caution deposit in NGN, collected in the same payment. */
+  refundable_deposit: number;
   quote_currency?: string;
   quoted_guest_total?: number;
   exchange_rate_ngn_per_unit?: number;
@@ -328,6 +331,9 @@ export async function handlePaystackInitialize(
   if (!Number.isInteger(booking.guest_total) || booking.guest_total <= 0) {
     return jsonResponse({ ok: false, error: 'Invalid authoritative booking total.' }, 422);
   }
+  if (!Number.isInteger(booking.refundable_deposit) || booking.refundable_deposit < 0) {
+    return jsonResponse({ ok: false, error: 'Invalid authoritative caution deposit.' }, 422);
+  }
 
   const quoteCurrency = (booking.quote_currency ?? 'NGN').toUpperCase();
   if (
@@ -350,11 +356,12 @@ export async function handlePaystackInitialize(
     return checkoutReferenceBindingFailure();
   }
 
-  // The only amount ever charged is the domestic NGN total stored by PostgreSQL. Foreign-currency
+  // The only amount ever charged is the domestic NGN stay total plus the refundable caution deposit,
+  // both stored by PostgreSQL; confirm_booking_payment_webhook expects the same sum. Foreign-currency
   // quote fields are display-only and never influence the charge; HAMLET adds no exchange-rate markup.
-  const authoritativeNgnAmount = booking.guest_total;
+  const authoritativeNgnAmount = booking.guest_total + booking.refundable_deposit;
 
-  // Authoritative stay total in kobo; never accept client-sent amounts.
+  // Authoritative amount in kobo; never accept client-sent amounts.
   const amountKobo = authoritativeNgnAmount * 100;
   const callbackUrl = buildTrustedCallbackUrl(deps.hamletAppUrl, booking.reference);
   const initFn = deps.initializeTransaction ?? defaultInitializePaystackTransaction;
@@ -401,9 +408,11 @@ export async function handlePaystackInitialize(
       access_code: initialized.access_code,
       reference: checkoutReference,
       amount_naira: authoritativeNgnAmount,
+      stay_total_naira: booking.guest_total,
+      refundable_deposit_naira: booking.refundable_deposit,
       settlement_currency: 'NGN',
       quote_currency: quoteCurrency,
-      quoted_guest_total: booking.quoted_guest_total ?? authoritativeNgnAmount,
+      quoted_guest_total: booking.quoted_guest_total ?? booking.guest_total,
       exchange_rate_ngn_per_unit: booking.exchange_rate_ngn_per_unit ?? 1,
     },
     200,

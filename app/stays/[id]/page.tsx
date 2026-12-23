@@ -499,7 +499,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
                   <p className="hm-label" id="stay-caution">Caution terms</p>
                   <p className="hm-meta">
                     {Number(stay.refundable_deposit || 0) > 0
-                      ? 'A refundable caution deposit is held for this stay and returned after check-out inspection, under the partner’s caution terms.'
+                      ? 'A refundable caution deposit is paid together with your booking, held for this stay and returned after check-out inspection, under the partner’s caution terms.'
                       : 'No caution deposit is required for this stay.'}
                   </p>
                 </section>

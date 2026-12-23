@@ -5,6 +5,8 @@ export function hasOwnStayPhoto(stay: { image_urls?: readonly string[] | null })
   return (stay.image_urls ?? []).some(usable);
 }
 
-export function hasProviderStayPhoto(stay: { listing_images?: ReadonlyArray<{ image_url?: string | null }> | null }): boolean {
-  return (stay.listing_images ?? []).some(image => usable(image?.image_url));
+/** Partner records come from outside, so a missing or malformed one counts as "no photo" instead of throwing. */
+export function hasProviderStayPhoto(stay: { listing_images?: ReadonlyArray<{ image_url?: string | null }> | null } | null | undefined): boolean {
+  const images = stay?.listing_images;
+  return Array.isArray(images) && images.some(image => usable(image?.image_url));
 }

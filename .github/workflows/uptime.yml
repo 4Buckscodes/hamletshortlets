@@ -1,0 +1,79 @@
+# Checks that the public site is up and keeps one GitHub issue open while it is not.
+#
+# Off until the repository variable UPTIME_ENABLED is set to "true" (see
+# docs/resilience/MONITORING.md). Two limits of GitHub schedules: they can start late or be
+# skipped when GitHub is busy, and in a public repository they are disabled after 60 days without
+# repository activity. So also keep a free outside monitor on /api/health.
+#
+# This repository is public: issue and comment text stays generic.
+name: Uptime check
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# One run at a time, so two runs cannot both open an issue.
+concurrency:
+  group: hamlet-uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check the site
+    if: github.repository == '4Buckscodes/hamletshortlets' && vars.UPTIME_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the site
+        id: site
+        continue-on-error: true
+        env:
+          UPTIME_TARGET_URL: ${{ vars.UPTIME_TARGET_URL }}
+        run: node scripts/resilience/uptime-check.mjs
+      - name: Update the uptime issue
+        # No state means the check itself did not run properly; do not touch the issue then.
+        if: steps.site.outputs.state != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          STATE: ${{ steps.site.outputs.state }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          open=$(gh issue list --label uptime --state open --limit 1 --json number --jq '.[0].number // empty')
+
+          if [ "$STATE" != "down" ]; then
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --body "The site is answering again. Closing. Check run: $RUN_URL"
+              gh issue close "$open"
+            fi
+            exit 0
+          fi
+
+          if [ -z "$open" ]; then
+            gh label create uptime --force --color B60205 --description "Opened by the uptime check"
+            gh issue create --label uptime --title "Site is down" \
+              --body "The automated uptime check could not reach the site. Follow \"First five minutes\" in docs/resilience/MONITORING.md. Check run: $RUN_URL"
+            exit 0
+          fi
+
+          # Comment at most once every 6 hours, counting from the issue or the check's last comment.
+          last=$(gh issue view "$open" --json createdAt,comments \
+            --jq '[.createdAt, (.comments[] | select(.author.login == "github-actions") | .createdAt)] | max')
+          if [ $(( $(date -u +%s) - $(date -u -d "$last" +%s) )) -ge 21600 ]; then
+            gh issue comment "$open" --body "The site is still down. Check run: $RUN_URL"
+          fi
+      - name: Mark the run as failed when the site is down
+        if: steps.site.outcome != 'success'
+        run: exit 1

@@ -8,6 +8,8 @@
 >
 > **Remaining environment alignment:** Vercel's `NEXT_PUBLIC_SITE_URL` is still set to `https://www.hamlet.rest` for Production and Preview (and Development). Align it to `https://hamlet.rest` and redeploy so generated share-artwork links use the canonical host directly. The Supabase Auth Site URL and redirect allow-list have not been re-queried in this update; verify them separately before changing authentication settings.
 >
+> **DNS correction, 23 December 2026:** `hamlet.rest` now uses Cloudflare nameservers, not Vercel DNS, and the database region is `eu-west-1`. A domain move therefore needs a DNS change at Cloudflare; the "zero DNS wait" notes below no longer apply.
+>
 > The sections below are retained as a historical cutover record and must not be treated as a live description of the current domain assignment.
 
 ---

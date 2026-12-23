@@ -63,7 +63,7 @@ export function BookingReplyDrawer({ replies }: { replies: BookingReplies }) {
             <>
               <dl className="hm-accept-summary">
                 <div><dt>Your rate for this stay</dt><dd className="hm-money">{naira(b.accommodation_subtotal)}</dd></div>
-                <div><dt>Guest pays (fees included)</dt><dd className="hm-money">{naira(b.guest_total)}</dd></div>
+                <div><dt>Stay total (fees included)</dt><dd className="hm-money">{naira(b.guest_total)}</dd></div>
                 {Number(b.refundable_deposit) > 0 && (
                   <div><dt>Refundable caution deposit</dt><dd className="hm-money">{naira(b.refundable_deposit)}</dd></div>
                 )}

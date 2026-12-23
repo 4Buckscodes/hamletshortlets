@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, Plus } from 'lucide-react';
-import { formatNaira, lagosIsoDateOffset, nightsBetween } from '@/lib/pricing';
+import { bookingAmountDueNgn, formatNaira, lagosIsoDateOffset, nightsBetween } from '@/lib/pricing';
 import { useCurrency } from '@/lib/currency';
 import { buildNextSignInPath } from '@/lib/authRedirect';
 import { hasStoredSession, loadBrowserSupabase } from '@/lib/browser-supabase-lazy';
@@ -178,6 +178,8 @@ export default function BookingRequestForm({
     : null;
   const guestAccommodationTotal = domesticNightly === null ? 0 : domesticNightly * Math.max(1, nights);
   const guestStayTotal = guestAccommodationTotal + Math.max(0, Math.round(cleaningFee));
+  // One payment covers the stay and the refundable deposit, so this is the total the guest sees.
+  const amountDue = bookingAmountDueNgn({ guest_total: guestStayTotal, refundable_deposit: deposit });
 
   const nightsLabel = `${nights} ${nights === 1 ? 'night' : 'nights'}`;
   const requestSent = Boolean(createdReference || message);
@@ -443,23 +445,23 @@ export default function BookingRequestForm({
         {/* What makes up the total beside the button (`src/lib/pricing.ts`); left out when there is nothing to add. */}
         {!priceNeedsConfirmation && domesticNightly !== null && ((nights > 0 && (cleaningFee > 0 || currency !== 'NGN')) || deposit > 0) && (
           <div className="hm-booking-breakdown">
+            {nights > 0 && (cleaningFee > 0 || deposit > 0) && (
+              <div className="hm-booking-line">
+                <span>{nightsLabel} · fees included</span>
+                <span className="hm-money">{formatPrice(guestAccommodationTotal)}</span>
+              </div>
+            )}
             {nights > 0 && cleaningFee > 0 && (
-              <>
-                <div className="hm-booking-line">
-                  <span>{nightsLabel} · fees included</span>
-                  <span className="hm-money">{formatPrice(guestAccommodationTotal)}</span>
-                </div>
-                <div className="hm-booking-line">
-                  <span>Cleaning</span>
-                  <span className="hm-money">{formatPrice(cleaningFee)}</span>
-                </div>
-              </>
+              <div className="hm-booking-line">
+                <span>Cleaning</span>
+                <span className="hm-money">{formatPrice(cleaningFee)}</span>
+              </div>
             )}
             {deposit > 0 && (
               <div className="hm-booking-line hm-booking-line-muted">
                 <span>
                   Refundable caution deposit
-                  <small>Separate from the total, returned after check-out</small>
+                  <small>Paid with your booking, returned after check-out inspection</small>
                 </span>
                 <span className="hm-money">{formatCautionDeposit(deposit)}</span>
               </div>
@@ -467,10 +469,10 @@ export default function BookingRequestForm({
             {currency !== 'NGN' && nights > 0 && (
               <div className="hm-booking-line">
                 <span>
-                  Stay total in naira
+                  Total in naira
                   <small>Shown in {currency} at today’s rate, held for 30 minutes</small>
                 </span>
-                <span className="hm-money">{formatNaira(guestStayTotal)}</span>
+                <span className="hm-money">{formatNaira(amountDue)}</span>
               </div>
             )}
           </div>
@@ -489,8 +491,8 @@ export default function BookingRequestForm({
                 <><b>Price on request</b><small>Confirmed before you pay</small></>
               ) : nights > 0 ? (
                 <>
-                  <b>{priceNeedsConfirmation ? 'About ' : ''}{formatPrice(guestStayTotal)}</b>
-                  <small>{priceNeedsConfirmation ? `${nightsLabel}, to be confirmed` : `Total for ${nightsLabel}`}</small>
+                  <b>{priceNeedsConfirmation ? 'About ' : ''}{formatPrice(amountDue)}</b>
+                  <small>{priceNeedsConfirmation ? `${nightsLabel}, to be confirmed` : `Total for ${nightsLabel}${deposit > 0 ? ', deposit included' : ''}`}</small>
                 </>
               ) : variant === 'sheet' ? (
                 <><b>{formatPrice(domesticNightly, { roundWhole: true })}</b><small>per night, fees included</small></>
@@ -553,7 +555,7 @@ export default function BookingRequestForm({
               ) : (
                 <>
                   {nights > 0
-                    ? `${priceNeedsConfirmation ? 'About ' : ''}${formatPrice(guestStayTotal)}`
+                    ? `${priceNeedsConfirmation ? 'About ' : ''}${formatPrice(amountDue)}`
                     : formatPrice(domesticNightly, { roundWhole: true })}
                   <span className="hm-meta" style={{ display: 'inline', marginLeft: 4 }}>
                     {nights > 0 ? '' : '/ night'}

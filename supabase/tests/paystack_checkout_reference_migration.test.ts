@@ -162,7 +162,7 @@ describe('Paystack checkout-reference migration (additive step, trigger proposal
   it('does not change existing confirmation: an unbound Paystack confirmation still works until the trigger proposal is applied', async () => {
     const booking = await createAwaitingPaymentBooking();
     await asServiceRole(db, tx =>
-      tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK-UNBOUND', $2, 0, 'NGN')`, [booking.id, booking.guest_total]),
+      tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK-UNBOUND', $2::integer + (select refundable_deposit from public.bookings where id = $1), 0, 'NGN')`, [booking.id, booking.guest_total]),
     );
     const { rows } = await db.query<{ status: string }>(`select status from public.bookings where id = $1`, [booking.id]);
     expect(rows[0].status).toBe('confirmed');

@@ -72,7 +72,7 @@ export function PartnerRequestCard({
         <p><b className="hm-money">{naira(b.accommodation_subtotal)}</b> your rate{nights > 0 && <>, {nights} {nights === 1 ? 'night' : 'nights'}</>}</p>
         <small>
           Guest pays {naira(b.guest_total)}
-          {deposit > 0 && <> · {naira(deposit)} deposit</>} · <span>{b.reference}</span>
+          {deposit > 0 && <> plus {naira(deposit)} refundable deposit</>} · <span>{b.reference}</span>
         </small>
       </div>
 

@@ -15,6 +15,7 @@ const booking = {
   property_status: 'approved',
   status: 'awaiting_payment',
   guest_total: 240_000,
+  refundable_deposit: 0,
   payment_deadline: '2026-10-23T14:00:00.000Z',
   has_confirmed_conflict: false,
   check_in: '2026-10-25',
@@ -94,6 +95,35 @@ describe('Paystack checkout initialization reference binding', () => {
       settlement_currency: 'NGN',
     });
   });
+
+  it('charges the stay total and the refundable caution deposit in one payment', async () => {
+    let chargedKobo = 0;
+    const { deps } = makeDeps({
+      loadBookingSnapshot: async () => ({ data: { ...booking, refundable_deposit: 100_000 }, error: null }),
+      initializeTransaction: async params => {
+        chargedKobo = params.amountKobo;
+        return {
+          data: { authorization_url: 'https://checkout.paystack.test/authorize', access_code: 'a', reference: 'PSK_CHECKOUT_123' },
+          error: null,
+        };
+      },
+    });
+
+    const payload = await (await handlePaystackInitialize(checkoutRequest(), deps)).json();
+
+    expect(chargedKobo).toBe(34_000_000);
+    expect(payload).toMatchObject({ amount_naira: 340_000, stay_total_naira: 240_000, refundable_deposit_naira: 100_000 });
+  });
+
+  it.each([-1, 0.5, Number.NaN, undefined as unknown as number])(
+    'refuses checkout when the stored deposit is not a valid amount (%s)',
+    async refundable_deposit => {
+      const { deps } = makeDeps({
+        loadBookingSnapshot: async () => ({ data: { ...booking, refundable_deposit }, error: null }),
+      });
+      expect((await handlePaystackInitialize(checkoutRequest(), deps)).status).toBe(422);
+    },
+  );
 
   it('charges exactly the NGN guest total for a foreign-currency quote, with no FX uplift', async () => {
     // 240,000 NGN at 1,600 NGN/USD displays as $150.00. The charge stays 240,000 NGN.
