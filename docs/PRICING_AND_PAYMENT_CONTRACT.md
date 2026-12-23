@@ -1,7 +1,7 @@
 # HAMLET.REST — Authoritative Pricing, Currency & Payment Contract
 
 **Code authority:** `src/lib/pricing.ts`, `src/lib/currency.tsx`; database mirror: `public.enforce_booking_request_integrity()`, `public.refresh_booking_fx_quote()`, `public.confirm_booking_payment_webhook()`  
-**Business authority:** `MVP_SPECIFICATION.md` v1.3  
+**Business authority:** `MVP_SPECIFICATION.md` v1.4  
 **Rules version:** `v3_20pct_guest_fee_no_fx_markup` (introduced by migration `20261219140000_retire_fx_buffer.sql`)  
 **Superseded rules version:** `v2_20pct_markup_10pct_fx_buffer` — historical bookings only; see `docs/adr/0001-retire-fx-buffer.md`
 

@@ -21,7 +21,7 @@ Real guests can find, book and pay for real, verified Lagos listings on the prod
 4. **Ledger reconciles** — payments, allocations (agent / referrer / HAMLET / reserve) and Paystack settlement match to the naira.
 5. **Inventory floor met** — launch with the HAMLET-owned approved listings available at the date (floor to be set, see open items). Only HAMLET-owned listings count: they are the ones that can be paid for through Paystack. No sample or fake listings public. Onboarding continues after launch toward 20+.
    - Production held **2** approved HAMLET listings on 8 Dec (Ikate, Yaba).
-   - ~913 RayProp partner stays are also shown, from the provider's **sandbox**. Founder decision (8 Dec): leave as is; they are expected to become live once the live provider API is connected. They do not count toward the floor until then, and today they produce booking requests only (no payment).
+   - 910 RayProp partner stays are also shown, from the provider's **live** service (confirmed 23 Dec; it was the sandbox on 8 Dec). They produce booking requests only (no payment), so they do not count toward the floor.
 6. **Smoke check on production** — search, listing page, booking request, payment, confirmation, host and admin views.
 
 ## Explicitly after launch (week 1)
@@ -40,6 +40,7 @@ Anything not on the gates above. New features go to a post-launch list unless th
 - [ ] **Owners:** nobody is assigned yet to host onboarding, verification visits, or the support inbox. Name one person for each before work starts.
 - [ ] **Exact launch date:** confirm the hard date and what is tied to it.
 - [ ] **Leading indicators for repeat:** e.g. share of hosts with a second listing or calendar updates, guests who book a second time, referral-code uses.
-- [ ] **RayProp live API:** date for switching from sandbox to live (needs a live key and code changes where `sandbox` is hard-coded), and whether partner stays stay request-only or become payable.
+- [x] **RayProp live API:** connected; confirmed in production 23 Dec.
+- [x] **RayProp payment:** partner stays remain request-only for launch (owner decision, 23 Dec).
 - [ ] **Rollback owner:** who decides to pull the plug, and on what trigger (e.g. any unreconciled payment).
 - [ ] Update `docs/RELEASE_READINESS.md` to reflect this definition.
