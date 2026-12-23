@@ -237,7 +237,9 @@ export default function AdminBookingsPage() {
       }
       setSelected(null);
       setNote('');
-      if (mode === 'refund') await load();
+      // The database decides refund_status when a paid booking is cancelled, so read it back; otherwise
+      // the refund tab stays disabled until the page is reloaded.
+      if (mode === 'refund' || nextStatus === 'cancelled') await load();
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : String(caught);
       const networkFailure =
