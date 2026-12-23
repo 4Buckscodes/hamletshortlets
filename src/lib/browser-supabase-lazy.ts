@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
  * The Supabase client is a large library (about 70 kB of JavaScript). Pages that only need it for a background check
- * (is the visitor signed in, current exchange rates) load it through here instead of importing it up front, so it
+ * (is the visitor signed in) load it through here instead of importing it up front, so it
  * stays out of the first bundle and off the main thread while the page is becoming interactive.
  */
 export async function loadBrowserSupabase(): Promise<SupabaseClient | null> {

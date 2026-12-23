@@ -44,8 +44,7 @@ import {
   getValidPublicGuestNightlyNgn,
 } from '@/lib/discovery';
 import type { PublicStayRecord } from '@/lib/next-supabase';
-import { loadBrowserSupabase, whenIdleUnlessSignedIn, whenVisitorActs } from '@/lib/browser-supabase-lazy';
-import type { ExchangeRateConfig } from '@/lib/types';
+import { loadBrowserSupabase, whenIdleUnlessSignedIn } from '@/lib/browser-supabase-lazy';
 import { formatCompactNaira, formatNaira } from '@/lib/pricing';
 import { stayPath } from '@/lib/stayRoutes';
 import { hamletWhatsAppUrl } from '@/lib/whatsapp';
@@ -188,7 +187,6 @@ function NextHoratioDrawer({
 }
 
 export function SiteProviders({ children }: { children: ReactNode }) {
-  const [rates, setRates] = useState<ExchangeRateConfig[] | undefined>(undefined);
   const [horatioOpen, setHoratioOpen] = useState(false);
   const [initialPrompt, setInitialPrompt] = useState<string | null>(null);
 
@@ -207,22 +205,6 @@ export function SiteProviders({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    // Exchange rates only matter for foreign-currency display, so they load once the visitor starts using the page.
-    const cancel = whenVisitorActs(() => {
-      void (async () => {
-        const [{ loadActiveExchangeRates }, db] = await Promise.all([import('@/lib/next-supabase'), loadBrowserSupabase()]);
-        const loaded = await loadActiveExchangeRates(db);
-        if (active && loaded.length > 0) setRates(loaded);
-      })();
-    });
-    return () => {
-      active = false;
-      cancel();
-    };
-  }, []);
-
   const openHoratio = useCallback((prompt?: string) => {
     if (prompt) setInitialPrompt(prompt);
     setHoratioOpen(true);
@@ -238,7 +220,7 @@ export function SiteProviders({ children }: { children: ReactNode }) {
   );
 
   return (
-    <CurrencyProvider exchangeRates={rates}>
+    <CurrencyProvider>
       <NextHoratioContext.Provider value={horatioCtx}>
         {children}
           <NextHoratioDrawer

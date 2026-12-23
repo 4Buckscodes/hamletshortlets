@@ -82,7 +82,7 @@ Not run: `supabase test db` (pgTAP, needs Docker/Supabase CLI stack), a rehearsa
 - The historical migrations, `supabase/rollbacks/`, `supabase/operations/proposals/`, `docs/archive/`.
 
 **Decisions that deserve your review:**
-1. **Display-rate fallback.** `buildDefaultExchangeRates()` still supplies fixed `1600` NGN/USD and `2000` NGN/GBP for the client when Supabase is unreachable. They affect only a non-binding display estimate, but they are hard-coded rates; the better design is a "rate unavailable, showing naira" state. Left as-is because replacing it is a separate UX change.
+1. **Display-rate fallback (resolved for guest pages 2026-12-23: they show naira when there is no real rate).** `buildDefaultExchangeRates()` still supplies fixed `1600` NGN/USD and `2000` NGN/GBP for the client when Supabase is unreachable. They affect only a non-binding display estimate, but they are hard-coded rates; the better design is a "rate unavailable, showing naira" state. Left as-is because replacing it is a separate UX change.
 2. **30-minute display-quote expiry still blocks checkout** (`quote_expired`). With the buffer gone the NGN amount no longer depends on the rate, so this friction could be removed; I kept existing behaviour and tests rather than change booking flow unasked.
 3. **`settlement_total_ngn` retained** as an audit snapshot equal to `guest_total` (many readers, historical meaning).
 4. **International guests now pay about 9% less than before for the same listing** (the removed buffer). That is the intended effect, but it is a revenue-visible change: confirm with finance that no revenue forecast assumed it.

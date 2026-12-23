@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { buildDefaultExchangeRates, guestFacingNightlyNgn } from './pricing';
-import type { ExchangeRateConfig, MandatoryCharge } from './types';
+import { guestFacingNightlyNgn } from './pricing';
+import type { MandatoryCharge } from './types';
 
 let browserClient: SupabaseClient | null | undefined;
 
@@ -168,40 +168,6 @@ export async function probePropertyWayfinderMeta(
     location_accuracy: (data as Record<string, unknown>).location_accuracy as string | null,
     wayfinder_status: (data as Record<string, unknown>).wayfinder_status as string | null,
   };
-}
-
-/**
- * Loads configured exchange rates from `currency_exchange_rates`, falling back cleanly
- * to `buildDefaultExchangeRates()` if Supabase is unconfigured or unreachable.
- */
-export async function loadActiveExchangeRates(
-  db: SupabaseClient | null,
-): Promise<ExchangeRateConfig[]> {
-  if (!db) return buildDefaultExchangeRates();
-  try {
-    const { data, error } = await db
-      .from('currency_exchange_rates')
-      .select('currency,ngn_per_unit,source,effective_at,expires_at,is_active')
-      .eq('is_active', true);
-    if (error || !data || data.length === 0) {
-      return buildDefaultExchangeRates();
-    }
-    return data
-      .filter(row => row.currency === 'USD' || row.currency === 'GBP' || row.currency === 'EUR')
-      .map(row => ({
-        currency: row.currency as 'USD' | 'GBP' | 'EUR',
-        currencyPair: `NGN/${row.currency}`,
-        ngnPerUnit: Number(row.ngn_per_unit),
-        source: String(row.source || 'supabase_currency_exchange_rates'),
-        quoteTtlMinutes: 30,
-        effectiveAt: String(row.effective_at || new Date().toISOString()),
-        quotedAt: String(row.effective_at || new Date().toISOString()),
-        expiresAt: row.expires_at ? String(row.expires_at) : null,
-        isActive: Boolean(row.is_active),
-      }));
-  } catch {
-    return buildDefaultExchangeRates();
-  }
 }
 
 /**
