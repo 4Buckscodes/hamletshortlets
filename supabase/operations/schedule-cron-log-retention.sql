@@ -7,7 +7,8 @@
 -- WHAT: schedules one daily job that deletes log rows older than 7 days. It touches only the
 -- scheduler's log. No booking, payment, user or listing table is read or changed.
 --
--- NEEDS OWNER APPROVAL. Run once in the production SQL editor. Safe to run again.
+-- STATUS: owner approved; scheduled in production on 2026-12-23. Safe to run again.
+-- A new or restored project needs it run once.
 -- The first run removes the backlog. Freed space is reused by new rows, so growth stops, but the
 -- reported database size does not shrink by itself. To shrink it, run this separately, on its own
 -- (it briefly locks only the scheduler's log):
