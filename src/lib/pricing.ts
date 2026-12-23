@@ -297,7 +297,7 @@ export interface PricingBreakdown {
   guestFacingTotalNgn: number;
   /** Alias for guestFacingTotalNgn. */
   guestTotal: number;
-  /** Authoritative checkout stay amount in NGN — equal to guestFacingTotalNgn (guest service fee is never added again at checkout). */
+  /** Authoritative checkout stay amount in NGN — equal to guestFacingTotalNgn (guest service fee is never added again at checkout; the refundable deposit is charged on top, see `bookingAmountDueNgn`). */
   checkoutStayAmountNgn: number;
   /** Payment processing cost in NGN — tracked separately and never silently mixed into guestServiceFeeNgn. */
   paymentProcessingCostNgn: number;
@@ -387,6 +387,20 @@ export function resolveCheckoutStayAmountNgn(source: {
     return Math.round(source.settlementTotalNgn);
   }
   return Math.max(0, Math.round(source.guestTotal));
+}
+
+/**
+ * What the guest pays through Paystack for a booking: the stay total plus the refundable caution
+ * deposit, in one NGN payment. Mirrors `paystack-initialize` and `confirm_booking_payment_webhook`.
+ */
+export function bookingAmountDueNgn(booking: {
+  guest_total: number | string | null;
+  refundable_deposit?: number | string | null;
+}): number {
+  return (
+    Math.max(0, Math.round(Number(booking.guest_total) || 0)) +
+    Math.max(0, Math.round(Number(booking.refundable_deposit) || 0))
+  );
 }
 
 /** Domestic guest-facing nightly accommodation price (B_night × 1.20). */

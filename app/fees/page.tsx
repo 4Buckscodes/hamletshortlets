@@ -45,7 +45,7 @@ export default function FeesPage() {
               </article>
               <article className="card p-5">
                 <h3 className="hm-h3">Refundable caution deposit</h3>
-                <p className="hm-body mt-2">A caution deposit is itemised separately. It is not part of the accommodation price, does not attract the guest service fee, and is reviewed after checkout under the booking’s inspection terms.</p>
+                <p className="hm-body mt-2">Where a stay has a caution deposit, you pay it together with your booking and it is itemised separately. It is not part of the accommodation price, does not attract the guest service fee, and is returned after check-out under the booking’s inspection terms.</p>
               </article>
               <article className="card p-5">
                 <h3 className="hm-h3">International currency quotes</h3>

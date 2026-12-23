@@ -484,7 +484,7 @@ describe('HAMLET Release 1 — partner suspension, property corrections, private
       ).rejects.toThrow(/completed or disputed stays/i);
 
       // Confirm via webhook and mark completed
-      await confirmViaWebhook(booking.id, booking.guest_total, 'PSK_FB_001');
+      await confirmViaWebhook(booking.id, booking.guest_total + 100_000, 'PSK_FB_001');
       await asUser(db, adminId, tx =>
         tx.query(`select public.transition_booking($1, 'completed')`, [booking.id]),
       );
@@ -563,6 +563,7 @@ describe('HAMLET Release 1 — partner suspension, property corrections, private
              p.status as property_status,
              b.status,
              b.guest_total,
+             b.refundable_deposit,
              b.payment_deadline::text as payment_deadline,
              exists (
                select 1 from public.bookings c
@@ -619,7 +620,7 @@ describe('HAMLET Release 1 — partner suspension, property corrections, private
       );
       expect(wrongGuestRes.status).toBe(403);
 
-      // 3. Valid guest initializes Paystack with authoritative guest_total * 100 kobo (ignoring any client-supplied amount)
+      // 3. Valid guest initializes Paystack with authoritative (guest_total + refundable_deposit) * 100 kobo (ignoring any client-supplied amount)
       let capturedGatewayCall: PaystackInitializeGatewayParams | null = null;
       const validInitRes = await handlePaystackInitialize(
         new Request('https://hamlet.test/functions/v1/paystack-initialize', {
@@ -655,12 +656,12 @@ describe('HAMLET Release 1 — partner suspension, property corrections, private
       );
 
       expect(validInitRes.status).toBe(200);
-      // 2 nights × 150,000 = 300,000 + 15,000 mandatory + 60,000 (20% markup on B) = 375,000 NGN -> 37,500,000 kobo
+      // 2 nights × 150,000 = 300,000 + 15,000 mandatory + 60,000 (20% markup on B) = 375,000 NGN; + 100,000 deposit -> 47,500,000 kobo
       expect(booking.guest_total).toBe(375_000);
       expect(capturedGatewayCall).toEqual({
         secretKey: TEST_SECRET,
         email: 'guest1@hamlet.test',
-        amountKobo: 37_500_000,
+        amountKobo: 47_500_000,
         bookingId: booking.id,
         bookingReference: booking.reference,
         callbackUrl: 'https://hamlet.rest/account/bookings?payment=return&booking=HML-INIT-01',

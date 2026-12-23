@@ -179,7 +179,7 @@ describe('isolated Paystack checkout-reference migration proposal', () => {
     await expect(
       asServiceRole(db, tx =>
         tx.query(
-          `select public.confirm_booking_payment_webhook($1, 'Paystack', $2, $3, 0, 'NGN')`,
+          `select public.confirm_booking_payment_webhook($1, 'Paystack', $2, $3::integer + (select refundable_deposit from public.bookings where id = $1), 0, 'NGN')`,
           [booking.id, 'PSK_UNBOUND_1', booking.guest_total],
         ),
       ),
@@ -198,7 +198,7 @@ describe('isolated Paystack checkout-reference migration proposal', () => {
 
     const confirmation = await asServiceRole(db, async tx => {
       const result = await tx.query<{ result: { status: string; booking_id: string } }>(
-        `select public.confirm_booking_payment_webhook($1, 'Paystack', $2, $3, 0, 'NGN') as result`,
+        `select public.confirm_booking_payment_webhook($1, 'Paystack', $2, $3::integer + (select refundable_deposit from public.bookings where id = $1), 0, 'NGN') as result`,
         [booking.id, 'PSK_BOUND_CONFIRM_1', booking.guest_total],
       );
       return result.rows[0].result;

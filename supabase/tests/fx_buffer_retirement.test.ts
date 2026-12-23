@@ -169,13 +169,13 @@ describe('FX buffer retirement (database)', () => {
     expect(rows[0].international_buffer_ngn_equiv).toBe(0);
   });
 
-  it('confirms a USD-quoted booking on exactly the NGN total and writes no FX ledger line', async () => {
+  it('confirms a USD-quoted booking on exactly the NGN stay total plus deposit and writes no FX ledger line', async () => {
     const b = await book('USD');
     await asUser(db, ownerId, tx => tx.query(`select public.transition_booking($1, 'awaiting_payment')`, [b.id]));
 
     const result = await asServiceRole(db, async tx => {
       const { rows } = await tx.query<{ r: { status: string; variance: number } }>(
-        `select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_NOFX_1', 240000, 3000, 'NGN') as r`,
+        `select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_NOFX_1', 290000, 3000, 'NGN') as r`,
         [b.id],
       );
       return rows[0].r;
@@ -196,7 +196,7 @@ describe('FX buffer retirement (database)', () => {
     await asUser(db, ownerId, tx => tx.query(`select public.transition_booking($1, 'awaiting_payment')`, [b.id]));
     const result = await asServiceRole(db, async tx => {
       const { rows } = await tx.query<{ r: { status: string; variance: number } }>(
-        `select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_NOFX_2', 239999, 0, 'NGN') as r`,
+        `select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_NOFX_2', 289999, 0, 'NGN') as r`,
         [b.id],
       );
       return rows[0].r;
@@ -243,7 +243,7 @@ describe('FX buffer retirement (database)', () => {
     await asUser(db, ownerId, tx => tx.query(`select public.transition_booking($1, 'awaiting_payment')`, [unpaid.id]));
     await asUser(db, ownerId, tx => tx.query(`select public.transition_booking($1, 'awaiting_payment')`, [confirmed.id]));
     await asServiceRole(db, tx =>
-      tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_NOFX_3', 240000, 0, 'NGN')`, [confirmed.id]),
+      tx.query(`select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_NOFX_3', 290000, 0, 'NGN')`, [confirmed.id]),
     );
 
     // Recreate legacy (v2) rows exactly as the old trigger would have written them.

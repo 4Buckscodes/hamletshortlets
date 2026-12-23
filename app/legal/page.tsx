@@ -75,7 +75,7 @@ export default function LegalPage() {
                 <strong>USD, GBP &amp; EUR amounts:</strong> Foreign-currency amounts are display-only equivalents at HAMLET’s active reference rate (30-minute validity) with no exchange-rate markup. Payment is charged in NGN via Paystack.
               </li>
               <li>
-                <strong>Refundable caution deposits:</strong> Itemised separately with no service fee, and released after post-checkout inspection.
+                <strong>Refundable caution deposits:</strong> Paid together with the booking, itemised separately with no service fee, and released after post-checkout inspection.
               </li>
               <li>
                 <strong>Holds &amp; cancellations:</strong> Accepted requests hold dates for 2 hours awaiting payment; unpaid holds then expire automatically and the dates are released. Unpaid requests can be cancelled free of charge; paid bookings follow the listing’s cancellation terms.

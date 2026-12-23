@@ -57,7 +57,7 @@ if (denoRuntime) {
         const { data: bookingRow, error: bookingError } = await serviceClient
           .from('bookings')
           .select(
-            'id,reference,guest_id,property_id,check_in,check_out,status,guest_total,quote_currency,quoted_guest_total,exchange_rate_ngn_per_unit,quote_expires_at,payment_deadline',
+            'id,reference,guest_id,property_id,check_in,check_out,status,guest_total,refundable_deposit,quote_currency,quoted_guest_total,exchange_rate_ngn_per_unit,quote_expires_at,payment_deadline',
           )
           .eq('id', bookingId)
           .maybeSingle();
@@ -136,6 +136,7 @@ if (denoRuntime) {
           property_status: (propRow?.status as string | undefined) ?? 'suspended',
           status: bookingRow.status as string,
           guest_total: bookingRow.guest_total as number,
+          refundable_deposit: bookingRow.refundable_deposit as number,
           quote_currency: (bookingRow.quote_currency as string | undefined) ?? 'NGN',
           quoted_guest_total: Number(bookingRow.quoted_guest_total ?? bookingRow.guest_total),
           exchange_rate_ngn_per_unit: Number(bookingRow.exchange_rate_ngn_per_unit ?? 1),

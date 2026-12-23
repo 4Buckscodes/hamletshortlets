@@ -9,7 +9,7 @@
 1. Listings are priced by owners/partners in Nigerian naira (NGN).
 2. **HAMLET adds no exchange-rate markup, margin, buffer, padding or conversion charge of any kind.** There is no FX configuration value, environment variable or admin control that can raise a displayed or charged amount.
 3. **Display currency and payment currency are distinct.** USD, GBP and EUR amounts are display-only equivalents (`NGN total ÷ reference rate`). They never change what the guest is charged.
-4. **The only amount charged through Paystack is the domestic NGN total** (`bookings.guest_total`), in NGN, in kobo. Paystack, the card network and the card issuer decide what conversion, if any, applies to a foreign card on that NGN charge. HAMLET does not predict, add to or guarantee it.
+4. **The only amount charged through Paystack is the domestic NGN stay total plus the refundable caution deposit** (`bookings.guest_total + bookings.refundable_deposit`), as one payment in NGN, in kobo. Paystack, the card network and the card issuer decide what conversion, if any, applies to a foreign card on that NGN charge. HAMLET does not predict, add to or guarantee it.
 5. HAMLET revenue comes only from the 20% guest service fee pool (§2) and other explicitly approved revenue streams. Revenue calculations contain no FX term.
 
 ## 1. Confirmed guest pricing & owner commercial policy
@@ -41,7 +41,7 @@ Example for (B = ₦200,000): guest accommodation price ₦240,000; pool ₦40,0
 Allocations, partner commissions, owner proceeds, refunds and settlements are functions of NGN amounts only. Their inputs contain no currency, rate or FX field, so no display currency can change them.
 
 ## 3. Mandatory charges and deposits
-Disclosed mandatory charges are added separately and excluded from the 20% pool by default. Refundable caution deposits are itemised separately and receive 0% markup and no agent/referrer reward or HAMLET revenue allocation. Maintain a distinct deposit ledger and inspection/refund workflow. A deposit shown in a foreign currency is converted for display exactly like any other amount.
+Disclosed mandatory charges are added separately and excluded from the 20% pool by default. Refundable caution deposits are itemised separately and receive 0% markup and no agent/referrer reward or HAMLET revenue allocation. The deposit is collected in the same Paystack payment as the stay (owner decision, 2026-12-23); `guest_total` never includes it, and `bookingAmountDueNgn` gives the sum guests see. Refunds and deposit decisions on a booking can never add up to more than that sum. Maintain a distinct deposit ledger and inspection/refund workflow. A deposit shown in a foreign currency is converted for display exactly like any other amount.
 
 ## 4. Currency display (display-only)
 - The reference rate comes from `public.currency_exchange_rates` (`currency`, `currency_pair`, `ngn_per_unit`, `source`, `effective_at`, `expires_at`, `is_active`). It is populated by the `fx-rates-refresh` edge function (provider rates, 6-hourly, 48-hour validity, refuses a >25% jump) or set by an admin through `upsert_exchange_rate_config`. The table has no buffer/margin column.
@@ -57,9 +57,9 @@ Disclosed mandatory charges are added separately and excluded from the 20% pool 
 1. Server validates listing approval, capacity, dates and availability, then calculates the authoritative quote.
 2. A booking request is not confirmation or proof of payment.
 3. An authorised partner may accept, moving the booking to `awaiting_payment` with a deadline/hold.
-4. Checkout initialization (`supabase/functions/paystack-initialize`) verifies guest ownership, state and deadline; the amount is `guest_total × 100` kobo, currency `NGN`, read from PostgreSQL. Client-sent amounts are ignored. Foreign-currency fields in the booking snapshot are returned for display and never read for the amount.
+4. Checkout initialization (`supabase/functions/paystack-initialize`) verifies guest ownership, state and deadline; the amount is `(guest_total + refundable_deposit) × 100` kobo, currency `NGN`, read from PostgreSQL. Client-sent amounts are ignored. Foreign-currency fields in the booking snapshot are returned for display and never read for the amount.
 5. Browser return, screenshot or uploaded receipt never marks a booking paid.
-6. Only the verified provider webhook may confirm payment after signature, status, reference, currency (`NGN`) and amount checks; the expected amount is `guest_total`. Under-payment is flagged and the booking is held; any other variance is recorded; processing is idempotent.
+6. Only the verified provider webhook may confirm payment after signature, status, reference, currency (`NGN`) and amount checks; the expected amount is `guest_total + refundable_deposit`. Under-payment is flagged and the booking is held; any other variance is recorded; processing is idempotent.
 7. The provider reference bound at initialization (`paystack_checkout_reference_binding`) must match the webhook reference.
 8. Admin refund/payout actions must be described as ledger/reconciliation records unless actual provider execution is verified.
 

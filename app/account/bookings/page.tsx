@@ -139,7 +139,7 @@ export default function GuestBookingsPage() {
       db
       .from('bookings')
       .select(
-        'id,reference,property_id,check_in,check_out,guest_count,guest_total,refundable_deposit,status,payment_deadline,payment_extension_status,payment_reference,quote_currency,quoted_guest_total,quote_expires_at,created_at',
+        'id,reference,property_id,check_in,check_out,guest_count,guest_total,refundable_deposit,status,payment_deadline,payment_extension_status,payment_reference,quote_currency,quoted_guest_total,exchange_rate_ngn_per_unit,quote_expires_at,created_at',
       )
       .order('created_at', { ascending: false }),
       db.from('external_booking_requests')

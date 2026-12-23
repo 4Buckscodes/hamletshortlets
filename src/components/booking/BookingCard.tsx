@@ -5,7 +5,7 @@ import { BedDouble, ChevronDown, Compass, CreditCard, MessageSquarePlus, Refresh
 import { StatusPill } from '@/components/ui';
 import { statusEntry } from '@/lib/statusLabels';
 import { formatCurrencyAmount, useCurrency, type DisplayCurrency } from '@/lib/currency';
-import { formatNaira, isQuoteExpired } from '@/lib/pricing';
+import { bookingAmountDueNgn, formatNaira, isQuoteExpired } from '@/lib/pricing';
 import { bookingNextStep, findStaysHref, guestStatusLabel, payByLabel, paymentTimeLeft, paymentWindowClosed } from '@/lib/bookingNextStep';
 import RequestTimeline from './RequestTimeline';
 
@@ -25,6 +25,7 @@ export type GuestBooking = {
   payment_reference?: string | null;
   quote_currency?: string | null;
   quoted_guest_total?: number | null;
+  exchange_rate_ngn_per_unit?: number | null;
   quote_expires_at?: string | null;
   created_at: string;
   properties?: { title?: string; area?: string; image_urls?: string[] | null } | null;
@@ -56,13 +57,14 @@ function BookingMoney({ booking }: { booking: GuestBooking }) {
   const { currency, formatPrice } = useCurrency();
   // No price exists yet: the next step says HAMLET confirms it first.
   if (booking.requiresConfirmation) return null;
-  const total = Number(booking.guest_total || 0);
-  const quoted = booking.quote_currency && booking.quote_currency !== 'NGN' && Number.isFinite(Number(booking.quoted_guest_total));
+  const total = bookingAmountDueNgn(booking);
+  const deposit = Number(booking.refundable_deposit || 0);
+  const rate = Number(booking.exchange_rate_ngn_per_unit);
+  const quoted = booking.quote_currency && booking.quote_currency !== 'NGN' && Number.isFinite(Number(booking.quoted_guest_total)) && (deposit <= 0 || rate > 0);
   const shown = quoted
-    ? formatCurrencyAmount(Number(booking.quoted_guest_total), booking.quote_currency as DisplayCurrency)
+    ? formatCurrencyAmount(Number(booking.quoted_guest_total) + (deposit > 0 ? deposit / rate : 0), booking.quote_currency as DisplayCurrency)
     : formatPrice(total);
   const foreign = quoted || currency !== 'NGN';
-  const deposit = Number(booking.refundable_deposit);
   return (
     <>
       <p className="hm-booking-money"><b>{shown}</b> total{foreign ? `, charged as ${formatNaira(total)}` : ''}</p>
@@ -73,7 +75,7 @@ function BookingMoney({ booking }: { booking: GuestBooking }) {
             : `The ${booking.quote_currency} rate is held for 30 minutes from the quote`}
         </p>
       )}
-      {deposit > 0 && <p className="hm-meta">Refundable caution deposit {formatNaira(deposit)}</p>}
+      {deposit > 0 && <p className="hm-meta">Includes a {formatNaira(deposit)} refundable caution deposit</p>}
     </>
   );
 }
@@ -129,7 +131,7 @@ export default function BookingCard({ booking: b, nowMs, busy, onPay, onMoreTime
             </div>
             <button type="button" disabled={busy} onClick={onPay} className="hm-btn hm-btn-primary hm-btn-block" aria-describedby={headingId}>
               <CreditCard size={18} aria-hidden="true" />
-              {busy ? 'Opening Paystack…' : `Pay ${formatNaira(Number(b.guest_total || 0))}`}
+              {busy ? 'Opening Paystack…' : `Pay ${formatNaira(bookingAmountDueNgn(b))}`}
             </button>
             <p className="hm-trip-secure">Secure checkout by Paystack</p>
           </>

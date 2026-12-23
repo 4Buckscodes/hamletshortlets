@@ -273,7 +273,7 @@ describe('HAMLET Share Engine — PostgreSQL Schema, Attribution, Ledger & Priva
 
     await asServiceRole(db, async tx => {
       await tx.query(
-        `select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_SHARE_001', $2, 0, 'NGN')`,
+        `select public.confirm_booking_payment_webhook($1, 'Paystack', 'PSK_SHARE_001', $2::integer + (select refundable_deposit from public.bookings where id = $1), 0, 'NGN')`,
         [booking.id, booking.guest_total],
       );
     });

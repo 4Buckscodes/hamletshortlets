@@ -475,7 +475,7 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, no
       data: {
         status: 'success',
         reference: 'PSK_REF_FIRST_01',
-        amount: 240_000 * 100,
+        amount: 290_000 * 100, // stay 240k + refundable deposit 50k
         fees: 3_600 * 100,
         currency: 'NGN',
         metadata: { booking_id: firstBooking.id },
@@ -548,7 +548,7 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, no
       data: {
         status: 'success',
         reference: 'PSK_REF_SECOND_02',
-        amount: 240_000 * 100,
+        amount: 290_000 * 100,
         fees: 6_200 * 100, // exceeds ₦5k reserve -> shortfall noted as absorbed by HAMLET allocation!
         currency: 'NGN',
         metadata: { booking_id: secondBooking.id },
@@ -616,7 +616,7 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, no
       data: {
         status: 'success',
         reference: 'PSK_REF_THIRD_03',
-        amount: 240_000 * 100,
+        amount: 290_000 * 100,
         fees: 2_000 * 100,
         currency: 'NGN',
         metadata: { booking_id: thirdBookingId },
@@ -724,7 +724,7 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, no
       const { rows } = await db.query<CheckoutBookingSnapshot>(
         `select
            b.id, b.reference, b.guest_id::text as guest_id, b.property_id,
-           p.status as property_status, b.status, b.guest_total,
+           p.status as property_status, b.status, b.guest_total, b.refundable_deposit,
            b.quote_currency, b.quoted_guest_total::float8 as quoted_guest_total,
            b.exchange_rate_ngn_per_unit::float8 as exchange_rate_ngn_per_unit,
            b.quote_expires_at::text as quote_expires_at,
@@ -762,7 +762,7 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, no
     const expiredBody = (await expiredInitRes.json()) as { code: string };
     expect(expiredBody.code).toBe('quote_expired');
 
-    // 2. Guest refreshes quote via refresh_booking_fx_quote -> Paystack initializes at 24,000,000 kobo (₦240,000)
+    // 2. Guest refreshes quote via refresh_booking_fx_quote -> Paystack initializes at 36,000,000 kobo (₦240,000 stay + ₦120,000 deposit)
     await asUser(db, guestId, tx =>
       tx.query(`select public.refresh_booking_fx_quote($1, 'USD')`, [usdBooking.id]),
     );
@@ -796,7 +796,7 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, no
       },
     );
     expect(validInitRes.status).toBe(200);
-    expect(capturedInits[0]?.amountKobo).toBe(24_000_000); // ₦240,000 in kobo, no FX uplift
+    expect(capturedInits[0]?.amountKobo).toBe(36_000_000); // ₦240,000 stay + ₦120,000 deposit in kobo, no FX uplift
 
     // 3. Webhook confirms at ₦240,000 and writes no FX line
     const fxWebhookRes = await sendSignedWebhook({
@@ -804,7 +804,7 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, no
       data: {
         status: 'success',
         reference: 'PSK_USD_220_01',
-        amount: 240_000 * 100,
+        amount: 360_000 * 100, // stay 240k + refundable deposit 120k
         fees: 3_500 * 100,
         currency: 'NGN',
         metadata: { booking_id: usdBooking.id },
@@ -857,7 +857,7 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, no
       data: {
         status: 'success',
         reference: 'PSK_CD_FULL_01',
-        amount: 250_000 * 100, // 200k + 40k markup + 10k cleaning = 250k
+        amount: 350_000 * 100, // 200k + 40k markup + 10k cleaning + 100k deposit = 350k
         fees: 2_500 * 100,
         currency: 'NGN',
         metadata: { booking_id: stayAId },
@@ -922,7 +922,7 @@ describe('HAMLET Consolidated Brief E2E (Availability, Referrals, 20% Markup, no
       data: {
         status: 'success',
         reference: 'PSK_CD_PART_02',
-        amount: 250_000 * 100,
+        amount: 350_000 * 100,
         fees: 2_500 * 100,
         currency: 'NGN',
         metadata: { booking_id: stayBId },

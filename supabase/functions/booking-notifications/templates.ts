@@ -336,10 +336,15 @@ export function renderBookingNotificationEmail(input: {
       ? payload.refundable_deposit
       : 0;
   const cautionDepositRow = cautionDepositAmount > 0
-    ? [{ label: 'Refundable caution deposit (held separately)', value: formatNairaEmail(cautionDepositAmount) }]
+    ? [{ label: 'Refundable caution deposit (returned after check-out inspection)', value: formatNairaEmail(cautionDepositAmount) }]
     : [];
+  // The stay and the deposit are one Paystack payment, so the email states that single amount.
+  const totalPaymentRow = (label: string) =>
+    cautionDepositAmount > 0
+      ? [{ label, value: formatNairaEmail((payload.guest_total ?? settlementNgn) + cautionDepositAmount) }]
+      : [];
   const foreignSettlementRow = isForeignQuote
-    ? [{ label: 'Paystack NGN settlement amount', value: settlementTotalFmt }]
+    ? [{ label: 'Stay total in NGN', value: settlementTotalFmt }]
     : [];
   const partnerProceedsFmt = formatNairaEmail(
     (payload.accommodation_subtotal ?? 0) + (payload.mandatory_total ?? 0),
@@ -494,9 +499,10 @@ export function renderBookingNotificationEmail(input: {
         { label: 'Property', value: propertyLabel },
         { label: 'Check-in / Check-out', value: datesSummary },
         { label: 'Guests', value: guestsSummary },
-        { label: 'Amount due', value: guestTotalFmt },
+        { label: cautionDepositAmount > 0 ? 'Stay total' : 'Amount due', value: guestTotalFmt },
         ...foreignSettlementRow,
         ...cautionDepositRow,
+        ...totalPaymentRow('Amount due (stay and deposit)'),
         { label: 'Payment deadline', value: deadlineFmt },
         { label: 'Current status', value: 'Awaiting payment (not yet confirmed)' },
         ...(decisionNote ? [{ label: 'Partner note', value: decisionNote }] : []),
@@ -578,8 +584,10 @@ export function renderBookingNotificationEmail(input: {
       { label: 'Booking reference', value: bookingReference },
       { label: 'Property', value: propertyLabel },
       { label: 'Check-in / Check-out', value: datesSummary },
-      { label: 'Amount due', value: guestTotalFmt },
+      { label: cautionDepositAmount > 0 ? 'Stay total' : 'Amount due', value: guestTotalFmt },
       ...foreignSettlementRow,
+      ...cautionDepositRow,
+      ...totalPaymentRow('Amount due (stay and deposit)'),
       { label: 'Payment deadline', value: deadlineFmt },
       { label: 'Current status', value: 'Awaiting payment (not yet confirmed)' },
     ];
@@ -692,8 +700,10 @@ export function renderBookingNotificationEmail(input: {
       { label: 'Booking reference', value: bookingReference },
       { label: 'Property', value: propertyLabel },
       { label: 'Check-in / Check-out', value: datesSummary },
-      { label: 'Amount due', value: guestTotalFmt },
+      { label: cautionDepositAmount > 0 ? 'Stay total' : 'Amount due', value: guestTotalFmt },
       ...foreignSettlementRow,
+      ...cautionDepositRow,
+      ...totalPaymentRow('Amount due (stay and deposit)'),
       { label: 'Payment deadline', value: deadlineFmt },
       ...(decisionNote ? [{ label: 'Host note', value: decisionNote }] : []),
     ];
@@ -862,6 +872,7 @@ export function renderBookingNotificationEmail(input: {
       ? [
           { label: 'Settled stay amount (NGN)', value: settlementTotalFmt },
           ...cautionDepositRow,
+          ...totalPaymentRow('Total paid (NGN)'),
         ]
       : []),
     { label: 'Current status', value: payload.status ?? eventType.replace('booking_', '') },
