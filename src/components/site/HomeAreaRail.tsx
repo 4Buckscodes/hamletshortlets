@@ -55,7 +55,7 @@ export function HomeAreaRail() {
       </Link>
       {DISCOVERY_NEIGHBOURHOODS.map(hood => (
           <Link key={hood.name} href={`/stays?area=${encodeURIComponent(hood.name)}`} className="hm-rail-item" draggable={false}>
-            <img {...optimizedImageProps(hood.image)} sizes="(max-width: 640px) 120px, 280px" alt="" loading="lazy" decoding="async" draggable={false} />
+            <img {...optimizedImageProps(hood.image)} sizes="(max-width: 640px) 120px, 280px" alt={`${hood.name}, Lagos: ${hood.subtitle}`} loading="lazy" decoding="async" draggable={false} />
             <span className="hm-rail-item-text">
               <small>Lagos {hood.corridor}</small>
               <b>{hood.name}</b>
