@@ -48,7 +48,6 @@ export default async function StaysCataloguePage({
   let rayPropStays: import('@/components/site/DiscoveryMarketplace').RayPropListingSummary[] = [];
   let rayPropStates: Array<{ name: string; listing_count: number }> = [];
   let rayPropNextPage: number | null = null;
-  let rayPropTotal: number | null = null;
   let queryError = false;
   let initialUnavailableIds: string[] | null = null;
   let availabilitySupported = true;
@@ -133,7 +132,6 @@ export default async function StaysCataloguePage({
       (async (): Promise<{
         data: import('@/components/site/DiscoveryMarketplace').RayPropListingSummary[];
         nextPage: number | null;
-        total: number | null;
       }> => {
         try {
           const response = await fetch(`${base}/functions/v1/rayprop-public-listings`, {
@@ -149,18 +147,17 @@ export default async function StaysCataloguePage({
             next: { revalidate: 120 },
             signal: AbortSignal.timeout(PARTNER_TIMEOUT_MS),
           });
-          if (!response.ok) return { data: [], nextPage: null, total: null };
+          if (!response.ok) return { data: [], nextPage: null };
           const payload = await response.json();
           if (payload?.ok && (payload?.environment === 'sandbox' || payload?.environment === 'live') && Array.isArray(payload.data)) {
             return {
               data: wellFormedProviderStays(payload.data),
               nextPage: typeof payload.next_page === 'number' ? payload.next_page : null,
-              total: typeof payload.total_listings === 'number' ? payload.total_listings : null,
             };
           }
-          return { data: [], nextPage: null, total: null };
+          return { data: [], nextPage: null };
         } catch {
-          return { data: [], nextPage: null, total: null };
+          return { data: [], nextPage: null };
         }
       })(),
     ]);
@@ -168,7 +165,6 @@ export default async function StaysCataloguePage({
     // New random order on every visit, so the same partner stays are not always first.
     rayPropStays = shuffle(loadedListings.data.filter(hasProviderStayPhoto));
     rayPropNextPage = loadedListings.nextPage;
-    rayPropTotal = loadedListings.total;
   }
 
   const staysPageSchema = buildPropertyListingPageSchema({ approvedStays });
@@ -193,7 +189,6 @@ export default async function StaysCataloguePage({
             approvedStays={approvedStays}
             rayPropStays={rayPropStays}
             rayPropNextPage={rayPropNextPage}
-            rayPropTotal={rayPropTotal}
             rayPropStates={rayPropStates}
             initialFilters={initialFilters}
             initialUnavailableIds={initialUnavailableIds}

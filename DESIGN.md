@@ -134,7 +134,8 @@ Motion library handles hover and press on buttons, links, chips and photos (200 
 - **Horatio on phones and tablets** (`HoratioButton`): a floating button on guest pages, above the booking bar and cookie notice. He peeks from the edge while the page scrolls down, and leaves for the support band, open menus and typing. He moves only as he arrives, never in a loop. Not shown on account, sign-in, partner or admin pages.
 - **Asking Horatio:** type or send a voice note (15 seconds at most). One round button: mic when the field is empty, send otherwise. A request for a stay gets a link to the matching search, never a claim about what is available.
 - **Support band** (`SupportBand`): always navy, above the footer. The Lagos skyline lights its windows at night in Lagos, and the clock shows the real time there. Never add invented activity, reply times or online status.
-- **Stays page controls on phones:** search, then one row with Filters and areas. Sort sits beside the results count.
+- **Stays page controls on phones:** search, then one row with Filters and areas. Sort sits beside the results heading.
+- **No listing counts:** guest pages never say how many listings there are, in total, by area or in search results. Say when nothing matches.
 
 ## Stay page and booking request
 

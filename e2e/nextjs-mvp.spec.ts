@@ -529,7 +529,7 @@ test.describe('HAMLET interface repairs', () => {
     await page.getByRole('button', { name: 'Search stays' }).click();
     await expect(page).toHaveURL(/area=Ikoyi/);
     await expect(page.locator('.hp-search-form-inline').getByLabel('Enter a Lagos area')).toHaveValue('Ikoyi');
-    await expect(page.getByRole('heading', { name: /stays? in Ikoyi/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Stays in Ikoyi' })).toBeVisible();
   });
 
   test('the stays page reaches its results on the first screen, and the phone filters use the main date picker', async ({ page }) => {
@@ -546,7 +546,7 @@ test.describe('HAMLET interface repairs', () => {
     const drawer = page.getByRole('dialog', { name: 'Filter Lagos shortlets' });
     await expect(drawer.locator('.hamlet-date-range__trigger')).toBeVisible();
     await expect(drawer.locator('input[type="date"]')).toHaveCount(0);
-    await drawer.getByRole('button', { name: /^Show (\d+ )?stays?$/ }).click();
+    await drawer.getByRole('button', { name: 'Show stays' }).click();
     await expect(drawer).toBeHidden();
   });
 
