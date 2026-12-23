@@ -1,6 +1,7 @@
 /* Horatio, in every place he appears: the guide panel, the listing helper and voice search.
    Same tokens as the rest of the site, one mark, one voice. He speaks on the page itself; only your words get a bubble. */
-.ho-mark { display: inline-grid; flex: none; place-items: center; border-radius: 50% 50% 50% 14%; background: var(--hm-accent); color: var(--hm-on-accent); font-family: var(--hm-serif); font-weight: 500; line-height: 1; letter-spacing: 0; padding-bottom: 0.06em; }
+.ho-mark { display: inline-block; flex: none; overflow: hidden; border-radius: 50%; background: #0f5560; line-height: 0; }
+.ho-mark svg { display: block; width: 100%; height: 100%; }
 
 .ho-layer { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
 .ho-scrim { position: absolute; inset: 0; background: rgba(9, 21, 40, 0.5); }
@@ -41,8 +42,18 @@
 .ho-form:focus-within { border-color: var(--hm-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hm-accent) 25%, transparent); }
 .ho-form input { min-width: 0; min-height: 44px; flex: 1; padding: 0 8px 0 16px; border: 0 !important; background: transparent !important; color: var(--hm-text); font: inherit; font-size: 16px; outline: none !important; box-shadow: none !important; }
 .ho-form input::placeholder { color: var(--hm-muted); opacity: 1; }
-.ho-form button { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border: 0; border-radius: 50%; background: var(--hm-accent); color: var(--hm-on-accent); cursor: pointer; }
+.ho-form button { display: grid; margin-left: auto; width: 44px; height: 44px; flex: none; place-items: center; border: 0; border-radius: 50%; background: var(--hm-accent); color: var(--hm-on-accent); cursor: pointer; }
 .ho-form button:disabled { background: var(--hm-sand); color: var(--hm-muted); cursor: default; }
+.ho-form .ho-bin { margin-left: 0; background: transparent; color: var(--hm-text); }
+.ho-form .ho-bin:hover { background: var(--hm-sand); }
+.ho-form [aria-disabled="true"] { background: var(--hm-sand); color: var(--hm-muted); cursor: default; }
+.ho-form[data-voice] { border-color: var(--hm-text); }
+.ho-form .ho-status { min-width: 0; font-size: 15px; line-height: 1.3; }
+.ho-form .ho-status:empty { position: absolute; }
+.ho-form[data-voice="working"] .ho-status { padding-left: 16px; color: var(--hm-muted); }
+.ho-time { flex: none; margin-left: auto; color: var(--hm-muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.ho-time ~ .ho-act { margin-left: 4px; }
+.ho-panel .ho-error { margin-bottom: 10px; padding: 10px 14px; border-radius: var(--hm-r-field); background: var(--hm-bad-soft); color: var(--hm-bad); font-size: 14px; line-height: 1.4; }
 .ho-panel .ho-note { margin-top: 10px; color: var(--hm-muted); font-size: 13px; line-height: 1.4; text-align: center; }
 .ho-note a { color: var(--hm-text); text-decoration: underline; text-underline-offset: 3px; }
 :is(.ho-close, .ho-starters button, .ho-links a, .ho-more button, .ho-form button, .ho-note a):focus-visible { outline: 2px solid var(--hm-text); outline-offset: 2px; }
@@ -100,3 +111,26 @@
 
 /* ---------- Header and menu entry points ---------- */
 .hm-header-pill .ho-mark { margin-left: -6px; }
+
+/* ---------- Phones and tablets: Horatio in 3D, floating. The only place the 3D picture is used. ---------- */
+.ho-fab { position: fixed; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 35; display: none; width: 72px; height: 72px; padding: 0; border: 0; background: none; color: var(--hm-text); cursor: pointer; font-family: var(--hm-sans); -webkit-tap-highlight-color: transparent; transition: opacity 200ms ease, transform 260ms var(--hm-ease), visibility 0s; }
+.ho-fab-disc { position: absolute; inset: 8px 4px 0; border-radius: 50%; background: #0f5560; box-shadow: var(--hm-shadow-float); }
+.ho-fab img { position: absolute; bottom: 2px; left: 50%; width: 76px; max-width: none; height: 76px; margin-left: -38px; }
+.ho-fab-name { position: absolute; top: 50%; right: calc(100% + 2px); padding: 9px 14px; border-radius: 999px; background: var(--hm-surface); box-shadow: var(--hm-shadow-float); font-size: 14px; font-weight: 600; line-height: 1.2; opacity: 0; transform: translate(8px, -50%); white-space: nowrap; pointer-events: none; transition: opacity 240ms ease, transform 240ms var(--hm-ease); }
+.ho-fab[data-tucked]:not(:focus-visible) { transform: translateX(38px); }
+.ho-fab:is([data-hello]:not([data-tucked]), :focus-visible) .ho-fab-name { opacity: 1; transform: translate(0, -50%); }
+.ho-fab:focus-visible { outline: none; }
+.ho-fab:focus-visible .ho-fab-disc { outline: 2px solid var(--hm-text); outline-offset: 3px; }
+.ho-fab.ho-fab[data-away] { visibility: hidden; opacity: 0; transform: translateY(16px); transition: opacity 200ms ease, transform 200ms ease, visibility 0s 200ms; }
+@media (max-width: 1023px) { .ho-fab { display: block; } }
+/* Clear of the booking bar and the cookie notice, and out of the way while someone types. */
+body:has(.hm-consent) .ho-fab { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+body:has(.hm-booking-bar) .ho-fab { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):focus) .ho-fab { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ho-fab img { animation: ho-land 620ms var(--hm-ease) both, ho-float 1.9s ease-in-out 620ms 2; transition: transform 160ms ease; }
+  .ho-fab:active img { animation: none; transform: scale(.92); }
+}
+@media (prefers-reduced-motion: reduce) { .ho-fab, .ho-fab-name { transition: none; } }
+@keyframes ho-land { from { opacity: 0; transform: translateY(22px) scale(.8); } }
+@keyframes ho-float { 50% { transform: translateY(-5px); } }

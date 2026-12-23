@@ -1,92 +1,33 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { parseVoiceQuery, voiceChips, voiceSearchHref } from '@/lib/voice-search';
 import { Mic, Square, X } from 'lucide-react';
 import { HoratioMark } from './Horatio';
 import { useModalFocus } from './use-modal-focus';
+import { canRecordVoice, useVoiceNote } from './use-voice-note';
 import './voice-search.css';
-
-type Phase = 'idle' | 'listening' | 'working';
-const MAX_SECONDS = 15;
 
 /** Speak or type a request; check what was understood; then search. */
 export function VoiceSearch() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [phase, setPhase] = useState<Phase>('idle');
   const [text, setText] = useState('');
-  const [error, setError] = useState('');
   const [canRecord, setCanRecord] = useState(false);
-  const recorder = useRef<MediaRecorder | null>(null);
-  const stream = useRef<MediaStream | null>(null);
-  const chunks = useRef<Blob[]>([]);
-  const timer = useRef<number | null>(null);
+  const { phase, error, start, stop, cancel } = useVoiceNote(setText);
   const sheet = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => () => stopTracks(), []);
   useModalFocus(sheet, open, close);
 
-  function stopTracks() {
-    if (timer.current) window.clearTimeout(timer.current);
-    stream.current?.getTracks().forEach(t => t.stop());
-    stream.current = null;
-  }
-
   function openSheet() {
-    setCanRecord(Boolean(navigator.mediaDevices?.getUserMedia) && typeof MediaRecorder !== 'undefined');
+    setCanRecord(canRecordVoice());
     setOpen(true);
   }
 
   function close() {
-    if (recorder.current?.state === 'recording') { recorder.current.onstop = null; recorder.current.stop(); }
-    stopTracks();
-    setPhase('idle');
+    cancel();
     setOpen(false);
-  }
-
-  async function start() {
-    setError('');
-    try {
-      const media = await navigator.mediaDevices.getUserMedia({ audio: true });
-      stream.current = media;
-      chunks.current = [];
-      const rec = new MediaRecorder(media);
-      recorder.current = rec;
-      rec.ondataavailable = e => { if (e.data.size) chunks.current.push(e.data); };
-      rec.onstop = () => void transcribe(rec.mimeType);
-      rec.start();
-      setPhase('listening');
-      timer.current = window.setTimeout(() => stop(), MAX_SECONDS * 1000);
-    } catch {
-      setError('We could not use the microphone. Allow it in your browser, or type your search below.');
-      setPhase('idle');
-    }
-  }
-
-  function stop() {
-    if (recorder.current?.state === 'recording') recorder.current.stop();
-    stopTracks();
-    setPhase('working');
-  }
-
-  async function transcribe(mime: string) {
-    const blob = new Blob(chunks.current, { type: mime || 'audio/webm' });
-    const form = new FormData();
-    form.set('audio', blob);
-    try {
-      const res = await fetch('/api/public/voice-search/transcribe', { method: 'POST', body: form });
-      const data = (await res.json()) as { text?: string; error?: string };
-      if (!res.ok) throw new Error(data.error || 'We could not understand that.');
-      if (!data.text) throw new Error('We did not catch anything. Try again.');
-      setText(data.text);
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'We could not understand that.');
-    } finally {
-      setPhase('idle');
-    }
   }
 
   const filters = parseVoiceQuery(text);

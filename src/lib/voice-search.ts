@@ -161,3 +161,15 @@ export function voiceSearchHref(f: VoiceFilters): string {
   const qs = qp.toString();
   return qs ? `/stays?${qs}` : '/stays';
 }
+
+/** A question to Horatio that is really a stay search, or null. Fee and policy questions stay questions. */
+export function stayRequest(input: string): { summary: string; href: string } | null {
+  if (/\b(fees?|caution|deposit|refund|cancel|commission|pay|payment|partner|owner|list)\b/i.test(input)) return null;
+  const f = parseVoiceQuery(input);
+  // "within 2 hours" is not a price.
+  if (f.maxPrice < 1_000) f.maxPrice = 0;
+  if (f.minPrice < 1_000) f.minPrice = 0;
+  const wantsStay = /\b(stays?|short ?lets?|apartments?|flats?|house|place|rooms?|somewhere)\b/i.test(input) && !/\bcompare\b/i.test(input);
+  if (!f.bedrooms && !f.maxPrice && !f.minPrice && !(wantsStay && (f.area || f.guests))) return null;
+  return { summary: voiceChips(f).map(chip => chip.label).join(', '), href: voiceSearchHref(f) };
+}

@@ -120,6 +120,7 @@ Motion library handles hover and press on buttons, links, chips and photos (200 
 - Don't build a second stay search. The homepage and the stays page share `StaySearch`, with voice inside the field and the same date picker everywhere.
 - Don't make pickers or menus see-through. Only the header and the search bar use glass.
 - Don't style Horatio per page. The guide panel, listing helper and voice search share one mark (`HoratioMark`) and one stylesheet (`src/components/site/horatio.css`).
+- Don't put the mascot anywhere but on Horatio. He is the cream house with the gold mic, always on teal (`#0f5560`). In the interface he is flat (`HoratioFace`: his face alone under 32px). The 3D picture appears once, on the floating button. Never mirror, recolour or give him a second pose.
 - Don't number sections unless the content is a sequence.
 
 ## Navigation and support
@@ -130,6 +131,8 @@ Motion library handles hover and press on buttons, links, chips and photos (200 
 - **Partner booking:** always `PartnerRequestCard` with `useBookingReplies`. Order: guest, dates, the partner's rate, then the answer. While a guest waits, Accept is the only filled button above the fold.
 - **Rows with many actions:** one action that fits the status, then a "…" menu (`PartnerListingRow`). On phones the action is a round icon button with an accessible name.
 - **Queues:** waiting first, empty ones folded away. A failed count shows "–" with a reason, never 0.
+- **Horatio on phones and tablets** (`HoratioButton`): a floating button on guest pages, above the booking bar and cookie notice. He peeks from the edge while the page scrolls down, and leaves for the support band, open menus and typing. He moves only as he arrives, never in a loop. Not shown on account, sign-in, partner or admin pages.
+- **Asking Horatio:** type or send a voice note (15 seconds at most). One round button: mic when the field is empty, send otherwise. A request for a stay gets a link to the matching search, never a claim about what is available.
 - **Support band** (`SupportBand`): always navy, above the footer. The Lagos skyline lights its windows at night in Lagos, and the clock shows the real time there. Never add invented activity, reply times or online status.
 - **Stays page controls on phones:** search, then one row with Filters and areas. Sort sits beside the results count.
 

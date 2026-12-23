@@ -2,6 +2,8 @@
 
 import { CookieSettingsButton } from '@/components/site/AnalyticsConsent';
 import { HoratioMark, HoratioPanel, type HoratioMessage } from '@/components/site/Horatio';
+import { HoratioButton } from '@/components/site/HoratioButton';
+import { stayRequest } from '@/lib/voice-search';
 import { HamletMark } from '@/components/Logo';
 import { HoverImage } from '@/components/ui/motion';
 import Link from 'next/link';
@@ -82,6 +84,15 @@ const HORATIO_SUGGESTIONS = [
 
 function buildHoratioReply(rawQuery: string, currency: DisplayCurrency): Omit<HoratioMessage, 'id' | 'role'> {
   const q = rawQuery.trim().toLowerCase();
+
+  // "Two bedroom in Lekki under 200k", typed or spoken, goes to the same search the voice button uses.
+  const request = stayRequest(rawQuery);
+  if (request) {
+    return {
+      text: `I heard: ${request.summary}. Open the list to see what is there.`,
+      links: [{ label: 'See matching stays', href: request.href }],
+    };
+  }
 
   if (q.includes('mainland') || q.includes('yaba') || q.includes('surulere') || q.includes('shomolu') || q.includes('ikeja') || q.includes('island') || q.includes('lekki') || q.includes('ikate') || q.includes('ikoyi') || q.includes('area')) {
     return {
@@ -625,6 +636,7 @@ export function SiteFooter() {
   return (
     <>
     <SupportBand onAskHoratio={() => openHoratio()} quiet={isWorkspace} />
+    {!isWorkspace && <HoratioButton onClick={() => openHoratio()} />}
     <footer className="hm-footer">
       <div className="hm-shell">
         <div className="hm-footer-grid">

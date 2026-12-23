@@ -567,4 +567,60 @@ test.describe('HAMLET interface repairs', () => {
     await expect(panel).toHaveCount(0);
     await expect(opener).toBeFocused();
   });
+
+  test('on a phone Horatio floats, takes a voice note and answers with a search', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    // A stand-in microphone and transcript, so nothing is recorded or sent.
+    await page.addInitScript(() => {
+      class FakeRecorder {
+        state = 'inactive';
+        mimeType = 'audio/webm';
+        ondataavailable: ((e: { data: Blob }) => void) | null = null;
+        onstop: (() => void) | null = null;
+        start() { this.state = 'recording'; }
+        stop() {
+          this.state = 'inactive';
+          this.ondataavailable?.({ data: new Blob(['x'.repeat(1000)]) });
+          this.onstop?.();
+        }
+      }
+      Object.defineProperty(window, 'MediaRecorder', { value: FakeRecorder });
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: async () => new MediaStream() } });
+    });
+    let sent = 0;
+    await page.route('**/api/public/voice-search/transcribe', route => {
+      sent += 1;
+      return route.fulfill({ json: { text: 'Two bedroom in Lekki under 200k' } });
+    });
+    await page.goto('/how-it-works');
+    const float = page.locator('.ho-fab');
+    // While the page streams in, its hidden copy holds a second button. One is left when it settles.
+    await expect(float).toHaveCount(1);
+    await expect(float).toHaveAccessibleName('Ask Horatio');
+    const panel = page.getByRole('dialog', { name: /Horatio/ });
+    // A tap made before the page's scripts are ready is lost, so tap until the panel opens.
+    await expect(async () => {
+      if (!(await panel.isVisible())) await float.click({ timeout: 1_000 });
+      await expect(panel).toBeVisible({ timeout: 1_500 });
+    }).toPass({ timeout: 12_000 });
+
+    await panel.getByRole('button', { name: 'Record a voice note' }).click();
+    await panel.getByRole('button', { name: 'Delete voice note' }).click();
+    await expect(panel.getByLabel('Ask Horatio a question')).toBeVisible();
+    expect(sent).toBe(0);
+
+    await panel.getByRole('button', { name: 'Record a voice note' }).click();
+    await panel.getByRole('button', { name: 'Send voice note' }).click();
+    await expect(panel.getByText('Two bedroom in Lekki under 200k')).toBeVisible();
+    await expect(panel.getByRole('link', { name: 'See matching stays' })).toHaveAttribute('href', '/stays?area=Lekki+Phase+1&bedrooms=2&maxPrice=200000');
+    expect(sent).toBe(1);
+
+    await page.keyboard.press('Escape');
+    await expect(float).toBeFocused();
+    // Gone from the support band down, even when the visitor jumps straight past it to the footer, and back at the top.
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await expect(float).toBeHidden();
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(float).toBeVisible();
+  });
 });
