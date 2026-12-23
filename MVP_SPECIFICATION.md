@@ -12,15 +12,17 @@
 **Related documents:** `PRODUCT.md` (users, brand, principles), `docs/PRICING_AND_PAYMENT_CONTRACT.md` (pricing detail), `docs/DEFINITION_OF_DONE.md` (launch gates).
 
 ## Current state (23 December 2026)
-From a read-only production check on this date, except where another source is named.
+From a read-only check of hamlet.rest and the production database on this date.
 
 | Area | State |
 |---|---|
-| HAMLET listings | 2 approved (Ikate, Yaba). The launch floor is not set; 8–10 is suggested. |
-| Partner-feed stays (RayProp) | About 910 shown (22 December count), from the provider's sandbox. Request-only: guests cannot pay for them. |
-| Completed bookings | None yet. |
+| Website | Live at hamlet.rest; its health check reports the database, HAMLET listings and partner catalogue all working. |
+| HAMLET listings | 2 approved (Ikate, Yaba), both with all four checks recorded, so both show “Verified by HAMLET”. The launch floor is not set; 8–10 is suggested. |
+| Partner-feed stays (RayProp) | Live: 910 Lagos stays from RayProp's live service, refreshed every 6 hours. Guests can send a request but cannot pay; payment for these stays is not built. |
+| Completed bookings | None yet, and no payment recorded. |
+| Currency display | Live USD, GBP and EUR rates; payment is always in naira. |
 | Deposit at checkout | Deployed 23 December; not production-verified until one real booking is paid, confirmed by webhook and refunded. |
-| Stay File and Wayfinder arrival guide | Database parts are in production; not yet proven on a real paid stay. |
+| Stay File and Wayfinder arrival guide | Database parts are in production; no host has filled in a Stay File and no nearby places have been added yet. |
 | Owner-agent deals | Screen exists; its database part is not in production, so the feature does not work there. |
 | Launch date | The 15 December target has passed. A new date is needed (§11). |
 
@@ -68,7 +70,7 @@ Without an eligible referrer, referrer allocation is ₦0 and HAMLET allocation 
 
 ## 4. Release 1 scope
 ### Guest marketplace
-Mobile-first discovery; supported search/filter; accurate property details and house rules; transparent pricing; booking requests/status; confirmed booking details and issue reporting. Search can also be typed or spoken in plain words, and filtered by amenity. After a confirmed, paid booking the guest gets the exact address, arrival guide (Wayfinder) and Stay File (host essentials, house rules, nearby places). Do not claim live availability or public reviews unless genuinely connected.
+Mobile-first discovery; supported search/filter; accurate property details and house rules; transparent pricing; booking requests/status; confirmed booking details and issue reporting. Search can also be typed or spoken in plain words, and filtered by amenity. Guests, owners and agents can reach the team on WhatsApp, or ask Horatio. After a confirmed, paid booking the guest gets the exact address, arrival guide (Wayfinder) and Stay File (host essentials, house rules, nearby places). Do not claim live availability or public reviews unless genuinely connected.
 
 ### Property onboarding and verification
 Structured submissions by owners/authorised partners; record submitter and authority; capture listing facts, photos, prices, availability and evidence; duplicate checks and manual review states; only approved, non-suspended listings are public. A checked box is not proof of title or document validity. Horatio can draft listing text from a partner's own description; the partner checks it and HAMLET still reviews the listing.
@@ -76,7 +78,7 @@ Structured submissions by owners/authorised partners; record submitter and autho
 Approval and verification are different. “Verified by HAMLET” appears only when all four checks are recorded: ownership, partner identity, authority to list and physical inspection.
 
 ### Partner-feed inventory (RayProp)
-Outside stays supplement HAMLET's own listings. They are request-only, are never presented as verified by HAMLET, and do not count toward the inventory floor. If the feed fails, HAMLET's own listings must be unaffected.
+Outside stays supplement HAMLET's own listings. The live connection supplies listings only. Stays are request-only: HAMLET confirms dates and final price after the request. They are never presented as verified by HAMLET, and do not count toward the inventory floor. If the feed fails, HAMLET's own listings must be unaffected.
 
 ### Partner Network
 One registration/sign-in experience for owners, agents, property managers, operators, co-hosts and referral partners. Partners join instantly; HAMLET verifies their identity before payouts and reviews every listing before it goes live. Role-based access, explicit property assignment/revocation and access limited to authorised properties, permitted booking data and agreed commissions. Public registration never grants admin access. Partners can share stays with tracked links, QR codes and generated flyers.
@@ -140,5 +142,5 @@ Do not present sample properties as real inventory, imply live availability or c
 3. Named owners for host onboarding, verification visits, support, daily payment reconciliation and the rollback call.
 4. Deposit refund deadline, and the rules for damage deductions.
 5. Who pays provider fees.
-6. RayProp: when to move from sandbox to live, and whether those stays ever become payable.
+6. RayProp stays: whether guests should be able to pay for them. The listings are already live; payment needs RayProp's written booking and refund terms, an approved order for charging the guest and paying RayProp, and new development (`docs/RAYPROP_LIVE_BOOKING_INTEGRATION_READINESS.md`).
 7. Owner-agent deals: approve the policy and release them, or hide the screen until then.
