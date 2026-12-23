@@ -28,4 +28,4 @@ Supabase dashboard, Authentication, Settings, Password security: turn on "Preven
 3. Confirm it does not open when signed out.
 
 ## 6. Partner Desk visual check
-Open each of Overview, Studio, Performance, Booking requests, Calendar, Earnings, Profile and Deals under `/partners` on a phone, in both light and dark mode, and note anything that looks off.
+Open each of Overview, Studio, Performance, Booking requests, Calendar, Earnings and Profile under `/partners` on a phone, in both light and dark mode, and note anything that looks off.

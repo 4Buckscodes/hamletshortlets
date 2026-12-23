@@ -364,7 +364,7 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
     expect([401, 503]).toContain(unauthBooking.status());
   });
 
-  test('renders PR #76 /admin/communications and the protected owner-agent deal board cleanly', async ({
+  test('renders PR #76 /admin/communications cleanly and keeps the owner-agent deal board hidden', async ({
     page,
   }) => {
     const commRes = await page.goto('/admin/communications');
@@ -375,22 +375,14 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
     );
     expect(commOverflow).toBe(false);
 
-    const dealsRes = await page.goto('/partners/deals');
-    expect(dealsRes?.status()).toBe(200);
-    await expect(page.getByRole('heading', { name: /Owner-agent deals/i })).toBeVisible();
-    // CI intentionally runs without live Supabase credentials. In that mode the
-    // client page must fail closed with its configuration notice rather than
-    // attempting an auth redirect. With a configured backend, unauthenticated
-    // visitors are redirected to sign-in.
-    const unavailableNotice = page.getByRole('alert').filter({ hasText: /not connected to the database/i });
-    // Wait for one of the two outcomes first: neither is on screen until the client page has loaded.
-    await expect(unavailableNotice.or(page.getByRole('heading', { name: /Welcome to HAMLET/i }))).toBeVisible();
-    if (await unavailableNotice.isVisible().catch(() => false)) {
-      await expect(unavailableNotice).toBeVisible();
-    } else {
-      await page.waitForURL('**/signin?next=/partners/deals');
-      await expect(page.getByRole('heading', { name: /Welcome to HAMLET/i })).toBeVisible();
-    }
+    // The deal board is hidden until it is approved: its address opens the partner overview (or sign-in from there).
+    const hiddenDeals = await page.request.get('/partners/deals', { maxRedirects: 0 });
+    expect(hiddenDeals.status()).toBe(307);
+    expect(hiddenDeals.headers().location).toBe('/partners');
+    await page.goto('/partners/deals');
+    await expect(page).not.toHaveURL(/\/partners\/deals$/);
+    await expect(page.getByRole('main')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Owner-agent deals/i })).toHaveCount(0);
   });
 });
 
