@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test.describe('Amenity filter on /stays', () => {
   test('a shared link opens with the amenity chosen and it can be removed', async ({ page }) => {

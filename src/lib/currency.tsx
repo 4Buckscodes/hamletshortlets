@@ -170,12 +170,14 @@ export function formatStayAmount(
   if (currency === 'USD') {
     const ngnPerUsd =
       typeof opts === 'number' ? opts : (opts?.ngnPerUsd ?? DEFAULT_NGN_PER_USD);
+    if (!(ngnPerUsd > 0)) return formatNaira(domesticGuestAmountNgn);
     const usd = convertNairaToUsd(domesticGuestAmountNgn, ngnPerUsd);
     return formatUsd(usd, { roundWhole });
   }
   if (currency === 'GBP') {
     const ngnPerGbp =
       typeof opts === 'number' ? opts : (opts?.ngnPerGbp ?? DEFAULT_NGN_PER_GBP);
+    if (!(ngnPerGbp > 0)) return formatNaira(domesticGuestAmountNgn);
     const gbp = convertNairaToGbp(domesticGuestAmountNgn, ngnPerGbp);
     return formatGbp(gbp, { roundWhole });
   }
@@ -239,6 +241,8 @@ export function CurrencyProvider({
   // Always start with 'NGN' during SSR + initial hydration to avoid hydration mismatches,
   // then immediately resolve the visitor's currency on mount via timezone/locale + /api/geo country headers.
   const [requestedCurrency, setCurrencyState] = useState<DisplayCurrency>('NGN');
+  // Real rates arrive with the visitor's country. Until then, and if there are none, prices stay in naira.
+  const [liveRates, setLiveRates] = useState<ExchangeRateConfig[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -270,10 +274,12 @@ export function CurrencyProvider({
         return (await res.json()) as {
           country?: string | null;
           currency?: DisplayCurrency;
+          rates?: ExchangeRateConfig[];
         };
       })
       .then(payload => {
         if (!active) return;
+        if (payload?.rates?.length) setLiveRates(payload.rates);
         if (!payload?.country) {
           // No country from the network (local or unusual setups): use timezone and language.
           setCurrencyState(detectBrowserCurrency());
@@ -304,13 +310,7 @@ export function CurrencyProvider({
     };
   }, []);
 
-  const exchangeRates = useMemo(
-    () =>
-      configuredRates && configuredRates.length > 0
-        ? configuredRates
-        : buildDefaultExchangeRates(),
-    [configuredRates],
-  );
+  const exchangeRates = configuredRates && configuredRates.length > 0 ? configuredRates : liveRates;
 
   const usdConfig = useMemo(
     () => exchangeRates.find(r => r.currency === 'USD') ?? null,
@@ -352,8 +352,8 @@ export function CurrencyProvider({
     : (probeQuote.fallbackReason ?? 'rate_unavailable');
   const activeRateConfig = currency === 'NGN' ? null : requestedConfig;
 
-  const ngnPerUsd = usdConfig?.ngnPerUnit ?? DEFAULT_NGN_PER_USD;
-  const ngnPerGbp = gbpConfig?.ngnPerUnit ?? DEFAULT_NGN_PER_GBP;
+  const ngnPerUsd = usdConfig?.ngnPerUnit ?? 0;
+  const ngnPerGbp = gbpConfig?.ngnPerUnit ?? 0;
   const ngnPerEur = eurConfig?.ngnPerUnit ?? 0;
   const ngnPerUnit =
     currency === 'USD' ? ngnPerUsd : currency === 'GBP' ? ngnPerGbp : currency === 'EUR' ? ngnPerEur : 1;

@@ -31,8 +31,9 @@ export function HoratioButton({ onClick }: { onClick: () => void }) {
   useEffect(() => {
     let last = window.scrollY;
     const place = () => {
-      // Looked up each time: while a page streams in, its loading version has a band too.
-      const band = document.getElementById('support');
+      // Looked up each time: while a page streams in, its loading version has a band too, and so does its hidden copy.
+      // A hidden band measures as the top of the screen, which would send him away for no reason.
+      const band = [...document.querySelectorAll('#support')].find(el => el.getClientRects().length > 0);
       setAway(band ? band.getBoundingClientRect().top < window.innerHeight : false);
       const y = window.scrollY;
       if (Math.abs(y - last) < 12) return;

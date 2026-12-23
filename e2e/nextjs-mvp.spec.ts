@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 const PUBLIC_ROUTES = [
   '/',
@@ -90,8 +90,19 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
     const expectDetectedCurrency = async (
       contextOptions: Parameters<typeof browser.newContext>[0],
       currency: 'NGN' | 'GBP' | 'USD',
+      withRates = true,
     ) => {
       const ctx = await browser.newContext(contextOptions);
+      // This suite has no database, so the real country answer is given rates here.
+      if (withRates) {
+        await ctx.route('**/api/geo', async route => {
+          const response = await route.fetch();
+          const rates = [['USD', 1398], ['GBP', 1746]].map(([unit, ngnPerUnit]) => ({
+            currency: unit, currencyPair: `NGN/${unit}`, ngnPerUnit, source: 'test', isActive: true,
+          }));
+          await route.fulfill({ json: { ...(await response.json()), rates } });
+        });
+      }
       const page = await ctx.newPage();
       await page.goto('/stays');
       await expect(page.locator('button[aria-label*="Display prices in"]')).toHaveCount(0);
@@ -130,6 +141,13 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
     await expectDetectedCurrency(
       { locale: 'en-US', timezoneId: 'America/New_York', extraHTTPHeaders: { 'x-vercel-ip-country': 'US' } },
       'USD',
+    );
+
+    // 4. No real exchange rate -> naira, never a made-up dollar price
+    await expectDetectedCurrency(
+      { locale: 'en-US', timezoneId: 'America/New_York', extraHTTPHeaders: { 'x-vercel-ip-country': 'US' } },
+      'NGN',
+      false,
     );
   });
 
@@ -338,7 +356,7 @@ test.describe('HAMLET Next.js App Router — Guest Property Discovery & Automati
       headers: { 'x-vercel-ip-country': 'GB' },
     });
     expect(geoGb.status()).toBe(200);
-    expect(await geoGb.json()).toEqual({ country: 'GB', currency: 'GBP' });
+    expect(await geoGb.json()).toEqual({ country: 'GB', currency: 'GBP', rates: [] });
 
     const unauthBooking = await request.post('/api/booking-requests', {
       data: { propertyId: 'x', checkIn: '2026-12-01', checkOut: '2026-12-03', guests: 2 },
@@ -597,6 +615,16 @@ test.describe('HAMLET interface repairs', () => {
     // While the page streams in, its hidden copy holds a second button. One is left when it settles.
     await expect(float).toHaveCount(1);
     await expect(float).toHaveAccessibleName('Ask Horatio');
+    // A hidden copy of the support band, as a streaming page has for a moment, must not send him away.
+    await page.evaluate(() => {
+      document.body.insertAdjacentHTML('afterbegin', '<div hidden id="hidden-copy"><section id="support"></section></div>');
+    });
+    for (let i = 0; i < 5; i += 1) {
+      await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+      await page.waitForTimeout(100);
+      await expect(float).not.toHaveAttribute('data-away', 'true', { timeout: 1 });
+    }
+    await page.evaluate(() => document.getElementById('hidden-copy')?.remove());
     const panel = page.getByRole('dialog', { name: /Horatio/ });
     // A tap made before the page's scripts are ready is lost, so tap until the panel opens.
     await expect(async () => {

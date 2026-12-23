@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 const PARTNER_USER_ID = '11111111-2222-3333-4444-555555555555';
 
