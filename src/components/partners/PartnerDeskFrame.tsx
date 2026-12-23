@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CalendarDays, ChartNoAxesColumn, Handshake, House, Inbox, Share2, UserRound, Wallet } from 'lucide-react';
+import { CalendarDays, ChartNoAxesColumn, House, Inbox, Share2, UserRound, Wallet } from 'lucide-react';
 import { HamletMark } from '@/components/Logo';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { useModalFocus } from '@/components/site/use-modal-focus';
@@ -16,12 +16,11 @@ const items = [
   { href: '/partners/availability', label: 'Calendar', group: 'Day to day', icon: CalendarDays, match: (p: string) => p.startsWith('/partners/availability') },
   { href: '/partners/marketing', label: 'Share & Studio', group: 'Grow', icon: Share2, match: (p: string) => p.startsWith('/partners/marketing') },
   { href: '/partners/analytics', label: 'Performance', group: 'Grow', icon: ChartNoAxesColumn, match: (p: string) => p.startsWith('/partners/analytics') },
-  { href: '/partners/deals', label: 'Owner-agent deals', group: 'Grow', icon: Handshake, match: (p: string) => p.startsWith('/partners/deals') },
   { href: '/partners/earnings', label: 'Earnings & referrals', group: 'Grow', icon: Wallet, match: (p: string) => p.startsWith('/partners/earnings') },
   { href: '/partners/profile', label: 'Profile & payout', group: 'Account', icon: UserRound, match: (p: string) => p.startsWith('/partners/profile') },
 ];
 
-const workspacePrefixes = ['/partners/marketing', '/partners/analytics', '/partners/bookings', '/partners/availability', '/partners/deals', '/partners/earnings', '/partners/profile'];
+const workspacePrefixes = ['/partners/marketing', '/partners/analytics', '/partners/bookings', '/partners/availability', '/partners/earnings', '/partners/profile'];
 
 
 type Identity = { name: string; stays: number | null; pending: number };

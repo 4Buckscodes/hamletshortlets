@@ -79,6 +79,13 @@ describe('partner Deals, Earnings and Profile pages', () => {
     }
   });
 
+  it('deals stays hidden: no menu links, and its address goes to the overview', () => {
+    for (const f of ['src/components/partners/PartnerDeskFrame.tsx', 'app/partners/partner-nav.tsx']) {
+      expect(read(f)).not.toContain('/partners/deals');
+    }
+    expect(read('next.config.ts')).toContain("{ source: '/partners/deals', destination: '/partners', permanent: false }");
+  });
+
   it('earnings keeps the ledger sums, hold notice and referral links', () => {
     for (const s of ['Pending payout', 'Awaiting stay completion', 'Payout verification is not yet complete', 'Copy guest link', 'Copy partner invite']) {
       expect(earnings).toContain(s);

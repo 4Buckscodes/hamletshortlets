@@ -64,6 +64,9 @@ const nextConfig: NextConfig = {
     return [
       { source: '/terms', destination: '/legal#terms', permanent: true },
       { source: '/privacy', destination: '/legal#privacy', permanent: true },
+      // Hidden until its database part and commercial policy are approved (docs/HYBRID_COMMERCIAL_MODEL.md).
+      // To bring it back: remove this line and restore the links in PartnerDeskFrame.tsx and partner-nav.tsx.
+      { source: '/partners/deals', destination: '/partners', permanent: false },
     ];
   },
   async headers() {

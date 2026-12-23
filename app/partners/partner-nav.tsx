@@ -21,7 +21,6 @@ const ITEMS: Array<{ id: PartnerTab; label: string; href: string }> = [
   { id: 'analytics', label: 'Performance', href: '/partners/analytics' },
   { id: 'bookings', label: 'Booking requests', href: '/partners/bookings' },
   { id: 'availability', label: 'Calendar', href: '/partners/availability' },
-  { id: 'deals', label: 'Owner-agent deals', href: '/partners/deals' },
   { id: 'earnings', label: 'Earnings & referrals', href: '/partners/earnings' },
   { id: 'profile', label: 'Profile & payout', href: '/partners/profile' },
 ];
