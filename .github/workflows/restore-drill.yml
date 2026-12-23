@@ -1,0 +1,43 @@
+name: HAMLET Restore Drill
+
+# Backs up and restores a synthetic database. Uses no secrets and never contacts production.
+on:
+  pull_request:
+    paths:
+      - 'supabase/migrations/**'
+      - 'supabase/tests/helpers/testDb.ts'
+      - 'scripts/resilience/**'
+      - '.github/workflows/restore-drill.yml'
+  schedule:
+    - cron: '23 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drill:
+    name: Backup and restore drill
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install PostgreSQL 17 and age
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-17 age
+      - name: Check shell scripts
+        run: shellcheck -x scripts/resilience/*.sh
+      - name: Run the restore drill
+        env:
+          PG_BIN: /usr/lib/postgresql/17/bin
+        run: scripts/resilience/restore-drill.sh

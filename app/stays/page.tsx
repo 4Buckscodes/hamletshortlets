@@ -7,6 +7,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { PUBLIC_VIEW_SELECT, toPublicStayRecord, type PublicStayRecord } from '@/lib/next-supabase';
 import { prioritiseIkateProperties } from '@/lib/property-priority';
 import { lagosIsoDateOffset } from '@/lib/pricing';
+import { wellFormedProviderStays } from '@/lib/rayprop-public';
 import { shuffle } from '@/lib/shuffle';
 import { hasOwnStayPhoto, hasProviderStayPhoto } from '@/lib/stayPhotos';
 import {
@@ -18,6 +19,9 @@ import { SiteFooter, SiteHeader } from '@/components/site/SiteShell';
 import { StaysExplorer } from './stays-explorer';
 
 export const dynamic = 'force-dynamic';
+
+/** HAMLET's own stays wait for the partner catalogue at most this long. It normally answers in under 1.5 s. */
+const PARTNER_TIMEOUT_MS = 5000;
 
 export const metadata: Metadata = buildPublicPageMetadata({
   title: 'Shortlets in Lagos',
@@ -109,7 +113,7 @@ export default async function StaysCataloguePage({
             method: 'GET',
             headers,
             next: { revalidate: 3600 },
-            signal: AbortSignal.timeout(12000),
+            signal: AbortSignal.timeout(PARTNER_TIMEOUT_MS),
           });
           if (!response.ok) return [];
           const payload = await response.json();
@@ -143,13 +147,13 @@ export default async function StaysCataloguePage({
               bedrooms: initialFilters.minBedrooms > 0 ? initialFilters.minBedrooms : undefined,
             }),
             next: { revalidate: 120 },
-            signal: AbortSignal.timeout(8000),
+            signal: AbortSignal.timeout(PARTNER_TIMEOUT_MS),
           });
           if (!response.ok) return { data: [], nextPage: null, total: null };
           const payload = await response.json();
           if (payload?.ok && (payload?.environment === 'sandbox' || payload?.environment === 'live') && Array.isArray(payload.data)) {
             return {
-              data: payload.data as import('@/components/site/DiscoveryMarketplace').RayPropListingSummary[],
+              data: wellFormedProviderStays(payload.data),
               nextPage: typeof payload.next_page === 'number' ? payload.next_page : null,
               total: typeof payload.total_listings === 'number' ? payload.total_listings : null,
             };

@@ -13,6 +13,10 @@
     "test:e2e": "playwright test",
     "test:pgtap": "supabase test db",
     "verify:cutover": "node scripts/verify-cutover-readiness.mjs",
+    "scan:secrets": "node scripts/resilience/scan-secrets.mjs",
+    "drill:restore": "bash scripts/resilience/restore-drill.sh",
+    "reconcile:payments": "node scripts/resilience/payment-reconcile.mjs",
+    "check:uptime": "node scripts/resilience/uptime-check.mjs",
     "legacy:dev": "vite",
     "legacy:build": "tsc -b && vite build",
     "legacy:preview": "vite preview"

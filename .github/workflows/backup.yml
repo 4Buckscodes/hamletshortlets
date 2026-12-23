@@ -1,0 +1,91 @@
+name: HAMLET Encrypted Backup
+
+# Off until the repository variable BACKUP_ENABLED is set to 'true'.
+# Setup: docs/resilience/BACKUP_AND_RESTORE.md
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hamlet-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Encrypted database and storage backup
+    # Never from another branch: the job holds production credentials.
+    if: vars.BACKUP_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production-backup
+    env:
+      BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+      BACKUP_OUTPUT_DIR: ${{ github.workspace }}/../backup-out
+      PG_BIN: /usr/lib/postgresql/17/bin
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install PostgreSQL 17 client and age
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17 age
+
+      - name: Back up the database
+        id: database
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: scripts/resilience/backup-database.sh
+
+      - name: Back up storage files
+        id: storage
+        if: ${{ !cancelled() }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/resilience/backup-storage.mjs
+
+      # Runs even if one of the two backups failed, so the other still leaves the runner.
+      - name: Upload off-site and confirm
+        if: ${{ !cancelled() && (steps.database.outcome == 'success' || steps.storage.outcome == 'success') }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.BACKUP_S3_REGION || 'auto' }}
+          # Several S3-compatible providers reject the newer default checksum headers.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+        run: |
+          set -euo pipefail
+          : "${BACKUP_S3_ENDPOINT:?is not set}" "${BACKUP_S3_BUCKET:?is not set}"
+          shopt -s nullglob
+          day=$(date -u +%Y/%m/%d)
+          # Data files first, manifests last: a manifest in the bucket means its file arrived.
+          files=("$BACKUP_OUTPUT_DIR"/*.age "$BACKUP_OUTPUT_DIR"/*.manifest.json)
+          ((${#files[@]} > 0)) || { echo "nothing to upload"; exit 1; }
+          for file in "${files[@]}"; do
+            key="hamlet/$day/$(basename "$file")"
+            aws s3 cp "$file" "s3://$BACKUP_S3_BUCKET/$key" --endpoint-url "$BACKUP_S3_ENDPOINT" --only-show-errors
+            remote=$(aws s3api head-object --bucket "$BACKUP_S3_BUCKET" --key "$key" \
+              --endpoint-url "$BACKUP_S3_ENDPOINT" --query ContentLength --output text)
+            local_size=$(stat -c %s "$file")
+            [[ $remote == "$local_size" ]] || { echo "size mismatch after upload: $key"; exit 1; }
+            echo "uploaded and confirmed: $key"
+          done
+
+      - name: Remove local copies
+        if: always()
+        run: rm -rf "$BACKUP_OUTPUT_DIR"
