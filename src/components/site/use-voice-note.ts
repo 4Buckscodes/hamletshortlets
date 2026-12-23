@@ -102,6 +102,7 @@ async function transcribe(audio: Blob): Promise<string> {
   const res = await fetch('/api/public/voice-search/transcribe', { method: 'POST', body: form });
   const data = (await res.json()) as { text?: string; error?: string };
   if (!res.ok) throw new Error(data.error || 'We could not understand that.');
-  if (!data.text) throw new Error('We did not catch anything. Try again.');
+  // Noise or silence can come back as a lone full stop.
+  if (!data.text || !/[\p{L}\p{N}]/u.test(data.text)) throw new Error('We did not catch anything. Try again.');
   return data.text;
 }
