@@ -54,11 +54,11 @@ export function AreaStayList({
       {chips.length > 0 ? (
         <div className="hm-chip-row" role="group" aria-label="Filter by neighbourhood" style={{ marginBottom: 24 }}>
           <button type="button" className="hm-chip" aria-pressed={subarea === ''} onClick={() => choose('')}>
-            All<span className="hm-chip-count">{items.length}</span>
+            All
           </button>
           {chips.map(chip => (
             <button key={chip.key} type="button" className="hm-chip" aria-pressed={subarea === chip.key} onClick={() => choose(chip.key)}>
-              {chip.label}<span className="hm-chip-count">{chip.count}</span>
+              {chip.label}
             </button>
           ))}
         </div>
@@ -74,9 +74,8 @@ export function AreaStayList({
       </div>
       {left > 0 ? (
         <div className="hp-more-stays">
-          <p>Showing {shown.length} of {matching.length}</p>
           <button type="button" className="hm-btn hm-btn-primary" onClick={() => setVisible(count => count + PAGE_SIZE)}>
-            Show {Math.min(left, PAGE_SIZE)} more
+            Show more shortlets
           </button>
         </div>
       ) : null}

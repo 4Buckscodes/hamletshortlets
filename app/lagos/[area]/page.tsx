@@ -130,7 +130,6 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
   if (!guide) notFound();
   const stays = await loadAreaStays(area);
   const partnerStays = await loadPartnerStays(area);
-  const listingTotal = stays.length + partnerStays.length;
   const nearby = guide.nearby.map(getLagosAreaGuide).filter((g): g is LagosAreaGuide => Boolean(g));
   const searchHref = `/stays?area=${encodeURIComponent(guide.searchArea)}`;
 
@@ -152,7 +151,6 @@ export default async function LagosAreaPage({ params }: { params: Promise<{ area
           <section aria-labelledby="area-stays">
             <div className="hp-head">
               <div>
-                <p className="hp-note">{listingTotal} {listingTotal === 1 ? 'listing' : 'listings'} in this catalogue</p>
                 <h2 className="hp-h2" id="area-stays">Where you can stay in {guide.name}</h2>
               </div>
               <Link className="hm-link" href={searchHref}>Search {guide.name} with dates</Link>

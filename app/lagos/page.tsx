@@ -44,8 +44,9 @@ function stayCount(href: string, counts: Record<string, number>) {
   return counts[`guide:${slug}`] || 0;
 }
 
-function countLabel(count: number) {
-  return count > 0 ? `${count} ${count === 1 ? 'listing' : 'listings'} available` : 'No current listings · see the corridor';
+/** Guests never see how many listings there are, only whether an area has any. */
+function areaLinkLabel(count: number) {
+  return count > 0 ? 'See stays' : 'No current listings · see the corridor';
 }
 
 export const metadata: Metadata = buildPublicPageMetadata({
@@ -226,7 +227,7 @@ export default async function LagosGuidePage() {
                       <p className="mt-1.5 text-xs leading-relaxed text-ink-600">{item.body}</p>
                     </div>
                     <span className="mt-4 inline-flex items-center justify-between border-t border-ink-100 pt-3 text-xs font-extrabold text-ink-900">
-                      <span>{countLabel(stayCount(item.href, counts))}</span>
+                      <span>{areaLinkLabel(stayCount(item.href, counts))}</span>
                       <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-400 transition group-hover:text-ink-900" />
                     </span>
                   </div>
@@ -282,7 +283,7 @@ export default async function LagosGuidePage() {
                       <p className="mt-1.5 text-xs leading-relaxed text-ink-600">{item.body}</p>
                     </div>
                     <span className="mt-4 inline-flex items-center justify-between border-t border-ink-100 pt-3 text-xs font-extrabold text-ink-900">
-                      <span>{countLabel(stayCount(item.href, counts))}</span>
+                      <span>{areaLinkLabel(stayCount(item.href, counts))}</span>
                       <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-400 transition group-hover:text-ink-900" />
                     </span>
                   </div>

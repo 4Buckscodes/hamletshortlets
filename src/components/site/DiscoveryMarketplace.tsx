@@ -75,7 +75,6 @@ export interface DiscoveryMarketplaceProps {
   approvedStays: PublicStayRecord[];
   rayPropStays?: RayPropListingSummary[];
   rayPropNextPage?: number | null;
-  rayPropTotal?: number | null;
   initialFilters?: Partial<DiscoveryFilterState>;
   initialUnavailableIds?: string[] | null;
   availabilitySupported?: boolean;
@@ -87,7 +86,6 @@ export function DiscoveryMarketplace({
   approvedStays,
   rayPropStays = [],
   rayPropNextPage = null,
-  rayPropTotal = null,
   rayPropStates = [],
   initialFilters,
   initialUnavailableIds = null,
@@ -110,7 +108,6 @@ export function DiscoveryMarketplace({
   ].join('|');
   const [providerInventory, setProviderInventory] = useState<RayPropListingSummary[]>(rayPropStays);
   const [providerNextPage, setProviderNextPage] = useState<number | null>(rayPropNextPage);
-  const [providerTotal, setProviderTotal] = useState<number | null>(rayPropTotal);
   const [providerQueryKey, setProviderQueryKey] = useState(initialProviderQueryKey);
   const [providerInventoryError, setProviderInventoryError] = useState('');
   const activeProviderQueryKey = [
@@ -248,7 +245,6 @@ export function DiscoveryMarketplace({
         setProviderInventory(payload.data);
         setProviderInventoryError('');
         setProviderNextPage(typeof payload.next_page === 'number' ? payload.next_page : null);
-        setProviderTotal(typeof payload.total_listings === 'number' ? payload.total_listings : null);
         setProviderQueryKey(activeProviderQueryKey);
       })
       .catch(error => {
@@ -402,7 +398,6 @@ export function DiscoveryMarketplace({
         return [...merged.values()];
       });
       setProviderNextPage(typeof payload.next_page === 'number' ? payload.next_page : null);
-      setProviderTotal(typeof payload.total_listings === 'number' ? payload.total_listings : providerTotal);
     } catch (error) {
       setProviderInventoryError(error instanceof Error ? error.message : 'We could not load more shortlets right now.');
     } finally {
@@ -415,7 +410,6 @@ export function DiscoveryMarketplace({
     mode,
     providerInventoryLoading,
     providerNextPage,
-    providerTotal,
   ]);
 
   const detailQuerySuffix = useMemo(() => {
@@ -438,9 +432,6 @@ export function DiscoveryMarketplace({
   );
 
   const resultCount = filteredApproved.length + filteredRayPropStays.length;
-  const resultWord = resultCount === 1 ? 'stay' : 'stays';
-  // While a fresh page of stays is loading the count is about to change, so the button does not promise one.
-  const showResultsLabel = queryError || providerInventoryLoading || checkingDates ? 'Show stays' : `Show ${resultCount} ${resultWord}`;
 
   const fullCatalogueHref = useMemo(() => {
     const params = buildDiscoverySearchParams(filters);
@@ -480,7 +471,7 @@ export function DiscoveryMarketplace({
           <StaySearch
             value={{ area: filters.area, checkIn: filters.checkIn, checkOut: filters.checkOut, guests: filters.guests || 1 }}
             onChange={next => updateFilters('area' in next ? { ...next, side: 'all' } : next)}
-            submitLabel={showResultsLabel}
+            submitLabel="Show stays"
             onSubmit={showResults}
           />
 
@@ -504,7 +495,7 @@ export function DiscoveryMarketplace({
                 <span className="hm-sr-only">Filter by state</span>
                 <select aria-label="Filter by state" value={filters.state} onChange={e => updateFilters({ state: e.target.value, area: '', side: 'all' })}>
                   <option value="">All states</option>
-                  {rayPropStates.map(item => <option key={item.name} value={item.name}>{item.name} ({item.listing_count})</option>)}
+                  {rayPropStates.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}
                 </select>
               </label>
             )}
@@ -600,7 +591,7 @@ export function DiscoveryMarketplace({
       <section className="hm-discovery-results" id="places-worth-staying-in" aria-labelledby="discovery-results-heading" style={{ display: 'grid', gap: 14, scrollMarginTop: 96 }}>
         <div className="hm-results-head">
           <h2 id="discovery-results-heading">
-            {queryError ? 'Lagos stays' : `${resultCount} ${resultWord} in ${filters.area || filters.state || 'Lagos'}`}
+            {queryError ? 'Lagos stays' : `Stays in ${filters.area || filters.state || 'Lagos'}`}
           </h2>
           {mode === 'stays' && (
             <label className="hm-results-sort">
@@ -631,7 +622,7 @@ export function DiscoveryMarketplace({
               ? 'Marketplace temporarily unavailable'
               : resultCount === 0
                 ? 'No stays to show'
-                : `${resultCount} ${resultWord} available`}
+                : 'Stays available'}
             {filters.area ? ` · ${filters.area}` : ''}
           </p>
         </div>
@@ -745,12 +736,8 @@ export function DiscoveryMarketplace({
         )}
         {providerNextPage !== null && (
           <div style={{ display: 'grid', justifyItems: 'center', gap: 8, paddingTop: 12 }}>
-            {providerTotal !== null && (
-              <p className="hm-meta" aria-live="polite">
-                {filteredRayPropStays.length === providerInventory.length
-                  ? `Showing ${providerInventory.length.toLocaleString('en-NG')} of ${providerTotal.toLocaleString('en-NG')} available stays`
-                  : `Showing ${filteredRayPropStays.length.toLocaleString('en-NG')} matching stays from the ${providerInventory.length.toLocaleString('en-NG')} loaded (${providerTotal.toLocaleString('en-NG')} available). Show more to search further.`}
-              </p>
+            {filteredRayPropStays.length < providerInventory.length && (
+              <p className="hm-meta">More stays may match. Show more to keep looking.</p>
             )}
             <Button onClick={() => void loadMoreRayProp()} disabled={providerInventoryLoading}>
               {providerInventoryLoading ? (
@@ -824,7 +811,7 @@ export function DiscoveryMarketplace({
             <span className="hm-field-label">State</span>
             <select value={filters.state} onChange={e => updateFilters({ state: e.target.value, area: '', side: 'all' })} className="hm-input">
               <option value="">All states</option>
-              {rayPropStates.map(item => <option key={item.name} value={item.name}>{item.name} ({item.listing_count})</option>)}
+              {rayPropStates.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}
             </select>
           </label>
           <label className="hm-field">
@@ -877,7 +864,7 @@ export function DiscoveryMarketplace({
               Clear filters
             </Button>
             <Button block onClick={() => { setDrawerOpen(false); showResults(); }}>
-              {showResultsLabel}
+              Show stays
             </Button>
           </div>
         </div>
