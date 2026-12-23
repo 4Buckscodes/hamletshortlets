@@ -32,7 +32,9 @@ Listings that partners submit to HAMLET are reviewed before they go live. HAMLET
 ## Capabilities and Constraints
 
 - Stack: Next.js App Router, React, Tailwind v4 with the `hm-` UI kit, Supabase (RLS, RPCs, edge functions), Paystack, Vercel.
-- Pricing contract (`docs/PRICING_AND_PAYMENT_CONTRACT.md`, `src/lib/pricing.ts`): the displayed guest price already includes a 20% guest service fee on the owner's agreed accommodation rate; cleaning/turnover is shown as its own line; the refundable caution deposit is itemised separately and carries no fee; USD/GBP/EUR amounts are display-only equivalents of the NGN total with no markup and 30-minute validity, and payment is charged in NGN. Partner allocations: 10% closing agent, 2.5% eligible direct referrer, 5% HAMLET (7.5% without a referrer), 2.5% settlement reserve. Agent and referrer allocations are percentages of the owner's agreed rate (B), paid out of the 20% fee pool, never deducted from the owner's rate.
+- Pricing contract (`docs/PRICING_AND_PAYMENT_CONTRACT.md`, `src/lib/pricing.ts`): the displayed guest price already includes a 20% guest service fee on the owner's agreed accommodation rate; cleaning/turnover is shown as its own line; the refundable caution deposit is itemised separately, carries no fee and is collected in the same payment as the stay; USD/GBP/EUR amounts are display-only equivalents of the NGN total with no markup and 30-minute validity, and payment is charged in NGN. Partner allocations: 10% closing agent, 2.5% eligible direct referrer, 5% HAMLET (7.5% without a referrer), 2.5% settlement reserve. Agent and referrer allocations are percentages of the owner's agreed rate (B), paid out of the 20% fee pool, never deducted from the owner's rate.
+- Guests upload one valid ID before their first payment; only they and HAMLET admins can see it.
+- Stays from the RayProp feed are request-only and cannot be paid for on HAMLET.
 - Booking requests are limited to 1–60 nights and to the listing's stated capacity.
 - Guest data is handled under Nigeria's NDPR.
 - Undecided: launch geography beyond Lagos, domain cutover timing, a staging database separate from production.
@@ -45,7 +47,7 @@ Listings that partners submit to HAMLET are reviewed before they go live. HAMLET
 
 ## Evidence on Hand
 
-- Real, verified listings with partner photos come from Supabase; there are not yet 50–100 live properties.
+- Real, approved listings with partner photos come from Supabase: 2 on 23 December 2026. Approved does not mean “Verified by HAMLET”. Most stays shown come from the RayProp feed.
 - Brand imagery in `public/images` (Lagos hero, property photos).
 - No guest testimonials, ratings, press, booking counts or partner numbers exist yet. Do not fabricate them.
 
