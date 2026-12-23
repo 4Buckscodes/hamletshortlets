@@ -23,7 +23,7 @@ From a read-only check of hamlet.rest and the production database on this date.
 | Currency display | Live USD, GBP and EUR rates; payment is always in naira. |
 | Deposit at checkout | Deployed 23 December; not production-verified until one real booking is paid, confirmed by webhook and refunded. |
 | Stay File and Wayfinder arrival guide | Database parts are in production; no host has filled in a Stay File and no nearby places have been added yet. |
-| Owner-agent deals | Screen exists; its database part is not in production, so the feature does not work there. |
+| Owner-agent deals | Not available: its database part is not in production. Owner decision, 23 December: hide the page until the policy is approved. |
 | Launch date | The 15 December target has passed. A new date is needed (§11). |
 
 ## 1. MVP goal
@@ -142,4 +142,4 @@ Do not present sample properties as real inventory, imply live availability or c
 3. Named owners for host onboarding, verification visits, support, daily payment reconciliation and the rollback call.
 4. Deposit refund deadline, and the rules for damage deductions.
 5. Who pays provider fees.
-6. Owner-agent deals: approve the policy and release them, or hide the screen until then.
+6. Owner-agent deals: approve the fee, custody and cancellation policy before they are released. The page is to stay hidden until then.
