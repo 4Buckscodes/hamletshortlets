@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft, Navigation, MapPin, ShieldCheck, Building2, DoorOpen, KeyRound,
   Copy, Check, Phone, AlertTriangle, HelpCircle, ExternalLink, Eye, EyeOff,
-  Lock, Clock, Wifi, Compass, X, LifeBuoy, CheckCircle2, Info,
+  Lock, Clock, Wifi, Compass, X, LifeBuoy, CheckCircle2, Info, Car, BusFront,
 } from 'lucide-react';
 import { GuestLayout } from '../components/Navbar';
 import { ArrivalPhoto } from '../components/ArrivalPhoto';
@@ -18,6 +18,9 @@ import {
   ARRIVAL_ISSUE_TYPE_LABELS,
   buildCopyableDriverSummary,
   buildGoogleMapsDirectionsUrl,
+  buildMapsDirectionsUrlForMode,
+  buildUberRideUrl,
+  BOLT_APP_URL,
   CHECKIN_METHOD_LABELS,
   computeWayfinderReadiness,
   COORDINATE_POINT_TYPE_LABELS,
@@ -130,6 +133,18 @@ export default function Wayfinder() {
         : null,
     [guide],
   );
+
+  const travel = useMemo(() => {
+    if (!guide) return null;
+    const pin = { latitude: guide.destinationLatitude, longitude: guide.destinationLongitude };
+    const drive = buildMapsDirectionsUrlForMode(pin, 'driving');
+    if (!drive) return null;
+    return {
+      drive,
+      transit: buildMapsDirectionsUrlForMode(pin, 'transit'),
+      uber: buildUberRideUrl(pin, guide.estateOrBuildingName || view?.propertyTitle),
+    };
+  }, [guide, view?.propertyTitle]);
 
   const driverCopyText = useMemo(() => {
     if (!view) return '';
@@ -526,6 +541,70 @@ export default function Wayfinder() {
               Copy for driver
             </button>
           </div>
+
+          {travel && (
+            <div className="mt-4 rounded-2xl border border-ink-100 p-4">
+              <p className="text-[11px] font-extrabold text-ink-400">Getting there</p>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                <a
+                  href={travel.drive}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => handleOpenDirections('travel_drive_routes')}
+                  className="btn-outline min-h-11 justify-start gap-2 text-[12.5px]"
+                >
+                  <Car size={15} className="shrink-0" />
+                  Driving routes now
+                  <ExternalLink size={12} className="ml-auto shrink-0 opacity-70" />
+                </a>
+                {travel.transit && (
+                  <a
+                    href={travel.transit}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => handleOpenDirections('travel_public_transport')}
+                    className="btn-outline min-h-11 justify-start gap-2 text-[12.5px]"
+                  >
+                    <BusFront size={15} className="shrink-0" />
+                    Public transport
+                    <ExternalLink size={12} className="ml-auto shrink-0 opacity-70" />
+                  </a>
+                )}
+                {travel.uber && (
+                  <a
+                    href={travel.uber}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => handleOpenDirections('travel_uber')}
+                    className="btn-outline min-h-11 justify-start gap-2 text-[12.5px]"
+                  >
+                    <Car size={15} className="shrink-0" />
+                    Ride with Uber
+                    <ExternalLink size={12} className="ml-auto shrink-0 opacity-70" />
+                  </a>
+                )}
+                <a
+                  href={BOLT_APP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    handleOpenDirections('travel_bolt');
+                    void copyText('driver-summary', driverCopyText, 'Destination');
+                  }}
+                  className="btn-outline min-h-11 justify-start gap-2 text-[12.5px]"
+                >
+                  <Car size={15} className="shrink-0" />
+                  Ride with Bolt (copies destination)
+                  <ExternalLink size={12} className="ml-auto shrink-0 opacity-70" />
+                </a>
+              </div>
+              <p className="mt-2.5 text-[11.5px] font-medium leading-relaxed text-ink-500">
+                Maps, Uber and Bolt open in their own apps. Google Maps shows live traffic and other routes there, so
+                pick the fastest one when you leave. HAMLET does not check traffic and does not show fares or arrival times.
+                For a ride, tell the driver to stop at the gate pin above.
+              </p>
+            </div>
+          )}
 
           <p className="mt-3 text-[11.5px] font-medium leading-relaxed text-ink-500">
             External maps guide you to the street or gate — they cannot see inside residential compounds or floors. Keep this HAMLET tab open for Steps 2–5 once you arrive at the gate.

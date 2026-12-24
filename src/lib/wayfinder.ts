@@ -124,6 +124,44 @@ export function buildGoogleMapsDirectionsUrl(coords: {
   return `https://www.google.com/maps/dir/?api=1&destination=${destination}&dir_action=navigate`;
 }
 
+export type TravelMode = 'driving' | 'transit';
+
+/**
+ * Google Maps directions for one travel mode. Google shows live traffic and alternative routes itself, so HAMLET
+ * hands the trip over instead of claiming to know traffic, travel times or which route is fastest.
+ */
+export function buildMapsDirectionsUrlForMode(
+  coords: { latitude: number | null | undefined; longitude: number | null | undefined },
+  mode: TravelMode,
+): string | null {
+  const base = buildGoogleMapsDirectionsUrl(coords);
+  if (!base) return null;
+  return base.replace('&dir_action=navigate', '') + `&travelmode=${mode}`;
+}
+
+/**
+ * Uber's documented universal link, with the verified pin as drop-off. Pickup is the rider's own location.
+ * No fare or arrival time is shown or implied.
+ */
+export function buildUberRideUrl(
+  coords: { latitude: number | null | undefined; longitude: number | null | undefined },
+  nickname?: string,
+): string | null {
+  const validated = validateCoordinates(coords.latitude, coords.longitude);
+  if (!validated.ok) return null;
+  const params = new URLSearchParams();
+  params.set('action', 'setPickup');
+  params.set('pickup', 'my_location');
+  params.set('dropoff[latitude]', String(validated.latitude));
+  params.set('dropoff[longitude]', String(validated.longitude));
+  const label = (nickname ?? '').trim().slice(0, 80);
+  if (label) params.set('dropoff[nickname]', label);
+  return `https://m.uber.com/ul/?${params.toString()}`;
+}
+
+/** Bolt publishes no pre-filled destination link, so guests copy the destination and open the app. */
+export const BOLT_APP_URL = 'https://bolt.eu/';
+
 /** Formats decimal coordinates cleanly for display without implying indoor apartment precision. */
 export function formatCoordinatePair(
   latitude: number | null | undefined,

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   buildCopyableDriverSummary,
   buildGoogleMapsDirectionsUrl,
+  buildMapsDirectionsUrlForMode,
+  buildUberRideUrl,
+  BOLT_APP_URL,
   canOpenBookingWayfinder,
   computeWayfinderReadiness,
   evaluateCheckInCodeWindow,
@@ -390,5 +393,50 @@ describe('HAMLET Wayfinder Core Services & Unit Rules', () => {
       expect(isNoIndexPath('/wayfinder')).toBe(true);
       expect(isNoIndexPath('/wayfinder/bk-01')).toBe(true);
     });
+  });
+});
+
+describe('getting-there links', () => {
+  const pin = { latitude: 6.44782, longitude: 3.43841 };
+
+  it('builds driving and transit Google Maps links for the verified pin', () => {
+    expect(buildMapsDirectionsUrlForMode(pin, 'driving')).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=6.44782%2C3.43841&travelmode=driving',
+    );
+    expect(buildMapsDirectionsUrlForMode(pin, 'transit')).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=6.44782%2C3.43841&travelmode=transit',
+    );
+  });
+
+  it('builds an Uber link with the pin as drop-off and the rider as pickup', () => {
+    const url = new URL(buildUberRideUrl(pin, 'Bourdillon Court')!);
+    expect(url.origin + url.pathname).toBe('https://m.uber.com/ul/');
+    expect(url.searchParams.get('pickup')).toBe('my_location');
+    expect(url.searchParams.get('dropoff[latitude]')).toBe('6.44782');
+    expect(url.searchParams.get('dropoff[longitude]')).toBe('3.43841');
+    expect(url.searchParams.get('dropoff[nickname]')).toBe('Bourdillon Court');
+  });
+
+  it('returns null for missing, placeholder or out-of-range pins instead of inventing a route', () => {
+    for (const bad of [
+      { latitude: null, longitude: null },
+      { latitude: 0, longitude: 0 },
+      { latitude: 120, longitude: 3 },
+      { latitude: undefined, longitude: 3.4 },
+    ]) {
+      expect(buildMapsDirectionsUrlForMode(bad, 'driving')).toBeNull();
+      expect(buildUberRideUrl(bad)).toBeNull();
+    }
+  });
+
+  it('cannot be redirected through an untrusted nickname', () => {
+    const url = new URL(buildUberRideUrl(pin, 'x&dropoff[latitude]=1&evil=https://evil.test')!);
+    expect(url.searchParams.get('dropoff[latitude]')).toBe('6.44782');
+    expect(url.searchParams.get('evil')).toBeNull();
+    expect(url.host).toBe('m.uber.com');
+  });
+
+  it('points Bolt at the official site only', () => {
+    expect(new URL(BOLT_APP_URL).host).toBe('bolt.eu');
   });
 });
