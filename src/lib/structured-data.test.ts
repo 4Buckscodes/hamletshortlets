@@ -175,7 +175,6 @@ describe('HAMLET Technical SEO & Structured Data Architecture', () => {
 
     const fullSchema = buildPropertyDetailSchema({
       stay: SAMPLE_APPROVED_STAY,
-      publicLocationSummary: 'Quiet Adeola Odeku residential close in Victoria Island.',
     }) as { '@graph': Array<Record<string, unknown>> };
 
     const types = fullSchema['@graph'].map(node => node['@type']);

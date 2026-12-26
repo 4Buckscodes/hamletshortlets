@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { toAreaLevelStay } from '@/lib/publicLocation';
 import { createServerUserSupabase } from '@/lib/next-supabase';
 import { getPublicSupabase } from '@/lib/supabase-public';
 import {
@@ -33,13 +34,14 @@ export async function GET(request: Request) {
       );
     }
 
-    const { data: stay } = await publicDb
+    const { data: stayRow } = await publicDb
       .from('public_properties')
       .select('id,title,area,status')
       .eq('id', propertyId)
       .eq('status', 'approved')
       .maybeSingle();
 
+    const stay = stayRow ? toAreaLevelStay(stayRow) : null;
     if (!stay) {
       return NextResponse.json(
         { error: 'This stay is unavailable or not currently approved.' },

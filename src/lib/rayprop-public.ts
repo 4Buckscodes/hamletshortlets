@@ -1,3 +1,4 @@
+import { toAreaLevelProviderListing } from '@/lib/publicLocation';
 import { hasProviderStayPhoto } from '@/lib/stayPhotos';
 import type { RayPropListingSummary } from '@/components/site/DiscoveryMarketplace';
 
@@ -7,6 +8,7 @@ const RAYPROP_CITY_FOR_AREA: Record<string, string> = { 'Lekki Phase 1': 'Lekki'
 /**
  * Drops records that are not shaped like a listing. One bad record from the partner must neither
  * break a page (and HAMLET's own stays with it) nor hide the good records around it.
+ * The records kept carry area-level location only.
  */
 export function wellFormedProviderStays(rows: unknown[]): RayPropListingSummary[] {
   const text = (value: unknown) => value === undefined || value === null || typeof value === 'string';
@@ -15,7 +17,7 @@ export function wellFormedProviderStays(rows: unknown[]): RayPropListingSummary[
     const stay = row as Record<string, unknown>;
     return text(stay.title) && text(stay.state) && text(stay.city) && text(stay.neighborhood)
       && Array.isArray(stay.listing_images) && stay.listing_images.every(image => image && typeof image === 'object' && text((image as { image_url?: unknown }).image_url));
-  });
+  }).map(toAreaLevelProviderListing);
 }
 
 /** Read-only RayProp catalogue. Partner inventory is never written into HAMLET property tables. */

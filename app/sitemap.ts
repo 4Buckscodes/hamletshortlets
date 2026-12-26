@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { toAreaLevelStay } from '@/lib/publicLocation';
 import { HAMLET_CANONICAL_ORIGIN } from '@/lib/structured-data';
 import { getPublicSupabase } from '@/lib/supabase-public';
 import { LAGOS_AREA_GUIDES } from '@/lib/lagosAreaGuides';
@@ -39,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .order('updated_at', { ascending: false })
       .limit(5000);
 
-    if (!error && Array.isArray(data)) approvedRows = data;
+    if (!error && Array.isArray(data)) approvedRows = data.map(row => toAreaLevelStay(row));
   }
 
   // Sitemap lastmod values must reflect source timestamps, never the date this file was edited.

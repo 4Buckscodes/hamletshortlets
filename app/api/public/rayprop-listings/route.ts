@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { toAreaLevelProviderListing } from '@/lib/publicLocation';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -70,7 +71,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
-      data: payload.data,
+      data: payload.data
+        .filter((item: unknown): item is object => Boolean(item) && typeof item === 'object')
+        .map(toAreaLevelProviderListing),
       page: typeof payload.page === 'number' ? payload.page : page,
       next_page: typeof payload.next_page === 'number' ? payload.next_page : null,
       has_more: payload.has_more === true,
