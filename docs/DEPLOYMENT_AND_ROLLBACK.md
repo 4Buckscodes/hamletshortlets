@@ -10,6 +10,11 @@
 >
 > **DNS correction, 23 December 2026:** `hamlet.rest` now uses Cloudflare nameservers, not Vercel DNS, and the database region is `eu-west-1`. A domain move therefore needs a DNS change at Cloudflare; the "zero DNS wait" notes below no longer apply.
 >
+> **How releases work, set 26 December 2026:** Vercel's Production branch is now `main`, so each merge to `main` should build and go live without a separate deploy step. Before this it was still `feat/nextjs-mobile-first-rebuild`, and every other branch's automatic builds were off, so merges had to be deployed by hand. Builds for other branches (Preview) remain off.
+> - **Before merging:** the GitHub ruleset "Protect main" requires a pull request and a passing `Lint, test and build Next.js MVP` check. Vercel does not wait for anything after the merge, so apply any database change the code needs first.
+> - **After merging:** confirm in Vercel → Deployments that the new commit is `Ready` in Production, then check `/api/health`. If nothing was built, check the Production branch under Settings → Environments.
+> - **If a release is bad:** use Instant Rollback (section 5, Option B). On the current Hobby plan it can only go back to the immediately previous production deployment. Vercel then stops moving the live domains to new builds until the rollback is undone or a newer deployment is promoted.
+>
 > The sections below are retained as a historical cutover record and must not be treated as a live description of the current domain assignment.
 
 ---
@@ -47,7 +52,7 @@ Keep `hamlet.rest` / `www.hamlet.rest` and production Supabase unchanged until a
 ### Gate 1 — Vercel Project Settings & Public Env Vars (`hamletshortlets-jonn`)
 - [x] `NEXT_PUBLIC_SUPABASE_URL` — **Set** (`production`, `preview`)
 - [x] `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — **Set** (`production`, `preview`)
-- [ ] **Action Required:** In Vercel Dashboard → `hamletshortlets-jonn` → `Settings → Environments → Production → Branch Tracking`, change Production Branch from `feat/nextjs-mobile-first-rebuild` to **`main`** so future merges to `main` auto-promote to `production`.
+- [x] **Done 26 December 2026:** In Vercel Dashboard → `hamletshortlets-jonn` → `Settings → Environments → Production → Branch Tracking`, change Production Branch from `feat/nextjs-mobile-first-rebuild` to **`main`** so future merges to `main` auto-promote to `production`.
 - [ ] **Action Required:** Add `NEXT_PUBLIC_SITE_URL=https://www.hamlet.rest` (`plain`, `production` + `preview`).
 - [ ] **Security Check:** Confirm zero secret keys (`SUPABASE_SERVICE_ROLE_KEY`, `PAYSTACK_SECRET_KEY`, `RESEND_API_KEY`, `HAMLET_INTERNAL_DISPATCH_SECRET`) exist in Vercel `NEXT_PUBLIC_*` or `VITE_*` variables.
 
