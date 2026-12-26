@@ -62,7 +62,7 @@ const City: React.FC<{ phase: "find" | "close" | "verified" }> = ({ phase }) => 
       </Stage>
       {phase === "find" && <Title a="You find the guest." at={0.05} />}
       {phase === "close" && <><Title a="You close it." b="You earn commission." at={0.05} /><FinePrint>{FINE}</FinePrint></>}
-      {phase === "verified" && <Title a="Every listing" b="verified." at={0.05} chip />}
+      {phase === "verified" && <Title a="Look for the" b="Verified badge." top={1210} at={0.05} chip />}
     </AbsoluteFill>
   );
 };

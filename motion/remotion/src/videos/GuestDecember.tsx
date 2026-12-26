@@ -84,10 +84,10 @@ const Gallery = () => {
       <Photo key={idx} src={shots[idx]} zoom={[1.14, 1.04]} dur={1.6} style={{ opacity: seg(local, 0, 0.2) }} />
       <AbsoluteFill style={{ background: C.deep, opacity: 0.2 }} />
       <div style={{ position: "absolute", left: 70, right: 70, top: 150, fontFamily: SERIF, fontWeight: 460, fontSize: 108, lineHeight: 1.0, letterSpacing: "-0.03em", color: C.paper }}>
-        What you see<br /><span style={{ color: C.gold2 }}>is what you get.</span>
+        Look for<br /><span style={{ color: C.gold2 }}>the badge.</span>
       </div>
       <div style={{ position: "absolute", left: 70, top: 1300, opacity: seg(local, 0.2, 0.25), scale: String(0.8 + 0.2 * seg(local, 0.2, 0.3, E.back)), transformOrigin: "left" }}>
-        <Pill bg={C.paper} fg={C.ok} size={40}><Check size={38} /> Visited and verified</Pill>
+        <Pill bg={C.paper} fg={C.ok} size={40}><Check size={38} /> Verified by HAMLET</Pill>
       </div>
     </AbsoluteFill>
   );
@@ -96,7 +96,7 @@ const Gallery = () => {
 const RequestPay = () => {
   const t = useSec();
   const step = t < 1.0 ? 0 : t < 2.0 ? 1 : 2;
-  const steps = ["Request sent", "Host says yes", "Pay within 48 hours"];
+  const steps = ["Request sent", "Host says yes", "Pay within 2 hours"];
   return (
     <AbsoluteFill style={{ background: C.paper }}>
       <div style={{ position: "absolute", left: 80, right: 80, top: 130, fontFamily: SERIF, fontWeight: 460, fontSize: 100, lineHeight: 1.0, letterSpacing: "-0.03em", color: C.ink }}>
@@ -159,7 +159,7 @@ export const GuestDecember: React.FC = () => {
     <AbsoluteFill style={{ background: C.ink }}>
       <Beats vid={VID}>
         {[<Board />, <Currency />, <Gallery />, <RequestPay />, <Arrival />,
-          <EndCard head={["Lagos is", "waiting."]} sub="Verified stays, prices in pounds or dollars, and nothing to pay until the host says yes." cta="Find your stay" url="hamlet.rest" />]}
+          <EndCard head={["Lagos is", "waiting."]} sub="See prices in pounds or dollars. Nothing to pay until the host says yes." cta="Find your stay" url="hamlet.rest" />]}
       </Beats>
       <CaptionUntil vid={VID} until={L[5].start - 0.12} />
       <Soundtrack vid={VID} sfx={sfx} musicGain={0.45} />

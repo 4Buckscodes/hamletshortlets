@@ -153,7 +153,7 @@ const Horatio = () => {
 const Visit = () => (
   <AbsoluteFill>
     <Bleed src="duplex.jpg" dim={0.6} zoom={[1.12, 1.0]} dur={7} />
-    <Heading kicker="Step 3" title="We visit" accent="every property." top={210} size={88} />
+    <Heading kicker="Step 3" title="We visit" accent="the property." top={210} size={88} />
     <div style={{ position: "absolute", left: 80, right: 80, top: 560 }}>
       <Checklist items={["Photos match the home", "Backup power checked", "Address confirmed"]} at={1.2} gap={1.0} size={58} />
     </div>

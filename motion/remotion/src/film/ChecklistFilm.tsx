@@ -10,7 +10,7 @@ const VID = "filmChecklist";
 const PAPER = "#f4f1ea";
 
 const QS = [
-  { q: "Has anyone actually visited it?", a: "Checked on site." },
+  { q: "Has anyone actually visited it?", a: "Look for the badge." },
   { q: "Do you pay before the host confirms?", a: "Request first. Pay on yes." },
   { q: "Is the full price shown before you request?", a: "Full price, up front." },
   { q: "Is the caution deposit refundable, and written down?", a: "Itemised. Held. Returned." },

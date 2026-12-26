@@ -34,17 +34,17 @@ const Gamble = () => {
   );
 };
 
-/* 1. Verified: every home visited first. */
+/* 1. What the badge means. */
 const Verified = () => {
   const t = useSec();
   return (
     <AbsoluteFill>
       <Bleed src="hero-sample-living.jpg" dim={0.6} zoom={[1.1, 1.0]} dur={8} />
-      <Heading title="On HAMLET, every home is" accent="visited first." top={200} size={92} />
+      <Heading title="On HAMLET, look for" accent="the badge." top={200} size={92} />
       <div style={{ position: "absolute", left: 80, right: 80, top: 600 }}>
         <Checklist items={["Who owns it", "The photos are real", "The backup power"]} at={2.4} gap={1.2} size={60} />
       </div>
-      <div style={{ position: "absolute", left: 80, top: 1180, ...pop(t, 6.2) }}><Badge size={36}>✓ Verified before it goes live</Badge></div>
+      <div style={{ position: "absolute", left: 80, top: 1180, ...pop(t, 6.2) }}><Badge size={36}>✓ Verified by HAMLET</Badge></div>
     </AbsoluteFill>
   );
 };
@@ -82,12 +82,12 @@ const Search = () => {
             <span style={{ color: C.muted, fontWeight: 600 }}>{k}</span><span style={{ color: C.ink, fontWeight: 700 }}>{typed(t, v as string, at as number, 26)}</span>
           </div>
         ))}
-        <div style={{ marginTop: 10, marginBottom: 18 }}><Btn label="Search verified stays" doneAt={2.5} done="Showing verified stays" size={30} /></div>
+        <div style={{ marginTop: 10, marginBottom: 18 }}><Btn label="Search stays" doneAt={2.5} done="Showing stays" size={30} /></div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           {results.map((r, i) => (
             <div key={r} style={{ position: "relative", ...pop(t, 2.8 + i * 0.25) }}>
               <Thumb src={r} h={190} />
-              <div style={{ position: "absolute", left: 10, top: 10 }}><Badge size={20}>✓ Verified</Badge></div>
+              {i === 0 && <div style={{ position: "absolute", left: 10, top: 10 }}><Badge size={20}>✓ Verified</Badge></div>}
             </div>
           ))}
         </div>
@@ -121,7 +121,7 @@ const Request = () => {
   );
 };
 
-/* 5. Step 3: host says yes, 48 hours, pay with Paystack. */
+/* 5. Step 3: host says yes, 2 hours, pay with Paystack. */
 const Pay = () => {
   const t = useSec();
   const ring = seg(t, 1.6, 2.4, E.inOut);
@@ -132,8 +132,8 @@ const Pay = () => {
       <Device y={470} enter={-1} bg="#fff">
         <div style={{ background: C.ok, color: "#fff", borderRadius: 18, padding: "22px 26px", fontFamily: SANS, fontWeight: 700, fontSize: 32, ...pop(t, 0.6) }}>✓ The host accepted your request</div>
         <div style={{ display: "flex", alignItems: "center", gap: 30, margin: "36px 0" }}>
-          <svg width={200} height={200} viewBox="0 0 230 230"><circle cx={115} cy={115} r={100} fill="none" stroke={C.line} strokeWidth={18} /><circle cx={115} cy={115} r={100} fill="none" stroke={C.gold} strokeWidth={18} strokeDasharray={628} strokeDashoffset={628 * (1 - ring)} transform="rotate(-90 115 115)" strokeLinecap="round" /><text x={115} y={128} textAnchor="middle" fontFamily="Newsreader" fontSize={70} fill={C.ink}>48h</text></svg>
-          <div style={{ fontFamily: SANS, fontSize: 32, color: C.ink, lineHeight: 1.35, fontWeight: 600 }}>You have 48 hours to pay</div>
+          <svg width={200} height={200} viewBox="0 0 230 230"><circle cx={115} cy={115} r={100} fill="none" stroke={C.line} strokeWidth={18} /><circle cx={115} cy={115} r={100} fill="none" stroke={C.gold} strokeWidth={18} strokeDasharray={628} strokeDashoffset={628 * (1 - ring)} transform="rotate(-90 115 115)" strokeLinecap="round" /><text x={115} y={128} textAnchor="middle" fontFamily="Newsreader" fontSize={70} fill={C.ink}>2h</text></svg>
+          <div style={{ fontFamily: SANS, fontSize: 32, color: C.ink, lineHeight: 1.35, fontWeight: 600 }}>You have 2 hours to pay</div>
         </div>
         <div style={{ border: `3px solid ${C.line}`, borderRadius: 18, padding: 24, ...rise(t, 3.4) }}>
           <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 28, color: C.muted, marginBottom: 14 }}>Secure checkout · Paystack</div>
@@ -204,14 +204,14 @@ const Abroad = () => {
   const cur = t < 1.4 ? 0 : t < 2.4 ? 1 : 2;
   return (
     <AbsoluteFill style={{ background: C.ink }}>
-      <Heading title="From abroad?" accent="See £ or $." top={200} size={96} />
+      <Heading title="From abroad?" accent="See £ or $." top={200} size={84} />
       <div style={{ position: "absolute", left: 80, right: 80, top: 470, display: "flex", gap: 20 }}>
         {["NGN ₦", "GBP £", "USD $"].map((c, i) => <div key={c} style={{ flex: 1, ...pop(t, 0.3 + i * 0.15) }}><div style={{ textAlign: "center", padding: "34px 0", borderRadius: 22, background: i === cur ? C.gold2 : "rgba(255,255,255,0.08)", fontFamily: SANS, fontWeight: 700, fontSize: 44, color: i === cur ? C.ink : C.paper }}>{c}</div></div>)}
       </div>
       <div style={{ position: "absolute", left: 80, right: 80, top: 720, background: C.paper, borderRadius: 30, padding: 34, ...rise(t, 3.4) }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 22 }}><Mark stem={C.ink} bar={C.gold} size={48} /><span style={{ fontFamily: SANS, fontWeight: 700, fontSize: 34, color: C.ink }}>Ask Horatio</span></div>
         <div style={{ marginLeft: "auto", maxWidth: 560, background: C.ink, color: C.paper, fontFamily: SANS, fontSize: 32, padding: "18px 24px", borderRadius: "22px 22px 6px 22px", marginBottom: 16 }}>{typed(t, "Which area is close to the airport?", 3.8, 26)}</div>
-        <div style={{ maxWidth: 600, background: C.sand, color: C.ink, fontFamily: SANS, fontSize: 32, lineHeight: 1.35, padding: "18px 24px", borderRadius: "22px 22px 22px 6px", opacity: seg(t, 5.6, 0.3) }}>Ikeja GRA is a short drive from the airport. Want me to show verified stays there?</div>
+        <div style={{ maxWidth: 600, background: C.sand, color: C.ink, fontFamily: SANS, fontSize: 32, lineHeight: 1.35, padding: "18px 24px", borderRadius: "22px 22px 22px 6px", opacity: seg(t, 5.6, 0.3) }}>Ikeja GRA is a short drive from the airport. Want me to show stays there?</div>
       </div>
       <Fine top={1470}>Prices in USD or GBP are a guide; you're charged in naira. Illustrative conversation.</Fine>
     </AbsoluteFill>
@@ -237,7 +237,7 @@ export const GuestExplainer: React.FC = () => {
     <AbsoluteFill style={{ background: C.ink }}>
       <Beats vid={VID}>
         {[<Gamble />, <Verified />, <Overview />, <Search />, <Request />, <Pay />, <Price />, <Arrive />, <Abroad />,
-          <EndCard head={["Verified stays.", "Simple booking."]} sub="Request first. Pay once the host says yes. Your arrival guide unlocks when it's confirmed." cta="Find your stay" url="hamlet.rest" />]}
+          <EndCard head={["Look for the badge.", "Request first."]} sub="Pay once the host says yes. Your arrival guide unlocks when it's confirmed." cta="Find your stay" url="hamlet.rest" />]}
       </Beats>
       <StepTrack vid={VID} map={MAP} labels={STEPS} dark={DARK} />
       <Captions vid={VID} until={L[9].start - 0.12} />

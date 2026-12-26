@@ -67,16 +67,16 @@ const Verified = () => {
   ];
   return (
     <AbsoluteFill style={{ background: C.paper }}>
-      <div style={{ position: "absolute", left: 90, top: 200, fontFamily: SERIF, fontSize: 92, color: C.ink, opacity: seg(t, 0.05, 0.4) }}>Verified homes.</div>
+      <div style={{ position: "absolute", left: 90, top: 200, fontFamily: SERIF, fontSize: 92, color: C.ink, opacity: seg(t, 0.05, 0.4) }}>Homes like yours.</div>
       {cards.map((c, i) => {
         const p = seg(t, c.at, 0.55, E.back);
         return (
           <div key={i} style={{ position: "absolute", left: c.x, top: c.y, width: 680, height: 420, borderRadius: 10, overflow: "hidden", border: `8px solid ${C.surface}`, rotate: `${c.r}deg`, scale: String(0.6 + 0.4 * p), opacity: seg(t, c.at, 0.2), translate: `0 ${(1 - p) * 200}px` }}>
             <Photo src={c.src} zoom={[1.05, 1.0]} />
-            <div style={{ position: "absolute", left: 22, top: 22, opacity: seg(t, c.at + 0.35, 0.2) }}><Pill bg={C.paper} fg={C.ok}><Check size={30} /> Verified</Pill></div>
           </div>
         );
       })}
+      <div style={{ position: "absolute", right: 60, top: 1500, fontFamily: SANS, fontSize: 26, color: C.muted }}>Sample photos</div>
     </AbsoluteFill>
   );
 };
@@ -91,7 +91,7 @@ const Request = () => {
         <Phone y={200}>
           <Card>
             <div style={{ fontFamily: SERIF, fontSize: 54, color: C.ink, marginBottom: 18 }}>New request</div>
-            <Row k="Stay" v="3 nights" /><Row k="Guests" v="2" /><Row k="Guest ID" v="Verified" color={C.ok} />
+            <Row k="Stay" v="3 nights" /><Row k="Guests" v="2" /><Row k="Arrival" v="Friday" />
             <div style={{ display: "flex", gap: 18, marginTop: 30 }}>
               <div style={{ flex: 1, textAlign: "center", padding: "30px 0", borderRadius: 12, border: `3px solid ${C.line}`, fontFamily: SANS, fontWeight: 700, fontSize: 36, color: C.muted, opacity: acc ? 0.35 : 1 }}>Decline</div>
               <div style={{ flex: 1.3, textAlign: "center", padding: "30px 0", borderRadius: 12, background: acc ? C.ok : C.ink, fontFamily: SANS, fontWeight: 700, fontSize: 36, color: "#fff", scale: t > 1.45 && t < 1.65 ? "0.95" : "1" }}>{acc ? "Accepted" : "Accept"}</div>
@@ -140,7 +140,7 @@ export const EmptyNights: React.FC = () => {
     <AbsoluteFill style={{ background: C.ink }}>
       <Beats vid={VID}>
         {[<Hook />, <NightBefore />, <Calendar mode="empty" />, <Verified />, <Request />, <Paid />, <Calendar mode="booked" />,
-          <EndCard head={["List your", "shortlet."]} sub="Verified guests. You choose who stays. Paid before it's confirmed." />]}
+          <EndCard head={["List your", "shortlet."]} sub="You choose who stays. Every booking is paid before it's confirmed." />]}
       </Beats>
       <CaptionUntil vid={VID} until={L[7].start - 0.12} />
       <Soundtrack vid={VID} sfx={sfx} />

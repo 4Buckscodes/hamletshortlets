@@ -11,7 +11,7 @@ const RED = "#d9604f";
 
 const MYTHS = [
   { myth: "You have to pay before anything is confirmed.", fact: "Request first. Pay once it's a yes." },
-  { myth: "The photos are never the real flat.", fact: "Visited before it goes live." },
+  { myth: "The photos are never the real flat.", fact: "Look for the Verified badge." },
   { myth: "The real price shows up at checkout.", fact: "Nothing added at checkout." },
   { myth: "Owners lose a cut to agents.", fact: "Commission comes from HAMLET's fee." },
   { myth: "You'll be lost when you land at night.", fact: "Your arrival guide unlocks on confirmation." },
@@ -39,7 +39,7 @@ const Visual: React.FC<{ n: number; t: number }> = ({ n, t }) => {
     <div style={{ ...card, textAlign: "center" }}>
       <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 30, color: C.muted }}>Request sent · charged now</div>
       <div style={{ fontFamily: SERIF, fontSize: 200, color: C.ok, lineHeight: 1.05 }}>₦0</div>
-      <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 30, color: C.ink }}>Pay within 48 hours, only after the host says yes</div>
+      <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 30, color: C.ink }}>Pay within 2 hours, only after the host says yes</div>
     </div>
   );
   if (n === 1) return (
@@ -129,7 +129,7 @@ export const MythsFilm: React.FC = () => {
     <AbsoluteFill style={{ background: NIGHT }}>
       <Beats vid={VID}>
         {[<Intro />, ...[0, 1, 2, 3, 4].flatMap((n) => [<Myth key={`m${n}`} n={n} />, <Fact key={`f${n}`} n={n} />]),
-          <FilmEnd a="Five myths." b="One HAMLET." cta={<GoldButton>Find your stay · hamlet.rest</GoldButton>} fine="Verified Lagos stays. Request first, pay once the host says yes." />]}
+          <FilmEnd a="Five myths." b="One HAMLET." cta={<GoldButton>Find your stay · hamlet.rest</GoldButton>} fine="Request first. Pay once the host says yes." />]}
       </Beats>
       <Captions vid={VID} until={L[11].start - 0.12} />
       <Soundtrack vid={VID} sfx={sfx} musicGain={0.55} />

@@ -37,7 +37,7 @@ const Overview = () => {
   return (
     <AbsoluteFill style={{ background: C.ink }}>
       <div style={{ position: "absolute", left: 80, top: 200, ...pop(t, 0.05) }}><Mark stem={C.paper} bar={C.gold2} size={110} /></div>
-      <Heading title="Fill empty nights with" accent="verified guests." top={360} size={96} at={0.15} />
+      <Heading title="Fill empty nights with" accent="paid bookings." top={360} size={96} at={0.15} />
       {STEPS.map((s, i) => (
         <div key={s} style={{ position: "absolute", left: 80, right: 80, top: 700 + i * 175, display: "flex", alignItems: "center", gap: 30, ...rise(t, 1.6 + i * 0.45) }}>
           <div style={{ width: 120, height: 120, borderRadius: 30, background: C.gold2, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: SERIF, fontSize: 68, color: C.ink }}>{i + 1}</div>
@@ -157,17 +157,17 @@ const Requests = () => {
   );
 };
 
-/* 7. Payment: 48 hours, verified, confirmed. */
+/* 7. Payment: 2 hours, verified, confirmed. */
 const Payment = () => {
   const t = useSec();
-  const steps = [["You accept", 0.3], ["Guest pays within 48 hours", 1.6], ["Payment verified", 3.6], ["Booking confirmed", 4.8]] as const;
+  const steps = [["You accept", 0.3], ["Guest pays within 2 hours", 1.6], ["Payment verified", 3.6], ["Booking confirmed", 4.8]] as const;
   const ring = seg(t, 1.6, 2.0, E.inOut);
   return (
     <AbsoluteFill style={{ background: C.paper }}>
       <Heading title="Paid first." accent="Then confirmed." top={200} size={96} dark={false} />
       <div style={{ position: "absolute", right: 90, top: 470, width: 230, height: 230 }}>
         <svg width={230} height={230} viewBox="0 0 230 230"><circle cx={115} cy={115} r={100} fill="none" stroke={C.line} strokeWidth={16} /><circle cx={115} cy={115} r={100} fill="none" stroke={C.gold} strokeWidth={16} strokeDasharray={628} strokeDashoffset={628 * (1 - ring)} transform="rotate(-90 115 115)" strokeLinecap="round" /></svg>
-        <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: SERIF, color: C.ink }}><span style={{ fontSize: 76, lineHeight: 1 }}>48</span><span style={{ fontFamily: SANS, fontSize: 24, color: C.muted }}>hours</span></div>
+        <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: SERIF, color: C.ink }}><span style={{ fontSize: 76, lineHeight: 1 }}>2</span><span style={{ fontFamily: SANS, fontSize: 24, color: C.muted }}>hours</span></div>
       </div>
       {steps.map(([s, at], i) => (
         <div key={s} style={{ position: "absolute", left: 80, right: 80, top: 760 + i * 170, display: "flex", alignItems: "center", gap: 28, ...rise(t, at) }}>
@@ -269,7 +269,7 @@ export const OwnerExplainer: React.FC = () => {
     <AbsoluteFill style={{ background: C.ink }}>
       <Beats vid={VID}>
         {[<Hook />, <Overview />, <Join />, <AddPlace />, <Check />, <Live />, <Requests />, <Payment />, <Fee />, <Protect />, <Earnings />,
-          <EndCard head={["Your home.", "Your rules."]} sub="Verified guests, on your terms. Join as a partner today." cta="List your property" url="hamlet.rest/partners/apply" />]}
+          <EndCard head={["Your home.", "Your rules."]} sub="Paid bookings, on your terms. Join as a partner today." cta="List your property" url="hamlet.rest/partners/apply" />]}
       </Beats>
       <StepTrack vid={VID} map={MAP} labels={STEPS} dark={DARK} />
       <Captions vid={VID} until={L[11].start - 0.12} />

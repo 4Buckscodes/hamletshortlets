@@ -89,7 +89,7 @@ const Studio = () => {
   const stays = [["hero-sample-living.jpg", "Lekki Phase 1 · 2-bed"], ["penthouse.jpg", "Ikoyi · 3-bed"], ["studio-1.jpg", "Yaba · studio"]];
   return (
     <AbsoluteFill style={{ background: C.paper }}>
-      <Heading kicker="Step 2" title="Pick verified stays" accent="to share." top={210} size={86} dark={false} />
+      <Heading kicker="Step 2" title="Pick open stays" accent="to share." top={210} size={86} dark={false} />
       <Device y={470} enter={-1} bg="#fff">
         <AppBar title="HAMLET Share Engine" />
         <div style={{ border: `3px solid ${C.line}`, borderRadius: 14, padding: "14px 20px", fontFamily: SANS, fontSize: 28, color: "#9aa1ad", marginBottom: 18 }}>Search stays or areas…</div>
@@ -263,7 +263,7 @@ export const AgentExplainer: React.FC = () => {
     <AbsoluteFill style={{ background: C.ink }}>
       <Beats vid={VID}>
         {[<Hook />, <Promise />, <Overview />, <Join />, <Studio />, <Card />, <Tracking />, <Books />, <Ledger />, <Referral />,
-          <EndCard head={["Share stays.", "Get credited."]} sub="Join HAMLET as a closing agent. Share verified stays with your own tracked link." cta="Start sharing" url="hamlet.rest/partners/apply" />]}
+          <EndCard head={["Share stays.", "Get credited."]} sub="Join HAMLET as a closing agent. Share stays with your own tracked link." cta="Start sharing" url="hamlet.rest/partners/apply" />]}
       </Beats>
       <StepTrack vid={VID} map={MAP} labels={STEPS} dark={DARK} />
       <Captions vid={VID} until={L[10].start - 0.12} />

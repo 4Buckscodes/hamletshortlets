@@ -73,7 +73,7 @@ const S2 = () => {
     </AbsoluteFill>
   );
 };
-/* 3 · we visit: hero lights gold, pin lands */
+/* 3 · the ones we have checked: hero lights gold, pin lands */
 const S3 = () => {
   const t = useSec();
   const ang = 0.9 + t * 0.06;
@@ -85,8 +85,8 @@ const S3 = () => {
         <Pin position={[H.x, H.h + 0.05 + (1 - seg(t, 0.2, 0.9, E.out)) * 6, H.z]} scale={0.9} />
       </Night>
       <TopShade />
-      <Reveal text="We visit every home," at={0.2} top={300} size={92} />
-      <Reveal text="before it goes *live." at={0.9} top={410} size={92} />
+      <Reveal text="The ones we’ve checked" at={0.2} top={300} size={92} />
+      <Reveal text="carry our *badge." at={0.9} top={410} size={92} />
     </AbsoluteFill>
   );
 };

@@ -9,7 +9,7 @@
    "Your shortlet was empty last night.",
    "And the night before.",
    "Every empty night is income you never get back.",
-   "HAMLET brings verified guests to verified homes in Lagos.",
+   "HAMLET helps guests find and book homes like yours.",
    "Requests come to you. You choose who stays.",
    "And nothing is confirmed until the guest has paid.",
    "Stop waiting for the next booking.",
@@ -44,7 +44,7 @@
    "So who's handling the bookings?",
    "With HAMLET, you run it all from your phone.",
    "Requests, availability, bookings and earnings, in one partner workspace.",
-   "Every listing is verified before it goes live, so guests book with confidence.",
+   "Pass our four checks, and your home earns the Verified by HAMLET badge.",
    "Guests abroad can see prices in dollars or pounds.",
    "And our guest service fee is added on top of your rate, not taken out of it.",
    "Wherever you are, your place keeps working. List it on HAMLET."
@@ -63,7 +63,7 @@
    "On HAMLET, the bookings you close earn you a commission.",
    "It's paid from HAMLET's own fee, so the owner's rate stays whole.",
    "No haggling with the owner over your cut.",
-   "And every listing is verified, so your clients book with confidence.",
+   "The Verified by HAMLET badge shows which homes passed every check.",
    "Close stays. Earn more. Join HAMLET as a closing agent."
   ]
  },
@@ -79,7 +79,7 @@
    "Invite other agents and property owners to HAMLET.",
    "When they make bookings, you earn a referral reward.",
    "For ninety days, their completed bookings keep paying you.",
-   "And every listing is verified, so they'll thank you for the invite.",
+   "Homes that pass every check earn the Verified by HAMLET badge.",
    "Grow your network. Grow your earnings. Partner with HAMLET."
   ]
  },
@@ -92,10 +92,10 @@
   "speed": 0.96,
   "lines": [
    "Never send money to a stranger for a Lagos shortlet again.",
-   "Every stay on HAMLET is visited before it goes live.",
+   "Look for the Verified by HAMLET badge.",
    "We check who owns it, who's letting it, and that the photos are real.",
    "And you pay nothing until the host accepts your request.",
-   "Verified Lagos stays. Find yours at hamlet dot rest."
+   "Look for the badge. Find yours at hamlet dot rest."
   ]
  },
  "guestDecember": {
@@ -108,7 +108,7 @@
   "lines": [
    "Flying home for December?",
    "Book your Lagos stay before you land. See prices in pounds or dollars.",
-   "Every stay is visited and verified, so what you see is what you get.",
+   "Look for the Verified by HAMLET badge. It means we've been there to check.",
    "Send a request. Pay nothing until the host says yes.",
    "Your exact address and arrival guide unlock in your account the moment it's confirmed.",
    "Lagos is waiting. Your stay, sorted. hamlet dot rest."
@@ -123,17 +123,17 @@
   "speed": 0.95,
   "lines": [
    "Got a home in Lagos that sits empty some nights?",
-   "HAMLET helps you fill those nights with verified guests. Here's how it works, in four simple steps.",
+   "HAMLET helps you fill those nights with paid bookings. Here's how it works, in four simple steps.",
    "Step one. Join as a partner. Your workspace opens straight away.",
    "Step two. Add your place. Upload photos, describe it, and set your price per night.",
    "Step three. We check it. Who owns it, who's allowed to let it, and we visit to make sure the photos are real.",
    "Only then does your home go live for guests to find.",
    "Step four. Guests send you requests. You choose. Accept, or decline. Nothing is booked without your yes.",
-   "When you accept, the guest has forty-eight hours to pay. The booking is only confirmed once the payment is verified.",
+   "When you accept, the guest has two hours to pay. The booking is only confirmed once the payment is verified.",
    "Guests pay our service fee on top of your price. It never comes out of your rate.",
    "Your exact address stays private until the guest has paid. And a refundable caution deposit helps protect your home.",
    "Your bookings and earnings live in one place. We verify your identity before your first payout.",
-   "Your home. Your rules. Verified guests. List your property on HAMLET."
+   "Your home. Your rules. Your say on every guest. List your property on HAMLET."
   ]
  },
  "explainManager": {
@@ -150,7 +150,7 @@
    "Step one. Join as a partner and choose authorised property manager.",
    "Step two. Add each property with its signed management mandate from the owner. That's how we know you're allowed to let it.",
    "Not sure how to write the listing? Describe the place in your own words, and Horatio, our assistant, can draft it for you.",
-   "Step three. We visit every property. Photos, backup power and the address are checked on site before it goes live.",
+   "Step three. We visit the property. Photos, backup power and the address are checked on site before it goes live.",
    "Step four. Requests for all your properties arrive in one workspace. Accept or decline, and keep every calendar up to date.",
    "Guests pay through HAMLET before a booking is confirmed, so you're not chasing transfers.",
    "And when you bring other owners and agents to HAMLET, you can earn referral rewards on their completed bookings.",
@@ -166,15 +166,15 @@
   "speed": 0.96,
   "lines": [
    "Booking a shortlet in Lagos shouldn't feel like a gamble.",
-   "On HAMLET, every home is visited before it goes live. We check who owns it, that the photos are real, and the backup power.",
+   "On HAMLET, look for the Verified by HAMLET badge. It means we checked who owns the home, that the photos are real, and the backup power.",
    "So how does booking work? Four simple steps.",
    "Step one. Search. Pick an area, your dates, and how many guests.",
    "Step two. Choose a place you love and send a request. You don't pay anything yet.",
-   "Step three. The host checks the dates. If they say yes, you have forty-eight hours to pay, safely, through Paystack.",
+   "Step three. The host checks the dates. If they say yes, you have two hours to pay, safely, through Paystack.",
    "The price you see already includes our fee. Cleaning and a refundable caution deposit are shown before you request. No surprises.",
    "Step four. Once your stay is confirmed, your exact address and arrival guide unlock in your account.",
    "Booking from abroad? You can see prices in pounds or dollars. And if you have questions about an area, just ask Horatio.",
-   "Verified stays. Simple booking. Find your stay at hamlet dot rest."
+   "Look for the badge. Request first. Find your stay at hamlet dot rest."
   ]
  },
  "explainHoratio": {
@@ -210,13 +210,13 @@
    "On HAMLET, the stays you close can earn you a commission.",
    "Here's how it works, in four simple steps.",
    "Step one. Join the HAMLET partner network as a closing agent.",
-   "Step two. Open Share and Studio, and pick from verified stays that owners have opened to the partner network.",
+   "Step two. Open Share and Studio, and pick from the stays that owners have opened to the partner network.",
    "Make a branded property card with your name on it, or a QR code, and share it on WhatsApp in a tap.",
    "Every link carries your own tracking code. So when your client books through it, the booking is linked to you.",
    "Step three. Your client sends a request, the host accepts, and your client pays safely through HAMLET.",
    "Step four. When the stay is completed, your commission is recorded in your ledger. It's paid from HAMLET's fee, so the owner's rate stays whole.",
    "And when you invite other partners, you can earn referral rewards on their completed bookings too.",
-   "Share verified stays. Get credited. Join HAMLET as a closing agent."
+   "Share stays. Get credited. Join HAMLET as a closing agent."
   ]
  },
  "filmStory": {
@@ -374,7 +374,7 @@
     "voice": "lucy"
    },
    {
-    "t": "Fact. Every listing is visited before it goes live. Photos, backup power and address, checked on site.",
+    "t": "Fact. Look for the Verified by HAMLET badge. It means photos, backup power and address were checked on site.",
     "pause": 0.5,
     "speed": 0.95,
     "voice": "kani"
@@ -504,7 +504,7 @@
     "speed": 0.7
    },
    {
-    "t": "We visit every home, before it goes live.",
+    "t": "The ones we've checked carry our badge.",
     "pause": 0.5
    },
    {
@@ -552,7 +552,7 @@
     "voice": "lucy"
    },
    {
-    "t": "On HAMLET, every listing is checked on site. Photos, backup power, and the address.",
+    "t": "On HAMLET, look for the Verified badge. It means we've checked, on site.",
     "pause": 0.45,
     "speed": 0.96,
     "voice": "kani"
@@ -708,7 +708,7 @@
     "stretch": 0.84
    },
    {
-    "t": "Every home is visited, before it goes live.",
+    "t": "We run four checks. Only then, the badge.",
     "pause": 0.8,
     "stretch": 0.86
    },
@@ -785,7 +785,7 @@
     "stretch": 0.9
    },
    {
-    "t": "On HAMLET, every home is visited before it goes live.",
+    "t": "On HAMLET, look for the Verified badge. It means we've been there.",
     "voice": "kani",
     "pause": 0.4
    },
@@ -830,8 +830,9 @@
     "stretch": 0.9
    },
    {
-    "t": "On HAMLET, every home is visited before it goes live. Find it at hamlet dot rest.",
-    "pause": 0.6
+    "t": "Look for the Verified by HAMLET badge. It means we've been there. Find it at hamlet dot rest.",
+    "pause": 0.6,
+    "say": "Look for the Verified by Hamlet badge. It means we've been there. Find it, at Hamlet, dot, rest."
    },
    {
     "t": "You see the price in pounds. You're charged in naira, only once the host says yes.",
@@ -965,7 +966,7 @@
     "voice": "lucy"
    },
    {
-    "t": "Pick a home we've already visited. Request it. Pay when the host says yes.",
+    "t": "Choose a home with the Verified badge. Request it. Pay when the host says yes.",
     "pause": 0.8
    },
    {
@@ -1010,8 +1011,9 @@
     "stretch": 0.92
    },
    {
-    "t": "So start at hamlet dot rest. Every home there is visited before it goes live.",
-    "pause": 0.7
+    "t": "So start at hamlet dot rest. And look for the Verified by HAMLET badge.",
+    "pause": 0.7,
+    "say": "So start at Hamlet, dot, rest. And look for the Verified by Hamlet badge."
    },
    {
     "t": "Request first. ₦0 is charged until the host says yes.",

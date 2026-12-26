@@ -365,11 +365,11 @@ const S6 = () => {
   );
 };
 
-/* 7. "On HAMLET, every home is visited before it goes live." */
+/* 7. "On HAMLET, look for the Verified badge. It means we've been there." */
 const S7 = () => {
   const t = useSec();
   const checks = ["Visited on site", "Photos are real", "Who can let it"];
-  const v = sw(7, "visited") - 0.2;
+  const v = sw(7, "verified") - 0.2;
   return (
     <Stage>
       <div style={{ position: "absolute", left: 0, right: 0, top: 190, textAlign: "center", fontFamily: SERIF, fontSize: 96, color: C.paper, letterSpacing: "-0.03em", opacity: ease(t, 0.05, 0.5) }}>On <span style={{ color: GOLD }}>HAMLET.</span></div>
@@ -455,7 +455,7 @@ export const RingLight: React.FC = () => {
     { at: at(4, sw(4, "apartment") - 0.25), name: "notify", vol: 0.35 },
     { at: at(5, sw(5, "arrival") - 0.35), name: "door", vol: 0.45 },
     { at: at(5, sw(5, "host") - 0.3), name: "buzz", vol: 0.3 },
-    ...[0, 1, 2].map((i) => ({ at: at(7, sw(7, "visited") + i * 0.45), name: "tap", vol: 0.3 })),
+    ...[0, 1, 2].map((i) => ({ at: at(7, sw(7, "verified") + i * 0.45), name: "tap", vol: 0.3 })),
     { at: at(8, sw(8, "yes") - 0.15), name: "chime", vol: 0.35 },
     { at: at(9, sw(9, "book") - 0.25), name: "whoosh", vol: 0.3 },
   ];

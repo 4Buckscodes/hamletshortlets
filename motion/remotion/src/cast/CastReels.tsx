@@ -73,11 +73,11 @@ export const CastDiaspora: React.FC = () => {
   );
   const B3 = () => (
     <Shot n={33} dur={D(3)} fg={[1, 1.07]}>
-      <Head rows={[["Visited *before*", 0.1], ["it goes live.", wt(VD, 3, 5)]]} size={108} />
-      <Glass top={1030} left={70} w={760} at={wt(VD, 3, 5)}>
-        <div style={{ fontSize: 30, fontWeight: 700, color: C.gold2, letterSpacing: ".06em", textTransform: "uppercase", marginBottom: 22 }}>HAMLET visitor</div>
-        <TickRow text="Visited in person" at={wt(VD, 3, 5) + 0.2} />
-        <TickRow text="Photos checked on-site" at={wt(VD, 3, 7) + 0.2} />
+      <Head rows={[["Look for", 0.1], ["the *badge.*", wt(VD, 3, 6)]]} size={108} />
+      <Glass top={1030} left={70} w={760} at={wt(VD, 3, 3)}>
+        <div style={{ fontSize: 30, fontWeight: 700, color: C.gold2, letterSpacing: ".06em", textTransform: "uppercase", marginBottom: 22 }}>Verified by HAMLET</div>
+        <TickRow text="Visited in person" at={wt(VD, 3, 9)} />
+        <TickRow text="Photos checked on-site" at={wt(VD, 3, 11)} />
       </Glass>
       <UrlCallout at={wu(VD, 3)} />
     </Shot>
@@ -109,7 +109,7 @@ export const CastDiaspora: React.FC = () => {
   const sfx: Sfx[] = [
     { at: 0.5, name: "tap", vol: 0.4 }, { at: L[0].start + wt(VD, 0, 3) - 0.12, name: "whoosh", vol: 0.35 }, { at: L[1].start, name: "impact", vol: 0.3 },
     { at: L[2].start + 0.5, name: "notify", vol: 0.4 }, { at: L[2].start + wt(VD, 2, 5) - 0.1, name: "notify", vol: 0.4 },
-    { at: L[3].start + wt(VD, 3, 5) - 0.1, name: "stamp", vol: 0.4 },
+    { at: L[3].start + wt(VD, 3, 3) - 0.1, name: "stamp", vol: 0.4 },
     { at: L[4].start + wt(VD, 4, 9) - 0.1, name: "chime", vol: 0.3 }, { at: L[4].start + wt(VD, 4, 13) - 0.1, name: "ding", vol: 0.3 },
     { at: L[5].start + wt(VD, 5, 9) - 0.1, name: "lock", vol: 0.5 }, { at: L[5].start + wt(VD, 5, 9) + 0.1, name: "chime", vol: 0.4 },
     { at: L[6].start + 0.8, name: "swoosh", vol: 0.3 },
@@ -311,10 +311,10 @@ export const CastWeekend: React.FC = () => {
   );
   const B3 = () => (
     <Shot n={27} dur={D(3)} fg={[1.12, 1.19]} origin="50% 35%" drift={[0, 0]}>
-      <Head rows={[["A home we've *visited.*", 0.1]]} size={100} />
-      <Glass top={1010} left={70} w={900} at={wt(VW, 3, 4)}>
-        <TickRow text="Visited first" at={wt(VW, 3, 5)} />
-        <TickRow text="Request it" at={wt(VW, 3, 6)} />
+      <Head rows={[["Look for", 0.1], ["the *badge.*", wt(VW, 3, 6)]]} size={100} />
+      <Glass top={1010} left={70} w={900} at={wt(VW, 3, 3)}>
+        <TickRow text="Verified by HAMLET" at={wt(VW, 3, 5)} />
+        <TickRow text="Request it" at={wt(VW, 3, 7)} />
         <TickRow text="Pay when the host says yes" at={wt(VW, 3, 9)} />
       </Glass>
     </Shot>
@@ -340,7 +340,7 @@ export const CastWeekend: React.FC = () => {
     { at: 0.5, name: "impact", vol: 0.3 }, { at: L[0].start + wt(VW, 0, 3) - 0.1, name: "tap", vol: 0.35 },
     { at: L[1].start + wt(VW, 1, 3) - 0.1, name: "tap", vol: 0.35 },
     { at: L[2].start + wt(VW, 2, 4) - 0.1, name: "notify", vol: 0.4 },
-    ...[5, 6, 9].map((k) => ({ at: L[3].start + wt(VW, 3, k) - 0.1, name: "tap", vol: 0.4 })),
+    ...[5, 7, 9].map((k) => ({ at: L[3].start + wt(VW, 3, k) - 0.1, name: "tap", vol: 0.4 })),
     { at: L[5].start + 0.8, name: "swoosh", vol: 0.3 },
   ];
   return (
@@ -380,11 +380,11 @@ export const CastParent: React.FC = () => {
   );
   const B3 = () => (
     <Shot n={38} dur={D(3)} fg={[1, 1.07]}>
-      <Head rows={[["Start at *hamlet.rest*", 0.1], ["Visited *before* it goes live.", wt(VP, 3, 8)]]} size={92} />
+      <Head rows={[["Start at *hamlet.rest*", 0.1], ["Look for the *badge.*", wt(VP, 3, 7)]]} size={92} />
       <Glass top={1000} left={70} w={760} at={wt(VP, 3, 9)}>
-        <div style={{ fontSize: 30, fontWeight: 700, color: C.gold2, letterSpacing: ".06em", textTransform: "uppercase", marginBottom: 22 }}>HAMLET visitor</div>
-        <TickRow text="Visited in person" at={wt(VP, 3, 10)} />
-        <TickRow text="Photos checked on-site" at={wt(VP, 3, 12)} />
+        <div style={{ fontSize: 30, fontWeight: 700, color: C.gold2, letterSpacing: ".06em", textTransform: "uppercase", marginBottom: 22 }}>Verified by HAMLET</div>
+        <TickRow text="Visited in person" at={wt(VP, 3, 11)} />
+        <TickRow text="Photos checked on-site" at={wt(VP, 3, 13)} />
       </Glass>
       <UrlCallout at={wu(VP, 3) - 0.3} />
     </Shot>

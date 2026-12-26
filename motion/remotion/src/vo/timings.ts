@@ -24,10 +24,10 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     "dur": 2.49
    },
    {
-    "text": "HAMLET brings verified guests to verified homes in Lagos.",
+    "text": "HAMLET helps guests find and book homes like yours.",
     "file": "vo/emptyNights/04.wav",
     "start": 6.674,
-    "dur": 3.628
+    "dur": 3.011
    },
    {
     "text": "Requests come to you. You choose who stays.",
@@ -138,10 +138,10 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     "dur": 4.169
    },
    {
-    "text": "Every listing is verified before it goes live, so guests book with confidence.",
+    "text": "Pass our four checks, and your home earns the Verified by HAMLET badge.",
     "file": "vo/londonLekki/05.wav",
     "start": 12.284,
-    "dur": 4.424
+    "dur": 3.979
    },
    {
     "text": "Guests abroad can see prices in dollars or pounds.",
@@ -198,10 +198,10 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     "dur": 2.046
    },
    {
-    "text": "And every listing is verified, so your clients book with confidence.",
+    "text": "The Verified by HAMLET badge shows which homes passed every check.",
     "file": "vo/agentEarn/06.wav",
     "start": 14.806,
-    "dur": 3.617
+    "dur": 3.728
    },
    {
     "text": "Close stays. Earn more. Join HAMLET as a closing agent.",
@@ -240,10 +240,10 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     "dur": 3.19
    },
    {
-    "text": "And every listing is verified, so they'll thank you for the invite.",
+    "text": "Homes that pass every check earn the Verified by HAMLET badge.",
     "file": "vo/agentNetwork/05.wav",
     "start": 12.398,
-    "dur": 3.44
+    "dur": 3.551
    },
    {
     "text": "Grow your network. Grow your earnings. Partner with HAMLET.",
@@ -264,10 +264,10 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     "dur": 3.432
    },
    {
-    "text": "Every stay on HAMLET is visited before it goes live.",
+    "text": "Look for the Verified by HAMLET badge.",
     "file": "vo/guestPhotos/02.wav",
     "start": 4.182,
-    "dur": 3.025
+    "dur": 2.222
    },
    {
     "text": "We check who owns it, who's letting it, and that the photos are real.",
@@ -282,10 +282,10 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     "dur": 2.982
    },
    {
-    "text": "Verified Lagos stays. Find yours at hamlet dot rest.",
+    "text": "Look for the badge. Find yours at hamlet dot rest.",
     "file": "vo/guestPhotos/05.wav",
     "start": 14.623,
-    "dur": 3.812
+    "dur": 3.225
    }
   ],
   "total": 21.43
@@ -306,10 +306,10 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     "dur": 4.189
    },
    {
-    "text": "Every stay is visited and verified, so what you see is what you get.",
+    "text": "Look for the Verified by HAMLET badge. It means we've been there to check.",
     "file": "vo/guestDecember/03.wav",
     "start": 6.497,
-    "dur": 3.961
+    "dur": 4.066
    },
    {
     "text": "Send a request. Pay nothing until the host says yes.",
@@ -394,10 +394,10 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "HAMLET helps you fill those nights with verified guests. Here's how it works, in four simple steps.",
+    "text": "HAMLET helps you fill those nights with paid bookings. Here's how it works, in four simple steps.",
     "file": "vo/explainOwner/02.wav",
     "start": 3.762,
-    "dur": 6.02,
+    "dur": 5.635,
     "words": [
      {
       "w": "HAMLET",
@@ -407,82 +407,82 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
      {
       "w": "helps",
       "s": 0.51,
-      "e": 0.735
+      "e": 0.71
      },
      {
       "w": "you",
-      "s": 0.76,
-      "e": 0.835
+      "s": 0.735,
+      "e": 0.81
      },
      {
       "w": "fill",
-      "s": 0.91,
-      "e": 1.085
+      "s": 0.885,
+      "e": 1.06
      },
      {
       "w": "those",
-      "s": 1.135,
-      "e": 1.36
+      "s": 1.11,
+      "e": 1.31
      },
      {
       "w": "nights",
-      "s": 1.41,
-      "e": 1.685
+      "s": 1.36,
+      "e": 1.635
      },
      {
       "w": "with",
-      "s": 1.71,
-      "e": 1.835
+      "s": 1.66,
+      "e": 1.785
      },
      {
-      "w": "verified",
-      "s": 1.885,
-      "e": 2.41
+      "w": "paid",
+      "s": 1.835,
+      "e": 2.085
      },
      {
-      "w": "guests.",
-      "s": 2.46,
-      "e": 3.235
+      "w": "bookings.",
+      "s": 2.135,
+      "e": 2.96
      },
      {
       "w": "Here's",
-      "s": 3.41,
-      "e": 3.61
+      "s": 3.135,
+      "e": 3.335
      },
      {
       "w": "how",
-      "s": 3.66,
-      "e": 3.81
+      "s": 3.385,
+      "e": 3.535
      },
      {
       "w": "it",
-      "s": 3.835,
-      "e": 3.885
+      "s": 3.56,
+      "e": 3.61
      },
      {
       "w": "works,",
-      "s": 3.935,
-      "e": 4.235
+      "s": 3.66,
+      "e": 4.135
      },
      {
       "w": "in",
       "s": 4.235,
-      "e": 4.61
+      "e": 4.335
      },
      {
       "w": "four",
-      "s": 4.71,
-      "e": 4.96
+      "s": 4.435,
+      "e": 4.685
      },
      {
       "w": "simple",
-      "s": 5.035,
-      "e": 5.31
+      "s": 4.76,
+      "e": 5.06
      },
      {
       "w": "steps.",
-      "s": 5.36,
-      "e": 5.85
+      "s": 5.11,
+      "e": 5.594
      }
     ]
    },
@@ -912,10 +912,10 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "When you accept, the guest has forty-eight hours to pay. The booking is only confirmed once the payment is verified.",
+    "text": "When you accept, the guest has two hours to pay. The booking is only confirmed once the payment is verified.",
     "file": "vo/explainOwner/08.wav",
     "start": 38.089,
-    "dur": 7.241,
+    "dur": 6.514,
     "words": [
      {
       "w": "When",
@@ -930,92 +930,92 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
      {
       "w": "accept,",
       "s": 0.335,
-      "e": 0.885
+      "e": 0.91
      },
      {
       "w": "the",
-      "s": 1.01,
-      "e": 1.06
+      "s": 1.035,
+      "e": 1.085
      },
      {
       "w": "guest",
-      "s": 1.11,
-      "e": 1.385
+      "s": 1.135,
+      "e": 1.41
      },
      {
       "w": "has",
-      "s": 1.435,
+      "s": 1.46,
       "e": 1.61
      },
      {
-      "w": "forty-eight",
-      "s": 1.71,
-      "e": 2.285
+      "w": "two",
+      "s": 1.685,
+      "e": 1.86
      },
      {
       "w": "hours",
-      "s": 2.36,
-      "e": 2.685
+      "s": 1.91,
+      "e": 2.235
      },
      {
       "w": "to",
-      "s": 2.735,
-      "e": 2.885
+      "s": 2.285,
+      "e": 2.435
      },
      {
       "w": "pay.",
-      "s": 2.885,
-      "e": 3.735
+      "s": 2.435,
+      "e": 3.235
      },
      {
       "w": "The",
-      "s": 3.735,
-      "e": 3.835
+      "s": 3.235,
+      "e": 3.335
      },
      {
       "w": "booking",
-      "s": 3.835,
-      "e": 4.235
+      "s": 3.335,
+      "e": 3.735
      },
      {
       "w": "is",
-      "s": 4.235,
-      "e": 4.385
+      "s": 3.735,
+      "e": 3.885
      },
      {
       "w": "only",
-      "s": 4.385,
-      "e": 4.685
+      "s": 3.885,
+      "e": 4.16
      },
      {
       "w": "confirmed",
-      "s": 4.685,
-      "e": 5.46
+      "s": 4.16,
+      "e": 4.86
      },
      {
       "w": "once",
-      "s": 5.46,
-      "e": 5.66
+      "s": 4.86,
+      "e": 5.035
      },
      {
       "w": "the",
-      "s": 5.71,
-      "e": 5.76
+      "s": 5.085,
+      "e": 5.135
      },
      {
       "w": "payment",
-      "s": 5.81,
-      "e": 6.21
+      "s": 5.185,
+      "e": 5.585
      },
      {
       "w": "is",
-      "s": 6.26,
-      "e": 6.36
+      "s": 5.635,
+      "e": 5.735
      },
      {
       "w": "verified.",
-      "s": 6.41,
-      "e": 7.091
+      "s": 5.785,
+      "e": 6.473
      }
     ]
    },
@@ -1304,10 +1304,10 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "Your home. Your rules. Verified guests. List your property on HAMLET.",
+    "text": "Your home. Your rules. Your say on every guest. List your property on HAMLET.",
     "file": "vo/explainOwner/12.wav",
     "start": 64.328,
-    "dur": 4.85,
+    "dur": 5.07,
     "words": [
      {
       "w": "Your",
@@ -1317,52 +1317,67 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
      {
       "w": "home.",
       "s": 0.26,
-      "e": 0.61
+      "e": 0.66
      },
      {
       "w": "Your",
-      "s": 0.91,
-      "e": 1.035
+      "s": 0.945,
+      "e": 1.095
      },
      {
       "w": "rules.",
-      "s": 1.11,
-      "e": 1.685
+      "s": 1.17,
+      "e": 1.845
      },
      {
-      "w": "Verified",
-      "s": 1.935,
-      "e": 2.46
+      "w": "Your",
+      "s": 1.995,
+      "e": 2.145
      },
      {
-      "w": "guests.",
-      "s": 2.51,
-      "e": 3.135
-     },
-     {
-      "w": "List",
-      "s": 3.285,
-      "e": 3.46
-     },
-     {
-      "w": "your",
-      "s": 3.485,
-      "e": 3.56
-     },
-     {
-      "w": "property",
-      "s": 3.61,
-      "e": 3.985
+      "w": "say",
+      "s": 2.22,
+      "e": 2.395
      },
      {
       "w": "on",
-      "s": 4.01,
-      "e": 4.11
+      "s": 2.42,
+      "e": 2.52
+     },
+     {
+      "w": "every",
+      "s": 2.57,
+      "e": 2.82
+     },
+     {
+      "w": "guest.",
+      "s": 2.87,
+      "e": 3.42
+     },
+     {
+      "w": "List",
+      "s": 3.595,
+      "e": 3.795
+     },
+     {
+      "w": "your",
+      "s": 3.82,
+      "e": 3.895
+     },
+     {
+      "w": "property",
+      "s": 3.945,
+      "e": 4.32
+     },
+     {
+      "w": "on",
+      "s": 4.345,
+      "e": 4.445
      },
      {
       "w": "HAMLET.",
-      "s": 4.16,
-      "e": 4.7
+      "s": 4.495,
+      "e": 5.029
      }
     ]
    }
@@ -1871,10 +1886,10 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "Step three. We visit every property. Photos, backup power and the address are checked on site before it goes live.",
+    "text": "Step three. We visit the property. Photos, backup power and the address are checked on site before it goes live.",
     "file": "vo/explainManager/07.wav",
     "start": 30.907,
-    "dur": 6.705,
+    "dur": 6.298,
     "words": [
      {
       "w": "Step",
@@ -1894,87 +1909,87 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
      {
       "w": "visit",
       "s": 0.885,
-      "e": 1.16
-     },
-     {
-      "w": "every",
-      "s": 1.21,
-      "e": 1.46
-     },
-     {
-      "w": "property.",
-      "s": 1.51,
-      "e": 2.46
-     },
-     {
-      "w": "Photos,",
-      "s": 2.635,
-      "e": 3.235
-     },
-     {
-      "w": "backup",
-      "s": 3.345,
-      "e": 3.645
-     },
-     {
-      "w": "power",
-      "s": 3.695,
-      "e": 3.995
-     },
-     {
-      "w": "and",
-      "s": 4.045,
-      "e": 4.12
+      "e": 1.11
      },
      {
       "w": "the",
-      "s": 4.145,
-      "e": 4.195
+      "s": 1.135,
+      "e": 1.185
+     },
+     {
+      "w": "property.",
+      "s": 1.235,
+      "e": 2.16
+     },
+     {
+      "w": "Photos,",
+      "s": 2.335,
+      "e": 2.935
+     },
+     {
+      "w": "backup",
+      "s": 3.05,
+      "e": 3.35
+     },
+     {
+      "w": "power",
+      "s": 3.4,
+      "e": 3.7
+     },
+     {
+      "w": "and",
+      "s": 3.75,
+      "e": 3.825
+     },
+     {
+      "w": "the",
+      "s": 3.85,
+      "e": 3.9
      },
      {
       "w": "address",
-      "s": 4.245,
-      "e": 4.57
+      "s": 3.95,
+      "e": 4.275
      },
      {
       "w": "are",
-      "s": 4.595,
-      "e": 4.645
+      "s": 4.3,
+      "e": 4.35
      },
      {
       "w": "checked",
-      "s": 4.695,
-      "e": 4.945
+      "s": 4.4,
+      "e": 4.65
      },
      {
       "w": "on",
-      "s": 4.97,
-      "e": 5.095
+      "s": 4.675,
+      "e": 4.8
      },
      {
       "w": "site",
-      "s": 5.145,
-      "e": 5.42
+      "s": 4.875,
+      "e": 5.15
      },
      {
       "w": "before",
-      "s": 5.47,
-      "e": 5.645
+      "s": 5.2,
+      "e": 5.375
      },
      {
       "w": "it",
-      "s": 5.645,
-      "e": 5.72
+      "s": 5.375,
+      "e": 5.45
      },
      {
       "w": "goes",
-      "s": 5.72,
-      "e": 5.995
+      "s": 5.45,
+      "e": 5.725
      },
      {
       "w": "live.",
-      "s": 6.045,
-      "e": 6.525
+      "s": 5.775,
+      "e": 6.257
      }
     ]
    },
@@ -2395,130 +2410,140 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "On HAMLET, every home is visited before it goes live. We check who owns it, that the photos are real, and the backup power.",
+    "text": "On HAMLET, look for the Verified by HAMLET badge. It means we checked who owns the home, that the photos are real, and the backup power.",
     "file": "vo/explainGuest/02.wav",
     "start": 4.217,
-    "dur": 8.182,
+    "dur": 8.284,
     "words": [
      {
       "w": "On",
-      "s": 0.06,
-      "e": 0.235
+      "s": 0.057,
+      "e": 0.223
      },
      {
       "w": "HAMLET,",
-      "s": 0.285,
-      "e": 0.86
+      "s": 0.271,
+      "e": 0.794
      },
      {
-      "w": "every",
-      "s": 0.985,
-      "e": 1.235
+      "w": "look",
+      "s": 0.936,
+      "e": 1.102
      },
      {
-      "w": "home",
-      "s": 1.31,
-      "e": 1.585
+      "w": "for",
+      "s": 1.15,
+      "e": 1.269
      },
      {
-      "w": "is",
-      "s": 1.635,
-      "e": 1.735
+      "w": "the",
+      "s": 1.269,
+      "e": 1.388
      },
      {
-      "w": "visited",
-      "s": 1.785,
-      "e": 2.11
+      "w": "Verified",
+      "s": 1.388,
+      "e": 2.005
      },
      {
-      "w": "before",
-      "s": 2.11,
-      "e": 2.46
+      "w": "by",
+      "s": 2.005,
+      "e": 2.243
      },
      {
-      "w": "it",
-      "s": 2.46,
-      "e": 2.535
+      "w": "HAMLET",
+      "s": 2.243,
+      "e": 2.718
      },
      {
-      "w": "goes",
-      "s": 2.535,
-      "e": 2.835
+      "w": "badge.",
+      "s": 2.718,
+      "e": 3.597
      },
      {
-      "w": "live.",
-      "s": 2.885,
-      "e": 3.735
+      "w": "It",
+      "s": 3.597,
+      "e": 3.692
      },
      {
-      "w": "We",
-      "s": 3.935,
-      "e": 4.01
+      "w": "means",
+      "s": 3.692,
+      "e": 3.978
      },
      {
-      "w": "check",
-      "s": 4.06,
-      "e": 4.26
+      "w": "we",
+      "s": 3.978,
+      "e": 4.168
+     },
+     {
+      "w": "checked",
+      "s": 4.168,
+      "e": 4.453
      },
      {
       "w": "who",
-      "s": 4.285,
-      "e": 4.385
+      "s": 4.453,
+      "e": 4.643
      },
      {
       "w": "owns",
-      "s": 4.435,
-      "e": 4.735
+      "s": 4.643,
+      "e": 4.952
      },
      {
-      "w": "it,",
-      "s": 4.81,
-      "e": 5.11
+      "w": "the",
+      "s": 4.952,
+      "e": 4.975
+     },
+     {
+      "w": "home,",
+      "s": 5.023,
+      "e": 5.569
      },
      {
       "w": "that",
-      "s": 5.235,
-      "e": 5.41
+      "s": 5.688,
+      "e": 5.855
      },
      {
       "w": "the",
-      "s": 5.41,
-      "e": 5.56
+      "s": 5.855,
+      "e": 5.997
      },
      {
       "w": "photos",
-      "s": 5.56,
-      "e": 5.985
+      "s": 5.997,
+      "e": 6.472
      },
      {
       "w": "are",
-      "s": 6.035,
-      "e": 6.135
+      "s": 6.472,
+      "e": 6.686
      },
      {
       "w": "real,",
-      "s": 6.235,
-      "e": 6.785
+      "s": 6.686,
+      "e": 7.233
      },
      {
       "w": "and",
-      "s": 6.885,
-      "e": 6.96
+      "s": 7.233,
+      "e": 7.28
      },
      {
       "w": "the",
-      "s": 6.985,
-      "e": 7.035
+      "s": 7.304,
+      "e": 7.352
      },
      {
       "w": "backup",
-      "s": 7.085,
-      "e": 7.46
+      "s": 7.399,
+      "e": 7.755
      },
      {
       "w": "power.",
-      "s": 7.535,
-      "e": 8.012
+      "s": 7.827,
+      "e": 8.243
      }
     ]
    },
@@ -2727,10 +2752,10 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "Step three. The host checks the dates. If they say yes, you have forty-eight hours to pay, safely, through Paystack.",
+    "text": "Step three. The host checks the dates. If they say yes, you have two hours to pay, safely, through Paystack.",
     "file": "vo/explainGuest/06.wav",
     "start": 25.761,
-    "dur": 7.601,
+    "dur": 6.848,
     "words": [
      {
       "w": "Step",
@@ -2740,97 +2765,97 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
      {
       "w": "three.",
       "s": 0.36,
-      "e": 0.985
+      "e": 0.96
      },
      {
       "w": "The",
-      "s": 1.135,
-      "e": 1.185
+      "s": 1.11,
+      "e": 1.16
      },
      {
       "w": "host",
-      "s": 1.235,
-      "e": 1.485
+      "s": 1.21,
+      "e": 1.46
      },
      {
       "w": "checks",
-      "s": 1.485,
-      "e": 1.81
+      "s": 1.46,
+      "e": 1.76
      },
      {
       "w": "the",
-      "s": 1.81,
-      "e": 1.935
+      "s": 1.76,
+      "e": 1.885
      },
      {
       "w": "dates.",
-      "s": 1.935,
-      "e": 2.31
+      "s": 1.885,
+      "e": 2.26
      },
      {
       "w": "If",
-      "s": 2.31,
-      "e": 2.91
+      "s": 2.26,
+      "e": 2.86
      },
      {
       "w": "they",
-      "s": 2.91,
-      "e": 3.035
+      "s": 2.86,
+      "e": 2.985
      },
      {
       "w": "say",
-      "s": 3.035,
-      "e": 3.31
+      "s": 2.985,
+      "e": 3.26
      },
      {
       "w": "yes,",
-      "s": 3.31,
-      "e": 3.635
+      "s": 3.26,
+      "e": 3.51
      },
      {
       "w": "you",
-      "s": 3.635,
-      "e": 3.955
+      "s": 3.51,
+      "e": 3.81
      },
      {
       "w": "have",
-      "s": 3.955,
-      "e": 4.155
+      "s": 3.81,
+      "e": 4.01
      },
      {
-      "w": "forty-eight",
-      "s": 4.155,
-      "e": 4.78
+      "w": "two",
+      "s": 4.01,
+      "e": 4.26
      },
      {
       "w": "hours",
-      "s": 4.78,
-      "e": 5.205
+      "s": 4.26,
+      "e": 4.635
      },
      {
       "w": "to",
-      "s": 5.205,
-      "e": 5.38
+      "s": 4.635,
+      "e": 4.785
      },
      {
       "w": "pay,",
-      "s": 5.43,
-      "e": 5.78
+      "s": 4.835,
+      "e": 5.135
      },
      {
       "w": "safely,",
-      "s": 5.905,
-      "e": 6.28
+      "s": 5.235,
+      "e": 5.61
      },
      {
       "w": "through",
-      "s": 6.28,
-      "e": 6.745
+      "s": 5.61,
+      "e": 6.06
      },
      {
       "w": "Paystack.",
-      "s": 6.795,
-      "e": 7.421
+      "s": 6.11,
+      "e": 6.807
      }
     ]
    },
@@ -3159,65 +3184,75 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "Verified stays. Simple booking. Find your stay at hamlet dot rest.",
+    "text": "Look for the badge. Request first. Find your stay at hamlet dot rest.",
     "file": "vo/explainGuest/10.wav",
     "start": 58.039,
-    "dur": 4.839,
+    "dur": 4.529,
     "words": [
      {
-      "w": "Verified",
+      "w": "Look",
       "s": 0.06,
-      "e": 0.61
+      "e": 0.235
      },
      {
-      "w": "stays.",
-      "s": 0.66,
-      "e": 1.335
+      "w": "for",
+      "s": 0.285,
+      "e": 0.435
      },
      {
-      "w": "Simple",
-      "s": 1.535,
-      "e": 1.835
+      "w": "the",
+      "s": 0.485,
+      "e": 0.685
      },
      {
-      "w": "booking.",
-      "s": 1.885,
-      "e": 2.51
+      "w": "badge.",
+      "s": 0.685,
+      "e": 1.31
+     },
+     {
+      "w": "Request",
+      "s": 1.31,
+      "e": 1.71
+     },
+     {
+      "w": "first.",
+      "s": 1.71,
+      "e": 2.61
      },
      {
       "w": "Find",
-      "s": 2.685,
-      "e": 2.935
+      "s": 2.61,
+      "e": 2.86
      },
      {
       "w": "your",
-      "s": 2.96,
-      "e": 3.035
+      "s": 2.86,
+      "e": 3.01
      },
      {
       "w": "stay",
-      "s": 3.085,
-      "e": 3.31
+      "s": 3.01,
+      "e": 3.26
      },
      {
       "w": "at",
-      "s": 3.36,
-      "e": 3.41
+      "s": 3.26,
+      "e": 3.385
      },
      {
       "w": "hamlet",
-      "s": 3.46,
-      "e": 3.86
+      "s": 3.385,
+      "e": 3.685
      },
      {
       "w": "dot",
-      "s": 3.91,
-      "e": 4.185
+      "s": 3.735,
+      "e": 4.01
      },
      {
       "w": "rest.",
-      "s": 4.235,
-      "e": 4.659
+      "s": 4.06,
+      "e": 4.488
      }
     ]
    }
@@ -4384,10 +4419,10 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "Step two. Open Share and Studio, and pick from verified stays that owners have opened to the partner network.",
+    "text": "Step two. Open Share and Studio, and pick from the stays that owners have opened to the partner network.",
     "file": "vo/explainAgent/05.wav",
     "start": 15.553,
-    "dur": 6.884,
+    "dur": 6.35,
     "words": [
      {
       "w": "Step",
@@ -4435,54 +4470,54 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
       "e": 3.385
      },
      {
-      "w": "verified",
+      "w": "the",
       "s": 3.385,
-      "e": 3.96
+      "e": 3.46
      },
      {
       "w": "stays",
-      "s": 3.96,
-      "e": 4.335
+      "s": 3.46,
+      "e": 3.835
      },
      {
       "w": "that",
-      "s": 4.335,
-      "e": 4.61
+      "s": 3.835,
+      "e": 4.11
      },
      {
       "w": "owners",
-      "s": 4.61,
-      "e": 5.01
+      "s": 4.11,
+      "e": 4.535
      },
      {
       "w": "have",
-      "s": 5.01,
-      "e": 5.16
+      "s": 4.535,
+      "e": 4.685
      },
      {
       "w": "opened",
-      "s": 5.21,
-      "e": 5.585
+      "s": 4.735,
+      "e": 5.11
      },
      {
       "w": "to",
-      "s": 5.635,
-      "e": 5.735
+      "s": 5.16,
+      "e": 5.26
      },
      {
       "w": "the",
-      "s": 5.735,
-      "e": 5.76
+      "s": 5.26,
+      "e": 5.385
      },
      {
       "w": "partner",
-      "s": 5.81,
-      "e": 6.16
+      "s": 5.385,
+      "e": 5.685
      },
      {
       "w": "network.",
-      "s": 6.21,
-      "e": 6.714
+      "s": 5.735,
+      "e": 6.309
      }
     ]
    },
@@ -5027,10 +5062,10 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "Share verified stays. Get credited. Join HAMLET as a closing agent.",
+    "text": "Share stays. Get credited. Join HAMLET as a closing agent.",
     "file": "vo/explainAgent/11.wav",
     "start": 57.385,
-    "dur": 4.988,
+    "dur": 4.188,
     "words": [
      {
       "w": "Share",
@@ -5038,54 +5073,49 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
       "e": 0.26
      },
      {
-      "w": "verified",
-      "s": 0.31,
-      "e": 0.785
-     },
-     {
       "w": "stays.",
-      "s": 0.785,
-      "e": 1.285
+      "s": 0.31,
+      "e": 0.685
      },
      {
       "w": "Get",
-      "s": 1.285,
-      "e": 1.86
+      "s": 0.685,
+      "e": 1.21
      },
      {
       "w": "credited.",
-      "s": 1.91,
-      "e": 2.66
+      "s": 1.26,
+      "e": 1.985
      },
      {
       "w": "Join",
-      "s": 2.885,
-      "e": 3.135
+      "s": 2.21,
+      "e": 2.46
      },
      {
       "w": "HAMLET",
-      "s": 3.135,
-      "e": 3.56
+      "s": 2.46,
+      "e": 2.885
      },
      {
       "w": "as",
-      "s": 3.56,
-      "e": 3.71
+      "s": 2.885,
+      "e": 3.035
      },
      {
       "w": "a",
-      "s": 3.71,
-      "e": 3.885
+      "s": 3.035,
+      "e": 3.21
      },
      {
       "w": "closing",
-      "s": 3.885,
-      "e": 4.26
+      "s": 3.21,
+      "e": 3.585
      },
      {
       "w": "agent.",
-      "s": 4.31,
-      "e": 4.808
+      "s": 3.635,
+      "e": 4.147
      }
     ]
    }
@@ -6639,95 +6669,105 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "Fact. Every listing is visited before it goes live. Photos, backup power and address, checked on site.",
+    "text": "Fact. Look for the Verified by HAMLET badge. It means photos, backup power and address were checked on site.",
     "file": "vo/filmMyths/05.wav",
     "start": 15.466,
-    "dur": 5.914,
+    "dur": 6.21,
     "words": [
      {
       "w": "Fact.",
-      "s": 0.0,
-      "e": 0.302
+      "s": 0.08,
+      "e": 0.32
      },
      {
-      "w": "Every",
-      "s": 0.302,
-      "e": 0.664
+      "w": "Look",
+      "s": 0.3,
+      "e": 0.74
      },
      {
-      "w": "listing",
-      "s": 0.664,
-      "e": 1.148
+      "w": "for",
+      "s": 0.72,
+      "e": 0.88
      },
      {
-      "w": "is",
-      "s": 1.148,
-      "e": 1.329
+      "w": "the",
+      "s": 0.86,
+      "e": 0.98
      },
      {
-      "w": "visited",
-      "s": 1.329,
-      "e": 1.812
+      "w": "Verified",
+      "s": 0.96,
+      "e": 1.42
      },
      {
-      "w": "before",
-      "s": 1.812,
-      "e": 2.235
+      "w": "by",
+      "s": 1.4,
+      "e": 1.56
      },
      {
-      "w": "it",
-      "s": 2.235,
-      "e": 2.416
+      "w": "HAMLET",
+      "s": 1.54,
+      "e": 1.98
      },
      {
-      "w": "goes",
-      "s": 2.416,
-      "e": 2.718
+      "w": "badge.",
+      "s": 1.96,
+      "e": 2.54
      },
      {
-      "w": "live.",
-      "s": 2.718,
-      "e": 3.02
+      "w": "It",
+      "s": 2.52,
+      "e": 2.7
      },
      {
-      "w": "Photos,",
-      "s": 3.02,
-      "e": 3.443
+      "w": "means",
+      "s": 2.68,
+      "e": 2.98
+     },
+     {
+      "w": "photos,",
+      "s": 2.96,
+      "e": 3.54
      },
      {
       "w": "backup",
-      "s": 3.443,
-      "e": 3.866
+      "s": 3.52,
+      "e": 4.18
      },
      {
       "w": "power",
-      "s": 3.866,
-      "e": 4.229
+      "s": 4.16,
+      "e": 4.48
      },
      {
       "w": "and",
-      "s": 4.229,
-      "e": 4.47
+      "s": 4.46,
+      "e": 4.62
      },
      {
-      "w": "address,",
-      "s": 4.47,
-      "e": 4.953
+      "w": "address",
+      "s": 4.6,
+      "e": 5.02
+     },
+     {
+      "w": "were",
+      "s": 5.0,
+      "e": 5.2
      },
      {
       "w": "checked",
-      "s": 4.953,
-      "e": 5.437
+      "s": 5.18,
+      "e": 5.5
      },
      {
       "w": "on",
-      "s": 5.437,
-      "e": 5.618
+      "s": 5.48,
+      "e": 5.68
      },
      {
       "w": "site.",
-      "s": 5.618,
-      "e": 5.92
+      "s": 5.66,
+      "e": 6.22
      }
     ]
    },
@@ -7857,50 +7897,45 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "We visit every home, before it goes live.",
+    "text": "The ones we've checked carry our badge.",
     "file": "vo/filmBrand/04.wav",
     "start": 8.153,
-    "dur": 2.172,
+    "dur": 2.056,
     "words": [
      {
-      "w": "We",
+      "w": "The",
       "s": 0.0,
-      "e": 0.14
+      "e": 0.12
      },
      {
-      "w": "visit",
-      "s": 0.12,
-      "e": 0.5
+      "w": "ones",
+      "s": 0.1,
+      "e": 0.34
      },
      {
-      "w": "every",
-      "s": 0.48,
-      "e": 0.8
+      "w": "we've",
+      "s": 0.32,
+      "e": 0.58
      },
      {
-      "w": "home,",
-      "s": 0.78,
-      "e": 1.14
+      "w": "checked",
+      "s": 0.56,
+      "e": 0.92
      },
      {
-      "w": "before",
-      "s": 1.12,
-      "e": 1.46
+      "w": "carry",
+      "s": 0.9,
+      "e": 1.32
      },
      {
-      "w": "it",
-      "s": 1.44,
-      "e": 1.6
+      "w": "our",
+      "s": 1.3,
+      "e": 1.54
      },
      {
-      "w": "goes",
-      "s": 1.58,
-      "e": 1.86
-     },
-     {
-      "w": "live.",
-      "s": 1.84,
-      "e": 2.18
+      "w": "badge.",
+      "s": 1.52,
+      "e": 2.06
      }
     ]
    },
@@ -8307,80 +8342,75 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "On HAMLET, every listing is checked on site. Photos, backup power, and the address.",
+    "text": "On HAMLET, look for the Verified badge. It means we've checked, on site.",
     "file": "vo/filmChecklist/03.wav",
     "start": 6.444,
-    "dur": 4.579,
+    "dur": 4.081,
     "words": [
      {
       "w": "On",
       "s": 0.0,
-      "e": 0.14
+      "e": 0.16
      },
      {
       "w": "HAMLET,",
-      "s": 0.12,
-      "e": 0.64
+      "s": 0.14,
+      "e": 0.74
      },
      {
-      "w": "every",
-      "s": 0.62,
+      "w": "look",
+      "s": 0.72,
       "e": 0.92
      },
      {
-      "w": "listing",
+      "w": "for",
       "s": 0.9,
-      "e": 1.28
-     },
-     {
-      "w": "is",
-      "s": 1.26,
-      "e": 1.42
-     },
-     {
-      "w": "checked",
-      "s": 1.4,
-      "e": 1.7
-     },
-     {
-      "w": "on",
-      "s": 1.68,
-      "e": 1.88
-     },
-     {
-      "w": "site.",
-      "s": 1.86,
-      "e": 2.6
-     },
-     {
-      "w": "Photos,",
-      "s": 2.58,
-      "e": 3.14
-     },
-     {
-      "w": "backup",
-      "s": 3.12,
-      "e": 3.48
-     },
-     {
-      "w": "power,",
-      "s": 3.46,
-      "e": 3.8
-     },
-     {
-      "w": "and",
-      "s": 3.78,
-      "e": 4.08
+      "e": 1.04
      },
      {
       "w": "the",
-      "s": 4.06,
-      "e": 4.22
+      "s": 1.02,
+      "e": 1.16
      },
      {
-      "w": "address.",
-      "s": 4.2,
-      "e": 4.58
+      "w": "Verified",
+      "s": 1.14,
+      "e": 1.76
+     },
+     {
+      "w": "badge.",
+      "s": 1.74,
+      "e": 2.14
+     },
+     {
+      "w": "It",
+      "s": 2.12,
+      "e": 2.54
+     },
+     {
+      "w": "means",
+      "s": 2.52,
+      "e": 2.76
+     },
+     {
+      "w": "we've",
+      "s": 2.74,
+      "e": 3.02
+     },
+     {
+      "w": "checked,",
+      "s": 3.0,
+      "e": 3.32
+     },
+     {
+      "w": "on",
+      "s": 3.3,
+      "e": 3.58
+     },
+     {
+      "w": "site.",
+      "s": 3.56,
+      "e": 4.08
      }
     ]
    },
@@ -9929,50 +9959,50 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "Every home is visited, before it goes live.",
+    "text": "We run four checks. Only then, the badge.",
     "file": "vo/filmHero/06.wav",
     "start": 20.67,
-    "dur": 2.458,
+    "dur": 2.43,
     "words": [
      {
-      "w": "Every",
+      "w": "We",
       "s": 0.0,
-      "e": 0.32
+      "e": 0.1
      },
      {
-      "w": "home",
-      "s": 0.3,
-      "e": 0.6
+      "w": "run",
+      "s": 0.08,
+      "e": 0.38
      },
      {
-      "w": "is",
-      "s": 0.58,
-      "e": 0.78
+      "w": "four",
+      "s": 0.36,
+      "e": 0.66
      },
      {
-      "w": "visited,",
-      "s": 0.76,
-      "e": 1.36
+      "w": "checks.",
+      "s": 0.64,
+      "e": 1.16
      },
      {
-      "w": "before",
-      "s": 1.34,
-      "e": 1.76
+      "w": "Only",
+      "s": 1.14,
+      "e": 1.5
      },
      {
-      "w": "it",
-      "s": 1.74,
-      "e": 1.9
+      "w": "then,",
+      "s": 1.48,
+      "e": 1.86
      },
      {
-      "w": "goes",
-      "s": 1.88,
-      "e": 2.16
+      "w": "the",
+      "s": 1.84,
+      "e": 2.0
      },
      {
-      "w": "live.",
-      "s": 2.14,
-      "e": 2.46
+      "w": "badge.",
+      "s": 1.98,
+      "e": 2.44
      }
     ]
    },
@@ -10649,10 +10679,10 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "On HAMLET, every home is visited before it goes live.",
+    "text": "On HAMLET, look for the Verified badge. It means we've been there.",
     "file": "vo/viralRingLight/08.wav",
     "start": 25.553,
-    "dur": 3.232,
+    "dur": 3.436,
     "words": [
      {
       "w": "On",
@@ -10662,47 +10692,57 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
      {
       "w": "HAMLET,",
       "s": 0.12,
+      "e": 0.68
+     },
+     {
+      "w": "look",
+      "s": 0.66,
+      "e": 0.86
+     },
+     {
+      "w": "for",
+      "s": 0.84,
       "e": 0.98
      },
      {
-      "w": "every",
+      "w": "the",
       "s": 0.96,
-      "e": 1.26
+      "e": 1.1
      },
      {
-      "w": "home",
-      "s": 1.24,
-      "e": 1.54
+      "w": "Verified",
+      "s": 1.08,
+      "e": 1.62
      },
      {
-      "w": "is",
-      "s": 1.52,
-      "e": 1.68
-     },
-     {
-      "w": "visited",
-      "s": 1.66,
+      "w": "badge.",
+      "s": 1.6,
       "e": 2.16
      },
      {
-      "w": "before",
+      "w": "It",
       "s": 2.14,
-      "e": 2.54
+      "e": 2.32
      },
      {
-      "w": "it",
-      "s": 2.52,
-      "e": 2.68
+      "w": "means",
+      "s": 2.3,
+      "e": 2.64
      },
      {
-      "w": "goes",
-      "s": 2.66,
-      "e": 2.94
+      "w": "we've",
+      "s": 2.62,
+      "e": 3.0
      },
      {
-      "w": "live.",
-      "s": 2.92,
-      "e": 3.24
+      "w": "been",
+      "s": 2.98,
+      "e": 3.2
+     },
+     {
+      "w": "there.",
+      "s": 3.18,
+      "e": 3.44
      }
     ]
    },
@@ -10983,90 +11023,100 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "On HAMLET, every home is visited before it goes live. Find it at hamlet dot rest.",
+    "text": "Look for the Verified by HAMLET badge. It means we've been there. Find it at hamlet dot rest.",
     "file": "vo/castDiaspora/04.wav",
     "start": 8.505,
-    "dur": 5.047,
+    "dur": 5.04,
     "words": [
      {
-      "w": "On",
+      "w": "Look",
       "s": 0.0,
-      "e": 0.192
+      "e": 0.18
      },
      {
-      "w": "HAMLET,",
-      "s": 0.192,
-      "e": 0.641
+      "w": "for",
+      "s": 0.16,
+      "e": 0.3
      },
      {
-      "w": "every",
-      "s": 0.641,
-      "e": 1.025
+      "w": "the",
+      "s": 0.28,
+      "e": 0.4
      },
      {
-      "w": "home",
-      "s": 1.025,
-      "e": 1.345
+      "w": "Verified",
+      "s": 0.38,
+      "e": 0.88
      },
      {
-      "w": "is",
-      "s": 1.345,
-      "e": 1.537
+      "w": "by",
+      "s": 0.86,
+      "e": 1.02
      },
      {
-      "w": "visited",
-      "s": 1.537,
-      "e": 2.05
+      "w": "HAMLET",
+      "s": 1.0,
+      "e": 1.46
      },
      {
-      "w": "before",
-      "s": 2.05,
-      "e": 2.498
+      "w": "badge.",
+      "s": 1.44,
+      "e": 2.04
      },
      {
-      "w": "it",
-      "s": 2.498,
-      "e": 2.69
+      "w": "It",
+      "s": 2.02,
+      "e": 2.2
      },
      {
-      "w": "goes",
-      "s": 2.69,
-      "e": 3.01
+      "w": "means",
+      "s": 2.18,
+      "e": 2.5
      },
      {
-      "w": "live.",
-      "s": 3.01,
-      "e": 3.331
+      "w": "we've",
+      "s": 2.48,
+      "e": 2.74
+     },
+     {
+      "w": "been",
+      "s": 2.72,
+      "e": 2.92
+     },
+     {
+      "w": "there.",
+      "s": 2.9,
+      "e": 3.18
      },
      {
       "w": "Find",
-      "s": 3.331,
-      "e": 3.651
+      "s": 3.16,
+      "e": 3.68
      },
      {
       "w": "it",
-      "s": 3.651,
-      "e": 3.843
+      "s": 3.66,
+      "e": 3.88
      },
      {
       "w": "at",
-      "s": 3.843,
-      "e": 4.035
+      "s": 3.86,
+      "e": 4.06
      },
      {
       "w": "hamlet",
-      "s": 4.035,
-      "e": 4.484
+      "s": 4.04,
+      "e": 4.76
      },
      {
       "w": "dot",
-      "s": 4.484,
+      "s": 4.76,
       "e": 4.74
      },
      {
       "w": "rest.",
       "s": 4.74,
-      "e": 5.06
+      "e": 5.04
      }
     ]
    },
@@ -12251,80 +12301,85 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "Pick a home we've already visited. Request it. Pay when the host says yes.",
+    "text": "Choose a home with the Verified badge. Request it. Pay when the host says yes.",
     "file": "vo/castWeekend/04.wav",
     "start": 8.468,
-    "dur": 4.092,
+    "dur": 4.635,
     "words": [
      {
-      "w": "Pick",
+      "w": "Choose",
       "s": 0.0,
-      "e": 0.285
+      "e": 0.24
      },
      {
       "w": "a",
-      "s": 0.285,
-      "e": 0.399
+      "s": 0.22,
+      "e": 0.34
      },
      {
       "w": "home",
-      "s": 0.399,
-      "e": 0.683
+      "s": 0.32,
+      "e": 0.6
      },
      {
-      "w": "we've",
-      "s": 0.683,
-      "e": 1.025
-     },
-     {
-      "w": "already",
-      "s": 1.025,
-      "e": 1.481
-     },
-     {
-      "w": "visited.",
-      "s": 1.481,
-      "e": 1.936
-     },
-     {
-      "w": "Request",
-      "s": 1.936,
-      "e": 2.392
-     },
-     {
-      "w": "it.",
-      "s": 2.392,
-      "e": 2.562
-     },
-     {
-      "w": "Pay",
-      "s": 2.562,
-      "e": 2.79
-     },
-     {
-      "w": "when",
-      "s": 2.79,
-      "e": 3.075
+      "w": "with",
+      "s": 0.58,
+      "e": 0.76
      },
      {
       "w": "the",
-      "s": 3.075,
-      "e": 3.303
+      "s": 0.74,
+      "e": 0.86
+     },
+     {
+      "w": "Verified",
+      "s": 0.84,
+      "e": 1.42
+     },
+     {
+      "w": "badge.",
+      "s": 1.4,
+      "e": 1.8
+     },
+     {
+      "w": "Request",
+      "s": 1.78,
+      "e": 2.52
+     },
+     {
+      "w": "it.",
+      "s": 2.5,
+      "e": 2.68
+     },
+     {
+      "w": "Pay",
+      "s": 2.66,
+      "e": 3.22
+     },
+     {
+      "w": "when",
+      "s": 3.2,
+      "e": 3.5
+     },
+     {
+      "w": "the",
+      "s": 3.48,
+      "e": 3.64
      },
      {
       "w": "host",
-      "s": 3.303,
-      "e": 3.587
+      "s": 3.62,
+      "e": 3.94
      },
      {
       "w": "says",
-      "s": 3.587,
-      "e": 3.872
+      "s": 3.92,
+      "e": 4.26
      },
      {
       "w": "yes.",
-      "s": 3.872,
-      "e": 4.1
+      "s": 4.24,
+      "e": 4.64
      }
     ]
    },
@@ -12540,85 +12595,80 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
     ]
    },
    {
-    "text": "So start at hamlet dot rest. Every home there is visited before it goes live.",
+    "text": "So start at hamlet dot rest. And look for the Verified by HAMLET badge.",
     "file": "vo/castParent/04.wav",
     "start": 9.793,
-    "dur": 4.371,
+    "dur": 4.142,
     "words": [
      {
       "w": "So",
       "s": 0.0,
-      "e": 0.173
+      "e": 0.12
      },
      {
       "w": "start",
-      "s": 0.173,
-      "e": 0.519
+      "s": 0.1,
+      "e": 0.38
      },
      {
       "w": "at",
-      "s": 0.519,
-      "e": 0.692
+      "s": 0.36,
+      "e": 0.52
      },
      {
       "w": "hamlet",
-      "s": 0.692,
-      "e": 1.095
+      "s": 0.5,
+      "e": 1.28
      },
      {
       "w": "dot",
-      "s": 1.095,
-      "e": 1.326
+      "s": 1.28,
+      "e": 1.26
      },
      {
       "w": "rest.",
-      "s": 1.326,
-      "e": 1.614
+      "s": 1.26,
+      "e": 1.88
      },
      {
-      "w": "Every",
-      "s": 1.614,
-      "e": 1.959
+      "w": "And",
+      "s": 1.86,
+      "e": 2.04
      },
      {
-      "w": "home",
-      "s": 1.959,
-      "e": 2.248
+      "w": "look",
+      "s": 2.02,
+      "e": 2.3
      },
      {
-      "w": "there",
-      "s": 2.248,
-      "e": 2.593
+      "w": "for",
+      "s": 2.28,
+      "e": 2.44
      },
      {
-      "w": "is",
-      "s": 2.593,
-      "e": 2.766
+      "w": "the",
+      "s": 2.42,
+      "e": 2.56
      },
      {
-      "w": "visited",
-      "s": 2.766,
-      "e": 3.227
+      "w": "Verified",
+      "s": 2.54,
+      "e": 3.14
      },
      {
-      "w": "before",
-      "s": 3.227,
-      "e": 3.631
+      "w": "by",
+      "s": 3.12,
+      "e": 3.28
      },
      {
-      "w": "it",
-      "s": 3.631,
-      "e": 3.804
+      "w": "HAMLET",
+      "s": 3.26,
+      "e": 3.76
      },
      {
-      "w": "goes",
-      "s": 3.804,
-      "e": 4.092
-     },
-     {
-      "w": "live.",
-      "s": 4.092,
-      "e": 4.38
+      "w": "badge.",
+      "s": 3.74,
+      "e": 4.14
      }
     ]
    },

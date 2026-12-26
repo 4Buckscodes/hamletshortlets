@@ -76,7 +76,7 @@ const Workspace: React.FC<{ tabs?: boolean }> = ({ tabs }) => {
           <Card>
             {idx === 0 && <><div style={{ fontFamily: SERIF, fontSize: 50, color: C.ink, marginBottom: 12 }}>New request</div><Row k="Stay" v="4 nights" /><Row k="Guests" v="2" /><div style={{ marginTop: 18 }}><Pill bg={C.ink} fg="#fff">Accept or decline</Pill></div></>}
             {idx === 1 && <><div style={{ fontFamily: SERIF, fontSize: 50, color: C.ink, marginBottom: 18 }}>Availability</div><div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 8 }}>{[...Array(28)].map((_, i) => <div key={i} style={{ height: 52, borderRadius: 6, background: [3, 4, 10, 11, 12, 20].includes(i) ? C.sand : C.surface, border: `2px solid ${C.line}` }} />)}</div></>}
-            {idx === 2 && <><div style={{ fontFamily: SERIF, fontSize: 50, color: C.ink, marginBottom: 12 }}>Bookings</div><Row k="Confirmed" v="Paid" color={C.ok} /><Row k="Awaiting payment" v="48-hour window" /><Row k="Requests" v="To review" /></>}
+            {idx === 2 && <><div style={{ fontFamily: SERIF, fontSize: 50, color: C.ink, marginBottom: 12 }}>Bookings</div><Row k="Confirmed" v="Paid" color={C.ok} /><Row k="Awaiting payment" v="2-hour window" /><Row k="Requests" v="To review" /></>}
             {idx === 3 && <><div style={{ fontFamily: SERIF, fontSize: 50, color: C.ink, marginBottom: 12 }}>Earnings</div><Row k="Your agreed rate" v="Per night" /><Row k="Payouts" v="After ID check" /><Row k="Statements" v="In one place" /></>}
           </Card>
           <div style={{ marginTop: 26, fontFamily: SANS, fontSize: 28, color: C.muted, textAlign: "center" }}>Illustrative screens</div>
@@ -92,7 +92,7 @@ const VerifiedList = () => {
   return (
     <AbsoluteFill style={{ background: C.paper }}>
       <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 760, overflow: "hidden" }}><Photo src="exterior-1.jpg" zoom={[1.08, 1.0]} dur={4.5} /></div>
-      <div style={{ position: "absolute", left: 60, top: 640, opacity: seg(t, 0.2, 0.3) }}><Pill bg={C.ok} fg="#fff" size={40}><Check size={36} color="#fff" /> Verified before it goes live</Pill></div>
+      <div style={{ position: "absolute", left: 60, top: 640, opacity: seg(t, 0.2, 0.3) }}><Pill bg={C.ok} fg="#fff" size={40}><Check size={36} color="#fff" /> Verified by HAMLET</Pill></div>
       {items.map((s, i) => {
         const p = seg(t, 0.6 + i * 0.5, 0.35);
         return (

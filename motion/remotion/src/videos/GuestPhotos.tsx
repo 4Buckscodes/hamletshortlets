@@ -44,15 +44,16 @@ const Visited = () => {
     <AbsoluteFill>
       <Photo src="hero-sample-living.jpg" zoom={[1.08, 1.0]} dur={3.5} pos="55% 50%" />
       <AbsoluteFill style={{ background: C.deep, opacity: 0.25 }} />
+      <AbsoluteFill style={{ background: "linear-gradient(rgba(9,21,40,0.82), rgba(9,21,40,0.55) 22%, transparent 36%)" }} />
       <div style={{ position: "absolute", left: 70, right: 70, top: 150, fontFamily: SERIF, fontWeight: 460, fontSize: 104, lineHeight: 1.0, letterSpacing: "-0.03em", color: C.paper }}>
-        Visited before<br /><span style={{ color: C.gold2 }}>it goes live.</span>
+        Look for<br /><span style={{ color: C.gold2 }}>the badge.</span>
       </div>
       <div style={{ position: "absolute", left: 300, top: 560, width: 480, height: 760, background: C.deep, borderRadius: 52, border: "5px solid #2a3b5a", padding: 18, translate: `0 ${(1 - seg(t, 0, 0.6, E.out)) * 900}px` }}>
         <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: 36, overflow: "hidden" }}>
           <Photo src="hero-sample-living.jpg" pos="55% 50%" zoom={[1.0, 1.0]} />
           <div style={{ position: "absolute", left: 0, right: 0, top: `${scan * 100}%`, height: 6, background: C.gold2, opacity: scan > 0 && scan < 1 ? 1 : 0 }} />
           <div style={{ position: "absolute", left: 0, right: 0, bottom: 30, display: "flex", justifyContent: "center", opacity: match, scale: String(0.7 + 0.3 * match) }}>
-            <Pill bg={C.paper} fg={C.ok} size={34}><Check size={34} /> Photos match</Pill>
+            <Pill bg={C.paper} fg={C.ok} size={34}><Check size={34} /> Verified by HAMLET</Pill>
           </div>
         </div>
       </div>
@@ -68,7 +69,7 @@ const FourChecks = () => {
       <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 520, overflow: "hidden" }}>
         <Photo src="bed-2.jpg" dim={0.35} zoom={[1.1, 1.0]} dur={4} />
       </div>
-      <div style={{ position: "absolute", left: 80, top: 420, opacity: seg(t, 0.1, 0.3) }}><Pill bg={C.gold2} fg={C.ink} size={40}>Four checks. Every listing.</Pill></div>
+      <div style={{ position: "absolute", left: 80, top: 420, opacity: seg(t, 0.1, 0.3) }}><Pill bg={C.gold2} fg={C.ink} size={40}>What the badge means</Pill></div>
       {items.map((s, i) => {
         const p = seg(t, 0.45 + i * 0.6, 0.4);
         return (
@@ -97,8 +98,8 @@ const PayLater = () => {
             <div style={{ fontFamily: SERIF, fontSize: 50, color: C.ink, marginBottom: 12 }}>Request sent</div>
             <Row k="Dates" v="3 nights" /><Row k="Guests" v="2" />
             <Row k="Charged now" v="₦0" strong color={C.ok} />
-            <div style={{ marginTop: 26, padding: "24px 0", textAlign: "center", borderRadius: 12, background: acc ? C.ok : C.sand, color: acc ? "#fff" : C.muted, fontFamily: SANS, fontWeight: 700, fontSize: 36 }}>
-              {acc ? "Host accepted · 48 hours to pay" : "Waiting for the host"}
+            <div style={{ marginTop: 26, padding: "24px 0", textAlign: "center", borderRadius: 12, background: acc ? C.ok : C.sand, color: acc ? "#fff" : C.muted, fontFamily: SANS, fontWeight: 700, fontSize: 31 }}>
+              {acc ? "Accepted · 2 hours to pay" : "Waiting for the host"}
             </div>
           </Card>
           <div style={{ marginTop: 22, fontFamily: SANS, fontSize: 26, color: C.muted, textAlign: "center" }}>Illustrative booking</div>
@@ -121,7 +122,7 @@ export const GuestPhotos: React.FC = () => {
     <AbsoluteFill style={{ background: C.ink }}>
       <Beats vid={VID}>
         {[<Stranger />, <Visited />, <FourChecks />, <PayLater />,
-          <EndCard head={["Verified", "Lagos stays."]} sub="Every stay visited before it goes live. Pay nothing until the host says yes." cta="Find your stay" url="hamlet.rest" />]}
+          <EndCard head={["Look for", "the badge."]} sub="Verified by HAMLET means all four checks are done. Pay nothing until the host says yes." cta="Find your stay" url="hamlet.rest" />]}
       </Beats>
       <CaptionUntil vid={VID} until={L[4].start - 0.12} />
       <Soundtrack vid={VID} sfx={sfx} musicGain={0.45} />

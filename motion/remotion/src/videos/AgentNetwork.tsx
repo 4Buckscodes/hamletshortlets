@@ -69,7 +69,7 @@ const Network: React.FC<{ phase: Phase }> = ({ phase }) => {
       {phase === "invite" && <><Title a="Invite agents" b="and property owners." size={100} at={0.05} /><Label x={290} y={1330} at={0.7}>Agents</Label><Label x={790} y={1330} at={0.9}>Property owners</Label></>}
       {phase === "reward" && <><Title a="Their bookings." b="Your referral reward." size={100} at={0.05} /><FinePrint>{FINE}</FinePrint></>}
       {phase === "days" && <><Title a="For 90 days," b="it keeps paying." size={100} at={0.05} chip /><FinePrint>{FINE}</FinePrint></>}
-      {phase === "verified" && <Title a="Every listing" b="verified." size={112} at={0.05} chip />}
+      {phase === "verified" && <Title a="Pass every check," b="earn the badge." top={1210} at={0.05} chip />}
     </AbsoluteFill>
   );
 };
