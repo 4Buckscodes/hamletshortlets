@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { guestFacingNightlyNgn } from './pricing';
+import { toAreaLevelStay } from './publicLocation';
 import type { MandatoryCharge } from './types';
 
 let browserClient: SupabaseClient | null | undefined;
@@ -95,7 +96,7 @@ export interface PublicStayRecord {
   updated_at?: string | null;
 }
 
-/** Server-boundary projection: raw owner rates never cross into guest/client props. */
+/** Server-boundary projection: raw owner rates and street-level location never cross into guest/client props. */
 export function toPublicStayRecord(raw: Record<string, unknown>): PublicStayRecord {
   const ownerRate = Number(raw.nightly_rate);
   const viewPrice = Number(raw.guest_nightly_ngn);
@@ -108,7 +109,7 @@ export function toPublicStayRecord(raw: Record<string, unknown>): PublicStayReco
   const publicFields = { ...raw };
   delete publicFields.nightly_rate;
   delete publicFields.calendar_responsible_person;
-  return { ...publicFields, guest_nightly_ngn: guestNightly } as PublicStayRecord;
+  return toAreaLevelStay({ ...publicFields, guest_nightly_ngn: guestNightly }) as PublicStayRecord;
 }
 
 export interface OptionalWayfinderLocationMeta {

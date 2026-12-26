@@ -560,7 +560,6 @@ function mapVacationRentalAdditionalType(propertyType: string | null | undefined
 
 export interface PropertyDetailSchemaInput {
   stay: PublicStayRecord & { preview_only?: boolean };
-  publicLocationSummary?: string | null;
 }
 
 /**
@@ -572,13 +571,11 @@ export interface PropertyDetailSchemaInput {
  */
 export function buildPropertyDetailSchema({
   stay,
-  publicLocationSummary,
 }: PropertyDetailSchemaInput): Record<string, unknown> {
   const relativePath = stayPath(stay);
   const canonicalUrl = buildNextCanonicalUrl(relativePath);
   const cleanTitle = stay.title.trim();
   const cleanArea = (stay.area || '').trim();
-  const cleanAddress = (stay.public_address || '').trim();
 
   const breadcrumb = buildBreadcrumbListNode(
     [
@@ -595,10 +592,9 @@ export function buildPropertyDetailSchema({
       ? Math.trunc(stay.capacity)
       : null;
 
-  const fallbackDescription = `${accommodationLabel} in ${cleanArea || 'Lagos'}${
+  const description = `${accommodationLabel} in ${cleanArea || 'Lagos'}${
     cleanArea.toLowerCase().includes('lagos') ? '' : ', Lagos'
   }${capacityValue ? ` accommodating up to ${capacityValue} ${capacityValue === 1 ? 'guest' : 'guests'}` : ''} on HAMLET.`;
-  const description = publicLocationSummary?.trim() || fallbackDescription;
 
   const webPage: Record<string, unknown> = {
     '@type': 'WebPage',
@@ -626,15 +622,13 @@ export function buildPropertyDetailSchema({
     .map(item => (typeof item === 'string' ? item.trim() : ''))
     .filter(Boolean);
 
+  // Area only: the street address is shared after a booking is confirmed, never in public markup.
   const postalAddress: Record<string, unknown> = {
     '@type': 'PostalAddress',
     addressLocality: cleanArea || 'Lagos',
     addressRegion: 'Lagos',
     addressCountry: 'NG',
   };
-  if (cleanAddress && cleanAddress.toLowerCase() !== cleanArea.toLowerCase()) {
-    postalAddress.streetAddress = cleanAddress;
-  }
 
   const containsPlace: Record<string, unknown> = {
     '@type': 'Accommodation',

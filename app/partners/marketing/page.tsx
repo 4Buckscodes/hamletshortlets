@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Search,
 } from 'lucide-react';
+import { toAreaLevelProviderListing, toAreaLevelStay } from '@/lib/publicLocation';
 import { formatAccommodationLabel, getValidPublicGuestNightlyNgn } from '@/lib/discovery';
 import {
   getBrowserSupabase,
@@ -147,7 +148,7 @@ function PartnerMarketingContent() {
     const rpcRes = await db.rpc('list_partner_shareable_properties');
     if (!rpcRes.error && Array.isArray(rpcRes.data)) {
       const normalized = (rpcRes.data as ShareablePropertyRow[]).map(item => ({
-        ...item,
+        ...toAreaLevelStay(item),
         guest_nightly_ngn: Number(item.guest_nightly_ngn || 0),
       }));
       setStays(normalized);
@@ -160,7 +161,7 @@ function PartnerMarketingContent() {
         .eq('status', 'approved')
         .order('updated_at', { ascending: false });
 
-      const normalized: ShareablePropertyRow[] = (fallbackRows || []).map(raw => ({
+      const normalized: ShareablePropertyRow[] = (fallbackRows || []).map(row => toAreaLevelStay(row)).map(raw => ({
         id: raw.id,
         title: raw.title,
         area: raw.area,
@@ -192,7 +193,8 @@ function PartnerMarketingContent() {
       });
       if (providerError) throw providerError;
       if (providerRes?.ok && Array.isArray(providerRes.data)) {
-        const providerRows: ShareablePropertyRow[] = providerRes.data.flatMap((item: Record<string, unknown>) => {
+        const providerRows: ShareablePropertyRow[] = providerRes.data.flatMap((raw: Record<string, unknown>) => {
+          const item = toAreaLevelProviderListing(raw);
           const rawId = String(item.id || item.unique_listing_id || '').trim();
           if (!rawId) return [];
           const images = Array.isArray(item.listing_images)
@@ -206,7 +208,7 @@ function PartnerMarketingContent() {
           return [{
             id: `rayprop:${rawId}`,
             title: String(item.title || 'Shortlet apartment'),
-            area: [item.neighborhood, item.city].filter(Boolean).map(String).join(', ') || null,
+            area: [...new Set([item.neighborhood, item.city].filter(Boolean).map(String))].join(', ') || null,
             property_type: String(item.property_category || 'Shortlet'),
             bedrooms: Number.isFinite(Number(item.bedrooms)) ? Number(item.bedrooms) : null,
             bathrooms: Number.isFinite(Number(item.bathrooms)) ? Number(item.bathrooms) : null,

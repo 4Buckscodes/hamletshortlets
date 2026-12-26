@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { toAreaLevelStay } from '@/lib/publicLocation';
 import { toShareJpeg } from '@/lib/ogImage';
 import { getPublicSupabase } from '@/lib/supabase-public';
 import {
@@ -47,7 +48,7 @@ export async function GET(_request: Request, context: Context) {
       });
     }
 
-    const png = await toShareJpeg(await renderPropertyOgBuffer(data as PropertyOgInput));
+    const png = await toShareJpeg(await renderPropertyOgBuffer(toAreaLevelStay(data) as PropertyOgInput));
     return new NextResponse(new Uint8Array(png), {
       status: 200,
       headers: {

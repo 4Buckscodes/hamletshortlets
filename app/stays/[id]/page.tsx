@@ -31,6 +31,7 @@ import { PartnerSharePropertyButton } from '@/components/pinui/PartnerSharePrope
 import BookingRequestForm from './booking-request-form';
 import { StayVideo } from '@/components/site/StayVideo';
 import { toTourVideo } from '@/lib/tourVideo';
+import { publicAreaLabel, toAreaLevelProviderListing, toAreaLevelStay } from '@/lib/publicLocation';
 import { buildStayRedirectPath, isValidStayRef, type StaySearchParams } from '@/lib/stayRoutes';
 import { PartnerPropertyDetailBar } from '@/components/share/PartnerShareActions';
 import { PropertyEnquiryCard } from '@/components/share/PropertyEnquiryCard';
@@ -87,9 +88,10 @@ async function getRayPropStayDetail(listingId: string): Promise<RayPropStayDetai
     if (!response.ok) return null;
     const payload = await response.json();
     if (!payload?.ok || !(payload?.environment === 'sandbox' || payload?.environment === 'live') || !Array.isArray(payload.data)) return null;
-    return (payload.data as RayPropStayDetail[]).find(item =>
+    const listing = (payload.data as RayPropStayDetail[]).find(item =>
       item.id === listingId || item.unique_listing_id === listingId,
-    ) ?? null;
+    );
+    return listing ? toAreaLevelProviderListing(listing) : null;
   } catch {
     return null;
   }
@@ -238,13 +240,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       robots: { index: false, follow: false },
     };
   }
-  const { data } = await db
+  const { data: row } = await db
     .from('public_properties')
     .select('id,slug,title,area,property_type,bedrooms,capacity,guest_nightly_ngn,image_urls,updated_at')
     .eq('status', 'approved')
     .or(`slug.eq.${id},id.eq.${id}`)
     .maybeSingle();
 
+  const data = row ? toAreaLevelStay(row) : null;
   if (!data) {
     const listing = await getRayPropStayDetail(id);
     if (!listing) return { title: 'Stay unavailable', robots: { index: false, follow: false } };
@@ -353,12 +356,9 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
     ? null
     : toTourVideo(videoRow?.tour_video_provider, videoRow?.tour_video_id);
   const images = stay.image_urls ?? [];
-  const structuredData = buildPropertyDetailSchema({
-    stay,
-    publicLocationSummary: wayfinderMeta.public_location_summary,
-  });
+  const structuredData = buildPropertyDetailSchema({ stay });
 
-  const place = stay.area || wayfinderMeta.city || 'Lagos';
+  const place = stay.area || publicAreaLabel(wayfinderMeta.city) || 'Lagos';
   const hasAmenities = Boolean(stay.amenities && stay.amenities.length > 0);
 
   return (
@@ -467,17 +467,8 @@ export default async function PropertyDetailPage({ params, searchParams }: Props
                   {place}
                 </h2>
                 <p className="hm-body">
-                  {wayfinderMeta.public_location_summary ||
-                    stay.public_address ||
-                    `Located in ${stay.area || 'Lagos'}.`}
+                  {place === 'Lagos' ? 'Located in Lagos.' : `Located in ${place}, Lagos.`}
                 </p>
-                {wayfinderMeta.public_landmarks && wayfinderMeta.public_landmarks.length > 0 && (
-                  <ul className="hm-detail-tags">
-                    {wayfinderMeta.public_landmarks.map(lm => (
-                      <li key={lm}>Near {lm}</li>
-                    ))}
-                  </ul>
-                )}
                 <p className="hm-meta">The exact address and arrival guidance are shared once your booking is confirmed and paid.</p>
               </section>
 

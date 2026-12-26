@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { toAreaLevelProviderListing, toAreaLevelStay } from '@/lib/publicLocation';
 import { guestFacingNightlyNgn } from '@/lib/pricing';
 import { createServerUserSupabase } from '@/lib/next-supabase';
 import {
@@ -147,7 +148,9 @@ export async function GET(request: Request) {
       );
     }
 
-    let stayData: PropertyOgInput & { amenities?: string[] | null } | null = stayRes.data as (PropertyOgInput & { amenities?: string[] | null }) | null;
+    let stayData: PropertyOgInput & { amenities?: string[] | null } | null = stayRes.data
+      ? toAreaLevelStay(stayRes.data as PropertyOgInput & { amenities?: string[] | null })
+      : null;
     if (isRayProp) {
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -165,9 +168,10 @@ export async function GET(request: Request) {
       // The catalogue call can return more than the requested listing, so pick it by id.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const providerRows: Array<Record<string, any>> = Array.isArray(providerPayload?.data) ? providerPayload.data : [];
-      const providerListing =
+      const matchedListing =
         providerRows.find(item => item.id === propertyId || item.unique_listing_id === propertyId) ??
         (providerRows.length === 1 ? providerRows[0] : null);
+      const providerListing = matchedListing ? toAreaLevelProviderListing(matchedListing) : null;
       if (!providerResponse.ok || !providerPayload?.ok || !providerListing) {
         return NextResponse.json({ error: 'This provider stay is unavailable in the current catalogue.' }, { status: 404 });
       }
@@ -178,7 +182,7 @@ export async function GET(request: Request) {
       stayData = {
         id: propertyId,
         title: String(providerListing.title || 'Shortlet apartment'),
-        area: [providerListing.neighborhood, providerListing.city].filter(Boolean).map(String).join(', '),
+        area: [...new Set([providerListing.neighborhood, providerListing.city].filter(Boolean).map(String))].join(', '),
         property_type: String(providerListing.property_category || 'Shortlet'),
         bedrooms: Number.isFinite(Number(providerListing.bedrooms)) ? Number(providerListing.bedrooms) : null,
         bathrooms: Number.isFinite(Number(providerListing.bathrooms)) ? Number(providerListing.bathrooms) : null,
