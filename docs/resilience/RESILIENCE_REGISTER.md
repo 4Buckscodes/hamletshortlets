@@ -1,6 +1,6 @@
 # Resilience register
 
-Living document. Last reviewed 23 December 2026.
+Living document. Last reviewed 23 December 2026; R-10 updated 26 December 2026.
 
 **This file is public**, so it lists kinds of risk and the controls for them. Current live exposure, named accounts and
 sensitive evidence are in the owner's private register.
@@ -20,7 +20,7 @@ responsible yet, which is itself a risk.
 | R-07 | Scheduler log grows without limit and fills the database | High | High | Database becomes read-only | Daily clean-up script | Scheduled in production 2026-12-23 with owner approval. Confirm the first run (02:23 UTC, 2026-12-24) using the checks in `supabase/operations/schedule-cron-log-retention.sql` | Owner approved | `cron_log_retention.test.ts` | Low once the first run is confirmed | Script header has the rollback | Deployed, first run not yet verified |
 | R-08 | Site is down and nobody notices | High | Medium | Lost bookings | `/api/health`, uptime workflow that opens an issue | Merge, set `UPTIME_ENABLED`, add one outside monitor | Owner to name | Tests and local run in all three states | Full until switched on. Email queue, webhook and job failures are not monitored | [Monitoring](MONITORING.md) | Tested |
 | R-09 | RayProp fails or ends the relationship | Medium | Medium | Partner stays disappear | HAMLET listings stored separately; malformed or slow answers cannot break or hold up pages for more than 5 s | Obtain written data-use and exit terms; grow own supply | Owner | `marketplaceIndependence.test.ts` | Most of the visible catalogue is partner supply | None needed for own listings | Tested |
-| R-10 | Unreviewed code reaches production | High | Medium | Outage or security hole | CI: lint, tests, build, browser tests, secret scan | Require pull requests and passing checks before merging to `main` | Owner | CI history | Medium | Vercel instant rollback | Open |
+| R-10 | Unreviewed code reaches production | High | Medium | Outage or security hole | CI: lint, tests, build, browser tests, secret scan; `main` requires a pull request and the main CI check | Confirm a pull request with a failing check cannot be merged; require a second reviewer once there is one | Owner | GitHub ruleset "Protect main" active, 26 Dec 2026 | Medium: no second reviewer, and merges go live automatically | Vercel instant rollback | Deployed |
 | R-11 | A secret is committed to this public repository | High | Medium | Account takeover | Secret scan on each pull request; `.env*` ignored | Turn on GitHub secret scanning with push protection | Owner | `scan-secrets.test.ts`; repository scan clean | Low | Rotate at once: [table](ACCESS_AND_CONTINUITY.md#rotating-a-credential) | Tested |
 | R-12 | Domain expires or is hijacked | Critical | Low | Site and email lost | DNS is held separately from hosting | Confirm registrar, auto-renew, transfer lock, second holder | Owner | None yet | Private register | Registrar support | Open |
 | R-13 | Email provider fails | Medium | Medium | Guests and partners miss messages | Messages queued in the database with retries | Alert on a growing queue; document a second provider | Owner to name | Dispatcher tests | Medium | Replay the queue after review | Open |
