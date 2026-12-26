@@ -202,6 +202,10 @@ Look at the sheet; transitions are where problems hide, so add timestamps around
 
 If only the opening needs fixing, `scripts/splice-head.sh <CompId> <mp4> <frames>` re-renders just the first N frames.
 
+**Changing only the sound** (music level, a sound effect, the mix)? `scripts/reaudio.sh <CompId> <mp4>` swaps the audio and copies the picture untouched, in seconds. After a re-voice, render in full instead, because the cuts move.
+
+**Check the finished mix by ear, or by transcript.** Cut each voice line out of the MP4 and send it to Spitch's `/transcriptions` (whole films time out). Accent spellings are fine. A wrong *word* usually means a sound effect or the music is sitting on it: an impact on "get a set" made it sound rude. Move the effect off the word.
+
 **The other engines** render silent video. Add the sound and captions with the shared finishing step, which lays in the voice lines, the ducked score and any sound effects, burns in the same word-highlighted captions as Remotion's, and masters to −14 LUFS:
 
 ```bash

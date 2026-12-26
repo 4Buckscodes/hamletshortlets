@@ -152,7 +152,7 @@ export const ShootFilm: React.FC = () => {
     </AbsoluteFill>); };
   const sfx: Sfx[] = [
     { at: at(V, 0, "fighting"), name: "impact", vol: 0.25 }, { at: at(V, 1, "generator"), name: "buzz", vol: 0.5 }, { at: at(V, 1, "generator") + 0.45, name: "buzz", vol: 0.4 },
-    { at: at(V, 1, "laundry"), name: "whoosh", vol: 0.3 }, { at: at(V, 2) + 0.02, name: "thud", vol: 0.35 }, { at: at(V, 2, "set"), name: "impact", vol: 0.4 }, { at: at(V, 2, "set"), name: "chime", vol: 0.3 },
+    { at: at(V, 1, "laundry"), name: "whoosh", vol: 0.3 }, { at: at(V, 2) + 0.02, name: "thud", vol: 0.35 }, /* both sit after the word: over it, "set" is misheard */ { at: at(V, 2, "set") + 0.42, name: "impact", vol: 0.22 }, { at: at(V, 2, "set") + 0.45, name: "chime", vol: 0.3 },
     { at: at(V, 3, "kitchen") - 0.1, name: "tap", vol: 0.55 }, { at: at(V, 3, "clean") - 0.1, name: "tap", vol: 0.55 }, { at: at(V, 4, "hamlet"), name: "pop", vol: 0.4 },
     { at: at(V, 5, "tell"), name: "typewriter", vol: 0.3 }, { at: at(V, 5, "request") + 0.35, name: "tap", vol: 0.5 }, { at: at(V, 5, "request") + 0.5, name: "notify", vol: 0.35 },
     { at: at(V, 6, "yes"), name: "ding", vol: 0.4 }, { at: at(V, 7, "hamlet"), name: "chime", vol: 0.35 },
