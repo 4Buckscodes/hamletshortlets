@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame, getInputProps } from "remotion";
 import { Audio } from "@remotion/media";
 import { C, Mark, SANS, SERIF } from "../brand";
 import { FPS, E, clamp, seg } from "../anim";
@@ -14,6 +14,7 @@ export const f = (s: number) => Math.max(0, Math.round(s * FPS));
 export const Beats: React.FC<{ vid: string; children: React.ReactNode[] }> = ({ vid, children }) => {
   const L = lines(vid);
   const total = TIMINGS[vid].total;
+  if (getInputProps().audioOnly) return null; // sound-only passes (splice-beats, reaudio) skip the pictures: a 3D scene costs seconds a frame
   return (
     <>
       {children.map((child, i) => {

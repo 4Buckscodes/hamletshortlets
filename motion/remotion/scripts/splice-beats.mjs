@@ -37,9 +37,10 @@ for (const job of process.argv.slice(2)) {
     const last = ranges.at(-1);
     if (last && from <= last[1] + 1) last[1] = to; else ranges.push([from, to]);
   }
-  const wav = `${mp4}.wav`, parts = ranges.map((_, k) => `${mp4}.p${k}.mp4`), common = { composition, serveUrl, puppeteerInstance: browser, chromiumOptions, logLevel: "error" };
+  const wav = `${mp4}.wav`, inputProps = { audioOnly: true }, sound = await selectComposition({ serveUrl, id, inputProps, puppeteerInstance: browser, chromiumOptions });
+  const parts = ranges.map((_, k) => `${mp4}.p${k}.mp4`), common = { composition, serveUrl, puppeteerInstance: browser, chromiumOptions, logLevel: "error", timeoutInMilliseconds: 180000 };
   await Promise.all([
-    renderMedia({ ...common, codec: "wav", outputLocation: wav, concurrency: 1 }),
+    renderMedia({ ...common, composition: sound, inputProps, codec: "wav", outputLocation: wav, concurrency: 1 }),
     (async () => { for (const [k, frameRange] of ranges.entries()) await renderMedia({ ...common, codec: "h264", crf: 12, muted: true, frameRange, outputLocation: parts[k], concurrency: Number(process.env.CONC ?? 3) }); })(),
   ]);
   const seams = ranges.map(([from, to], k) => [from > 0 ? psnr(mp4, from, parts[k], 0) : 99, to < N - 1 ? psnr(mp4, to, parts[k], to - from) : 99]);
