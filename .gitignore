@@ -44,3 +44,4 @@ motion/hyperframes/node_modules/
 motion/hyperframes/renders/
 motion/hyperframes/*/assets/
 motion/hyperframes/*/.hyperframes/
+motion/remotion/scripts/__pycache__/

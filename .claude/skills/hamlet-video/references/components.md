@@ -25,6 +25,8 @@ Copy the closest one and change it. These have all been reviewed and delivered, 
 | Explainers with phone UI | `src/explain/*Explainer.tsx` + `ui.tsx` | explainOwner, explainManager, explainGuest, explainHoratio, explainAgent | hamlet-explainer-01…05 |
 | Owner campaign spots | `src/videos/EmptyNights`, `YourRules`, `LondonLekki` | emptyNights, yourRules, londonLekki | hamlet-01…03 |
 | Agent 3D spots | `src/videos/AgentEarn`, `AgentNetwork` | agentEarn, agentNetwork | hamlet-agents-01, -02 |
+| Use-case films (6), each with its own look: camera viewfinder, notifications, woven cloth, blackout with a live battery, blueprint, code editor | `src/uses/*Film.tsx` + `kit.tsx` | useShoot, useRest, useWedding, useLight, useWork, useTech | hamlet-uses-01…06 |
+| Cast reels with cut-out people | `src/cast/CastReels.tsx` + `kit.tsx` | castDiaspora… castPrice | hamlet-cast-01…06 |
 | Guest spots | `src/videos/GuestPhotos`, `GuestDecember` | guestPhotos, guestDecember | hamlet-guests-01, -02 |
 | Money maths in manim (demo) | `motion/manim/scenes/money_demo.py` | filmMoney (lines 0–3) | test render only |
 | Myth → fact card in Motion Canvas (demo) | `motion/canvas/src/scenes/mythsDemo.tsx` | filmMyths (lines 0–2) | test render only |
@@ -122,3 +124,10 @@ const shot = t < w("owner") - 0.25 ? 0 : t < w("agent") - 0.25 ? 1 : 2;
 - Create geometries, textures and materials once (`useMemo` or module-level caches) and only mutate cheap properties per frame.
 - Doubling the world for reflections (~300 meshes) is fine.
 - 3D renders are slow (about 40 minutes for 50 s), so verify every shot in stills first, including frames around transitions.
+
+## 7. Use-case kit (`src/uses/kit.tsx`)
+
+- `at(vid, line, "word", nth?)` gives absolute seconds; `inBeat(vid, line)` returns the same lookup in scene time. Both throw if the word isn't in the line, so a reworded script fails loudly instead of cutting in the wrong place.
+- `Person n` is a cast cut-out from `public/img/cast/`. Some cut-outs touch the frame edge (39 does on the left and bottom): only scale up, sink or slide towards that edge, or a hard edge shows. Put a clean, blurred `Room` behind a person rather than the cast `-bg.jpg` plates, which have smears where the person stood.
+- `RequestCard` mirrors the live booking form, `ZeroNow` is the "₦0 until the host says yes" beat, and `Close` is the end card with a big `hamlet.rest`.
+- Scores: `scripts/make-score-uses.py <id>` renders one film's music in seconds, without rebuilding the others.

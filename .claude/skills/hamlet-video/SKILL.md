@@ -40,8 +40,8 @@ HAMLET's credibility is the product, so a video that overclaims does more harm t
 - **No invented proof.** Don't invent stats, reviews, testimonials, ratings, listing counts or "thousands of guests". If something is shown as an example, label it ("Example", "A dramatisation", "Illustrative").
 - **Owner money.** The guest service fee is added on top of the owner's agreed rate, not taken out of it, so owners keep their rate whole. Never promise "0% fees".
 - **Agents.** Never state the agent's percentage. Say "commission", "credited for the stays they close" and "referral rewards". Wherever earnings come up, include the fine print: *"Commission and referral rewards apply to eligible, completed bookings under HAMLET's partner rules."*
-- **Guests.** They request first and pay only when the host accepts. USD/GBP prices are a guide; guests are charged in naira. The address and arrival guide unlock after a confirmed, paid booking.
-- **Listings and Horatio.** Every listing is verified (visited) before it goes live. After submission a listing is "submitted for review", never "live". Horatio drafts one property per brief and never invents facts.
+- **Guests.** They request first and pay only when the host accepts. The standard house rules say no parties or events, so never invite either. USD/GBP prices are a guide; guests are charged in naira. The address and arrival guide unlock after a confirmed, paid booking.
+- **Listings and Horatio.** Don't say every home is visited or verified: only the "Verified by HAMLET" badge means all four checks are done. After submission a listing is "submitted for review", never "live". Horatio drafts one property per brief and never invents facts.
 - **The URL rule.** `hamlet.rest` is on screen for the whole video and spoken at least once (twice if over about 20 s). See `references/brand-and-claims.md`.
 - **Calls to action.** Guests go to `hamlet.rest`. Owners, managers and agents go to `hamlet.rest/partners/apply`.
 
@@ -84,6 +84,7 @@ Show the user the script, and get their go-ahead before spending voice credits, 
 ```bash
 cd /home/user/hamletshortlets/motion/remotion && curl -s https://api.spitch.app/v1/balance -H "Authorization: Bearer proxy-injected"
 python3 -I scripts/make-voice-spitch.py --only=filmHero          # writes public/vo/filmHero/NN.wav + timings
+python3 -I scripts/make-voice-spitch.py --only=filmHero --redo=filmHero:3+7   # re-voice only lines 3 and 7 (from 0); keep and re-time the rest
 python3 -I scripts/make-voice-spitch.py --samples                # audition every English voice (out/spitch-samples/)
 ```
 
@@ -91,7 +92,9 @@ python3 -I scripts/make-voice-spitch.py --samples                # audition ever
 
 **Fallback.** Use Kokoro offline if Spitch is unavailable or the user declines it. See `references/pipeline.md` for setup. Kokoro voices sound less Nigerian; say so.
 
-**After voicing, check the timings.** Open `src/vo/timings.ts`: every line of the timing id should have `words` (per-word `s`/`e` in seconds, relative to the line's start) and a sensible `total`. Don't edit `timings.ts` by hand; it's regenerated from `scripts.json`. If the total is too short, add pauses, stretch or `lead`/`tail` and re-voice.
+**After voicing, listen by transcript.** Spitch sometimes swallows a word or says another one ("better desk" came out as "better deaths"). Send each new line back to `/transcriptions` and compare it with the script. Reword a line that loses a word, then `--redo` just that line. If only the pronunciation is off, add `"say"` to the line: the voice reads it, while captions keep `"t"`.
+
+**Then check the timings.** Open `src/vo/timings.ts`: every line of the timing id should have `words` (per-word `s`/`e` in seconds, relative to the line's start) and a sensible `total`. Don't edit `timings.ts` by hand; it's regenerated from `scripts.json`. If the total is too short, add pauses, stretch or `lead`/`tail` and re-voice.
 
 ## Step 3 · Music and sound effects
 
@@ -165,7 +168,7 @@ export const HeroFilm: React.FC = () => {
 
 ```bash
 cd /home/user/hamletshortlets/motion/remotion && REMOTION_BROWSER=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell node scripts/stills.mjs <scratchpad>/stills HeroFilm
-#   one still per line (at 70% through it) + the last frame; add FRAMES=12,250,574 to pick exact frames
+#   one still per line (at 70% through it) + the last frame; PER_LINE=3 for early, middle and late; FRAMES=12,250,574 for exact frames; SCALE=0.3 for quick sheets
 ffmpeg -y -loglevel error -i <scratchpad>/stills/HeroFilm-%d.png -filter_complex "scale=270:480,tile=6x2" -frames:v 1 <scratchpad>/stills/sheet.png
 ```
 

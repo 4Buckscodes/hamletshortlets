@@ -147,7 +147,7 @@ export const ShootFilm: React.FC = () => {
   const B6 = () => { const w = inBeat(V, 6); return <ZeroNow show={w("nothing") - 0.1} yes={w("yes")} />; };
   const B7 = () => { const w = inBeat(V, 7); const t = useSec(); const d = total(V) - at(V, 7); return (
     <AbsoluteFill style={{ background: C.deep }}>
-      <Room src="hero-sample-living.jpg" pos="72% 50%" p={clamp(t / d)} blur={4} filter="brightness(.82)" /><Person n={39} y={170} s={lerp(1.02, 1.06, clamp(t / d))} /><Shade top={0.85} bottom={0.9} />
+      <Room src="hero-sample-living.jpg" pos="72% 50%" p={clamp(t / d)} blur={4} filter="brightness(.82)" /><Person n={39} y={225} s={lerp(1.02, 1.06, clamp(t / d))} /><Shade top={0.85} bottom={0.9} />
       <Close rows={[["Find what you need.", 0.08], ["Then *shoot*", w("shoot") - 0.1], ["*what you want.*", w("want") - 0.45]]} url={w("hamlet")} size={112} />
     </AbsoluteFill>); };
   const sfx: Sfx[] = [

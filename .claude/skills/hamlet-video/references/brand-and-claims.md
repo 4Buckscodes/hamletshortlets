@@ -1,6 +1,6 @@
 # HAMLET brand facts and claims rules
 
-The source of truth for the product is `PRODUCT.md` and `docs/PRICING_AND_PAYMENT_CONTRACT.md` at the repo root. If a script needs a fact that isn't here, check those files rather than guessing. Viewers will hold HAMLET to anything a video says.
+The source of truth for the product is `PRODUCT.md` and `docs/PRICING_AND_PAYMENT_CONTRACT.md` **on `main`**, plus the live pages in `app/`. The video branch shares no history with `main` and its copies go stale, so read them with `git show origin/main:PRODUCT.md` before every new script. This file was last checked against `main` on 26 December 2026. If a script needs a fact that isn't here, check those files rather than guessing. Viewers will hold HAMLET to anything a video says.
 
 ## What HAMLET is
 
@@ -16,21 +16,26 @@ The source of truth for the product is `PRODUCT.md` and `docs/PRICING_AND_PAYMEN
 
 | Topic | Say | Why it's safe |
 |---|---|---|
-| Verification | "Every home is visited before it goes live" / "verified before it goes live" | Listings are checked for ownership or title, partner identity, authority to list, and by physical inspection |
-| Paying | "Request first, pay only when the host says yes" / "₦0 charged until the host accepts" | Guests pay nothing until the partner accepts. Then there's a 48-hour Paystack payment window, and payment is verified before confirmation |
+| Verification | "Look for *Verified by HAMLET*. It appears only when all four checks are complete: ownership, identity, authority to list, and an on-site inspection" | The badge is the only blanket promise. Most stays shown come from a partner feed (RayProp) with no HAMLET checks, and approved does not mean verified |
+| Paying | "Request first, pay only when the host says yes" / "₦0 charged until the host accepts" | Guests pay nothing until the partner accepts. Then they have 2 hours to pay through Paystack (they can ask once for 30 more minutes), after uploading one valid ID. The booking is confirmed when the payment is verified |
 | Arrival | "The exact address and arrival guide unlock once your booking is confirmed" | The Wayfinder guide unlocks only after a confirmed, paid booking |
 | Price clarity | "No fee added at checkout" / "the total is shown before you request" | The displayed guest price already includes the guest service fee |
 | Owners' money | "The guest service fee is added on top of your rate, not taken out of it" / "Owners keep their rate whole" | The fee sits on top of the owner's agreed rate. Partner allocations come out of that fee pool, never out of the owner's rate |
-| Cleaning and deposit | "Cleaning is its own line; the caution deposit is refundable and itemised" | Both are in the pricing contract |
-| Foreign currency | "See prices in £ or $ as a guide; you're charged in naira" | USD/GBP quotes are guides, with an FX buffer and 30-minute validity |
+| Cleaning and deposit | "Cleaning is its own line; the caution deposit is refundable and itemised" | Both are in the pricing contract. The deposit is paid in the same payment as the stay. Don't give a refund deadline: it isn't decided |
+| Foreign currency | "See prices in £ or $ as a guide; you're charged in naira" | USD, GBP and EUR are display-only, with no HAMLET markup. Don't promise that every foreign card works |
 | Managers | "Run every property from one place" | The partner workspace covers requests, availability and earnings |
 | Agents | "Get credited for the stays you close" / "commission" / "referral rewards" | True, and no number attached |
 | Listing status | "Submitted for review" after a partner submits | It isn't live until verified |
+| Telling the host your plans | "Say it in your request" | The booking form has an optional "Arrival time or requests" note. The button says "Request to book" and the hint says "Nothing is charged now" |
+| Wi-Fi and backup power | "Check the listing for Wi-Fi and backup power. Not sure? Ask before you pay" | Both are listed per home under amenities. Never promise that every home has them, or that they never fail |
+| Shoots, meetings, celebrations | "Check the house rules, then tell the host" | The standard rules are valid ID, guests within capacity, and **no parties or events**. Never invite people to throw a party or hold an event in a home; "in town for the wedding" is fine |
 | Horatio | "Drafts one property per brief; never invents facts; shows what's still needed" | That's how it behaves |
 
 A worked money example is allowed if it uses the pricing contract's own example and is labelled **"Example"**. The film "Where the money goes" does this: a ₦200,000 owner rate plus a ₦40,000 guest service fee, with cleaning and deposit on separate lines.
 
 ## Never say
+
+- **"Every home is visited" or "every listing is verified."** This was our main line until December 2026 and is no longer true. Fourteen finished videos still say it: `londonLekki`, `agentEarn`, `agentNetwork`, `guestPhotos`, `guestDecember`, `explainManager`, `explainGuest`, `filmMyths`, `filmBrand`, `filmChecklist`, `filmHero`, `viralRingLight`, `castDiaspora`, `castParent`. Re-voice those lines before posting them again, and don't copy them. `explainOwner` also says "forty-eight hours to pay"; it is 2 hours.
 
 - **Any agent or referrer percentage, or HAMLET's own share.** The user asked for these never to appear. Agent earnings are "commission" and "referral rewards", with this fine print wherever earnings come up:
   > *Commission and referral rewards apply to eligible, completed bookings under HAMLET's partner rules.*
@@ -38,7 +43,7 @@ A worked money example is allowed if it uses the pricing contract's own example 
 - **Invented numbers or proof:** "thousands of guests", "500+ listings", star ratings, reviews, testimonials, earnings claims, "fully booked". HAMLET doesn't have a large live inventory yet, so a listing count is especially risky.
 - **"Live" for a listing a partner has just submitted.**
 - **Anything implying Horatio writes descriptions from nothing,** handles several properties in one brief, or fills in facts it wasn't given.
-- **Guarantees** such as "guaranteed bookings", "100% scam-proof" or "risk-free". Say what HAMLET does, not what it promises the outcome will be.
+- **Guarantees** about power, internet or safety, and "guaranteed bookings", "100% scam-proof" or "risk-free". Say what HAMLET does, not what it promises the outcome will be.
 
 ## Labelling
 
@@ -90,3 +95,4 @@ Instagram is @hamletrest.
 - "Book Lagos without the gamble."
 - "List with Horatio."
 - "Same as the photos."
+- "Find what you need." (closes the use-case series)
