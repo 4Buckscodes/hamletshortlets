@@ -56,7 +56,28 @@
 .ho-panel .ho-error { margin-bottom: 10px; padding: 10px 14px; border-radius: var(--hm-r-field); background: var(--hm-bad-soft); color: var(--hm-bad); font-size: 14px; line-height: 1.4; }
 .ho-panel .ho-note { margin-top: 10px; color: var(--hm-muted); font-size: 13px; line-height: 1.4; text-align: center; }
 .ho-note a { color: var(--hm-text); text-decoration: underline; text-underline-offset: 3px; }
-:is(.ho-close, .ho-starters button, .ho-links a, .ho-more button, .ho-form button, .ho-note a):focus-visible { outline: 2px solid var(--hm-text); outline-offset: 2px; }
+:is(.ho-close, .ho-starters button, .ho-links a, .ho-more button, .ho-form button, .ho-note a, .ho-note button, .ho-handover, .ho-team button, .ho-team a):focus-visible { outline: 2px solid var(--hm-text); outline-offset: 2px; }
+
+/* ---------- Handing over to a person: the message goes to the admin Boardroom ---------- */
+:is(.ho-log, .ho-foot)[hidden] { display: none; }
+.ho-handover { display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: space-between; gap: 14px; margin-top: 24px; padding: 10px 16px; border: 1px solid var(--hm-line); border-radius: var(--hm-r-card); background: var(--hm-sand); color: var(--hm-text); cursor: pointer; font: inherit; font-size: 15px; font-weight: 600; text-align: left; }
+.ho-handover:hover { border-color: var(--hm-text); }
+.ho-handover svg { flex: none; }
+.ho-note button { min-height: 32px; padding: 0 2px; border: 0; background: none; color: var(--hm-text); cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.ho-team { position: relative; display: grid; gap: 16px; font-size: 15px; line-height: 1.5; }
+.ho-team h3 { margin: 0; font-family: var(--hm-serif); font-size: 26px; font-weight: 450; letter-spacing: -0.02em; line-height: 1.15; outline: none; }
+.ho-team label { display: grid; gap: 6px; font-weight: 600; }
+.ho-team :is(textarea, input:not([type="checkbox"])) { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--hm-field-line); border-radius: var(--hm-r-field); background: var(--hm-surface); color: var(--hm-text); font: inherit; font-size: 16px; font-weight: 400; }
+.ho-team textarea { resize: vertical; }
+.ho-team .ho-team-check { display: flex; min-height: 44px; align-items: center; gap: 12px; font-weight: 500; }
+.ho-team-check input { width: 22px; height: 22px; flex: none; accent-color: var(--hm-accent); }
+.ho-team-trap { position: absolute; left: -9999px; }
+.ho-team-go { display: flex; flex-wrap: wrap; gap: 10px; }
+.ho-team button { min-height: 48px; padding: 0 20px; border: 1px solid var(--hm-accent); border-radius: var(--hm-r-field); background: var(--hm-accent); color: var(--hm-on-accent); cursor: pointer; font: inherit; font-size: 16px; font-weight: 600; }
+.ho-team button:disabled { opacity: 0.6; cursor: default; }
+.ho-team .ho-team-back { justify-self: start; border-color: var(--hm-line); background: transparent; color: var(--hm-text); }
+.ho-team a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.ho-panel .ho-team-note { color: var(--hm-muted); font-size: 13px; }
 
 /* Before the first question the panel is only as tall as its content. It opens to full height once there is a conversation. */
 .ho-panel:not([data-started]) { height: auto; max-height: 90dvh; }

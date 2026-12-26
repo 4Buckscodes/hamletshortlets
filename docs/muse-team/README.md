@@ -32,6 +32,20 @@ Guest Care next. Keep Storyteller small until there are more homes to show.
 
 After two weeks, keep what produced listings, requests or fixed problems. Stop the rest.
 
+## The Boardroom (not live until the owner approves the release)
+Horatio can pass a customer's message to the team. It waits at **Admin → Boardroom**.
+1. Open the message. If it is marked urgent, phone or WhatsApp the customer first.
+2. Choose a Muse. Read the cleaned message and delete any personal detail the cleaner missed. It cannot catch everything.
+3. Copy it, and paste it into that Muse's chat.
+4. Paste the Muse's draft into **Reply** and check every fact. A reply that still contains [NAME] or [TEAM: ...] cannot be sent.
+5. Send the email, or open WhatsApp and then choose **Mark as answered**.
+
+No message is sent to a Muse automatically. **Erase personal details** answers a customer's privacy request.
+
+**Release order:** back up, apply `20261226140000_team_messages_boardroom.sql`, then deploy the website. If the database
+part is missing, customers are offered WhatsApp instead. **To undo:** roll back the website. The table can stay, or use
+the matching file in `supabase/rollbacks/`, which refuses to delete customer messages.
+
 ## What was taken from awesome-muse-skills
 Source: https://github.com/aicodedecode/awesome-muse-skills at commit `89322ddad41ddfe4ddcf2df9f62d092cd41b3fce`, an
 unofficial community project not run by Meta. It lists 3,467 skills. We opened 26 of its originals, picked by
@@ -57,6 +71,6 @@ referral-code and "free tokens" offers were ignored. Do not install the whole ca
 - **A Muse says something false or acts without approval:** stop that chat, correct the public mistake, tell the owner.
 - **Private details were pasted:** delete the chat, note what was shared and treat it as a possible privacy incident.
 - **Muse disappears:** nothing on HAMLET stops. These files work in any capable assistant, or as a checklist for a person.
-- **To undo:** delete the four chats and this folder. No code, database or setting depends on them.
+- **To undo:** delete the four chats. The Boardroom works without them: a person can write the replies.
 
 When a public rule changes (fees, payment window, deposits), update `house-rules.md` and paste it again.

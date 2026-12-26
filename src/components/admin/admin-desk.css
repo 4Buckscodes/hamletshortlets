@@ -57,3 +57,11 @@
 .hm-admin-desk table { color: var(--pd-cream); }
 .hm-admin-desk th { color: var(--pd-muted); }
 .hm-admin-desk td, .hm-admin-desk th { border-color: var(--pd-line); }
+
+/* Boardroom: customer messages, one row each. */
+.hm-admin-desk .ad-messages { display: grid; gap: 12px; max-width: 860px; margin: 20px 0 0; padding: 0; list-style: none; }
+.hm-admin-desk .ad-messages .ad-row > div { flex: 1 1 260px; min-width: 0; }
+.hm-admin-desk .ad-messages p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
+.hm-admin-desk .ad-messages .ad-ref { color: var(--pd-gold); }
+.hm-admin-desk .ad-messages .ad-message-text { display: -webkit-box; overflow: hidden; color: var(--pd-cream); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.hm-admin-desk .ad-btn:disabled { opacity: .55; cursor: default; }

@@ -12,6 +12,7 @@ const ANON_CALLABLE_DEFINER_FUNCTIONS = [
   'resolve_public_share_link',
   'resolve_referral_code',
   'submit_property_enquiry',
+  'submit_team_message',
 ];
 
 describe('anonymous SECURITY DEFINER surface', () => {

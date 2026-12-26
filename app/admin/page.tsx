@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Banknote, CalendarCheck, ChevronRight, ClipboardCheck, LifeBuoy, Scale, Undo2, UserPlus, type LucideIcon } from 'lucide-react';
+import { Banknote, CalendarCheck, ChevronRight, ClipboardCheck, LifeBuoy, MessagesSquare, Scale, Undo2, UserPlus, type LucideIcon } from 'lucide-react';
 import { getBrowserSupabase } from '@/lib/next-supabase';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import '@/components/admin/admin-desk.css';
@@ -13,6 +13,7 @@ const NO_COUNTS = {
   pendingPartners: 0,
   activeBookings: 0,
   openIssues: 0,
+  teamMessages: 0,
   pendingLedger: 0,
   flaggedLedger: 0,
   cautionReviews: 0,
@@ -58,7 +59,7 @@ export default function AdminOverviewPage() {
     }
     setAllowed(true);
 
-    const [propPending, propLive, partnerPending, bookingsActive, issuesOpen, ledgerPending, ledgerFlagged, cautionReviews, refundsPending] =
+    const [propPending, propLive, partnerPending, bookingsActive, issuesOpen, ledgerPending, ledgerFlagged, cautionReviews, refundsPending, messagesWaiting] =
       await Promise.all([
         db
           .from('properties')
@@ -96,6 +97,10 @@ export default function AdminOverviewPage() {
           .from('bookings')
           .select('id', { count: 'exact', head: true })
           .or('refund_status.eq.pending_review,status.eq.no_show'),
+        db
+          .from('team_messages')
+          .select('id', { count: 'exact', head: true })
+          .in('status', ['new', 'drafting']),
       ]);
 
     const read = (result: { count: number | null; error: unknown }): Count => (result.error ? null : result.count ?? 0);
@@ -105,6 +110,7 @@ export default function AdminOverviewPage() {
       pendingPartners: read(partnerPending),
       activeBookings: read(bookingsActive),
       openIssues: read(issuesOpen),
+      teamMessages: read(messagesWaiting),
       pendingLedger: read(ledgerPending),
       flaggedLedger: read(ledgerFlagged),
       cautionReviews: read(cautionReviews),
@@ -125,6 +131,7 @@ export default function AdminOverviewPage() {
   // In order of who is waiting: guests with a problem, money, then listings and partners.
   const queues: Queue[] = [
     { label: 'Support issues', count: counts.openIssues, hint: 'Guests or partners with a problem', href: '/admin/issues', icon: LifeBuoy },
+    { label: 'Messages from Horatio', count: counts.teamMessages, hint: 'Customers waiting for a reply', href: '/admin/boardroom', icon: MessagesSquare },
     { label: 'Refunds and no-shows', count: counts.refundsPending, hint: 'Cancellations, disputes and no-shows', href: '/admin/bookings', icon: Undo2 },
     { label: 'Payments and deposits', count: sum(counts.flaggedLedger, counts.cautionReviews), hint: `${counts.flaggedLedger ?? '–'} flagged ${counts.flaggedLedger === 1 ? 'payment' : 'payments'} · ${counts.cautionReviews ?? '–'} ${counts.cautionReviews === 1 ? 'deposit' : 'deposits'} to review`, href: '/admin/settlements', icon: Scale },
     { label: 'Listings to review', count: counts.pendingProperties, hint: `${counts.approvedProperties ?? '–'} live now`, href: '/admin/properties', icon: ClipboardCheck },

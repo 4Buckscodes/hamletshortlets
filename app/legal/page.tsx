@@ -94,6 +94,9 @@ export default function LegalPage() {
               <strong>Cookies and analytics.</strong> HAMLET uses Google Analytics only if you accept analytics cookies in the banner. It counts page views on public pages so we can see which guides and areas help guests find a shortlet. It is never used on sign-in, account, partner or admin pages, and advertising storage stays off. Choose Decline, or use Cookie settings in the footer at any time, to change your choice.
             </p>
             <p className="mt-2 text-sm leading-relaxed text-ink-600">
+              <strong>Messages to the team.</strong> When you send a message through Horatio, we keep your name, your email or phone number and what you wrote, so a person can reply. Only HAMLET administrators can read it. We may use an AI assistant to help draft an answer. Before we do, we remove names, contact details and booking references. You can ask us to erase a message at <strong>hello@hamlet.rest</strong>.
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-ink-600">
               <strong>Guest ID.</strong> Before your first payment you upload one valid ID (passport, driver&apos;s licence, NIN card or voter&apos;s card) so HAMLET can verify who is staying. It is stored privately and is visible only to you and HAMLET administrators. It is never shown to hosts or partners and is never used for marketing. You upload it once and are not asked again. HAMLET keeps it while your account is active and as long as the law requires, and you can ask for it to be deleted at <strong>hello@hamlet.rest</strong>.
             </p>
           </section>

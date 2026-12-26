@@ -578,6 +578,34 @@ test.describe('HAMLET interface repairs', () => {
     await expect(opener).toBeFocused();
   });
 
+  test('Horatio hands a message to the team, keeps it when sending fails, and never sends it twice', async ({ page }) => {
+    const bodies: Array<Record<string, unknown>> = [];
+    await page.route('**/api/team-messages', async route => {
+      bodies.push(route.request().postDataJSON());
+      if (bodies.length === 1) return route.fulfill({ status: 503, json: { error: 'We could not take your message just now.' } });
+      return route.fulfill({ status: 201, json: { status: 'received', reference: 'HML-MSG-TEST000001' } });
+    });
+    await page.goto('/faqs');
+    await page.getByRole('main').getByRole('button', { name: 'Ask Horatio' }).click();
+    const panel = page.getByRole('dialog', { name: /Horatio/ });
+    await panel.getByLabel('Ask Horatio a question').fill('Can I bring my small dog along?');
+    await panel.getByRole('button', { name: 'Send question' }).click();
+    await panel.getByRole('button', { name: /Send this to the team/ }).click();
+    await expect(panel.getByLabel('Your message')).toHaveValue('Can I bring my small dog along?');
+    await panel.getByLabel('Your name').fill('Test Guest');
+    await panel.getByLabel('Email or WhatsApp number').fill('guest@example.com');
+    await panel.getByRole('button', { name: 'Send to the team' }).click();
+    await expect(panel.getByRole('alert')).toContainText('could not take your message');
+    await expect(panel.getByRole('link', { name: 'Send it on WhatsApp' })).toHaveAttribute('href', /wa\.me/);
+    await expect(panel.getByLabel('Your message')).toHaveValue('Can I bring my small dog along?');
+    await panel.getByRole('button', { name: 'Send to the team' }).click();
+    await expect(panel.getByRole('heading', { name: 'The team has your message' })).toBeFocused();
+    await expect(panel.getByText('HML-MSG-TEST000001')).toBeVisible();
+    expect(bodies).toHaveLength(2);
+    expect(bodies[1].requestKey).toBeTruthy();
+    expect(bodies[1].requestKey).toBe(bodies[0].requestKey);
+  });
+
   test('on a phone Horatio floats, takes a voice note and answers with a search', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     // A stand-in microphone and transcript, so nothing is recorded or sent.

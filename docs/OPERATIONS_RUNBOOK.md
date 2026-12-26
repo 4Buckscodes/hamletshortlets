@@ -66,6 +66,8 @@ Use **Admin → Settlements**.
 
 ## 8. Booking issues and guest arrival
 
+General messages sent through Horatio wait in **Admin → Boardroom**, once that release is approved and live. See [the Muse team guide](muse-team/README.md).
+
 1. Guest support issues are reported against a booking and follow the issue assignment, investigation, escalation and closure workflow.
 2. Keep updates factual and linked to the booking; document the resolution before closure.
 3. Guest arrival instructions are read from the booking Wayfinder. Sensitive access codes are displayed only when the database says the booking is inside the permitted unlock window.

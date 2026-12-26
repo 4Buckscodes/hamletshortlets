@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Mic, SendHorizontal, Trash2, X } from 'lucide-react';
 import { greetingForHour } from '@/lib/lagosClock';
 import { HoratioFace } from './HoratioFace';
+import { HoratioTeamForm } from './HoratioTeamForm';
 import { useModalFocus } from './use-modal-focus';
 import { canRecordVoice, useVoiceNote } from './use-voice-note';
 import './horatio.css';
@@ -37,6 +38,7 @@ export function HoratioPanel({
   onClose: () => void;
 }) {
   const [input, setInput] = useState('');
+  const [toTeam, setToTeam] = useState(false);
   const panel = useRef<HTMLDivElement | null>(null);
   const field = useRef<HTMLInputElement | null>(null);
   const latest = useRef<HTMLDivElement | null>(null);
@@ -45,6 +47,7 @@ export function HoratioPanel({
   useModalFocus(panel, true, onClose, field);
 
   const started = messages.length > 0;
+  const lastAsked = messages.filter(m => m.role === 'user').at(-1)?.text ?? '';
   const lastQuestion = messages.map(m => m.role).lastIndexOf('user');
   const asked = new Set(messages.filter(m => m.role === 'user').map(m => m.text));
   const remaining = suggestions.filter(s => !asked.has(s));
@@ -69,7 +72,7 @@ export function HoratioPanel({
   return (
     <div role="dialog" aria-modal="true" aria-label="Horatio — HAMLET Lagos concierge" className="ho-layer">
       <div className="ho-scrim" onClick={onClose} aria-hidden="true" />
-      <div ref={panel} tabIndex={-1} className="ho-panel" data-started={started || undefined}>
+      <div ref={panel} tabIndex={-1} className="ho-panel" data-started={started || toTeam || undefined}>
         <div className="ho-head">
           <HoratioMark size={48} />
           <div className="ho-head-text">
@@ -82,7 +85,8 @@ export function HoratioPanel({
         </div>
 
         <div className="ho-body">
-          {!started && (
+          {toTeam && <HoratioTeamForm question={lastAsked} onBack={() => setToTeam(false)} onClose={onClose} />}
+          {!started && !toTeam && (
             <div className="ho-welcome">
               <p className="ho-welcome-title">{greetingForHour(new Date().getHours())} What would you like to know?</p>
               <ul className="ho-starters">
@@ -98,7 +102,7 @@ export function HoratioPanel({
             </div>
           )}
 
-          <div role="log" aria-live="polite" aria-label="Conversation with Horatio" className="ho-log">
+          <div role="log" aria-live="polite" aria-label="Conversation with Horatio" className="ho-log" hidden={toTeam}>
             {messages.map((msg, index) =>
               msg.role === 'user' ? (
                 <div key={msg.id} ref={index === lastQuestion ? latest : undefined} className="ho-you">
@@ -126,9 +130,15 @@ export function HoratioPanel({
               ),
             )}
           </div>
+          {started && !toTeam && (
+            <button type="button" className="ho-handover" onClick={() => setToTeam(true)}>
+              <span>Not what you needed? Send this to the team</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        <div className="ho-foot">
+        <div className="ho-foot" hidden={toTeam}>
           {started && remaining.length > 0 && (
             <div className="ho-more" role="group" aria-label="More questions">
               {remaining.map(prompt => (
@@ -179,7 +189,7 @@ export function HoratioPanel({
           </form>
           <p className="ho-note">
             {voice.phase === 'idle' ? (
-              <>General guidance. For a booking, <Link href="/contact" onClick={onClose}>contact the team</Link>.</>
+              <>General guidance. Need a person? <button type="button" onClick={() => setToTeam(true)}>Message the team</button></>
             ) : (
               'Your voice is turned into text and is not stored.'
             )}

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarCheck, ClipboardCheck, House, IdCard, Layers, LifeBuoy, Mail, MapPin, Network, Scale, ScrollText, UserPlus, Users, type LucideIcon } from 'lucide-react';
+import { CalendarCheck, ClipboardCheck, House, IdCard, Layers, LifeBuoy, Mail, MapPin, MessagesSquare, Network, Scale, ScrollText, UserPlus, Users, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useModalFocus } from '@/components/site/use-modal-focus';
 import { HamletMark } from '@/components/Logo';
@@ -17,6 +17,7 @@ const items: Item[] = [
   { href: '/admin', label: 'Overview', group: 'Operations', icon: House, match: p => p === '/admin' },
   { href: '/admin/bookings', label: 'Bookings', group: 'Operations', icon: CalendarCheck, match: starts('/admin/bookings') },
   { href: '/admin/issues', label: 'Issues', group: 'Operations', icon: LifeBuoy, match: starts('/admin/issues') },
+  { href: '/admin/boardroom', label: 'Boardroom', group: 'Operations', icon: MessagesSquare, match: starts('/admin/boardroom') },
   { href: '/admin/communications', label: 'Communications', group: 'Operations', icon: Mail, match: starts('/admin/communications') },
   { href: '/admin/properties', label: 'Property review', group: 'Supply', icon: ClipboardCheck, match: starts('/admin/properties') },
   { href: '/admin/places', label: 'Area guides', group: 'Supply', icon: MapPin, match: starts('/admin/places') },

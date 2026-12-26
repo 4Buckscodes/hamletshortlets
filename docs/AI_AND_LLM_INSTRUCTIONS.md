@@ -13,6 +13,7 @@ HAMLET listings are priced and paid in NGN through Paystack. USD, GBP and EUR am
 | `llms.md`, `llms-full.md`, `llms-stays.txt` | `app/llms*.{md,txt}/route.ts` | Same, other formats | No (reviewed) | None |
 | Horatio listing-draft LLM | `app/api/partner/horatio/listing-draft/route.ts` (Groq chat completions, model from `GROQ_MODEL`) | System prompt for extracting listing facts | No — prompt forbids inventing prices; contains no currency or payment rules | None |
 | Horatio listing assistant UI | `src/components/forms/HoratioListingAssistant.tsx` | UI for the above | No | None |
+| Boardroom brief for Meta Muse | `src/lib/boardroom.ts`, `docs/muse-team/` | Text a person copies to an outside assistant by hand, after personal details are removed. No automatic sending | No | None |
 | Site-wide FAQ/legal/fees/blog copy read by crawlers and assistants | `app/`, `src/legacy-pages/`, `src/lib/blogPosts.ts` | Public copy | **Yes** | Rewritten (see audit report) |
 | Booking e-mail templates | `supabase/functions/booking-notifications/templates.ts` | Generated e-mail copy | **Yes** — the old "incl. 10%" FX line | Rewritten; payload no longer has buffer keys |
 | Coding-agent configuration | `.claude/`, `.github/agents`, `.github/hooks`, `.github/skills`, `skills-lock.json`, `.impeccable/` | Design/GSAP/shadcn tooling | No pricing, payment or currency content | None |
