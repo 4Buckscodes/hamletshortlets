@@ -75,19 +75,19 @@ our assistant, can draft it
 for you.
 
 20
-00:00:30,967 --> 00:00:33,522
-Step three. We visit every property.
+00:00:30,967 --> 00:00:33,222
+Step three. We visit the property.
 
 21
-00:00:33,542 --> 00:00:35,032
+00:00:33,242 --> 00:00:34,737
 Photos, backup power and
 
 22
-00:00:35,052 --> 00:00:36,032
+00:00:34,757 --> 00:00:35,762
 the address are checked on
 
 23
-00:00:36,052 --> 00:00:37,863
+00:00:35,782 --> 00:00:37,664
 site before it goes live.
 
 24

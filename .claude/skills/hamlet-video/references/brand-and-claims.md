@@ -35,7 +35,7 @@ A worked money example is allowed if it uses the pricing contract's own example 
 
 ## Never say
 
-- **"Every home is visited" or "every listing is verified."** This was our main line until December 2026 and is no longer true. Fourteen finished videos still say it: `londonLekki`, `agentEarn`, `agentNetwork`, `guestPhotos`, `guestDecember`, `explainManager`, `explainGuest`, `filmMyths`, `filmBrand`, `filmChecklist`, `filmHero`, `viralRingLight`, `castDiaspora`, `castParent`. Re-voice those lines before posting them again, and don't copy them. `explainOwner` also says "forty-eight hours to pay"; it is 2 hours.
+- **"Every home is visited", "every listing is verified", "verified guests" or "48 hours to pay."** These were our lines until December 2026 and are no longer true. The finished videos were corrected on 26 December 2026, so copies downloaded or posted before then are out of date. Point to the badge instead ("Look for the *Verified by HAMLET* badge. It means we've been there"), and say "two hours to pay". For owners, "we visit the property before it goes live" is still fine, because it describes the review of the listing they submit.
 
 - **Any agent or referrer percentage, or HAMLET's own share.** The user asked for these never to appear. Agent earnings are "commission" and "referral rewards", with this fine print wherever earnings come up:
   > *Commission and referral rewards apply to eligible, completed bookings under HAMLET's partner rules.*
@@ -91,7 +91,7 @@ Instagram is @hamletrest.
 
 **Brand lines in use:**
 - "Your stay, sorted."
-- "Lagos, verified."
+- "Lagos, verified." (only in a video that also explains the badge, or it reads as "every home is verified")
 - "Book Lagos without the gamble."
 - "List with Horatio."
 - "Same as the photos."

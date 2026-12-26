@@ -15,7 +15,7 @@ Hook (frame one): a dimmed bedroom with a huge "Empty." stamp.
 1. Your shortlet was empty last night.
 2. And the night before.
 3. Every empty night is income you never get back. *(calendar crosses out night after night)*
-4. HAMLET brings verified guests to verified homes in Lagos. *(music lifts, verified photo cards)*
+4. HAMLET helps guests find and book homes like yours. *(music lifts, sample photo cards)*
 5. Requests come to you. You choose who stays. *(Accept tapped)*
 6. And nothing is confirmed until the guest has paid. *(Accepted, guest pays, confirmed)*
 7. Stop waiting for the next booking. *(the same calendar fills with booked nights)*
@@ -38,7 +38,7 @@ Hook (frame one): split screen, London 7am on top, Lekki 8am below.
 2. So who's handling the bookings?
 3. With HAMLET, you run it all from your phone.
 4. Requests, availability, bookings and earnings, in one partner workspace.
-5. Every listing is verified before it goes live, so guests book with confidence.
+5. Pass our four checks, and your home earns the Verified by HAMLET badge.
 6. Guests abroad can see prices in dollars or pounds.
 7. And our guest service fee is added on top of your rate, not taken out of it.
 8. Wherever you are, your place keeps working. List it on HAMLET.
@@ -47,7 +47,7 @@ Hook (frame one): split screen, London 7am on top, Lekki 8am below.
 Every claim is from `PRODUCT.md` or `docs/PRICING_AND_PAYMENT_CONTRACT.md`. No statistics, reviews
 or booking counts are used, because none exist yet.
 - Verification checks (ownership/title, identity, authority to list, inspection): PRODUCT.md, Positioning.
-- Accept or decline; paid before confirmed; 48-hour payment window: PRODUCT.md, Operating Context.
+- Accept or decline; paid before confirmed; 2-hour payment window: PRODUCT.md, Operating Context.
 - Address private until a paid booking: PRODUCT.md, Positioning (Wayfinder).
 - Refundable caution deposit, itemised: pricing contract section 3.
 - USD/GBP prices: pricing contract section 4.
@@ -84,7 +84,7 @@ Hook (frame one): a gold HAMLET coin spinning in, coins falling behind it.
 3. On HAMLET, the bookings you close earn you a commission. *(tower lights up, coins fly out)*
 4. It's paid from HAMLET's own fee, so the owner's rate stays whole. *(owner's stack untouched; coins hop from HAMLET's fee to yours)*
 5. No haggling with the owner over your cut.
-6. And every listing is verified, so your clients book with confidence. *(3D shield)*
+6. The Verified by HAMLET badge shows which homes passed every check. *(3D shield)*
 7. Close stays. Earn more. Join HAMLET as a closing agent.
 
 On-screen fine print: "Commission applies to completed, non-refunded bookings attributed to you under HAMLET's partner rules."
@@ -95,7 +95,7 @@ Hook (frame one): a glowing HAMLET tower at night with gold arcs shooting out to
 2. Invite other agents and property owners to HAMLET. *(nodes rise into towers and houses)*
 3. When they make bookings, you earn a referral reward. *(coins travel along the arcs to you)*
 4. For ninety days, their completed bookings keep paying you. *(3D "90" with a filling ring)*
-5. And every listing is verified, so they'll thank you for the invite.
+5. Homes that pass every check earn the Verified by HAMLET badge.
 6. Grow your network. Grow your earnings. Partner with HAMLET.
 
 On-screen fine print: "Referral rewards apply to eligible, completed bookings under HAMLET's partner rules."

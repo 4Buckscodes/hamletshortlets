@@ -55,7 +55,7 @@ Formats used most: talking head (46%), handheld vlog (16%), B-roll montage (7%),
 *Uses the pricing contract's own worked example; labelled "Example".*
 
 ### 3 · Myth vs fact (guests + owners)
-Five rapid flips, about 10s each: "You must pay before anything is confirmed" ✗ → request first, pay once the host says yes · "Photos are never real" ✗ → every listing visited on-site · "Fees appear at checkout" ✗ → nothing added at checkout · "Owners lose a cut to agents" ✗ → agent commission comes from HAMLET's fee · "You'll get lost at night" ✗ → arrival guide unlocks once confirmed. End: hamlet.rest.
+Five rapid flips, about 10s each: "You must pay before anything is confirmed" ✗ → request first, pay once the host says yes · "Photos are never real" ✗ → look for the Verified badge, checked on-site · "Fees appear at checkout" ✗ → nothing added at checkout · "Owners lose a cut to agents" ✗ → agent commission comes from HAMLET's fee · "You'll get lost at night" ✗ → arrival guide unlocks once confirmed. End: hamlet.rest.
 
 ### 5 · "5 things to check before you book a Lagos shortlet" (guests)
 1. Is it verified, and by whom? 2. Do you pay before the host confirms? 3. Is the total shown before you request? 4. Is the caution deposit refundable and itemised? 5. Will you get the address and arrival details in writing? Each item is answered with HAMLET's real behaviour. End card: "Save this."
@@ -91,7 +91,7 @@ One persistent 3D Lagos waterfront (an illustrative city, not a map), filmed fro
 | 11–14s | "They all want the same thing." | Gold trails from the sky, the bridge and the promenade converge on one tower |
 | 14–17s | "A home they can trust." | Title. The city dims; the tower turns gold |
 | 17–20s | "So we built a standard." | Overhead: a gold ring sweeps out across the city |
-| 20–23s | "Every home is visited, before it goes live." | A pin lands on the roof; the shield and check rise |
+| 20–23s | "We run four checks. Only then, the badge." | A pin lands on the roof; the shield and check rise |
 | 23–28s | "Guests request first, and pay only when the host says yes." | Requests arc in; on "yes", gold coins begin to flow |
 | 28–36s | "Owners keep their rate whole. Managers run every property from one place. Agents are credited for the stays they close." | Three cuts: a gold ring around the owner's tower; one hub linking four towers; pins on the promenade receiving coins |
 | 36–41s | "And when the stay is confirmed, the door opens." | A navy door with the HAMLET mark swings inward on warm light; we push through into a living room |
@@ -103,21 +103,21 @@ One persistent 3D Lagos waterfront (an illustrative city, not a map), filmed fro
 **Instagram / TikTok**
 > Every evening, Lagos lights up. Somewhere out there, a guest is landing, an owner is waiting, an agent is on the phone. They all want the same thing: a home they can trust. ✨
 >
-> So we built a standard. Every HAMLET home is visited before it goes live. Guests request first and pay only when the host says yes.
+> So we built a standard. We run four checks, and only then does a home carry the Verified by HAMLET badge. Guests request first and pay only when the host says yes.
 >
 > Lagos, verified. 🔑 hamlet.rest
 >
 > #Lagos #LagosShortlet #Lekki #VictoriaIsland #DettyDecember #HAMLET
 
 **X**
-> Every HAMLET home is visited before it goes live. Guests pay only when the host says yes. Lagos, verified. hamlet.rest
+> Look for the Verified by HAMLET badge: four checks, all done. Guests pay only when the host says yes. Lagos, verified. hamlet.rest
 
 **LinkedIn**
-> A guest landing, an owner waiting, an agent on the phone: everyone in a Lagos shortlet booking wants the same thing, a home they can trust. HAMLET's standard: every home visited before it goes live, guests pay only once the host accepts, owners keep their rate whole, managers run every property from one place, and agents are credited for the stays they close.
+> A guest landing, an owner waiting, an agent on the phone: everyone in a Lagos shortlet booking wants the same thing, a home they can trust. HAMLET's standard: four checks behind the Verified by HAMLET badge, guests pay only once the host accepts, owners keep their rate whole, managers run every property from one place, and agents are credited for the stays they close.
 >
 > Commission and referral rewards apply to eligible, completed bookings under HAMLET's partner rules. hamlet.rest
 
 **WhatsApp Status**
-> Lagos, verified. 🔑 Every HAMLET home is visited before it goes live. hamlet.rest
+> Lagos, verified. 🔑 Look for the Verified by HAMLET badge. hamlet.rest
 
 **Use:** pin it as the top video on @hamletrest. Cut a 15s teaser from 0–14s ("…They all want the same thing.") with an end card of hamlet.rest.

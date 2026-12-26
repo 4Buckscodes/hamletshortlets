@@ -7,24 +7,24 @@ Booking a shortlet in Lagos
 shouldn't feel like a gamble.
 
 3
-00:00:04,277 --> 00:00:06,327
-On HAMLET, every home is visited
+00:00:04,274 --> 00:00:05,605
+On HAMLET, look for the
 
 4
-00:00:06,327 --> 00:00:08,132
-before it goes live.
+00:00:05,605 --> 00:00:07,814
+Verified by HAMLET badge.
 
 5
-00:00:08,152 --> 00:00:09,432
-We check who owns it,
+00:00:07,814 --> 00:00:09,169
+It means we checked who owns
 
 6
-00:00:09,452 --> 00:00:11,082
-that the photos are real,
+00:00:09,169 --> 00:00:10,903
+the home, that the photos are
 
 7
-00:00:11,102 --> 00:00:12,649
-and the backup power.
+00:00:10,903 --> 00:00:12,649
+real, and the backup power.
 
 8
 00:00:12,759 --> 00:00:14,164
@@ -63,20 +63,20 @@ and send a request.
 You don't pay anything yet.
 
 17
-00:00:25,821 --> 00:00:28,071
+00:00:25,821 --> 00:00:28,021
 Step three. The host checks the dates.
 
 18
-00:00:28,071 --> 00:00:29,396
+00:00:28,021 --> 00:00:29,271
 If they say yes,
 
 19
-00:00:29,396 --> 00:00:30,966
-you have forty-eight hours
+00:00:29,271 --> 00:00:30,976
+you have two hours to pay,
 
 20
-00:00:30,966 --> 00:00:33,613
-to pay, safely, through Paystack.
+00:00:30,996 --> 00:00:33,068
+safely, through Paystack.
 
 21
 00:00:33,723 --> 00:00:34,953
@@ -135,13 +135,13 @@ And if you have questions about
 an area, just ask Horatio.
 
 35
-00:00:58,099 --> 00:00:59,554
-Verified stays.
+00:00:58,099 --> 00:00:59,349
+Look for the badge.
 
 36
-00:00:59,574 --> 00:01:00,704
-Simple booking.
+00:00:59,349 --> 00:01:00,649
+Request first.
 
 37
-00:01:00,724 --> 00:01:03,198
+00:01:00,649 --> 00:01:03,027
 Find your stay at hamlet dot rest.

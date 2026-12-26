@@ -7,15 +7,15 @@ Got a home in Lagos that
 sits empty some nights?
 
 3
-00:00:03,822 --> 00:00:05,152
+00:00:03,822 --> 00:00:05,102
 HAMLET helps you fill those
 
 4
-00:00:05,172 --> 00:00:07,152
-nights with verified guests.
+00:00:05,122 --> 00:00:06,877
+nights with paid bookings.
 
 5
-00:00:07,172 --> 00:00:10,033
+00:00:06,897 --> 00:00:09,856
 Here's how it works, in four simple steps.
 
 6
@@ -75,73 +75,77 @@ You choose. Accept, or decline.
 Nothing is booked without your yes.
 
 20
-00:00:38,149 --> 00:00:39,504
-When you accept, the guest
+00:00:38,149 --> 00:00:39,104
+When you accept,
 
 21
-00:00:39,524 --> 00:00:41,824
-has forty-eight hours to pay.
+00:00:39,124 --> 00:00:40,354
+the guest has two hours
 
 22
-00:00:41,824 --> 00:00:43,549
-The booking is only confirmed
+00:00:40,374 --> 00:00:41,324
+to pay.
 
 23
-00:00:43,549 --> 00:00:45,580
-once the payment is verified.
+00:00:41,324 --> 00:00:42,949
+The booking is only confirmed
 
 24
+00:00:42,949 --> 00:00:45,062
+once the payment is verified.
+
+25
 00:00:45,690 --> 00:00:47,070
 Guests pay our service fee
 
-25
+26
 00:00:47,090 --> 00:00:48,520
 on top of your price.
 
-26
+27
 00:00:48,540 --> 00:00:50,334
 It never comes out of your rate.
 
-27
+28
 00:00:50,444 --> 00:00:52,369
 Your exact address stays private
 
-28
+29
 00:00:52,369 --> 00:00:54,449
 until the guest has paid.
 
-29
+30
 00:00:54,469 --> 00:00:56,519
 And a refundable caution deposit
 
-30
+31
 00:00:56,519 --> 00:00:58,095
 helps protect your home.
 
-31
+32
 00:00:58,205 --> 00:00:59,585
 Your bookings and earnings
 
-32
+33
 00:00:59,605 --> 00:01:01,130
 live in one place.
 
-33
+34
 00:01:01,130 --> 00:01:02,655
 We verify your identity
 
-34
+35
 00:01:02,655 --> 00:01:04,278
 before your first payout.
 
-35
-00:01:04,388 --> 00:01:06,243
+36
+00:01:04,388 --> 00:01:06,303
 Your home. Your rules.
 
-36
-00:01:06,263 --> 00:01:07,593
-Verified guests.
-
 37
-00:01:07,613 --> 00:01:09,528
+00:01:06,323 --> 00:01:07,903
+Your say on every guest.
+
+38
+00:01:07,923 --> 00:01:09,857
 List your property on HAMLET.

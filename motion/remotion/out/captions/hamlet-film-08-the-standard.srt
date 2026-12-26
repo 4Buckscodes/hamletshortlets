@@ -27,12 +27,12 @@ A home they can trust.
 So we built a standard.
 
 8
-00:00:20,670 --> 00:00:22,030
-Every home is visited,
+00:00:20,670 --> 00:00:21,830
+We run four checks.
 
 9
-00:00:22,010 --> 00:00:23,630
-before it goes live.
+00:00:21,810 --> 00:00:23,610
+Only then, the badge.
 
 10
 00:00:23,928 --> 00:00:25,608

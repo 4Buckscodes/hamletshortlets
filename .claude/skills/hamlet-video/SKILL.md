@@ -202,7 +202,15 @@ Look at the sheet; transitions are where problems hide, so add timestamps around
 
 If only the opening needs fixing, `scripts/splice-head.sh <CompId> <mp4> <frames>` re-renders just the first N frames.
 
-**Changing only the sound** (music level, a sound effect, the mix)? `scripts/reaudio.sh <CompId> <mp4>` swaps the audio and copies the picture untouched, in seconds. After a re-voice, render in full instead, because the cuts move.
+**Changing only the sound** (music level, a sound effect, the mix)? `scripts/reaudio.sh <CompId> <mp4>` swaps the audio and copies the picture untouched, in seconds.
+
+**Correcting a line or a label in a finished video?** Don't re-render it all. Edit `scripts.json` and the scene, then:
+
+1. `scripts/revoice-in-place.py <timingId>:<line>` records only that line, in the video's own voice, and makes it fit the old slot. Nothing else moves. If it says TOO LONG, shorten the text.
+2. `scripts/splice-beats.mjs <CompId>:<timingId>:<mp4>:<beat>+<beat>` redraws only those beats, joins them into the MP4 and re-mixes the sound, in about a minute for 2D. It leaves the file alone if the frames at a join don't match the original.
+3. Re-export the captions files, and fix the same wording in the social copy.
+
+After `make-voice-spitch.py --redo`, which moves later lines, render in full instead.
 
 **Check the finished mix by ear, or by transcript.** Cut each voice line out of the MP4 and send it to Spitch's `/transcriptions` (whole films time out). Accent spellings are fine. A wrong *word* usually means a sound effect or the music is sitting on it: an impact on "get a set" made it sound rude. Move the effect off the word.
 

@@ -34,7 +34,7 @@ export const S3: React.FC = () => {
             {!acc && <text x={540} y={930} textAnchor="middle" fontFamily={SANS} fontWeight={600} fontSize={40} fill="#fff">Accept</text>}
             {acc && <path d="M455 915 L495 955 L565 880" stroke={C.gold2} strokeWidth={12} fill="none" strokeLinecap="round" strokeLinejoin="round" />}
             <text x={540} y={1030} textAnchor="middle" fontFamily={SANS} fontSize={30} fill={acc ? C.ok : C.muted}>
-              {acc ? "Accepted. Guest has 48 hours to pay." : "Guest pays after you accept"}
+              {acc ? "Accepted. Guest has 2 hours to pay." : "Guest pays after you accept"}
             </text>
           </g>
           <g opacity={t > 2.0 && t < 4.2 ? 1 : 0} transform={`translate(${700 - fp * 140},${1300 - fp * 400 + (press ? 10 : 0)})`}>

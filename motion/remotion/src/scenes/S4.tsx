@@ -43,8 +43,8 @@ export const S4: React.FC = () => {
           })}
         </div>
       </div>
-      <Caption top={150} opacity={a.opacity} y={a.y}>Every listing is verified<br />before it goes live.</Caption>
-      <Caption top={150} opacity={b.opacity} y={b.y}>Your nights start filling up.</Caption>
+      <Caption top={150} opacity={a.opacity} y={a.y}>Pass four checks.<br />Earn the badge.</Caption>
+      <Caption top={150} opacity={b.opacity} y={b.y}>Your nights get booked.</Caption>
     </AbsoluteFill>
   );
 };

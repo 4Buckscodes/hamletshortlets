@@ -39,12 +39,12 @@ Step two.
 Open Share and Studio,
 
 11
-00:00:18,088 --> 00:00:20,163
-and pick from verified stays that
+00:00:18,088 --> 00:00:20,088
+and pick from the stays that owners
 
 12
-00:00:20,163 --> 00:00:22,687
-owners have opened to the partner network.
+00:00:20,088 --> 00:00:22,362
+have opened to the partner network.
 
 13
 00:00:22,797 --> 00:00:24,347
@@ -123,13 +123,9 @@ you can earn referral rewards on
 their completed bookings too.
 
 32
-00:00:57,445 --> 00:00:58,670
-Share verified stays.
+00:00:57,445 --> 00:00:59,575
+Share stays. Get credited.
 
 33
-00:00:58,670 --> 00:01:00,250
-Get credited.
-
-34
-00:01:00,270 --> 00:01:02,693
+00:00:59,595 --> 00:01:02,032
 Join HAMLET as a closing agent.

@@ -41,6 +41,8 @@ All paths are relative to `motion/remotion/` unless they start with `/`. Shell `
 | `scripts/stills.mjs` | Contact-sheet stills. Its `key` map links composition ids to timing ids |
 | `scripts/render.sh` | Render + master |
 | `scripts/splice-head.sh` | Re-render only the first N frames and splice them in |
+| `scripts/revoice-in-place.py` | Swap single voice lines without moving anything else (Spitch, or Kokoro with `--kokoro=<model dir>`) |
+| `scripts/splice-beats.mjs` | Redraw only the changed beats of a finished video, splice them in and re-mix the sound |
 | `scripts/export-captions.ts` | `.srt` / `.vtt` export |
 | `scripts/finish.py` | Sound, captions and master for a silent render from manim, Motion Canvas or HyperFrames (see section 8b) |
 | `scripts/export-cues.ts` | The on-screen caption cues as JSON (used by `finish.py`) |
@@ -129,6 +131,8 @@ cd /home/user/hamletshortlets/motion/remotion && REMOTION_BROWSER=<chrome> bash 
 **Naming:** `hamlet-film-NN-<slug>`, `hamlet-explainer-NN-<audience>`, `hamlet-guests-NN-…`, `hamlet-agents-NN-…`. Continue the numbering.
 
 **Fixing only the opening:** `scripts/splice-head.sh <CompId> out/<name>.mp4 <frames>`. It keeps the existing audio.
+
+**Fixing lines or labels anywhere else:** `revoice-in-place.py`, then `splice-beats.mjs` (see Step 6 in SKILL.md). Don't start two `splice-beats.mjs` or `stills.mjs` runs at the same moment: their bundles collide and one dies. Start the second about 25 seconds later, or pass all the jobs to one run.
 
 ## 8. Captions files
 

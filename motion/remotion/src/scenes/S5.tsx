@@ -24,7 +24,7 @@ export const S5: React.FC = () => {
         Join as a partner. Your workspace opens straight away. No wahala.
       </div>
       <div style={{ position: "absolute", left: 96, top: 1240, background: C.paper, color: C.ink, borderRadius: 10, fontFamily: SANS, fontWeight: 600, fontSize: 40, padding: "34px 56px", ...at(btn) }}>Become a partner</div>
-      <div style={{ position: "absolute", left: 96, top: 1420, fontFamily: SANS, fontSize: 44, color: C.gold2, fontWeight: 500, ...at(url) }}>hamlet.rest/partner/register</div>
+      <div style={{ position: "absolute", left: 96, top: 1420, fontFamily: SANS, fontSize: 44, color: C.gold2, fontWeight: 500, ...at(url) }}>hamlet.rest/partners/apply</div>
       <div style={{ position: "absolute", left: 96, top: 1700, display: "flex", alignItems: "center", gap: 22, ...at(logo) }}>
         <Mark stem={C.paper} bar={C.gold2} size={84} />
         <span style={{ fontFamily: SERIF, fontSize: 64, fontWeight: 480, letterSpacing: ".02em", color: C.paper }}>HAMLET.</span>
