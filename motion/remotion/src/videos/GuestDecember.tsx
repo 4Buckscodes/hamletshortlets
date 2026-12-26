@@ -83,6 +83,7 @@ const Gallery = () => {
     <AbsoluteFill>
       <Photo key={idx} src={shots[idx]} zoom={[1.14, 1.04]} dur={1.6} style={{ opacity: seg(local, 0, 0.2) }} />
       <AbsoluteFill style={{ background: C.deep, opacity: 0.2 }} />
+      <AbsoluteFill style={{ background: "linear-gradient(rgba(9,21,40,0.8), rgba(9,21,40,0.5) 22%, transparent 36%)" }} />
       <div style={{ position: "absolute", left: 70, right: 70, top: 150, fontFamily: SERIF, fontWeight: 460, fontSize: 108, lineHeight: 1.0, letterSpacing: "-0.03em", color: C.paper }}>
         Look for<br /><span style={{ color: C.gold2 }}>the badge.</span>
       </div>

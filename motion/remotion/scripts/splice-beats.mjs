@@ -3,7 +3,7 @@
 // about a minute for a 2D video instead of a full render. If any line's start moved, do a full render instead.
 //
 // node scripts/splice-beats.mjs <CompositionId>:<timingId>:<existing.mp4>:<beat>[+<beat>...] [more jobs...]
-// Beats count from 0, one per script line. Prints the match (PSNR, dB) between old and new at each seam: the frames
+// Beats count from 0, one per script line. Prints the match (PSNR, dB) between old and new at each seam, above the captions: the frames
 // there were not meant to change, so under about 30 means something else moved. Those files are left untouched.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
@@ -19,7 +19,7 @@ const FPS = 30, MIN_DB = Number(process.env.MIN_DB ?? 30);
 const chromiumOptions = { gl: "angle" }, browserExecutable = process.env.REMOTION_BROWSER;
 const ff = (...a) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...a]);
 const psnr = (a, i, b, j) => {
-  const r = execFileSync("sh", ["-c", `ffmpeg -hide_banner -i "$1" -i "$2" -filter_complex "[0:v]trim=start_frame=${i}:end_frame=${i + 1},setpts=0,format=yuv420p[a];[1:v]trim=start_frame=${j}:end_frame=${j + 1},setpts=0,format=yuv420p[b];[a][b]psnr" -f null - 2>&1 | grep -o "average:[^ ]*"`, "_", a, b]).toString();
+  const r = execFileSync("sh", ["-c", `ffmpeg -hide_banner -i "$1" -i "$2" -filter_complex "[0:v]trim=start_frame=${i}:end_frame=${i + 1},setpts=0,format=yuv420p,crop=iw:ih*0.8:0:0[a];[1:v]trim=start_frame=${j}:end_frame=${j + 1},setpts=0,format=yuv420p,crop=iw:ih*0.8:0:0[b];[a][b]psnr" -f null - 2>&1 | grep -o "average:[^ ]*"`, "_", a, b]).toString();
   return r.includes("inf") ? 99 : Number(r.split(":")[1]);
 };
 const serveUrl = await bundle({ entryPoint: path.join(root, "src/index.ts") });
@@ -29,10 +29,11 @@ for (const job of process.argv.slice(2)) {
   const t0 = Date.now(), [id, vid, mp4, b] = job.split(":"), L = T[vid].lines;
   const composition = await selectComposition({ serveUrl, id, puppeteerInstance: browser, chromiumOptions });
   const N = composition.durationInFrames;
-  // one unchanged frame before each beat, and a few after it so a lingering caption is covered
+  // one unchanged frame before each beat, and up to the last frame before the next line's caption appears (start - 0.06):
+  // the old caption may linger into the next beat, but redrawing the next caption too would show a flicker if its style changed
   const ranges = [];
   for (const i of b.split("+").map(Number).sort((x, y) => x - y)) {
-    const from = Math.max(0, Math.round((L[i].start - 0.12) * FPS) - 1), to = i + 1 < L.length ? Math.min(N - 1, Math.round((L[i + 1].start + 0.1) * FPS)) : N - 1;
+    const from = Math.max(0, Math.round((L[i].start - 0.12) * FPS) - 1), to = i + 1 < L.length ? Math.ceil((L[i + 1].start - 0.06) * FPS) - 1 : N - 1;
     const last = ranges.at(-1);
     if (last && from <= last[1] + 1) last[1] = to; else ranges.push([from, to]);
   }
