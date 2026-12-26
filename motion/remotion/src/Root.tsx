@@ -28,6 +28,12 @@ import { AgentExplainer } from "./explain/AgentExplainer";
 import { GuestPhotos } from "./videos/GuestPhotos";
 import { RingLight } from "./videos/RingLight";
 import { GuestDecember } from "./videos/GuestDecember";
+import { LightFilm } from "./uses/LightFilm";
+import { RestFilm } from "./uses/RestFilm";
+import { ShootFilm } from "./uses/ShootFilm";
+import { TechFilm } from "./uses/TechFilm";
+import { WeddingFilm } from "./uses/WeddingFilm";
+import { WorkFilm } from "./uses/WorkFilm";
 import { CastArrival, CastDiaspora, CastGroupChat, CastParent, CastPrice, CastWeekend } from "./cast/CastReels";
 import { totalFrames } from "./kit/kit";
 
@@ -48,6 +54,14 @@ export const RemotionRoot: React.FC = () => (
       <Composition id="GuestPhotos" component={GuestPhotos} {...V} durationInFrames={totalFrames("guestPhotos")} />
       <Composition id="RingLight" component={RingLight} {...V} durationInFrames={totalFrames("viralRingLight")} />
       <Composition id="GuestDecember" component={GuestDecember} {...V} durationInFrames={totalFrames("guestDecember")} />
+    </Folder>
+    <Folder name="Use-cases">
+      <Composition id="ShootFilm" component={ShootFilm} {...V} durationInFrames={totalFrames("useShoot")} />
+      <Composition id="RestFilm" component={RestFilm} {...V} durationInFrames={totalFrames("useRest")} />
+      <Composition id="WeddingFilm" component={WeddingFilm} {...V} durationInFrames={totalFrames("useWedding")} />
+      <Composition id="LightFilm" component={LightFilm} {...V} durationInFrames={totalFrames("useLight")} />
+      <Composition id="WorkFilm" component={WorkFilm} {...V} durationInFrames={totalFrames("useWork")} />
+      <Composition id="TechFilm" component={TechFilm} {...V} durationInFrames={totalFrames("useTech")} />
     </Folder>
     <Folder name="Cast-UGC">
       <Composition id="CastDiaspora" component={CastDiaspora} {...V} durationInFrames={totalFrames("castDiaspora")} />

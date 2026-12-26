@@ -1075,5 +1075,319 @@
     "stretch": 0.9
    }
   ]
+ },
+ "useShoot": {
+  "title": "Find what you need. Shoot what you want.",
+  "audience": "Content creators",
+  "cta": "Find your stay",
+  "spitch_voice": "lucy",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "direction": "Quick, funny, creator to creator. The pause before 'So get a set' is the cut.",
+  "lead": 0.35,
+  "tail": 3.4,
+  "lines": [
+   {
+    "t": "Your content is good. Your background is fighting it.",
+    "pause": 0.45
+   },
+   {
+    "t": "The generator next door. The laundry. Somebody's uncle, walking through your shot.",
+    "pause": 0.7
+   },
+   {
+    "t": "So get a set.",
+    "pause": 0.6,
+    "stretch": 0.88
+   },
+   {
+    "t": "Morning light for the intro. A kitchen for the recipe. A clean wall for the voiceover.",
+    "pause": 0.5
+   },
+   {
+    "t": "Find yours at hamlet dot rest.",
+    "pause": 0.5,
+    "stretch": 0.94
+   },
+   {
+    "t": "Check the house rules. Then tell the host it's a shoot, right there in your request.",
+    "pause": 0.45
+   },
+   {
+    "t": "You pay nothing until the host says yes.",
+    "pause": 0.7,
+    "stretch": 0.94
+   },
+   {
+    "t": "Find what you need. Then shoot what you want. hamlet dot rest.",
+    "pause": 0.3,
+    "stretch": 0.92
+   }
+  ]
+ },
+ "useRest": {
+  "title": "It's in the name",
+  "audience": "Tired Lagosians",
+  "cta": "Find your stay",
+  "spitch_voice": "kani",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "direction": "Slow and low. Every pause is part of the rest.",
+  "lead": 0.5,
+  "tail": 3.8,
+  "lines": [
+   {
+    "t": "When last did you rest? I don't mean sleep. I mean rest.",
+    "pause": 0.8,
+    "stretch": 0.86
+   },
+   {
+    "t": "At home, there is always something. The dishes. The gate. One more email.",
+    "pause": 0.7,
+    "stretch": 0.92
+   },
+   {
+    "t": "So leave. Not the country. Just the house.",
+    "pause": 1.0,
+    "stretch": 0.84
+   },
+   {
+    "t": "One night in Ikoyi, in Yaba, in Lekki. Where nobody needs anything from you.",
+    "pause": 0.7,
+    "stretch": 0.88
+   },
+   {
+    "t": "Sleep till ten. Eat when you like. Do absolutely nothing.",
+    "pause": 0.9,
+    "stretch": 0.84
+   },
+   {
+    "t": "Send a request, at hamlet dot rest. You pay nothing until the host says yes.",
+    "pause": 0.8,
+    "stretch": 0.9
+   },
+   {
+    "t": "Rest. It's in the name. hamlet dot rest.",
+    "pause": 0.3,
+    "stretch": 0.82
+   }
+  ]
+ },
+ "useWedding": {
+  "title": "The wedding is in Lekki",
+  "audience": "Wedding, conference and concert guests",
+  "cta": "Find your stay",
+  "spitch_voice": "lucy",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "direction": "Aunty-group-chat energy. Bright, fast, then warm.",
+  "lead": 0.35,
+  "tail": 3.4,
+  "lines": [
+   {
+    "t": "The wedding is on Saturday. In Lekki. And you live far.",
+    "pause": 0.5
+   },
+   {
+    "t": "Option one. Wake up at four. Makeup in the car. Gele, in traffic.",
+    "pause": 0.6
+   },
+   {
+    "t": "Option two. Sleep close to the hall.",
+    "pause": 0.6,
+    "stretch": 0.9
+   },
+   {
+    "t": "Wake up slowly. Get dressed in one place. Step out looking like the invitation.",
+    "pause": 0.5
+   },
+   {
+    "t": "A conference. A concert. A convocation. It's the same idea. Stay near the thing you came for.",
+    "pause": 0.5
+   },
+   {
+    "t": "Just leave the party at the hall. The house rules will tell you what's allowed.",
+    "pause": 0.5,
+    "stretch": 0.95
+   },
+   {
+    "t": "Start at hamlet dot rest. You pay nothing until the host says yes.",
+    "pause": 0.6,
+    "stretch": 0.95
+   },
+   {
+    "t": "Arrive fresh, and dance till late. hamlet dot rest.",
+    "pause": 0.3,
+    "stretch": 0.88
+   }
+  ]
+ },
+ "useLight": {
+  "title": "They've taken the light",
+  "audience": "Anyone with a deadline and no power",
+  "cta": "Find your stay",
+  "spitch_voice": "kani",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "direction": "Dry humour in the dark, then relief.",
+  "lead": 0.9,
+  "tail": 3.6,
+  "lines": [
+   {
+    "t": "They've taken the light. Again.",
+    "pause": 0.7,
+    "stretch": 0.9
+   },
+   {
+    "t": "The laptop is on nineteen percent. The deadline is tonight.",
+    "pause": 0.6,
+    "stretch": 0.92
+   },
+   {
+    "t": "You could find a café. You could beg your neighbour.",
+    "pause": 0.6,
+    "stretch": 0.94
+   },
+   {
+    "t": "Or you could spend one night somewhere with backup power.",
+    "pause": 0.7,
+    "stretch": 0.9
+   },
+   {
+    "t": "Look under amenities. Estate supply, an inverter, or a generator.",
+    "pause": 0.5,
+    "stretch": 0.94
+   },
+   {
+    "t": "Not sure? Ask before you pay.",
+    "pause": 0.5,
+    "stretch": 0.92
+   },
+   {
+    "t": "Find it at hamlet dot rest. Nothing is charged until the host says yes.",
+    "pause": 0.8,
+    "stretch": 0.94
+   },
+   {
+    "t": "Charge everything. Including yourself. hamlet dot rest.",
+    "pause": 0.3,
+    "stretch": 0.86
+   }
+  ]
+ },
+ "useWork": {
+  "title": "Good ideas need room",
+  "audience": "Business travellers and small teams",
+  "cta": "Find your stay",
+  "spitch_voice": "kani",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "direction": "Confident, a little amused. Precise.",
+  "lead": 0.4,
+  "tail": 3.5,
+  "lines": [
+   {
+    "t": "There are four of you. You have three days in Lagos. And the meeting is in a hotel lobby?",
+    "pause": 0.5,
+    "stretch": 0.95
+   },
+   {
+    "t": "Four rooms. Three floors. One very loud playlist.",
+    "pause": 0.6,
+    "stretch": 0.95
+   },
+   {
+    "t": "Take a whole home instead.",
+    "pause": 0.7,
+    "stretch": 0.86
+   },
+   {
+    "t": "The dining table is the boardroom. The sofa is the breakout. The kitchen is where the real ideas happen.",
+    "pause": 0.6,
+    "stretch": 0.95
+   },
+   {
+    "t": "Work all day. Eat together. Everyone sleeps under one roof.",
+    "pause": 0.6,
+    "stretch": 0.92
+   },
+   {
+    "t": "Before you ask, check the Wi-Fi, the power, and the guest limit.",
+    "pause": 0.5,
+    "stretch": 0.95
+   },
+   {
+    "t": "Then send one request at hamlet dot rest. You pay nothing until the host says yes.",
+    "pause": 0.7,
+    "stretch": 0.95
+   },
+   {
+    "t": "Good ideas need room. hamlet dot rest.",
+    "pause": 0.3,
+    "stretch": 0.86
+   }
+  ]
+ },
+ "useTech": {
+  "title": "Push. Deploy. Sleep.",
+  "audience": "Tech bros and tech sis with client work due",
+  "cta": "Find your stay",
+  "spitch_voice": "kani",
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "direction": "Lucy has the bad day, Kani has the answer. Dry, fast, then calm.",
+  "lead": 0.4,
+  "tail": 3.5,
+  "lines": [
+   {
+    "t": "The client said end of day. You said, no problem.",
+    "pause": 0.45,
+    "voice": "lucy"
+   },
+   {
+    "t": "Then the light goes. And your upload stops at ninety-four percent.",
+    "pause": 0.6,
+    "stretch": 0.95,
+    "voice": "lucy"
+   },
+   {
+    "t": "You switch to your phone. One bar of network. And the client is typing.",
+    "pause": 0.7,
+    "stretch": 0.95,
+    "voice": "lucy"
+   },
+   {
+    "t": "Tech bro. Tech sis. You don't need a new career. You need a better workspace.",
+    "pause": 0.6,
+    "stretch": 0.95,
+    "say": "Tech bro! Tech siss! You don't need a new career. You need a better workspace."
+   },
+   {
+    "t": "So work from a home that's ready for it. On the listing, check two things. The Wi-Fi, and the backup power.",
+    "pause": 0.5,
+    "stretch": 0.97
+   },
+   {
+    "t": "Then ask the host the real question. Can I take a video call at midnight?",
+    "pause": 0.5,
+    "stretch": 0.95
+   },
+   {
+    "t": "Find it at hamlet dot rest. You pay nothing until the host says yes.",
+    "pause": 0.7,
+    "stretch": 0.94
+   },
+   {
+    "t": "Push. Deploy. Then sleep. hamlet dot rest.",
+    "pause": 0.3,
+    "stretch": 0.86
+   }
+  ]
  }
 }

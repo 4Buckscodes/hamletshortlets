@@ -13200,5 +13200,3102 @@ export const TIMINGS: Record<string, { title: string; total: number; lines: VoLi
    }
   ],
   "total": 32.09
+ },
+ "useShoot": {
+  "title": "Find what you need. Shoot what you want.",
+  "lines": [
+   {
+    "text": "Your content is good. Your background is fighting it.",
+    "file": "vo/useShoot/01.wav",
+    "start": 0.35,
+    "dur": 2.976,
+    "words": [
+     {
+      "w": "Your",
+      "s": 0.0,
+      "e": 0.18
+     },
+     {
+      "w": "content",
+      "s": 0.16,
+      "e": 0.66
+     },
+     {
+      "w": "is",
+      "s": 0.64,
+      "e": 0.86
+     },
+     {
+      "w": "good.",
+      "s": 0.84,
+      "e": 1.14
+     },
+     {
+      "w": "Your",
+      "s": 1.12,
+      "e": 1.6
+     },
+     {
+      "w": "background",
+      "s": 1.58,
+      "e": 2.06
+     },
+     {
+      "w": "is",
+      "s": 2.04,
+      "e": 2.22
+     },
+     {
+      "w": "fighting",
+      "s": 2.2,
+      "e": 2.7
+     },
+     {
+      "w": "it.",
+      "s": 2.68,
+      "e": 2.98
+     }
+    ]
+   },
+   {
+    "text": "The generator next door. The laundry. Somebody's uncle, walking through your shot.",
+    "file": "vo/useShoot/02.wav",
+    "start": 3.776,
+    "dur": 4.935,
+    "words": [
+     {
+      "w": "The",
+      "s": 0.0,
+      "e": 0.1
+     },
+     {
+      "w": "generator",
+      "s": 0.08,
+      "e": 0.62
+     },
+     {
+      "w": "next",
+      "s": 0.6,
+      "e": 0.94
+     },
+     {
+      "w": "door.",
+      "s": 0.92,
+      "e": 1.48
+     },
+     {
+      "w": "The",
+      "s": 1.46,
+      "e": 1.64
+     },
+     {
+      "w": "laundry.",
+      "s": 1.62,
+      "e": 2.16
+     },
+     {
+      "w": "Somebody's",
+      "s": 2.14,
+      "e": 3.12
+     },
+     {
+      "w": "uncle,",
+      "s": 3.1,
+      "e": 3.72
+     },
+     {
+      "w": "walking",
+      "s": 3.7,
+      "e": 4.12
+     },
+     {
+      "w": "through",
+      "s": 4.1,
+      "e": 4.36
+     },
+     {
+      "w": "your",
+      "s": 4.34,
+      "e": 4.52
+     },
+     {
+      "w": "shot.",
+      "s": 4.5,
+      "e": 4.94
+     }
+    ]
+   },
+   {
+    "text": "So get a set.",
+    "file": "vo/useShoot/03.wav",
+    "start": 9.411,
+    "dur": 0.995,
+    "words": [
+     {
+      "w": "So",
+      "s": 0.0,
+      "e": 0.14
+     },
+     {
+      "w": "get",
+      "s": 0.12,
+      "e": 0.36
+     },
+     {
+      "w": "a",
+      "s": 0.34,
+      "e": 0.52
+     },
+     {
+      "w": "set.",
+      "s": 0.5,
+      "e": 1.0
+     }
+    ]
+   },
+   {
+    "text": "Morning light for the intro. A kitchen for the recipe. A clean wall for the voiceover.",
+    "file": "vo/useShoot/04.wav",
+    "start": 11.006,
+    "dur": 5.113,
+    "words": [
+     {
+      "w": "Morning",
+      "s": 0.0,
+      "e": 0.38
+     },
+     {
+      "w": "light",
+      "s": 0.36,
+      "e": 0.62
+     },
+     {
+      "w": "for",
+      "s": 0.6,
+      "e": 0.76
+     },
+     {
+      "w": "the",
+      "s": 0.74,
+      "e": 0.88
+     },
+     {
+      "w": "intro.",
+      "s": 0.86,
+      "e": 1.64
+     },
+     {
+      "w": "A",
+      "s": 1.62,
+      "e": 1.76
+     },
+     {
+      "w": "kitchen",
+      "s": 1.74,
+      "e": 2.18
+     },
+     {
+      "w": "for",
+      "s": 2.16,
+      "e": 2.32
+     },
+     {
+      "w": "the",
+      "s": 2.3,
+      "e": 2.46
+     },
+     {
+      "w": "recipe.",
+      "s": 2.44,
+      "e": 3.28
+     },
+     {
+      "w": "A",
+      "s": 3.26,
+      "e": 3.4
+     },
+     {
+      "w": "clean",
+      "s": 3.38,
+      "e": 3.76
+     },
+     {
+      "w": "wall",
+      "s": 3.74,
+      "e": 4.06
+     },
+     {
+      "w": "for",
+      "s": 4.04,
+      "e": 4.22
+     },
+     {
+      "w": "the",
+      "s": 4.2,
+      "e": 4.36
+     },
+     {
+      "w": "voiceover.",
+      "s": 4.36,
+      "e": 5.12
+     }
+    ]
+   },
+   {
+    "text": "Find yours at hamlet dot rest.",
+    "file": "vo/useShoot/05.wav",
+    "start": 16.618,
+    "dur": 1.661,
+    "words": [
+     {
+      "w": "Find",
+      "s": 0.0,
+      "e": 0.26
+     },
+     {
+      "w": "yours",
+      "s": 0.24,
+      "e": 0.5
+     },
+     {
+      "w": "at",
+      "s": 0.48,
+      "e": 0.66
+     },
+     {
+      "w": "hamlet",
+      "s": 0.64,
+      "e": 1.04
+     },
+     {
+      "w": "dot",
+      "s": 1.02,
+      "e": 1.24
+     },
+     {
+      "w": "rest.",
+      "s": 1.22,
+      "e": 1.66
+     }
+    ]
+   },
+   {
+    "text": "Check the house rules. Then tell the host it's a shoot, right there in your request.",
+    "file": "vo/useShoot/06.wav",
+    "start": 18.779,
+    "dur": 5.013,
+    "words": [
+     {
+      "w": "Check",
+      "s": 0.0,
+      "e": 0.26
+     },
+     {
+      "w": "the",
+      "s": 0.24,
+      "e": 0.42
+     },
+     {
+      "w": "house",
+      "s": 0.4,
+      "e": 0.82
+     },
+     {
+      "w": "rules.",
+      "s": 0.8,
+      "e": 1.26
+     },
+     {
+      "w": "Then",
+      "s": 1.24,
+      "e": 1.84
+     },
+     {
+      "w": "tell",
+      "s": 1.82,
+      "e": 2.22
+     },
+     {
+      "w": "the",
+      "s": 2.2,
+      "e": 2.36
+     },
+     {
+      "w": "host",
+      "s": 2.34,
+      "e": 2.68
+     },
+     {
+      "w": "it's",
+      "s": 2.66,
+      "e": 2.9
+     },
+     {
+      "w": "a",
+      "s": 2.88,
+      "e": 2.98
+     },
+     {
+      "w": "shoot,",
+      "s": 2.96,
+      "e": 3.64
+     },
+     {
+      "w": "right",
+      "s": 3.62,
+      "e": 3.92
+     },
+     {
+      "w": "there",
+      "s": 3.9,
+      "e": 4.14
+     },
+     {
+      "w": "in",
+      "s": 4.12,
+      "e": 4.26
+     },
+     {
+      "w": "your",
+      "s": 4.24,
+      "e": 4.42
+     },
+     {
+      "w": "request.",
+      "s": 4.4,
+      "e": 5.02
+     }
+    ]
+   },
+   {
+    "text": "You pay nothing until the host says yes.",
+    "file": "vo/useShoot/07.wav",
+    "start": 24.242,
+    "dur": 2.474,
+    "words": [
+     {
+      "w": "You",
+      "s": 0.0,
+      "e": 0.14
+     },
+     {
+      "w": "pay",
+      "s": 0.12,
+      "e": 0.32
+     },
+     {
+      "w": "nothing",
+      "s": 0.3,
+      "e": 0.76
+     },
+     {
+      "w": "until",
+      "s": 0.74,
+      "e": 1.16
+     },
+     {
+      "w": "the",
+      "s": 1.14,
+      "e": 1.32
+     },
+     {
+      "w": "host",
+      "s": 1.3,
+      "e": 1.66
+     },
+     {
+      "w": "says",
+      "s": 1.64,
+      "e": 2.02
+     },
+     {
+      "w": "yes.",
+      "s": 2.0,
+      "e": 2.48
+     }
+    ]
+   },
+   {
+    "text": "Find what you need. Then shoot what you want. hamlet dot rest.",
+    "file": "vo/useShoot/08.wav",
+    "start": 27.417,
+    "dur": 4.006,
+    "words": [
+     {
+      "w": "Find",
+      "s": 0.0,
+      "e": 0.32
+     },
+     {
+      "w": "what",
+      "s": 0.3,
+      "e": 0.56
+     },
+     {
+      "w": "you",
+      "s": 0.54,
+      "e": 0.78
+     },
+     {
+      "w": "need.",
+      "s": 0.76,
+      "e": 1.06
+     },
+     {
+      "w": "Then",
+      "s": 1.04,
+      "e": 1.58
+     },
+     {
+      "w": "shoot",
+      "s": 1.56,
+      "e": 1.98
+     },
+     {
+      "w": "what",
+      "s": 1.96,
+      "e": 2.16
+     },
+     {
+      "w": "you",
+      "s": 2.14,
+      "e": 2.32
+     },
+     {
+      "w": "want.",
+      "s": 2.3,
+      "e": 2.82
+     },
+     {
+      "w": "hamlet",
+      "s": 2.8,
+      "e": 3.28
+     },
+     {
+      "w": "dot",
+      "s": 3.26,
+      "e": 3.56
+     },
+     {
+      "w": "rest.",
+      "s": 3.54,
+      "e": 4.02
+     }
+    ]
+   }
+  ],
+  "total": 35.12
+ },
+ "useRest": {
+  "title": "It's in the name",
+  "lines": [
+   {
+    "text": "When last did you rest? I don't mean sleep. I mean rest.",
+    "file": "vo/useRest/01.wav",
+    "start": 0.5,
+    "dur": 3.75,
+    "words": [
+     {
+      "w": "When",
+      "s": 0.0,
+      "e": 0.18
+     },
+     {
+      "w": "last",
+      "s": 0.16,
+      "e": 0.5
+     },
+     {
+      "w": "did",
+      "s": 0.48,
+      "e": 0.7
+     },
+     {
+      "w": "you",
+      "s": 0.68,
+      "e": 0.9
+     },
+     {
+      "w": "rest?",
+      "s": 0.88,
+      "e": 1.46
+     },
+     {
+      "w": "I",
+      "s": 1.44,
+      "e": 1.58
+     },
+     {
+      "w": "don't",
+      "s": 1.56,
+      "e": 1.84
+     },
+     {
+      "w": "mean",
+      "s": 1.82,
+      "e": 2.12
+     },
+     {
+      "w": "sleep.",
+      "s": 2.1,
+      "e": 2.68
+     },
+     {
+      "w": "I",
+      "s": 2.66,
+      "e": 2.78
+     },
+     {
+      "w": "mean",
+      "s": 2.76,
+      "e": 3.12
+     },
+     {
+      "w": "rest.",
+      "s": 3.1,
+      "e": 3.76
+     }
+    ]
+   },
+   {
+    "text": "At home, there is always something. The dishes. The gate. One more email.",
+    "file": "vo/useRest/02.wav",
+    "start": 5.05,
+    "dur": 4.613,
+    "words": [
+     {
+      "w": "At",
+      "s": 0.0,
+      "e": 0.22
+     },
+     {
+      "w": "home,",
+      "s": 0.2,
+      "e": 0.58
+     },
+     {
+      "w": "there",
+      "s": 0.56,
+      "e": 0.78
+     },
+     {
+      "w": "is",
+      "s": 0.76,
+      "e": 0.9
+     },
+     {
+      "w": "always",
+      "s": 0.88,
+      "e": 1.28
+     },
+     {
+      "w": "something.",
+      "s": 1.26,
+      "e": 1.78
+     },
+     {
+      "w": "The",
+      "s": 1.76,
+      "e": 2.02
+     },
+     {
+      "w": "dishes.",
+      "s": 2.0,
+      "e": 2.54
+     },
+     {
+      "w": "The",
+      "s": 2.52,
+      "e": 3.04
+     },
+     {
+      "w": "gate.",
+      "s": 3.02,
+      "e": 3.46
+     },
+     {
+      "w": "One",
+      "s": 3.44,
+      "e": 3.9
+     },
+     {
+      "w": "more",
+      "s": 3.88,
+      "e": 4.12
+     },
+     {
+      "w": "email.",
+      "s": 4.1,
+      "e": 4.62
+     }
+    ]
+   },
+   {
+    "text": "So leave. Not the country. Just the house.",
+    "file": "vo/useRest/03.wav",
+    "start": 10.364,
+    "dur": 2.611,
+    "words": [
+     {
+      "w": "So",
+      "s": 0.0,
+      "e": 0.16
+     },
+     {
+      "w": "leave.",
+      "s": 0.14,
+      "e": 0.9
+     },
+     {
+      "w": "Not",
+      "s": 0.88,
+      "e": 1.12
+     },
+     {
+      "w": "the",
+      "s": 1.1,
+      "e": 1.24
+     },
+     {
+      "w": "country.",
+      "s": 1.22,
+      "e": 1.7
+     },
+     {
+      "w": "Just",
+      "s": 1.68,
+      "e": 2.06
+     },
+     {
+      "w": "the",
+      "s": 2.04,
+      "e": 2.2
+     },
+     {
+      "w": "house.",
+      "s": 2.18,
+      "e": 2.62
+     }
+    ]
+   },
+   {
+    "text": "One night in Ikoyi, in Yaba, in Lekki. Where nobody needs anything from you.",
+    "file": "vo/useRest/04.wav",
+    "start": 13.975,
+    "dur": 4.524,
+    "words": [
+     {
+      "w": "One",
+      "s": 0.0,
+      "e": 0.18
+     },
+     {
+      "w": "night",
+      "s": 0.16,
+      "e": 0.42
+     },
+     {
+      "w": "in",
+      "s": 0.4,
+      "e": 0.58
+     },
+     {
+      "w": "Ikoyi,",
+      "s": 0.56,
+      "e": 1.04
+     },
+     {
+      "w": "in",
+      "s": 1.02,
+      "e": 1.2
+     },
+     {
+      "w": "Yaba,",
+      "s": 1.18,
+      "e": 1.6
+     },
+     {
+      "w": "in",
+      "s": 1.58,
+      "e": 1.76
+     },
+     {
+      "w": "Lekki.",
+      "s": 1.74,
+      "e": 2.16
+     },
+     {
+      "w": "Where",
+      "s": 2.14,
+      "e": 2.6
+     },
+     {
+      "w": "nobody",
+      "s": 2.58,
+      "e": 3.1
+     },
+     {
+      "w": "needs",
+      "s": 3.08,
+      "e": 3.4
+     },
+     {
+      "w": "anything",
+      "s": 3.38,
+      "e": 3.9
+     },
+     {
+      "w": "from",
+      "s": 3.88,
+      "e": 4.18
+     },
+     {
+      "w": "you.",
+      "s": 4.16,
+      "e": 4.52
+     }
+    ]
+   },
+   {
+    "text": "Sleep till ten. Eat when you like. Do absolutely nothing.",
+    "file": "vo/useRest/05.wav",
+    "start": 19.199,
+    "dur": 4.072,
+    "words": [
+     {
+      "w": "Sleep",
+      "s": 0.0,
+      "e": 0.32
+     },
+     {
+      "w": "till",
+      "s": 0.32,
+      "e": 0.709
+     },
+     {
+      "w": "ten.",
+      "s": 0.709,
+      "e": 1.02
+     },
+     {
+      "w": "Eat",
+      "s": 1.02,
+      "e": 1.32
+     },
+     {
+      "w": "when",
+      "s": 1.3,
+      "e": 1.54
+     },
+     {
+      "w": "you",
+      "s": 1.52,
+      "e": 1.74
+     },
+     {
+      "w": "like.",
+      "s": 1.72,
+      "e": 2.38
+     },
+     {
+      "w": "Do",
+      "s": 2.36,
+      "e": 2.66
+     },
+     {
+      "w": "absolutely",
+      "s": 2.64,
+      "e": 3.46
+     },
+     {
+      "w": "nothing.",
+      "s": 3.44,
+      "e": 4.08
+     }
+    ]
+   },
+   {
+    "text": "Send a request, at hamlet dot rest. You pay nothing until the host says yes.",
+    "file": "vo/useRest/06.wav",
+    "start": 24.171,
+    "dur": 4.635,
+    "words": [
+     {
+      "w": "Send",
+      "s": 0.0,
+      "e": 0.26
+     },
+     {
+      "w": "a",
+      "s": 0.24,
+      "e": 0.36
+     },
+     {
+      "w": "request,",
+      "s": 0.34,
+      "e": 0.88
+     },
+     {
+      "w": "at",
+      "s": 0.86,
+      "e": 1.06
+     },
+     {
+      "w": "hamlet",
+      "s": 1.04,
+      "e": 1.5
+     },
+     {
+      "w": "dot",
+      "s": 1.48,
+      "e": 1.72
+     },
+     {
+      "w": "rest.",
+      "s": 1.7,
+      "e": 2.22
+     },
+     {
+      "w": "You",
+      "s": 2.2,
+      "e": 2.4
+     },
+     {
+      "w": "pay",
+      "s": 2.38,
+      "e": 2.66
+     },
+     {
+      "w": "nothing",
+      "s": 2.64,
+      "e": 3.06
+     },
+     {
+      "w": "until",
+      "s": 3.04,
+      "e": 3.4
+     },
+     {
+      "w": "the",
+      "s": 3.38,
+      "e": 3.56
+     },
+     {
+      "w": "host",
+      "s": 3.54,
+      "e": 3.86
+     },
+     {
+      "w": "says",
+      "s": 3.84,
+      "e": 4.24
+     },
+     {
+      "w": "yes.",
+      "s": 4.22,
+      "e": 4.64
+     }
+    ]
+   },
+   {
+    "text": "Rest. It's in the name. hamlet dot rest.",
+    "file": "vo/useRest/07.wav",
+    "start": 29.606,
+    "dur": 2.299,
+    "words": [
+     {
+      "w": "Rest.",
+      "s": 0.0,
+      "e": 0.48
+     },
+     {
+      "w": "It's",
+      "s": 0.46,
+      "e": 0.66
+     },
+     {
+      "w": "in",
+      "s": 0.64,
+      "e": 0.8
+     },
+     {
+      "w": "the",
+      "s": 0.78,
+      "e": 0.96
+     },
+     {
+      "w": "name.",
+      "s": 0.94,
+      "e": 1.32
+     },
+     {
+      "w": "hamlet",
+      "s": 1.3,
+      "e": 1.8
+     },
+     {
+      "w": "dot",
+      "s": 1.78,
+      "e": 2.04
+     },
+     {
+      "w": "rest.",
+      "s": 2.02,
+      "e": 2.3
+     }
+    ]
+   }
+  ],
+  "total": 36.0
+ },
+ "useWedding": {
+  "title": "The wedding is in Lekki",
+  "lines": [
+   {
+    "text": "The wedding is on Saturday. In Lekki. And you live far.",
+    "file": "vo/useWedding/01.wav",
+    "start": 0.35,
+    "dur": 2.91,
+    "words": [
+     {
+      "w": "The",
+      "s": 0.0,
+      "e": 0.1
+     },
+     {
+      "w": "wedding",
+      "s": 0.08,
+      "e": 0.44
+     },
+     {
+      "w": "is",
+      "s": 0.42,
+      "e": 0.58
+     },
+     {
+      "w": "on",
+      "s": 0.56,
+      "e": 0.72
+     },
+     {
+      "w": "Saturday.",
+      "s": 0.7,
+      "e": 1.18
+     },
+     {
+      "w": "In",
+      "s": 1.16,
+      "e": 1.28
+     },
+     {
+      "w": "Lekki.",
+      "s": 1.26,
+      "e": 2.04
+     },
+     {
+      "w": "And",
+      "s": 2.02,
+      "e": 2.2
+     },
+     {
+      "w": "you",
+      "s": 2.18,
+      "e": 2.34
+     },
+     {
+      "w": "live",
+      "s": 2.32,
+      "e": 2.6
+     },
+     {
+      "w": "far.",
+      "s": 2.58,
+      "e": 2.92
+     }
+    ]
+   },
+   {
+    "text": "Option one. Wake up at four. Makeup in the car. Gele, in traffic.",
+    "file": "vo/useWedding/02.wav",
+    "start": 3.76,
+    "dur": 3.696,
+    "words": [
+     {
+      "w": "Option",
+      "s": 0.0,
+      "e": 0.34
+     },
+     {
+      "w": "one.",
+      "s": 0.34,
+      "e": 0.52
+     },
+     {
+      "w": "Wake",
+      "s": 0.52,
+      "e": 0.78
+     },
+     {
+      "w": "up",
+      "s": 0.76,
+      "e": 0.9
+     },
+     {
+      "w": "at",
+      "s": 0.88,
+      "e": 1.04
+     },
+     {
+      "w": "four.",
+      "s": 1.04,
+      "e": 1.365
+     },
+     {
+      "w": "Makeup",
+      "s": 1.365,
+      "e": 1.82
+     },
+     {
+      "w": "in",
+      "s": 1.82,
+      "e": 1.98
+     },
+     {
+      "w": "the",
+      "s": 1.96,
+      "e": 2.1
+     },
+     {
+      "w": "car.",
+      "s": 2.08,
+      "e": 2.34
+     },
+     {
+      "w": "Gele,",
+      "s": 2.34,
+      "e": 3.12
+     },
+     {
+      "w": "in",
+      "s": 3.12,
+      "e": 3.28
+     },
+     {
+      "w": "traffic.",
+      "s": 3.26,
+      "e": 3.7
+     }
+    ]
+   },
+   {
+    "text": "Option two. Sleep close to the hall.",
+    "file": "vo/useWedding/03.wav",
+    "start": 8.055,
+    "dur": 2.107,
+    "words": [
+     {
+      "w": "Option",
+      "s": 0.0,
+      "e": 0.48
+     },
+     {
+      "w": "two.",
+      "s": 0.46,
+      "e": 0.82
+     },
+     {
+      "w": "Sleep",
+      "s": 0.8,
+      "e": 1.1
+     },
+     {
+      "w": "close",
+      "s": 1.08,
+      "e": 1.42
+     },
+     {
+      "w": "to",
+      "s": 1.4,
+      "e": 1.54
+     },
+     {
+      "w": "the",
+      "s": 1.52,
+      "e": 1.72
+     },
+     {
+      "w": "hall.",
+      "s": 1.7,
+      "e": 2.12
+     }
+    ]
+   },
+   {
+    "text": "Wake up slowly. Get dressed in one place. Step out looking like the invitation.",
+    "file": "vo/useWedding/04.wav",
+    "start": 10.762,
+    "dur": 4.607,
+    "words": [
+     {
+      "w": "Wake",
+      "s": 0.0,
+      "e": 0.22
+     },
+     {
+      "w": "up",
+      "s": 0.2,
+      "e": 0.38
+     },
+     {
+      "w": "slowly.",
+      "s": 0.36,
+      "e": 0.78
+     },
+     {
+      "w": "Get",
+      "s": 0.76,
+      "e": 1.32
+     },
+     {
+      "w": "dressed",
+      "s": 1.3,
+      "e": 1.68
+     },
+     {
+      "w": "in",
+      "s": 1.66,
+      "e": 1.8
+     },
+     {
+      "w": "one",
+      "s": 1.78,
+      "e": 2.1
+     },
+     {
+      "w": "place.",
+      "s": 2.08,
+      "e": 2.48
+     },
+     {
+      "w": "Step",
+      "s": 2.46,
+      "e": 2.98
+     },
+     {
+      "w": "out",
+      "s": 2.96,
+      "e": 3.16
+     },
+     {
+      "w": "looking",
+      "s": 3.14,
+      "e": 3.44
+     },
+     {
+      "w": "like",
+      "s": 3.42,
+      "e": 3.68
+     },
+     {
+      "w": "the",
+      "s": 3.66,
+      "e": 3.84
+     },
+     {
+      "w": "invitation.",
+      "s": 3.82,
+      "e": 4.62
+     }
+    ]
+   },
+   {
+    "text": "A conference. A concert. A convocation. It's the same idea. Stay near the thing you came for.",
+    "file": "vo/useWedding/05.wav",
+    "start": 15.869,
+    "dur": 5.359,
+    "words": [
+     {
+      "w": "A",
+      "s": 0.0,
+      "e": 0.14
+     },
+     {
+      "w": "conference.",
+      "s": 0.12,
+      "e": 0.88
+     },
+     {
+      "w": "A",
+      "s": 0.86,
+      "e": 1.14
+     },
+     {
+      "w": "concert.",
+      "s": 1.12,
+      "e": 1.72
+     },
+     {
+      "w": "A",
+      "s": 1.7,
+      "e": 1.8
+     },
+     {
+      "w": "convocation.",
+      "s": 1.78,
+      "e": 2.64
+     },
+     {
+      "w": "It's",
+      "s": 2.62,
+      "e": 2.82
+     },
+     {
+      "w": "the",
+      "s": 2.8,
+      "e": 2.96
+     },
+     {
+      "w": "same",
+      "s": 2.94,
+      "e": 3.18
+     },
+     {
+      "w": "idea.",
+      "s": 3.16,
+      "e": 3.9
+     },
+     {
+      "w": "Stay",
+      "s": 3.88,
+      "e": 4.2
+     },
+     {
+      "w": "near",
+      "s": 4.18,
+      "e": 4.38
+     },
+     {
+      "w": "the",
+      "s": 4.36,
+      "e": 4.52
+     },
+     {
+      "w": "thing",
+      "s": 4.5,
+      "e": 4.7
+     },
+     {
+      "w": "you",
+      "s": 4.68,
+      "e": 4.84
+     },
+     {
+      "w": "came",
+      "s": 4.82,
+      "e": 5.08
+     },
+     {
+      "w": "for.",
+      "s": 5.06,
+      "e": 5.36
+     }
+    ]
+   },
+   {
+    "text": "Just leave the party at the hall. The house rules will tell you what's allowed.",
+    "file": "vo/useWedding/06.wav",
+    "start": 21.728,
+    "dur": 4.326,
+    "words": [
+     {
+      "w": "Just",
+      "s": 0.0,
+      "e": 0.3
+     },
+     {
+      "w": "leave",
+      "s": 0.28,
+      "e": 0.56
+     },
+     {
+      "w": "the",
+      "s": 0.54,
+      "e": 0.68
+     },
+     {
+      "w": "party",
+      "s": 0.66,
+      "e": 1.04
+     },
+     {
+      "w": "at",
+      "s": 1.02,
+      "e": 1.26
+     },
+     {
+      "w": "the",
+      "s": 1.24,
+      "e": 1.4
+     },
+     {
+      "w": "hall.",
+      "s": 1.38,
+      "e": 1.68
+     },
+     {
+      "w": "The",
+      "s": 1.66,
+      "e": 2.32
+     },
+     {
+      "w": "house",
+      "s": 2.3,
+      "e": 2.68
+     },
+     {
+      "w": "rules",
+      "s": 2.66,
+      "e": 3.0
+     },
+     {
+      "w": "will",
+      "s": 2.98,
+      "e": 3.18
+     },
+     {
+      "w": "tell",
+      "s": 3.16,
+      "e": 3.42
+     },
+     {
+      "w": "you",
+      "s": 3.4,
+      "e": 3.6
+     },
+     {
+      "w": "what's",
+      "s": 3.58,
+      "e": 3.86
+     },
+     {
+      "w": "allowed.",
+      "s": 3.84,
+      "e": 4.34
+     }
+    ]
+   },
+   {
+    "text": "Start at hamlet dot rest. You pay nothing until the host says yes.",
+    "file": "vo/useWedding/07.wav",
+    "start": 26.554,
+    "dur": 4.231,
+    "words": [
+     {
+      "w": "Start",
+      "s": 0.0,
+      "e": 0.34
+     },
+     {
+      "w": "at",
+      "s": 0.32,
+      "e": 0.54
+     },
+     {
+      "w": "hamlet",
+      "s": 0.52,
+      "e": 1.26
+     },
+     {
+      "w": "dot",
+      "s": 1.26,
+      "e": 1.24
+     },
+     {
+      "w": "rest.",
+      "s": 1.24,
+      "e": 1.86
+     },
+     {
+      "w": "You",
+      "s": 1.84,
+      "e": 2.04
+     },
+     {
+      "w": "pay",
+      "s": 2.04,
+      "e": 2.28
+     },
+     {
+      "w": "nothing",
+      "s": 2.28,
+      "e": 2.78
+     },
+     {
+      "w": "until",
+      "s": 2.76,
+      "e": 3.18
+     },
+     {
+      "w": "the",
+      "s": 3.16,
+      "e": 3.3
+     },
+     {
+      "w": "host",
+      "s": 3.28,
+      "e": 3.58
+     },
+     {
+      "w": "says",
+      "s": 3.56,
+      "e": 3.92
+     },
+     {
+      "w": "yes.",
+      "s": 3.9,
+      "e": 4.24
+     }
+    ]
+   },
+   {
+    "text": "Arrive fresh, and dance till late. hamlet dot rest.",
+    "file": "vo/useWedding/08.wav",
+    "start": 31.386,
+    "dur": 3.388,
+    "words": [
+     {
+      "w": "Arrive",
+      "s": 0.0,
+      "e": 0.5
+     },
+     {
+      "w": "fresh,",
+      "s": 0.48,
+      "e": 0.9
+     },
+     {
+      "w": "and",
+      "s": 0.88,
+      "e": 1.08
+     },
+     {
+      "w": "dance",
+      "s": 1.06,
+      "e": 1.5
+     },
+     {
+      "w": "till",
+      "s": 1.48,
+      "e": 1.84
+     },
+     {
+      "w": "late.",
+      "s": 1.82,
+      "e": 2.24
+     },
+     {
+      "w": "hamlet",
+      "s": 2.22,
+      "e": 2.68
+     },
+     {
+      "w": "dot",
+      "s": 2.66,
+      "e": 2.94
+     },
+     {
+      "w": "rest.",
+      "s": 2.92,
+      "e": 3.4
+     }
+    ]
+   }
+  ],
+  "total": 38.47
+ },
+ "useLight": {
+  "title": "They've taken the light",
+  "lines": [
+   {
+    "text": "They've taken the light. Again.",
+    "file": "vo/useLight/01.wav",
+    "start": 0.9,
+    "dur": 1.743,
+    "words": [
+     {
+      "w": "They've",
+      "s": 0.0,
+      "e": 0.2
+     },
+     {
+      "w": "taken",
+      "s": 0.18,
+      "e": 0.52
+     },
+     {
+      "w": "the",
+      "s": 0.5,
+      "e": 0.68
+     },
+     {
+      "w": "light.",
+      "s": 0.66,
+      "e": 1.04
+     },
+     {
+      "w": "Again.",
+      "s": 1.02,
+      "e": 1.74
+     }
+    ]
+   },
+   {
+    "text": "The laptop is on nineteen percent. The deadline is tonight.",
+    "file": "vo/useLight/02.wav",
+    "start": 3.343,
+    "dur": 3.69,
+    "words": [
+     {
+      "w": "The",
+      "s": 0.0,
+      "e": 0.12
+     },
+     {
+      "w": "laptop",
+      "s": 0.1,
+      "e": 0.54
+     },
+     {
+      "w": "is",
+      "s": 0.52,
+      "e": 0.74
+     },
+     {
+      "w": "on",
+      "s": 0.72,
+      "e": 0.88
+     },
+     {
+      "w": "nineteen",
+      "s": 0.86,
+      "e": 1.04
+     },
+     {
+      "w": "percent.",
+      "s": 1.02,
+      "e": 1.92
+     },
+     {
+      "w": "The",
+      "s": 1.9,
+      "e": 2.36
+     },
+     {
+      "w": "deadline",
+      "s": 2.34,
+      "e": 2.9
+     },
+     {
+      "w": "is",
+      "s": 2.88,
+      "e": 3.08
+     },
+     {
+      "w": "tonight.",
+      "s": 3.06,
+      "e": 3.7
+     }
+    ]
+   },
+   {
+    "text": "You could find a caf\u00e9. You could beg your neighbour.",
+    "file": "vo/useLight/03.wav",
+    "start": 7.633,
+    "dur": 2.803,
+    "words": [
+     {
+      "w": "You",
+      "s": 0.0,
+      "e": 0.08
+     },
+     {
+      "w": "could",
+      "s": 0.06,
+      "e": 0.26
+     },
+     {
+      "w": "find",
+      "s": 0.24,
+      "e": 0.52
+     },
+     {
+      "w": "a",
+      "s": 0.5,
+      "e": 0.62
+     },
+     {
+      "w": "caf\u00e9.",
+      "s": 0.6,
+      "e": 1.0
+     },
+     {
+      "w": "You",
+      "s": 0.98,
+      "e": 1.76
+     },
+     {
+      "w": "could",
+      "s": 1.74,
+      "e": 1.96
+     },
+     {
+      "w": "beg",
+      "s": 1.94,
+      "e": 2.22
+     },
+     {
+      "w": "your",
+      "s": 2.2,
+      "e": 2.4
+     },
+     {
+      "w": "neighbour.",
+      "s": 2.38,
+      "e": 2.8
+     }
+    ]
+   },
+   {
+    "text": "Or you could spend one night somewhere with backup power.",
+    "file": "vo/useLight/04.wav",
+    "start": 11.035,
+    "dur": 3.553,
+    "words": [
+     {
+      "w": "Or",
+      "s": 0.0,
+      "e": 0.12
+     },
+     {
+      "w": "you",
+      "s": 0.1,
+      "e": 0.26
+     },
+     {
+      "w": "could",
+      "s": 0.24,
+      "e": 0.44
+     },
+     {
+      "w": "spend",
+      "s": 0.42,
+      "e": 0.74
+     },
+     {
+      "w": "one",
+      "s": 0.72,
+      "e": 1.0
+     },
+     {
+      "w": "night",
+      "s": 0.98,
+      "e": 1.24
+     },
+     {
+      "w": "somewhere",
+      "s": 1.22,
+      "e": 1.92
+     },
+     {
+      "w": "with",
+      "s": 1.9,
+      "e": 2.18
+     },
+     {
+      "w": "backup",
+      "s": 2.16,
+      "e": 2.7
+     },
+     {
+      "w": "power.",
+      "s": 2.68,
+      "e": 3.56
+     }
+    ]
+   },
+   {
+    "text": "Look under amenities. Estate supply, an inverter, or a generator.",
+    "file": "vo/useLight/05.wav",
+    "start": 15.288,
+    "dur": 4.242,
+    "words": [
+     {
+      "w": "Look",
+      "s": 0.0,
+      "e": 0.24
+     },
+     {
+      "w": "under",
+      "s": 0.22,
+      "e": 0.64
+     },
+     {
+      "w": "amenities.",
+      "s": 0.62,
+      "e": 1.74
+     },
+     {
+      "w": "Estate",
+      "s": 1.74,
+      "e": 2.18
+     },
+     {
+      "w": "supply,",
+      "s": 2.18,
+      "e": 2.62
+     },
+     {
+      "w": "an",
+      "s": 2.6,
+      "e": 2.8
+     },
+     {
+      "w": "inverter,",
+      "s": 2.78,
+      "e": 3.34
+     },
+     {
+      "w": "or",
+      "s": 3.32,
+      "e": 3.5
+     },
+     {
+      "w": "a",
+      "s": 3.48,
+      "e": 3.6
+     },
+     {
+      "w": "generator.",
+      "s": 3.58,
+      "e": 4.24
+     }
+    ]
+   },
+   {
+    "text": "Not sure? Ask before you pay.",
+    "file": "vo/useLight/06.wav",
+    "start": 20.03,
+    "dur": 1.644,
+    "words": [
+     {
+      "w": "Not",
+      "s": 0.0,
+      "e": 0.18
+     },
+     {
+      "w": "sure?",
+      "s": 0.16,
+      "e": 0.44
+     },
+     {
+      "w": "Ask",
+      "s": 0.42,
+      "e": 0.9
+     },
+     {
+      "w": "before",
+      "s": 0.88,
+      "e": 1.22
+     },
+     {
+      "w": "you",
+      "s": 1.2,
+      "e": 1.34
+     },
+     {
+      "w": "pay.",
+      "s": 1.32,
+      "e": 1.64
+     }
+    ]
+   },
+   {
+    "text": "Find it at hamlet dot rest. Nothing is charged until the host says yes.",
+    "file": "vo/useLight/07.wav",
+    "start": 22.174,
+    "dur": 4.197,
+    "words": [
+     {
+      "w": "Find",
+      "s": 0.0,
+      "e": 0.22
+     },
+     {
+      "w": "it",
+      "s": 0.2,
+      "e": 0.34
+     },
+     {
+      "w": "at",
+      "s": 0.32,
+      "e": 0.5
+     },
+     {
+      "w": "hamlet",
+      "s": 0.48,
+      "e": 0.94
+     },
+     {
+      "w": "dot",
+      "s": 0.94,
+      "e": 0.92
+     },
+     {
+      "w": "rest.",
+      "s": 0.92,
+      "e": 1.94
+     },
+     {
+      "w": "Nothing",
+      "s": 1.92,
+      "e": 2.3
+     },
+     {
+      "w": "is",
+      "s": 2.28,
+      "e": 2.48
+     },
+     {
+      "w": "charged",
+      "s": 2.46,
+      "e": 2.86
+     },
+     {
+      "w": "until",
+      "s": 2.84,
+      "e": 3.16
+     },
+     {
+      "w": "the",
+      "s": 3.14,
+      "e": 3.3
+     },
+     {
+      "w": "host",
+      "s": 3.28,
+      "e": 3.6
+     },
+     {
+      "w": "says",
+      "s": 3.58,
+      "e": 3.94
+     },
+     {
+      "w": "yes.",
+      "s": 3.92,
+      "e": 4.2
+     }
+    ]
+   },
+   {
+    "text": "Charge everything. Including yourself. hamlet dot rest.",
+    "file": "vo/useLight/08.wav",
+    "start": 27.171,
+    "dur": 4.354,
+    "words": [
+     {
+      "w": "Charge",
+      "s": 0.0,
+      "e": 0.52
+     },
+     {
+      "w": "everything.",
+      "s": 0.5,
+      "e": 1.18
+     },
+     {
+      "w": "Including",
+      "s": 1.16,
+      "e": 1.82
+     },
+     {
+      "w": "yourself.",
+      "s": 1.8,
+      "e": 2.44
+     },
+     {
+      "w": "hamlet",
+      "s": 2.42,
+      "e": 3.82
+     },
+     {
+      "w": "dot",
+      "s": 3.82,
+      "e": 3.8
+     },
+     {
+      "w": "rest.",
+      "s": 3.8,
+      "e": 4.36
+     }
+    ]
+   }
+  ],
+  "total": 35.42
+ },
+ "useWork": {
+  "title": "Good ideas need room",
+  "lines": [
+   {
+    "text": "There are four of you. You have three days in Lagos. And the meeting is in a hotel lobby?",
+    "file": "vo/useWork/01.wav",
+    "start": 0.4,
+    "dur": 4.753,
+    "words": [
+     {
+      "w": "There",
+      "s": 0.0,
+      "e": 0.14
+     },
+     {
+      "w": "are",
+      "s": 0.12,
+      "e": 0.26
+     },
+     {
+      "w": "four",
+      "s": 0.24,
+      "e": 0.48
+     },
+     {
+      "w": "of",
+      "s": 0.46,
+      "e": 0.64
+     },
+     {
+      "w": "you.",
+      "s": 0.62,
+      "e": 0.84
+     },
+     {
+      "w": "You",
+      "s": 0.82,
+      "e": 1.3
+     },
+     {
+      "w": "have",
+      "s": 1.28,
+      "e": 1.54
+     },
+     {
+      "w": "three",
+      "s": 1.52,
+      "e": 1.8
+     },
+     {
+      "w": "days",
+      "s": 1.78,
+      "e": 2.02
+     },
+     {
+      "w": "in",
+      "s": 2.0,
+      "e": 2.16
+     },
+     {
+      "w": "Lagos.",
+      "s": 2.14,
+      "e": 2.94
+     },
+     {
+      "w": "And",
+      "s": 2.92,
+      "e": 3.1
+     },
+     {
+      "w": "the",
+      "s": 3.08,
+      "e": 3.22
+     },
+     {
+      "w": "meeting",
+      "s": 3.2,
+      "e": 3.58
+     },
+     {
+      "w": "is",
+      "s": 3.56,
+      "e": 3.74
+     },
+     {
+      "w": "in",
+      "s": 3.72,
+      "e": 3.84
+     },
+     {
+      "w": "a",
+      "s": 3.82,
+      "e": 3.94
+     },
+     {
+      "w": "hotel",
+      "s": 3.92,
+      "e": 4.3
+     },
+     {
+      "w": "lobby?",
+      "s": 4.28,
+      "e": 4.76
+     }
+    ]
+   },
+   {
+    "text": "Four rooms. Three floors. One very loud playlist.",
+    "file": "vo/useWork/02.wav",
+    "start": 5.653,
+    "dur": 2.755,
+    "words": [
+     {
+      "w": "Four",
+      "s": 0.0,
+      "e": 0.2
+     },
+     {
+      "w": "rooms.",
+      "s": 0.18,
+      "e": 0.5
+     },
+     {
+      "w": "Three",
+      "s": 0.48,
+      "e": 0.8
+     },
+     {
+      "w": "floors.",
+      "s": 0.78,
+      "e": 1.28
+     },
+     {
+      "w": "One",
+      "s": 1.26,
+      "e": 1.52
+     },
+     {
+      "w": "very",
+      "s": 1.5,
+      "e": 1.78
+     },
+     {
+      "w": "loud",
+      "s": 1.76,
+      "e": 2.08
+     },
+     {
+      "w": "playlist.",
+      "s": 2.06,
+      "e": 2.76
+     }
+    ]
+   },
+   {
+    "text": "Take a whole home instead.",
+    "file": "vo/useWork/03.wav",
+    "start": 9.008,
+    "dur": 1.686,
+    "words": [
+     {
+      "w": "Take",
+      "s": 0.0,
+      "e": 0.28
+     },
+     {
+      "w": "a",
+      "s": 0.26,
+      "e": 0.4
+     },
+     {
+      "w": "whole",
+      "s": 0.38,
+      "e": 0.78
+     },
+     {
+      "w": "home",
+      "s": 0.76,
+      "e": 1.1
+     },
+     {
+      "w": "instead.",
+      "s": 1.08,
+      "e": 1.7
+     }
+    ]
+   },
+   {
+    "text": "The dining table is the boardroom. The sofa is the breakout. The kitchen is where the real ideas happen.",
+    "file": "vo/useWork/04.wav",
+    "start": 11.393,
+    "dur": 5.907,
+    "words": [
+     {
+      "w": "The",
+      "s": 0.0,
+      "e": 0.1
+     },
+     {
+      "w": "dining",
+      "s": 0.08,
+      "e": 0.46
+     },
+     {
+      "w": "table",
+      "s": 0.44,
+      "e": 0.82
+     },
+     {
+      "w": "is",
+      "s": 0.8,
+      "e": 0.96
+     },
+     {
+      "w": "the",
+      "s": 0.94,
+      "e": 1.08
+     },
+     {
+      "w": "boardroom.",
+      "s": 1.06,
+      "e": 1.6
+     },
+     {
+      "w": "The",
+      "s": 1.58,
+      "e": 2.0
+     },
+     {
+      "w": "sofa",
+      "s": 1.98,
+      "e": 2.48
+     },
+     {
+      "w": "is",
+      "s": 2.46,
+      "e": 2.64
+     },
+     {
+      "w": "the",
+      "s": 2.62,
+      "e": 2.78
+     },
+     {
+      "w": "breakout.",
+      "s": 2.76,
+      "e": 3.36
+     },
+     {
+      "w": "The",
+      "s": 3.34,
+      "e": 3.78
+     },
+     {
+      "w": "kitchen",
+      "s": 3.76,
+      "e": 4.18
+     },
+     {
+      "w": "is",
+      "s": 4.16,
+      "e": 4.36
+     },
+     {
+      "w": "where",
+      "s": 4.34,
+      "e": 4.58
+     },
+     {
+      "w": "the",
+      "s": 4.56,
+      "e": 4.72
+     },
+     {
+      "w": "real",
+      "s": 4.7,
+      "e": 5.0
+     },
+     {
+      "w": "ideas",
+      "s": 4.98,
+      "e": 5.48
+     },
+     {
+      "w": "happen.",
+      "s": 5.46,
+      "e": 5.92
+     }
+    ]
+   },
+   {
+    "text": "Work all day. Eat together. Everyone sleeps under one roof.",
+    "file": "vo/useWork/05.wav",
+    "start": 17.901,
+    "dur": 3.784,
+    "words": [
+     {
+      "w": "Work",
+      "s": 0.0,
+      "e": 0.26
+     },
+     {
+      "w": "all",
+      "s": 0.24,
+      "e": 0.58
+     },
+     {
+      "w": "day.",
+      "s": 0.56,
+      "e": 0.78
+     },
+     {
+      "w": "Eat",
+      "s": 0.76,
+      "e": 1.24
+     },
+     {
+      "w": "together.",
+      "s": 1.22,
+      "e": 1.72
+     },
+     {
+      "w": "Everyone",
+      "s": 1.7,
+      "e": 2.5
+     },
+     {
+      "w": "sleeps",
+      "s": 2.48,
+      "e": 2.88
+     },
+     {
+      "w": "under",
+      "s": 2.86,
+      "e": 3.34
+     },
+     {
+      "w": "one",
+      "s": 3.32,
+      "e": 3.6
+     },
+     {
+      "w": "roof.",
+      "s": 3.58,
+      "e": 3.78
+     }
+    ]
+   },
+   {
+    "text": "Before you ask, check the Wi-Fi, the power, and the guest limit.",
+    "file": "vo/useWork/06.wav",
+    "start": 22.284,
+    "dur": 3.894,
+    "words": [
+     {
+      "w": "Before",
+      "s": 0.0,
+      "e": 0.3
+     },
+     {
+      "w": "you",
+      "s": 0.28,
+      "e": 0.4
+     },
+     {
+      "w": "ask,",
+      "s": 0.38,
+      "e": 0.74
+     },
+     {
+      "w": "check",
+      "s": 0.72,
+      "e": 1.0
+     },
+     {
+      "w": "the",
+      "s": 0.98,
+      "e": 1.16
+     },
+     {
+      "w": "Wi-Fi,",
+      "s": 1.14,
+      "e": 1.48
+     },
+     {
+      "w": "the",
+      "s": 1.46,
+      "e": 1.76
+     },
+     {
+      "w": "power,",
+      "s": 1.74,
+      "e": 2.3
+     },
+     {
+      "w": "and",
+      "s": 2.28,
+      "e": 2.74
+     },
+     {
+      "w": "the",
+      "s": 2.72,
+      "e": 2.9
+     },
+     {
+      "w": "guest",
+      "s": 2.88,
+      "e": 3.34
+     },
+     {
+      "w": "limit.",
+      "s": 3.32,
+      "e": 3.9
+     }
+    ]
+   },
+   {
+    "text": "Then send one request at hamlet dot rest. You pay nothing until the host says yes.",
+    "file": "vo/useWork/07.wav",
+    "start": 26.678,
+    "dur": 4.456,
+    "words": [
+     {
+      "w": "Then",
+      "s": 0.0,
+      "e": 0.16
+     },
+     {
+      "w": "send",
+      "s": 0.14,
+      "e": 0.4
+     },
+     {
+      "w": "one",
+      "s": 0.38,
+      "e": 0.56
+     },
+     {
+      "w": "request",
+      "s": 0.54,
+      "e": 0.9
+     },
+     {
+      "w": "at",
+      "s": 0.88,
+      "e": 1.04
+     },
+     {
+      "w": "hamlet",
+      "s": 1.02,
+      "e": 1.42
+     },
+     {
+      "w": "dot",
+      "s": 1.4,
+      "e": 1.68
+     },
+     {
+      "w": "rest.",
+      "s": 1.66,
+      "e": 2.04
+     },
+     {
+      "w": "You",
+      "s": 2.02,
+      "e": 2.52
+     },
+     {
+      "w": "pay",
+      "s": 2.5,
+      "e": 2.72
+     },
+     {
+      "w": "nothing",
+      "s": 2.7,
+      "e": 3.06
+     },
+     {
+      "w": "until",
+      "s": 3.04,
+      "e": 3.38
+     },
+     {
+      "w": "the",
+      "s": 3.36,
+      "e": 3.52
+     },
+     {
+      "w": "host",
+      "s": 3.5,
+      "e": 3.8
+     },
+     {
+      "w": "says",
+      "s": 3.78,
+      "e": 4.12
+     },
+     {
+      "w": "yes.",
+      "s": 4.1,
+      "e": 4.46
+     }
+    ]
+   },
+   {
+    "text": "Good ideas need room. hamlet dot rest.",
+    "file": "vo/useWork/08.wav",
+    "start": 31.834,
+    "dur": 2.382,
+    "words": [
+     {
+      "w": "Good",
+      "s": 0.0,
+      "e": 0.18
+     },
+     {
+      "w": "ideas",
+      "s": 0.16,
+      "e": 0.62
+     },
+     {
+      "w": "need",
+      "s": 0.6,
+      "e": 0.98
+     },
+     {
+      "w": "room.",
+      "s": 0.96,
+      "e": 1.24
+     },
+     {
+      "w": "hamlet",
+      "s": 1.22,
+      "e": 1.88
+     },
+     {
+      "w": "dot",
+      "s": 1.88,
+      "e": 1.86
+     },
+     {
+      "w": "rest.",
+      "s": 1.86,
+      "e": 2.38
+     }
+    ]
+   }
+  ],
+  "total": 38.02
+ },
+ "useTech": {
+  "title": "Push. Deploy. Sleep.",
+  "lines": [
+   {
+    "text": "The client said end of day. You said, no problem.",
+    "file": "vo/useTech/01.wav",
+    "start": 0.4,
+    "dur": 2.422,
+    "words": [
+     {
+      "w": "The",
+      "s": 0.0,
+      "e": 0.1
+     },
+     {
+      "w": "client",
+      "s": 0.08,
+      "e": 0.32
+     },
+     {
+      "w": "said",
+      "s": 0.3,
+      "e": 0.48
+     },
+     {
+      "w": "end",
+      "s": 0.46,
+      "e": 0.7
+     },
+     {
+      "w": "of",
+      "s": 0.68,
+      "e": 0.82
+     },
+     {
+      "w": "day.",
+      "s": 0.8,
+      "e": 1.06
+     },
+     {
+      "w": "You",
+      "s": 1.04,
+      "e": 1.48
+     },
+     {
+      "w": "said,",
+      "s": 1.46,
+      "e": 1.68
+     },
+     {
+      "w": "no",
+      "s": 1.66,
+      "e": 1.84
+     },
+     {
+      "w": "problem.",
+      "s": 1.82,
+      "e": 2.42
+     }
+    ]
+   },
+   {
+    "text": "Then the light goes. And your upload stops at ninety-four percent.",
+    "file": "vo/useTech/02.wav",
+    "start": 3.272,
+    "dur": 4.02,
+    "words": [
+     {
+      "w": "Then",
+      "s": 0.0,
+      "e": 0.16
+     },
+     {
+      "w": "the",
+      "s": 0.14,
+      "e": 0.28
+     },
+     {
+      "w": "light",
+      "s": 0.26,
+      "e": 0.64
+     },
+     {
+      "w": "goes.",
+      "s": 0.62,
+      "e": 1.36
+     },
+     {
+      "w": "And",
+      "s": 1.34,
+      "e": 1.56
+     },
+     {
+      "w": "your",
+      "s": 1.54,
+      "e": 1.76
+     },
+     {
+      "w": "upload",
+      "s": 1.74,
+      "e": 2.2
+     },
+     {
+      "w": "stops",
+      "s": 2.18,
+      "e": 2.54
+     },
+     {
+      "w": "at",
+      "s": 2.52,
+      "e": 2.74
+     },
+     {
+      "w": "ninety-four",
+      "s": 2.72,
+      "e": 3.28
+     },
+     {
+      "w": "percent.",
+      "s": 3.26,
+      "e": 4.02
+     }
+    ]
+   },
+   {
+    "text": "You switch to your phone. One bar of network. And the client is typing.",
+    "file": "vo/useTech/03.wav",
+    "start": 7.892,
+    "dur": 4.107,
+    "words": [
+     {
+      "w": "You",
+      "s": 0.0,
+      "e": 0.12
+     },
+     {
+      "w": "switch",
+      "s": 0.1,
+      "e": 0.4
+     },
+     {
+      "w": "to",
+      "s": 0.38,
+      "e": 0.54
+     },
+     {
+      "w": "your",
+      "s": 0.52,
+      "e": 0.72
+     },
+     {
+      "w": "phone.",
+      "s": 0.7,
+      "e": 1.3
+     },
+     {
+      "w": "One",
+      "s": 1.28,
+      "e": 1.56
+     },
+     {
+      "w": "bar",
+      "s": 1.54,
+      "e": 1.84
+     },
+     {
+      "w": "of",
+      "s": 1.82,
+      "e": 1.92
+     },
+     {
+      "w": "network.",
+      "s": 1.9,
+      "e": 2.44
+     },
+     {
+      "w": "And",
+      "s": 2.42,
+      "e": 2.88
+     },
+     {
+      "w": "the",
+      "s": 2.86,
+      "e": 3.0
+     },
+     {
+      "w": "client",
+      "s": 2.98,
+      "e": 3.42
+     },
+     {
+      "w": "is",
+      "s": 3.4,
+      "e": 3.58
+     },
+     {
+      "w": "typing.",
+      "s": 3.56,
+      "e": 4.12
+     }
+    ]
+   },
+   {
+    "text": "Tech bro. Tech sis. You don't need a new career. You need a better workspace.",
+    "file": "vo/useTech/04.wav",
+    "start": 12.7,
+    "dur": 4.356,
+    "words": [
+     {
+      "w": "Tech",
+      "s": 0.0,
+      "e": 0.28
+     },
+     {
+      "w": "bro.",
+      "s": 0.26,
+      "e": 0.62
+     },
+     {
+      "w": "Tech",
+      "s": 0.6,
+      "e": 1.06
+     },
+     {
+      "w": "sis.",
+      "s": 1.04,
+      "e": 1.44
+     },
+     {
+      "w": "You",
+      "s": 1.42,
+      "e": 1.6
+     },
+     {
+      "w": "don't",
+      "s": 1.58,
+      "e": 1.78
+     },
+     {
+      "w": "need",
+      "s": 1.76,
+      "e": 1.94
+     },
+     {
+      "w": "a",
+      "s": 1.92,
+      "e": 2.02
+     },
+     {
+      "w": "new",
+      "s": 2.0,
+      "e": 2.22
+     },
+     {
+      "w": "career.",
+      "s": 2.2,
+      "e": 2.92
+     },
+     {
+      "w": "You",
+      "s": 2.9,
+      "e": 3.06
+     },
+     {
+      "w": "need",
+      "s": 3.04,
+      "e": 3.3
+     },
+     {
+      "w": "a",
+      "s": 3.28,
+      "e": 3.38
+     },
+     {
+      "w": "better",
+      "s": 3.36,
+      "e": 3.78
+     },
+     {
+      "w": "workspace.",
+      "s": 3.76,
+      "e": 4.36
+     }
+    ]
+   },
+   {
+    "text": "So work from a home that's ready for it. On the listing, check two things. The Wi-Fi, and the backup power.",
+    "file": "vo/useTech/05.wav",
+    "start": 17.655,
+    "dur": 6.072,
+    "words": [
+     {
+      "w": "So",
+      "s": 0.0,
+      "e": 0.2
+     },
+     {
+      "w": "work",
+      "s": 0.18,
+      "e": 0.42
+     },
+     {
+      "w": "from",
+      "s": 0.4,
+      "e": 0.64
+     },
+     {
+      "w": "a",
+      "s": 0.62,
+      "e": 0.8
+     },
+     {
+      "w": "home",
+      "s": 0.78,
+      "e": 1.04
+     },
+     {
+      "w": "that's",
+      "s": 1.02,
+      "e": 1.28
+     },
+     {
+      "w": "ready",
+      "s": 1.26,
+      "e": 1.56
+     },
+     {
+      "w": "for",
+      "s": 1.54,
+      "e": 1.8
+     },
+     {
+      "w": "it.",
+      "s": 1.78,
+      "e": 2.0
+     },
+     {
+      "w": "On",
+      "s": 1.98,
+      "e": 2.44
+     },
+     {
+      "w": "the",
+      "s": 2.42,
+      "e": 2.6
+     },
+     {
+      "w": "listing,",
+      "s": 2.58,
+      "e": 3.06
+     },
+     {
+      "w": "check",
+      "s": 3.04,
+      "e": 3.32
+     },
+     {
+      "w": "two",
+      "s": 3.3,
+      "e": 3.62
+     },
+     {
+      "w": "things.",
+      "s": 3.6,
+      "e": 4.06
+     },
+     {
+      "w": "The",
+      "s": 4.04,
+      "e": 4.48
+     },
+     {
+      "w": "Wi-Fi,",
+      "s": 4.46,
+      "e": 4.96
+     },
+     {
+      "w": "and",
+      "s": 4.94,
+      "e": 5.2
+     },
+     {
+      "w": "the",
+      "s": 5.18,
+      "e": 5.32
+     },
+     {
+      "w": "backup",
+      "s": 5.3,
+      "e": 5.72
+     },
+     {
+      "w": "power.",
+      "s": 5.7,
+      "e": 6.08
+     }
+    ]
+   },
+   {
+    "text": "Then ask the host the real question. Can I take a video call at midnight?",
+    "file": "vo/useTech/06.wav",
+    "start": 24.227,
+    "dur": 4.006,
+    "words": [
+     {
+      "w": "Then",
+      "s": 0.0,
+      "e": 0.16
+     },
+     {
+      "w": "ask",
+      "s": 0.14,
+      "e": 0.4
+     },
+     {
+      "w": "the",
+      "s": 0.38,
+      "e": 0.56
+     },
+     {
+      "w": "host",
+      "s": 0.54,
+      "e": 0.84
+     },
+     {
+      "w": "the",
+      "s": 0.82,
+      "e": 1.0
+     },
+     {
+      "w": "real",
+      "s": 0.98,
+      "e": 1.24
+     },
+     {
+      "w": "question.",
+      "s": 1.22,
+      "e": 1.8
+     },
+     {
+      "w": "Can",
+      "s": 1.78,
+      "e": 2.22
+     },
+     {
+      "w": "I",
+      "s": 2.2,
+      "e": 2.34
+     },
+     {
+      "w": "take",
+      "s": 2.32,
+      "e": 2.62
+     },
+     {
+      "w": "a",
+      "s": 2.6,
+      "e": 2.72
+     },
+     {
+      "w": "video",
+      "s": 2.7,
+      "e": 3.08
+     },
+     {
+      "w": "call",
+      "s": 3.06,
+      "e": 3.32
+     },
+     {
+      "w": "at",
+      "s": 3.3,
+      "e": 3.56
+     },
+     {
+      "w": "midnight?",
+      "s": 3.54,
+      "e": 4.02
+     }
+    ]
+   },
+   {
+    "text": "Find it at hamlet dot rest. You pay nothing until the host says yes.",
+    "file": "vo/useTech/07.wav",
+    "start": 28.733,
+    "dur": 4.01,
+    "words": [
+     {
+      "w": "Find",
+      "s": 0.0,
+      "e": 0.22
+     },
+     {
+      "w": "it",
+      "s": 0.2,
+      "e": 0.34
+     },
+     {
+      "w": "at",
+      "s": 0.32,
+      "e": 0.52
+     },
+     {
+      "w": "hamlet",
+      "s": 0.5,
+      "e": 1.0
+     },
+     {
+      "w": "dot",
+      "s": 0.98,
+      "e": 1.28
+     },
+     {
+      "w": "rest.",
+      "s": 1.26,
+      "e": 1.66
+     },
+     {
+      "w": "You",
+      "s": 1.64,
+      "e": 2.06
+     },
+     {
+      "w": "pay",
+      "s": 2.04,
+      "e": 2.3
+     },
+     {
+      "w": "nothing",
+      "s": 2.28,
+      "e": 2.62
+     },
+     {
+      "w": "until",
+      "s": 2.6,
+      "e": 2.94
+     },
+     {
+      "w": "the",
+      "s": 2.92,
+      "e": 3.08
+     },
+     {
+      "w": "host",
+      "s": 3.06,
+      "e": 3.36
+     },
+     {
+      "w": "says",
+      "s": 3.34,
+      "e": 3.7
+     },
+     {
+      "w": "yes.",
+      "s": 3.68,
+      "e": 4.02
+     }
+    ]
+   },
+   {
+    "text": "Push. Deploy. Then sleep. hamlet dot rest.",
+    "file": "vo/useTech/08.wav",
+    "start": 33.443,
+    "dur": 2.344,
+    "words": [
+     {
+      "w": "Push.",
+      "s": 0.0,
+      "e": 0.28
+     },
+     {
+      "w": "Deploy.",
+      "s": 0.26,
+      "e": 0.82
+     },
+     {
+      "w": "Then",
+      "s": 0.8,
+      "e": 1.04
+     },
+     {
+      "w": "sleep.",
+      "s": 1.02,
+      "e": 1.36
+     },
+     {
+      "w": "hamlet",
+      "s": 1.34,
+      "e": 1.86
+     },
+     {
+      "w": "dot",
+      "s": 1.84,
+      "e": 2.08
+     },
+     {
+      "w": "rest.",
+      "s": 2.06,
+      "e": 2.34
+     }
+    ]
+   }
+  ],
+  "total": 39.59
  }
 };
